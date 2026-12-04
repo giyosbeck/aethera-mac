@@ -1,0 +1,18 @@
+# models and caches (large, regenerable)
+models/
+bench/.venv/
+bench/raw/
+.build/
+DerivedData/
+*.xcuserstate
+.DS_Store
+
+# secrets
+credentials
+credentials.*
+!credentials.example
+build/
+Aethera.xcodeproj/
+bench/vendor/FluidAudio/.build/
+bench/audio/*.wav
+Vendor/

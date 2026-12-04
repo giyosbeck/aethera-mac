@@ -1,0 +1,108 @@
+import AppKit
+import ServiceManagement
+
+/// Deep links into System Settings and small system queries used by onboarding/settings.
+@MainActor
+enum SystemLinks {
+    static func openAccessibility() {
+        open("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+    }
+
+    static func openMicrophone() {
+        open("x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
+    }
+
+    /// Privacy & Security → Screen & System Audio Recording (the Mac's own sound for Notes and the echo filter).
+    static func openSystemAudio() {
+        open("x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture")
+    }
+
+    static func openLocation() {
+        open("x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices")
+    }
+
+    static func open(_ p: Permissions.Personal) {
+        switch p {
+        case .calendar: open("x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars")
+        case .reminders: open("x-apple.systempreferences:com.apple.preference.security?Privacy_Reminders")
+        case .contacts: open("x-apple.systempreferences:com.apple.preference.security?Privacy_Contacts")
+        }
+    }
+
+    static func openKeyboard() {
+        open("x-apple.systempreferences:com.apple.Keyboard-Settings.extension")
+    }
+
+    private static func open(_ s: String) {
+        if let url = URL(string: s) { NSWorkspace.shared.open(url) }
+    }
+}
+
+/// macOS often applies a new Accessibility grant only to a fresh process — this restarts Aethera cleanly.
+@MainActor
+enum AppRelauncher {
+    static func relaunch() {
+        let cfg = NSWorkspace.OpenConfiguration()
+        cfg.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: cfg) { @Sendable _, _ in  // called on a background queue
+            DispatchQueue.main.async { NSApp.terminate(nil) }
+        }
+    }
+}
+
+/// What the fn/🌐 key does system-wide. Dictation needs "Do Nothing", otherwise macOS also reacts to fn.
+enum FnKeyUsage: Int {
+    case doNothing = 0, changeInputSource = 1, emoji = 2, appleDictation = 3
+
+    static var current: FnKeyUsage? {
+        let value = CFPreferencesCopyAppValue("AppleFnUsageType" as CFString, "com.apple.HIToolbox" as CFString)
+        return (value as? NSNumber).flatMap { FnKeyUsage(rawValue: $0.intValue) }
+    }
+
+    var label: String {
+        switch self {
+        case .doNothing: String(localized: "Do Nothing")
+        case .changeInputSource: String(localized: "Change Input Source")
+        case .emoji: String(localized: "Show Emoji & Symbols")
+        case .appleDictation: String(localized: "Start Dictation")
+        }
+    }
+}
+
+/// Start Aethera when the user logs in (macOS 13+ SMAppService).
+@MainActor
+enum LaunchAtLogin {
+    static var isEnabled: Bool { SMAppService.mainApp.status == .enabled }
+
+    static func set(_ enabled: Bool) {
+        do {
+            if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+            if enabled { UserDefaults.standard.set(Bundle.main.bundlePath, forKey: pathKey) }
+        } catch {
+            NSLog("Aethera: launch-at-login change failed: \(error.localizedDescription)")
+        }
+    }
+
+    private static let pathKey = "launchAtLoginPath"
+
+    /// The login item keeps the path of the copy that registered it. On the owner's Mac (found 2026-11-26) it still
+    /// pointed at a deleted Xcode build folder, so Aethera never came back after it stopped. At launch the installed
+    /// copy registers itself again when the path it knows is not its own; builds outside /Applications never do.
+    static func repointToThisCopy() {
+        let path = Bundle.main.bundlePath
+        guard SMAppService.mainApp.status == .enabled,
+              shouldRepoint(running: path, registered: UserDefaults.standard.string(forKey: pathKey)) else { return }
+        do {
+            try SMAppService.mainApp.unregister()
+            try SMAppService.mainApp.register()
+            UserDefaults.standard.set(path, forKey: pathKey)
+            NSLog("Aethera: login item now opens \(path)")
+        } catch {
+            NSLog("Aethera: login item repoint failed: \(error.localizedDescription)")
+        }
+    }
+
+    nonisolated static func shouldRepoint(running: String, registered: String?) -> Bool {
+        running.hasPrefix("/Applications/") && registered != running
+    }
+}

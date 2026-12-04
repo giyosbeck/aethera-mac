@@ -1,0 +1,135 @@
+name: Aethera
+options:
+  bundleIdPrefix: uz.aethera
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    # Apple Silicon only: Neural Engine STT, Metal LLM, and the sherpa-onnx dylibs are arm64.
+    ARCHS: arm64
+    # The app's bridging header includes sherpa-onnx's, tinyasr's and tinylid's C APIs; the test target compiles against
+    # them too.
+    HEADER_SEARCH_PATHS:
+      - $(PROJECT_DIR)/Vendor/sherpa-onnx/include
+      - $(PROJECT_DIR)/Vendor/tinyasr/include
+      - $(PROJECT_DIR)/Vendor/tinylid/include
+    ENABLE_HARDENED_RUNTIME: YES
+    # UI strings live in Aethera/Localizable.xcstrings (en source, ru + uz); the compiler lists every key it sees.
+    SWIFT_EMIT_LOC_STRINGS: YES
+    # Signed after the build by scripts/build.sh with the local "Aethera Local Signing" identity, so the
+    # designated requirement (cert leaf hash) is stable and macOS keeps Mic/Accessibility grants across rebuilds.
+    CODE_SIGNING_ALLOWED: NO
+packages:
+  FluidAudio:
+    path: bench/vendor/FluidAudio
+  # Telegram (TDLib, Boost-1.0; Swift wrapper TDLibKit, MIT). Pinned: its tags carry the TDLib version.
+  TDLibKit:
+    url: https://github.com/Swiftgram/TDLibKit
+    exactVersion: 1.5.2-tdlib-1.8.70-23383aef
+targets:
+  Aethera:
+    type: application
+    platform: macOS
+    sources:
+      - path: Aethera
+      # Now Playing for every app (scripts/build-mediaremote.sh, BSD-3-Clause) — bundled, not linked.
+      - path: Vendor/mediaremote
+        type: folder
+        buildPhase: resources
+        optional: true
+    dependencies:
+      - package: FluidAudio
+      - package: TDLibKit
+      # Native engines fetched by scripts/fetch-deps.sh (pinned, not committed).
+      - framework: Vendor/llama.xcframework
+        embed: true
+        codeSign: true
+      - framework: Vendor/sherpa-onnx/lib/libsherpa-onnx-c-api.dylib
+        embed: true
+        codeSign: true
+      - framework: Vendor/sherpa-onnx/lib/libonnxruntime.dylib
+        embed: true
+        codeSign: true
+      # tinyasr (GPL-3.0 — so Aethera Mac is GPL-3.0; scripts/build-tinyasr.sh): embedded here, linked through
+      # OTHER_LDFLAGS.
+      - framework: Vendor/tinyasr/lib/libtinyasr.dylib
+        embed: true
+        codeSign: true
+        link: false
+      # tinylid (Telegram's language identification; no licence published, THIRD_PARTY_NOTICES.md;
+      # scripts/build-tinylid.sh): the same way.
+      - framework: Vendor/tinylid/lib/libtinylid.dylib
+        embed: true
+        codeSign: true
+        link: false
+    info:
+      path: Aethera/Info.plist
+      properties:
+        CFBundleDisplayName: Aethera
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSUIElement: true
+        LSMinimumSystemVersion: "14.0"
+        NSMicrophoneUsageDescription: "Aethera listens only while you hold the dictation key, talk to it, or ask it to take notes of a call — or, if you turn it on, for its name."
+        NSAudioCaptureUsageDescription: "Aethera listens to what your Mac plays so a video saying “Aethera” doesn't wake it (kept in memory for 15 seconds, never saved) — and, only when you ask it to take notes of a call, records the call for the note."
+        NSContactsUsageDescription: "Aethera looks up a contact's email or phone number when you ask it to send them something. It always reads the message back and waits for your yes."
+        NSAppleEventsUsageDescription: "Aethera controls apps like Notes, Mail and Music when you ask it to."
+        NSRemindersFullAccessUsageDescription: "Aethera creates reminders when you ask it to remind you."
+        NSCalendarsFullAccessUsageDescription: "Aethera reads your calendar when you ask what's on it."
+        NSLocationUsageDescription: "Aethera uses your approximate location only to tell you the local weather."
+        NSLocationWhenInUseUsageDescription: "Aethera uses your approximate location only to tell you the local weather."
+    entitlements:
+      path: Aethera/Aethera.entitlements
+      properties:
+        com.apple.security.device.audio-input: true
+        com.apple.security.automation.apple-events: true
+        # Personal phase: self-signed local identity has no Team ID, so hardened-runtime library validation would
+        # refuse the embedded llama/sherpa libraries. Remove when signing with a real Developer ID (commercial).
+        com.apple.security.cs.disable-library-validation: true
+        # Hardened runtime: without this EventKit is denied silently — no prompt (owner: "you need to send a request").
+        com.apple.security.personal-information.calendars: true
+        com.apple.security.personal-information.location: true
+        com.apple.security.personal-information.addressbook: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: uz.aethera.mac
+        PRODUCT_NAME: Aethera
+        GENERATE_INFOPLIST_FILE: NO
+        SWIFT_OBJC_BRIDGING_HEADER: Aethera/Bridging/Aethera-Bridging-Header.h
+        LIBRARY_SEARCH_PATHS:
+          - $(PROJECT_DIR)/Vendor/sherpa-onnx/lib
+          - $(PROJECT_DIR)/Vendor/tinyasr/lib
+          - $(PROJECT_DIR)/Vendor/tinylid/lib
+        OTHER_LDFLAGS: "-lsherpa-onnx-c-api -lonnxruntime -ltinyasr -ltinylid"
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  AetheraTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: AetheraTests
+    dependencies:
+      - target: Aethera
+    settings:
+      base:
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Aethera.app/Contents/MacOS/Aethera"
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Aethera:
+    build:
+      targets:
+        Aethera: all
+        AetheraTests: [test]
+    test:
+      targets:
+        - AetheraTests
+      # Tests run in English whatever interface language the owner picked (Settings → Interface language writes the
+      # app's own AppleLanguages, and the tests run inside the app): some compare English labels.
+      commandLineArguments:
+        "-AppleLanguages (en)": true

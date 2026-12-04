@@ -1,0 +1,198 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSAppleEventsUsageDescription": {
+      "comment": "Info.plist privacy prompt, shown by macOS",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera controls apps like Notes, Mail and Music when you ask it to."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera управляет приложениями вроде Заметок, Почты и Музыки, когда вы её просите."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera soʻraganingizda Notes, Mail va Music kabi ilovalarni boshqaradi."
+          }
+        }
+      }
+    },
+    "NSAudioCaptureUsageDescription": {
+      "comment": "Info.plist privacy prompt, shown by macOS",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera listens to what your Mac plays so a video saying “Aethera” doesn't wake it (kept in memory for 15 seconds, never saved) — and, only when you ask it to take notes of a call, records the call for the note."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera слушает звук вашего Mac, чтобы видео со словом «Aethera» её не будило (держится в памяти 15 секунд, никогда не сохраняется), — и, только когда вы просите вести заметки звонка, записывает звонок для заметки."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera Mac ijro etayotgan ovozni tinglaydi, toki “Aethera” degan video uni uygʻotmasin (xotirada 15 soniya turadi, hech qachon saqlanmaydi) — va faqat qoʻngʻiroq qaydini soʻraganingizda qayd uchun qoʻngʻiroqni yozib oladi."
+          }
+        }
+      }
+    },
+    "NSCalendarsFullAccessUsageDescription": {
+      "comment": "Info.plist privacy prompt, shown by macOS",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera reads your calendar when you ask what's on it."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera читает календарь, когда вы спрашиваете, что в нём."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera taqvimingizda nima borligini soʻraganingizda uni oʻqiydi."
+          }
+        }
+      }
+    },
+    "NSContactsUsageDescription": {
+      "comment": "Info.plist privacy prompt, shown by macOS",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera looks up a contact's email or phone number when you ask it to send them something. It always reads the message back and waits for your yes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera находит e-mail или номер контакта, когда вы просите что-то ему отправить. Она всегда зачитывает сообщение и ждёт вашего «да»."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera biror kishiga nimadir yuborishni soʻraganingizda uning e-mail yoki raqamini topadi. U doim xabarni oʻqib beradi va “ha” deyishingizni kutadi."
+          }
+        }
+      }
+    },
+    "NSLocationUsageDescription": {
+      "comment": "Info.plist privacy prompt, shown by macOS",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera uses your approximate location only to tell you the local weather."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera использует ваше примерное местоположение только для местной погоды."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera taxminiy joylashuvingizdan faqat mahalliy ob-havo uchun foydalanadi."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "comment": "Info.plist privacy prompt, shown by macOS",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera uses your approximate location only to tell you the local weather."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera использует ваше примерное местоположение только для местной погоды."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera taxminiy joylashuvingizdan faqat mahalliy ob-havo uchun foydalanadi."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "comment": "Info.plist privacy prompt, shown by macOS",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera listens only while you hold the dictation key, talk to it, or ask it to take notes of a call — or, if you turn it on, for its name."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera слушает только пока вы удерживаете клавишу диктовки, говорите с ней или просите вести заметки звонка — или, если вы это включите, ждёт своё имя."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera faqat diktovka tugmasini bosib turganingizda, u bilan gaplashganingizda yoki qoʻngʻiroq qaydini olishni soʻraganingizda tinglaydi — yoki, agar yoqsangiz, oʻz ismini kutadi."
+          }
+        }
+      }
+    },
+    "NSRemindersFullAccessUsageDescription": {
+      "comment": "Info.plist privacy prompt, shown by macOS",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera creates reminders when you ask it to remind you."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera создаёт напоминания, когда вы просите вам напомнить."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera eslatishni soʻraganingizda eslatmalar yaratadi."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

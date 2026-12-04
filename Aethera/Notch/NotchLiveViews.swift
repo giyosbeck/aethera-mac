@@ -1,0 +1,180 @@
+import SwiftUI
+
+/// The closed notch with something going on: a running timer (icon, countdown), a research (mark, percent) or media —
+/// music or video, any app (artwork, moving bars). On a notched Mac both sit in one ear right of the camera (owner 2026-11-14) — the camera
+/// housing hides the middle and a left ear would cover the menus; on other screens they spread across the pill.
+struct NotchLiveActivity: View {
+    let model: NotchModel
+
+    var body: some View {
+        if model.hasNotch {
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
+                HStack(spacing: Tokens.Space.s) { symbol; value }
+                    .frame(width: model.rightEar)
+            }
+            .frame(width: model.visibleSize.width, height: model.collapsedSize.height)
+        } else {
+            HStack { symbol; Spacer(); value }
+                .padding(.horizontal, Tokens.Space.m)
+                .frame(width: model.visibleSize.width, height: model.collapsedSize.height)
+        }
+    }
+
+    private var timerEnd: Date? { model.timerEnds.filter { $0 > .now }.min() }
+
+    @ViewBuilder
+    private var symbol: some View {
+        if let n = model.notes {
+            // Recording comes first: the owner must always see the call is being recorded — the character carries
+            // the red recording dot on its shoulder. A note being written: it thinks.
+            AetheraAvatar(mood: model.avatarMood, height: Tokens.Avatar.ear)
+        } else if timerEnd != nil {
+            Image(systemName: "timer").font(Tokens.Font.body).foregroundStyle(Tokens.Color.accent)
+        } else if model.research != nil {
+            // Research beats music: it's what he's waiting for (the tab has the details). Aethera's own work, so its
+            // character, thinking.
+            AetheraAvatar(mood: model.avatarMood, height: Tokens.Avatar.ear)
+        } else if model.track?.playing == true {
+            SmallArtwork(image: model.artwork)
+        }
+    }
+
+    @ViewBuilder
+    private var value: some View {
+        if let n = model.notes {
+            if n.recording {
+                Text(timerInterval: n.started...Date.distantFuture, countsDown: false)
+                    .font(Tokens.Font.mono).foregroundStyle(Tokens.Color.textPrimary).lineLimit(1).fixedSize()
+            } else {
+                Text("\(Int(n.progress * 100))%").font(Tokens.Font.mono).foregroundStyle(Tokens.Color.textPrimary)
+            }
+        } else if let end = timerEnd {
+            Text(timerInterval: Date.now...end, countsDown: true)
+                .font(Tokens.Font.mono).foregroundStyle(Tokens.Color.textPrimary).lineLimit(1).fixedSize()
+        } else if let r = model.research {
+            Text("\(Int(r.progress * 100))%").font(Tokens.Font.mono).foregroundStyle(Tokens.Color.textPrimary)
+        } else if model.track?.playing == true {
+            MusicBars()
+        }
+    }
+}
+
+/// The closed notch with nothing going on: Aethera's character in a small ear right of the hardware notch (the camera
+/// housing hides anything drawn inside it), or centred in the floating pill on screens without a notch. It blinks now
+/// and then, and after `Tokens.Avatar.sleepAfter` of quiet it falls asleep and stops redrawing.
+struct NotchMarkEar: View {
+    let model: NotchModel
+    /// This ear appears whenever the notch goes quiet (anything else replaces it), so its birth is "quiet since".
+    @State private var quietSince = Date()
+    @Environment(\.avatarSleepAfter) private var sleepAfter
+
+    var body: some View {
+        HStack(spacing: 0) {
+            if model.hasNotch { Spacer(minLength: 0) }
+            AetheraAvatar(mood: model.avatarMood, height: Tokens.Avatar.ear,
+                          sleepsAt: quietSince.addingTimeInterval(sleepAfter))
+                .frame(width: model.hasNotch ? Tokens.Size.markWing : nil)
+        }
+        .frame(width: model.visibleSize.width, height: model.visibleSize.height)
+    }
+}
+
+/// The media's artwork in a notch ear (a note when the player sends none yet — artwork arrives after the title).
+/// A video's wide thumbnail stays 16:9 (owner 2026-11-14: media is video too, not only music).
+struct SmallArtwork: View {
+    let image: NSImage?
+
+    nonisolated static func isWide(_ size: CGSize) -> Bool { size.height > 0 && size.width / size.height > 1.2 }
+
+    var body: some View {
+        if let image {
+            let size = Self.isWide(image.size) ? Tokens.Size.artworkWide
+                : CGSize(width: Tokens.Size.artworkSmall, height: Tokens.Size.artworkSmall)
+            Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+                .frame(width: size.width, height: size.height)
+                .clipShape(RoundedRectangle(cornerRadius: Tokens.Space.xs, style: .continuous))
+        } else {
+            Image(systemName: "music.note").font(Tokens.Font.body).foregroundStyle(Tokens.Color.good)
+        }
+    }
+}
+
+/// Four bars bouncing while music plays — an animation the GPU runs, nothing measured or polled.
+struct MusicBars: View {
+    /// 12 frames a second is enough for bars this small; a repeatForever animation redrew the whole notch panel at the
+    /// display's rate and kept ~16 % of a core busy for as long as music played (measured 2026-11-17).
+    static let fps = 12.0
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / Self.fps)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            HStack(spacing: 2) {
+                ForEach(0..<4, id: \.self) { i in
+                    Capsule().fill(Tokens.Color.good)
+                        .frame(width: 3, height: Self.height(bar: i, at: t))
+                }
+            }
+        }
+        .frame(height: Tokens.Size.icon)
+    }
+
+    /// Each bar eases between its two heights with its own period, as the old animation did.
+    static func height(bar i: Int, at t: TimeInterval) -> CGFloat {
+        let low: [CGFloat] = [5, 11, 6, 13], high: [CGFloat] = [12, 7, 14, 9]
+        let period = [0.84, 0.72, 1.0, 0.78][i]
+        let phase = CGFloat((1 - cos(2 * .pi * t / period)) / 2)
+        return low[i] + (high[i] - low[i]) * phase
+    }
+}
+
+/// A few seconds of news under the closed notch: a new song, the charger.
+struct NotchPeekView: View {
+    let model: NotchModel
+    let peek: NotchModel.Peek
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // The ears, exactly as the live activity draws them, so the peek folds back into it without a jump.
+            HStack {
+                if peek.music {
+                    SmallArtwork(image: model.artwork)
+                } else if peek.mark {
+                    AetheraAvatar(mood: model.avatarMood, height: Tokens.Avatar.ear)
+                } else {
+                    Image(systemName: peek.symbol).font(Tokens.Font.body)
+                        .foregroundStyle(peek.good ? Tokens.Color.good : Tokens.Color.textPrimary)
+                }
+                Spacer()
+                if model.peeksWaiting > 0 {
+                    Text("+\(model.peeksWaiting)").font(Tokens.Font.caption).monospacedDigit()
+                        .foregroundStyle(Tokens.Color.textSecondary)
+                }
+                if peek.music { MusicBars() }
+            }
+            .padding(.horizontal, Tokens.Space.m)
+            .frame(height: model.collapsedSize.height)
+            VStack(spacing: Tokens.Space.xxs) {
+                Text(peek.text).font(Tokens.Font.title).foregroundStyle(Tokens.Color.textPrimary)
+                if let detail = peek.detail {
+                    Text(detail).font(Tokens.Font.caption).foregroundStyle(Tokens.Color.textSecondary)
+                }
+            }
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .padding(.horizontal, Tokens.Space.islandSide)
+            .frame(maxHeight: .infinity)
+            .padding(.bottom, Tokens.Space.s)
+        }
+        .frame(width: model.visibleSize.width, height: model.visibleSize.height)
+    }
+}
+
+extension NotchModel.Peek {
+    /// A new song: title on top, the artist quieter under it (owner 2026-11-14: one "Title — Artist" line under a
+    /// lone corner icon looked unfinished).
+    static func song(_ t: NotchModel.Track) -> Self {
+        .init(symbol: "music.note", text: t.title.isEmpty ? t.app : t.title, detail: t.artist.isEmpty ? nil : t.artist,
+              music: true)
+    }
+}

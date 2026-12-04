@@ -1,0 +1,561 @@
+[
+ {
+  "utt": "Remind me at 6 to send the invoice",
+  "tool": "reminder_create",
+  "needles": [
+   "18:00|6",
+   "invoice"
+  ]
+ },
+ {
+  "utt": "Напомни через час позвонить маме",
+  "tool": "reminder_create",
+  "needles": [
+   "маме"
+  ]
+ },
+ {
+  "utt": "Напомни в 15:30 про meeting с инвестором",
+  "tool": "reminder_create",
+  "needles": [
+   "15:30",
+   "meeting"
+  ]
+ },
+ {
+  "utt": "Set a timer for 10 minutes",
+  "tool": "timer_set",
+  "needles": [
+   "10"
+  ]
+ },
+ {
+  "utt": "Поставь таймер на пять минут",
+  "tool": "timer_set",
+  "needles": [
+   "5|пять"
+  ]
+ },
+ {
+  "utt": "What's on my calendar tomorrow?",
+  "tool": "calendar_query",
+  "needles": [
+   "tomorrow"
+  ]
+ },
+ {
+  "utt": "Что у меня сегодня по календарю",
+  "tool": "calendar_query",
+  "needles": [
+   "сегодня|today"
+  ]
+ },
+ {
+  "utt": "Какие встречи в понедельник",
+  "tool": "calendar_query",
+  "needles": [
+   "понедельник|monday"
+  ]
+ },
+ {
+  "utt": "Add a meeting with Jasur tomorrow at 11",
+  "tool": "calendar_create",
+  "needles": [
+   "11",
+   "Jasur"
+  ]
+ },
+ {
+  "utt": "Создай встречу в четверг в 14:00 демо для клиента",
+  "tool": "calendar_create",
+  "needles": [
+   "14:00",
+   "демо"
+  ]
+ },
+ {
+  "utt": "Send a Telegram message to Botir: the deck is ready",
+  "tool": "telegram_send",
+  "needles": [
+   "Botir",
+   "deck is ready"
+  ]
+ },
+ {
+  "utt": "Напиши Жасуру в телеграм что я опоздаю",
+  "tool": "telegram_send",
+  "needles": [
+   "Жасур",
+   "опоздаю"
+  ]
+ },
+ {
+  "utt": "Скинь Akmal в телеграм: созвон в 8",
+  "tool": "telegram_send",
+  "needles": [
+   "Akmal",
+   "созвон"
+  ]
+ },
+ {
+  "utt": "Read my latest messages from Jasur",
+  "tool": "telegram_read",
+  "needles": [
+   "Jasur"
+  ]
+ },
+ {
+  "utt": "Что мне писал Ботир в телеграме",
+  "tool": "telegram_read",
+  "needles": [
+   "Ботир"
+  ]
+ },
+ {
+  "utt": "Read my latest email",
+  "tool": "mail_read_latest",
+  "needles": []
+ },
+ {
+  "utt": "Прочитай последнее письмо",
+  "tool": "mail_read_latest",
+  "needles": []
+ },
+ {
+  "utt": "Есть новые письма?",
+  "tool": "mail_read_latest",
+  "needles": []
+ },
+ {
+  "utt": "Email Murod that the contract is signed",
+  "tool": "mail_send",
+  "needles": [
+   "Murod",
+   "contract"
+  ]
+ },
+ {
+  "utt": "Отправь письмо Ольге: счет оплачен",
+  "tool": "mail_send",
+  "needles": [
+   "Ольг",
+   "счет оплачен"
+  ]
+ },
+ {
+  "utt": "Open YouTube in Chrome",
+  "tool": "browser_open",
+  "needles": [
+   "youtube"
+  ]
+ },
+ {
+  "utt": "Открой инстаграм",
+  "tool": "browser_open",
+  "needles": [
+   "instagram|инстаграм"
+  ]
+ },
+ {
+  "utt": "Открой github.com",
+  "tool": "browser_open",
+  "needles": [
+   "github"
+  ]
+ },
+ {
+  "utt": "Search the web for M1 Pro battery replacement price",
+  "tool": "web_search",
+  "needles": [
+   "battery"
+  ]
+ },
+ {
+  "utt": "Найди в интернете курс доллара в Ташкенте",
+  "tool": "web_search",
+  "needles": [
+   "курс доллара"
+  ]
+ },
+ {
+  "utt": "Pause the music",
+  "tool": "music_control",
+  "needles": [
+   "pause"
+  ]
+ },
+ {
+  "utt": "Включи музыку",
+  "tool": "music_control",
+  "needles": [
+   "play"
+  ]
+ },
+ {
+  "utt": "Следующий трек",
+  "tool": "music_control",
+  "needles": [
+   "next"
+  ]
+ },
+ {
+  "utt": "Make a note: buy a new microphone stand",
+  "tool": "notes_create",
+  "needles": [
+   "microphone"
+  ]
+ },
+ {
+  "utt": "Запиши заметку: идея для reels про AI агента",
+  "tool": "notes_create",
+  "needles": [
+   "reels"
+  ]
+ },
+ {
+  "utt": "Find the file with the Aethera price list",
+  "tool": "file_find",
+  "needles": [
+   "price"
+  ]
+ },
+ {
+  "utt": "Найди файл договор с Bridge II",
+  "tool": "file_find",
+  "needles": [
+   "договор"
+  ]
+ },
+ {
+  "utt": "What's the capital of Australia?",
+  "tool": "answer",
+  "needles": [
+   "australia"
+  ]
+ },
+ {
+  "utt": "Сколько будет 17 умножить на 23",
+  "tool": "answer",
+  "needles": [
+   "17"
+  ]
+ },
+ {
+  "utt": "Jarvis, how are you today?",
+  "tool": "answer",
+  "needles": []
+ },
+ {
+  "utt": "Расскажи коротко что такое MCP",
+  "tool": "answer",
+  "needles": [
+   "MCP"
+  ]
+ },
+ {
+  "utt": "Turn the music off",
+  "tool": "music_control",
+  "needles": [
+   "pause"
+  ]
+ },
+ {
+  "utt": "Remind me tomorrow morning about the dentist",
+  "tool": "reminder_create",
+  "needles": [
+   "dentist"
+  ]
+ },
+ {
+  "utt": "Напомни мне в 7 вечера про спортзал",
+  "tool": "reminder_create",
+  "needles": [
+   "19:00|7",
+   "спортзал"
+  ]
+ },
+ {
+  "utt": "Что нового в почте от Google",
+  "tool": "mail_read_latest",
+  "needles": []
+ },
+ {
+  "utt": "How much battery is left?",
+  "tool": "system_info",
+  "needles": [
+   "battery"
+  ]
+ },
+ {
+  "utt": "Сколько места на диске",
+  "tool": "system_info",
+  "needles": [
+   "disk"
+  ]
+ },
+ {
+  "utt": "Make it louder",
+  "tool": "volume_set",
+  "needles": [
+   "up"
+  ]
+ },
+ {
+  "utt": "Выключи звук",
+  "tool": "volume_set",
+  "needles": [
+   "mute"
+  ]
+ },
+ {
+  "utt": "Quit Telegram",
+  "tool": "app_control",
+  "needles": [
+   "quit",
+   "telegram"
+  ]
+ },
+ {
+  "utt": "Minimize the window",
+  "tool": "window_control",
+  "needles": [
+   "minimize"
+  ]
+ },
+ {
+  "utt": "How many files are in my downloads?",
+  "tool": "file_query",
+  "needles": [
+   "count"
+  ]
+ },
+ {
+  "utt": "Delete the old invoices from downloads",
+  "tool": "file_trash",
+  "needles": [
+   "invoice"
+  ]
+ },
+ {
+  "utt": "Take a screenshot",
+  "tool": "screenshot",
+  "needles": []
+ },
+ {
+  "utt": "Что у меня в буфере обмена",
+  "tool": "clipboard_read",
+  "needles": []
+ },
+ {
+  "utt": "Which apps are running right now?",
+  "tool": "system_info",
+  "needles": [
+   "apps"
+  ]
+ },
+ {
+  "utt": "Turn the volume down a bit",
+  "tool": "volume_set",
+  "needles": [
+   "down"
+  ]
+ },
+ {
+  "utt": "Close this tab",
+  "tool": "browser_tabs",
+  "needles": [
+   "close"
+  ]
+ },
+ {
+  "utt": "Какие вкладки открыты",
+  "tool": "browser_tabs",
+  "needles": [
+   "list"
+  ]
+ },
+ {
+  "utt": "Make a note that the demo is on Friday",
+  "tool": "notes_create",
+  "needles": [
+   "demo"
+  ]
+ },
+ {
+  "utt": "Проверь почту",
+  "tool": "mail_read_latest",
+  "needles": []
+ },
+ {
+  "utt": "Run shortcut morning routine",
+  "tool": "shortcut_run",
+  "needles": [
+   "morning"
+  ]
+ },
+ {
+  "utt": "Click the Save button",
+  "tool": "ui_click",
+  "needles": [
+   "save"
+  ]
+ },
+ {
+  "utt": "Нажми отправить",
+  "tool": "ui_click",
+  "needles": [
+   "отправить"
+  ]
+ },
+ {
+  "utt": "Choose export from the file menu",
+  "tool": "ui_click",
+  "needles": [
+   "export"
+  ]
+ },
+ {
+  "utt": "Remember that my sister's name is Lola",
+  "tool": "memory_save",
+  "needles": [
+   "Lola"
+  ]
+ },
+ {
+  "utt": "Забудь про машину",
+  "tool": "memory_forget",
+  "needles": [
+   "машин"
+  ]
+ },
+ {
+  "utt": "What do you know about me?",
+  "tool": "memory_recall",
+  "needles": []
+ },
+ {
+  "utt": "Type hello, I'll be there at five",
+  "tool": "ui_type",
+  "needles": [
+   "hello"
+  ]
+ },
+ {
+  "utt": "Нажми энтер",
+  "tool": "ui_key",
+  "needles": [
+   "enter"
+  ]
+ },
+ {
+  "utt": "Scroll down",
+  "tool": "ui_scroll",
+  "needles": [
+   "down"
+  ]
+ },
+ {
+  "utt": "Прокрути наверх",
+  "tool": "ui_scroll",
+  "needles": [
+   "top"
+  ]
+ },
+ {
+  "utt": "Email Lola that I'm running late",
+  "tool": "mail_send",
+  "needles": [
+   "Lola",
+   "late"
+  ]
+ },
+ {
+  "utt": "Can you text Ali that I'll call him later",
+  "tool": "message_send",
+  "needles": [
+   "Ali",
+   "call"
+  ]
+ },
+ {
+  "utt": "Отправь сообщение Саше, что встреча в пять",
+  "tool": "message_send",
+  "needles": [
+   "Саш",
+   "встреча"
+  ]
+ },
+ {
+  "utt": "What's on my screen?",
+  "tool": "screen_read",
+  "needles": []
+ },
+ {
+  "utt": "Can you summarize the article I'm reading",
+  "tool": "screen_read",
+  "needles": []
+ },
+ {
+  "utt": "What's the total amount in the sales excel",
+  "tool": "document_read",
+  "needles": [
+   "sales"
+  ]
+ },
+ {
+  "utt": "Сделай дашборд из файла продажи",
+  "tool": "dashboard_make",
+  "needles": [
+   "продаж"
+  ]
+ },
+ {
+  "utt": "Summarize the contract.pdf",
+  "tool": "document_read",
+  "needles": [
+   "contract"
+  ]
+ },
+ {
+  "utt": "How many files are in my downloads",
+  "tool": "file_query",
+  "needles": [
+   "count"
+  ]
+ },
+ {
+  "utt": "Take notes of this call",
+  "tool": "meeting_notes",
+  "needles": [
+   "start"
+  ]
+ },
+ {
+  "utt": "Stop the notes",
+  "tool": "meeting_notes",
+  "needles": [
+   "stop"
+  ]
+ },
+ {
+  "utt": "Запиши этот звонок",
+  "tool": "meeting_notes",
+  "needles": [
+   "start"
+  ]
+ },
+ {
+  "utt": "Can you start recording our meeting please",
+  "tool": "meeting_notes",
+  "needles": [
+   "start"
+  ]
+ },
+ {
+  "utt": "Take a note that I owe Ali 50 dollars",
+  "tool": "notes_create",
+  "needles": [
+   "Ali"
+  ]
+ }
+]

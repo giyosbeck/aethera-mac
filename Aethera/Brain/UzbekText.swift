@@ -1,0 +1,114 @@
+import Foundation
+
+/// Uzbek in texts, everywhere (owner 2026-11-13: "my Telegram chats are mostly in Uzbek — support Uzbek for texts
+/// everywhere; not for talking or dictation"). Aethera has English and Russian voices only, so Uzbek text is read with
+/// the Russian voice after Latin → Cyrillic (Uzbek's own Cyrillic letters mapped to the closest Russian sounds) — read
+/// as Latin with the English voice it was gibberish.
+enum UzbekText {
+    private static let words: Set = [
+        "va", "bu", "u", "men", "sen", "siz", "biz", "ular", "uchun", "bilan", "emas", "kerak", "bor", "yo'q", "yoq",
+        "edi", "keyin", "ham", "lekin", "salom", "rahmat", "iltimos", "qanday", "nima", "qachon", "qayerda", "nega",
+        "yaxshi", "endi", "hozir", "bugun", "ertaga", "kecha", "kelasiz", "keling", "boring", "ishlar", "qilib", "qildim",
+        "bo'ladi", "boladi", "mumkin", "assalomu", "alaykum", "aka", "opa", "dada", "oyi", "xop", "xo'p", "ha",
+        "ҳа", "салом", "раҳмат", "қандай", "нима", "қачон", "яхши", "ҳозир", "бугун", "эртага", "керак", "учун", "билан",
+    ]
+
+    // MARK: - Is this Uzbek-model text mostly Uzbek? (voice commands, 2026-11-14)
+
+    /// Kotib writes everything in Uzbek Latin — Russian speech too ("otkroy yutub") — and rates it confidently, so on
+    /// the owner's 60 past Russian/English voice commands it beat Parakeet 10 times. Checked against Uzbek words,
+    /// oʻ/gʻ and Uzbek endings that fell to 1 of 60 while 26 of 27 Uzbek clips still passed. (`isUzbek` below is
+    /// looser on purpose: one Uzbek word decides how a Telegram text is read aloud.) Measured with Kotib (removed
+    /// 2026-12-04); tinyasr's uz model does the same to Russian/English speech, and the same check keeps it off.
+    static let vocabulary: Set<String> = {
+        guard let url = Bundle.main.url(forResource: "uzbek-words", withExtension: "txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        return Set(text.split(separator: "\n").map(String.init).filter { !$0.isEmpty && !$0.hasPrefix("#") })
+    }()
+
+    /// Noun and verb endings. The verb ones came from the owner's first live Uzbek session (2026-11-14):
+    /// "qilyapsan", "tushunyapsanmi", "shoshilmanglar" weren't recognised, so 2 of his 5 Uzbek questions went to Parakeet.
+    private static let ending = #"(larni|lari|larga|lardan|ning|dagi|yapti|yapman|yapsiz|moqda|ganman|gansiz|ganda|sizmi|imiz|ingiz|ibdi|ibman|amiz|ishim|ishi|ishni|chilik|lik|siz|miz)$|^[a-z']{3,}(ni|ga|dan)$|y?ap(man|san|siz|miz|ti|di)(lar)?(mi)?$|(gan|kan|qan)(man|san|siz|miz|lar)?(mi)?$|(dim|ding|dik|dingiz|dilar)(mi)?$|(inglar|manglar|mang|ylik|aylik|moqchi|moqchiman|sinlar)$|(sanmi|manmi|sizmi|dimi|timi)$"#
+
+    /// At least two words, and more than half of them Uzbek by word list, oʻ/gʻ, or ending.
+    nonisolated static func mostlyUzbek(_ text: String, lexicon: Set<String> = vocabulary) -> Bool {
+        let w = latinWords(text)
+        guard w.count >= 2 else { return false }
+        let uzbek = w.filter { isUzbekWord($0, lexicon: lexicon) }
+        return Double(uzbek.count) / Double(w.count) > 0.5
+    }
+
+    /// Exactly one word, Uzbek by the same signs — a short answer ("mayli", "ha", "yo'q") that `mostlyUzbek` can't
+    /// judge. tinyasr gives no confidence (Parakeet's low score on such a word kept it Uzbek), so this decides there.
+    nonisolated static func uzbekWord(_ text: String, lexicon: Set<String> = vocabulary) -> Bool {
+        let w = latinWords(text)
+        return w.count == 1 && isUzbekWord(w[0], lexicon: lexicon)
+    }
+
+    private nonisolated static func latinWords(_ text: String) -> [String] {
+        normalizedApostrophes(text.lowercased()).matches(of: #/[a-z']+/#).map { String($0.output) }
+            .filter { $0.trimmingCharacters(in: ["'"]).count >= 2 }
+    }
+
+    private nonisolated static func isUzbekWord(_ x: String, lexicon: Set<String>) -> Bool {
+        lexicon.contains(x) || x.contains("o'") || x.contains("g'") || x.range(of: ending, options: .regularExpression) != nil
+    }
+
+    /// Uzbek, Latin or Cyrillic: its own letters (oʻ gʻ ў қ ғ ҳ) or at least two common Uzbek words.
+    static func isUzbek(_ text: String) -> Bool {
+        let t = normalizedApostrophes(text.lowercased())
+        if t.range(of: #"\b[og]'[a-z]|[ўқғҳ]"#, options: .regularExpression) != nil { return true }
+        let tokens = t.components(separatedBy: CharacterSet.letters.union(CharacterSet(charactersIn: "'")).inverted)
+            .filter { !$0.isEmpty }
+        let hits = tokens.filter { words.contains($0) }.count
+        let suffixes = tokens.filter { $0.range(of: #"(ning|larni|lari|dagi|ingiz|miz|siz|yapti|moqda|gan|dim)$"#, options: .regularExpression) != nil && $0.count > 4 }.count
+        return hits >= 2 || (hits >= 1 && suffixes >= 1) || suffixes >= 3
+    }
+
+    /// Latin Uzbek → Cyrillic the Russian voice can say; Uzbek-only Cyrillic letters → their closest Russian sound.
+    static func forRussianVoice(_ text: String) -> String {
+        var t = normalizedApostrophes(text)
+        let pairs: [(String, String)] = [
+            ("o'", "о"), ("O'", "О"), ("g'", "г"), ("G'", "Г"), ("sh", "ш"), ("Sh", "Ш"), ("SH", "Ш"), ("ch", "ч"),
+            ("Ch", "Ч"), ("CH", "Ч"), ("ng", "нг"), ("ya", "я"), ("Ya", "Я"), ("yo", "ё"), ("Yo", "Ё"), ("yu", "ю"),
+            ("Yu", "Ю"), ("ye", "е"), ("Ye", "Е"), ("ts", "ц"), ("'", ""),
+        ]
+        for (a, b) in pairs { t = t.replacingOccurrences(of: a, with: b) }
+        let single: [Character: String] = [
+            "a": "а", "b": "б", "d": "д", "e": "е", "f": "ф", "g": "г", "h": "х", "i": "и", "j": "дж", "k": "к", "l": "л",
+            "m": "м", "n": "н", "o": "о", "p": "п", "q": "к", "r": "р", "s": "с", "t": "т", "u": "у", "v": "в", "x": "х",
+            "y": "й", "z": "з", "c": "к", "w": "в",
+            "ў": "у", "қ": "к", "ғ": "г", "ҳ": "х", "Ў": "У", "Қ": "К", "Ғ": "Г", "Ҳ": "Х",
+        ]
+        return t.map { ch -> String in
+            if let s = single[ch] { return s }
+            if ch.isUppercase, let s = single[Character(ch.lowercased())] { return s.prefix(1).uppercased() + s.dropFirst() }
+            return String(ch)
+        }.joined()
+    }
+
+    /// oʻ, o’, o` → o' (all the apostrophes people type).
+    static func normalizedApostrophes(_ s: String) -> String {
+        s.replacingOccurrences(of: #"[ʻʼ’‘`]"#, with: "'", options: .regularExpression)
+    }
+
+    /// Text in spoken pieces: sentences (and "X wrote:" lead-ins) with whether each is Uzbek.
+    static func pieces(_ text: String) -> [(text: String, uzbek: Bool)] {
+        var out: [(String, Bool)] = []
+        var current = ""
+        for ch in text {
+            current.append(ch)
+            if ".!?…:\n".contains(ch) {
+                let piece = current.trimmingCharacters(in: .whitespaces)
+                if !piece.isEmpty { out.append((piece, isUzbek(piece))) }
+                current = ""
+            }
+        }
+        let rest = current.trimmingCharacters(in: .whitespaces)
+        if !rest.isEmpty { out.append((rest, isUzbek(rest))) }
+        // Neighbours of the same kind are spoken together (fewer voice switches).
+        return out.reduce(into: [(text: String, uzbek: Bool)]()) { acc, p in
+            if let last = acc.last, last.uzbek == p.1 { acc[acc.count - 1].text += " " + p.0 } else { acc.append((p.0, p.1)) }
+        }
+    }
+}

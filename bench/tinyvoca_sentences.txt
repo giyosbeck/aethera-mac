@@ -1,0 +1,210 @@
+# Extra sentences for the Swift dizione parity fixture (bench/tinyvoca_parity.py). One per line.
+# Typical Aethera replies
+Done. I set a timer for ten minutes.
+It's 3:45 PM in Tashkent right now.
+Your battery is at 87%, about 4 hours left.
+You have 3 unread emails; the latest is from Anna.
+I couldn't find a file called report.pdf in Downloads.
+Volume is now at 40 percent.
+The weather today: 18°C, light rain, wind 12 km/h.
+Sure — I'll remind you tomorrow at 9 a.m. to call Mom.
+I sent the message to Daniel on Telegram.
+Opening Safari and searching for "best pizza near me".
+There are 1,204 photos in that folder, using 2.3 GB.
+Your next meeting is at 14:30 with the design team.
+Okay, I've added milk, eggs, and bread to your list.
+Sorry, I didn't catch that. Could you say it again?
+The song playing is "Bohemian Rhapsody" by Queen.
+You've got 12 GB free on the main disk.
+I turned Wi-Fi off. Bluetooth is still on.
+Yes. Should I send it now?
+No problem, I'll stop listening.
+Research is done: I found 7 sources and wrote a 2-page report.
+# Numbers
+He scored 1,000,000 points in 2.5 seconds.
+The population was 8,045,311 in 2021.
+Pi is roughly 3.14159.
+Add 0.5 cups of sugar and 1/3 cup of milk.
+It's 2 1/2 miles from here.
+Room 404 is on the 3rd floor.
+The 21st century began in 2001.
+We need -5 degrees for that.
+There were 17 of them, not 70.
+The answer is 42!
+Call 911 in an emergency.
+My PIN is 4821.
+Order #A7-4419 shipped today.
+Use code SAVE-20 at checkout.
+The ratio is 16:9.
+Score: 3-2 at halftime.
+It grew 300% year over year.
+Version 3.12.1 fixes the bug; iOS 18.2 is next.
+The RTX 4070 Ti costs about $599.
+He was born in the 1990s and loves '80s music.
+A 5-year plan for 20-year-olds.
+Chapter IV starts on page 112.
+World War II ended in 1945.
+# Dates and times
+The meeting is on 12/25/2024 at 10:00 am.
+Due 15.11.2026, no exceptions.
+We met on March 3rd, 2019.
+Open Mon-Fri, 9:00-17:00.
+The event runs 3-17 November.
+Deadline: 2026-11-17.
+See you at 7.30 pm sharp.
+It lasted 1:23:45.
+Back in 5 min.
+I woke up at 6am and slept at midnight.
+On 4 July 1776 they signed it.
+The card expires 08/27.
+Shipped on 03/04.
+The flight leaves at 23:15 GMT.
+# Money
+It costs $3.50, or €3,20 in Europe.
+That's £1.2 million, give or take.
+He earned ¥5000 last week.
+The bill was 12.50 EUR plus tip.
+A $10k bonus and 50¢ change.
+Prices range from $5-$10.
+The house sold for USD 450,000.
+# Units
+It weighs 2.5 kg and is 30 cm long.
+Drive 60 mph for 3 hours.
+The room is 20 m² with 3 m ceilings.
+Download speed: 100 Mbps, ping 15 ms.
+Take 500 mg twice a day.
+The screen is 6.1 inches, 1080p.
+It holds 1,5 l of water.
+Run 5K, then rest 10 min.
+# Abbreviations and initialisms
+Dr. Smith lives on Baker St. near the park.
+Mr. and Mrs. Jones arrived at 5 p.m.
+The U.S. and the U.K. signed it, i.e. both agreed.
+Bring snacks, drinks, etc.
+NASA and the FBI work with the UN.
+I use macOS and iOS daily; my iPhone runs iOS 18.
+Ask the CEO, the CFO, or HR.
+Approx. 20 people came, vs. 30 last year.
+St. Louis is in Missouri.
+Lt. Col. Harris spoke first.
+# Homographs
+I read the book yesterday, and now I read it again.
+They live in a live music venue.
+Please record the record.
+The wind was too strong to wind the sail.
+She will lead the team to the lead mine.
+The bandage was wound around the wound.
+I object to that object.
+We must polish the Polish furniture.
+He wanted to present the present.
+The dove dove into the bushes.
+Close the door; we're close.
+The bass player caught a bass.
+Does he know how many does are there?
+They refuse to collect the refuse.
+Tear the paper without shedding a tear.
+# Names and unknown words
+Kayleigh and Ryleigh met Okafor in Lagos.
+Zubayr, Giyosiddin and Aethera are not in the dictionary.
+Tchaikovsky wrote it; Dvořák loved it.
+The coronavirus spread through Wuhan.
+Siobhan and Saoirse visited Dún Laoghaire.
+Xochitl ordered quinoa and açaí.
+Nguyen, Wojciech and Przemysław joined Slack.
+Café au lait at the résumé workshop.
+Pokémon fans love Pikachu.
+Grzegorz drove a Hyundai to Reykjavík.
+Ngozi Okonjo-Iweala spoke at Davos.
+Shreyas and Thiruvananthapuram are hard words.
+The blorptastic flimflammery confused everyone.
+Snarfle the wibbly gronk!
+# URLs, emails, files
+Visit https://www.example.com/docs for more.
+Email me at anna.lee@gmail.com today.
+Open the file budget_2026.xlsx in Excel.
+Go to github.com/n4ze3m/dizione and star it.
+Check ~/Documents/notes.txt please.
+The site is aethera.uz, not aethera.com.
+# Punctuation and chat
+Wait... what?!
+Well — that's that.
+"Yes," she said, "it's fine."
+(This is a note.)
+Hmm, okay; let's go.
+lol that's gr8, thx!
+k
+u ok? brb
+OMG!!! Sooo good!!!
+Hey!!! How are youuu???
+I can't, won't, and shouldn't.
+Rock 'n' roll, y'all.
+It's John's car, not the Smiths'.
+#throwback to 2019 :)
+5 > 3 and x = 2.
+If a > b then swap them.
+Use the {HH AH0 L OW1} sound.
+# Long and mixed
+On Tuesday, 3/14, at 2:30 PM, Dr. Lee paid $1,299.99 for 2 tickets (rows A-B) via PayPal.
+The 2024 report says revenue rose 12.5% to $4.2B, while costs fell 3%.
+Flight UA 1234 departs JFK at 6:05 a.m. and lands in LAX at 9:20 a.m.
+Mix 2 tbsp. of oil, 1 tsp. of salt and 250 ml of water.
+From 1999 to 2005 he lived at 221B Baker Street, London.
+Call +1 (555) 123-4567 or text 555-0199 after 8 pm.
+The temperature dropped from 25°C to -3°C overnight.
+In Q3, Apple shipped 47.5M iPhones and 10.2M Macs.
+The Wi-Fi password is on the fridge, next to the 3-in-1 charger.
+She ran 26.2 miles in 3h 45m.
+Meet me at Gate 12B, Terminal 3.
+The 10-15 minute walk is worth it.
+My son is 7 and my daughter is 12.
+What's 15% of 80? It's 12.
+Turn left in 200 m, then right onto Main St.
+I'll be there between 6 and 7.
+Is it 50/50 or 24/7?
+Read chapters 1-3 by Friday.
+His ID is 00471923.
+Buy 3 for £10 or 1 for £4.
+The year 1066 changed England.
+Temperatures hit 40 °F in Jan. 2022.
+You have 1 new message and 2 missed calls.
+I've muted notifications until 8:00.
+That will take approximately 20 minutes.
+Your Mac has been on for 3 days, 4 hours.
+The next train is at 17:42 from platform 9¾.
+# Single words and short replies
+Yes.
+No.
+Okay!
+Hello?
+Thanks.
+Goodbye, Aethera.
+Hi there, I'm Jarvis.
+Ready when you are.
+Absolutely, I can do that.
+Hmm, let me think.
+# Hard cases
+The CEO's Q4 OKRs aren't done.
+He's 6'2" and weighs 180 lbs.
+A-1 Auto Parts on Route 66.
+Mozilla/5.0 is a user agent.
+The f(x) = x^2 + 3x - 4 curve.
+Learn C++ and C# in 2025.
+COVID-19 changed everything in 2020.
+I paid 1.299,50 € for it.
+It's 20€ or 18£.
+The year 2000 problem, Y2K.
+AT&T and P&G are big companies.
+Rated 4.5/5 by 1,200 users.
+She's in the 99th percentile.
+Batch #2 had 3x more errors.
+Sept. 11, 2001 changed travel.
+He said "O.K." and left.
+The meeting's at 10 — don't be late.
+Is 1 < 2? Yes, and 3 >= 3.
+Water boils at 100°C (212°F).
+This costs nothing; that costs $0.
+His number is 07700 900123.
+Turn the dial to 11.
+Pages 10–20 cover the basics.
+Mr. Bean met Ms. Piggy and Prof. X.
+I'm not sure, but I think it's around 3 o'clock.
