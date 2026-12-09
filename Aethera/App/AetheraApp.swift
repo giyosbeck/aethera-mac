@@ -70,6 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The now-playing perl child outlives _exit otherwise (left running after the 2026-11-17 install).
         MediaAdapter.shared.stop()
         SystemMute.shared.releaseNow()  // never leave the Mac silent after a quit mid-dictation
+        TelegramBridge.stop()  // its port and token die with the app
         // Quit never waits more than 5 s: a Telegram close that TDLib never answered left Quit (and every install)
         // hanging (2026-11-14 17:55). Everything is already saved; the clean-up below is a courtesy.
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { _exit(0) }
@@ -163,6 +164,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Not in self-tests: a test process started the CRM schedule and reached for Telegram's database (2026-11-26).
         CRMSync.listenForRemoteTrigger()
         CRMSync.startSchedule()
+        TelegramBridge.startIfEnabled()  // Claude Code's Telegram MCP; off unless the owner turned it on
         Log.app.notice("launch pid=\(ProcessInfo.processInfo.processIdentifier)")
         LaunchAtLogin.repointToThisCopy()
         DiskWatch.start(model: model)  // a full disk makes macOS empty the Core ML cache (the diarizer then recompiles)

@@ -46,15 +46,18 @@ final class TelegramSTT {
         guard states[key] != .working else { return }
         states[key] = .working
         Task {
-            let path = await TelegramService.shared.localPath(file, priority: 32)
-            let samples = path.flatMap { p in URL(fileURLWithPath: p) }
-            var heard: Transcriber.Output?
-            if let samples, let audio = try? await CRMVoice.samples(samples), !audio.isEmpty {
-                heard = await run(audio, language)
-            }
+            let heard = await hear(file, language: language)
             let text = heard?.text.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             states[key] = text.isEmpty ? .failed : .done(text, uzbek: heard?.uzbek ?? false)
         }
+    }
+
+    /// Downloads the file if needed, decodes it and hears it; nil when Telegram, the audio or the model failed.
+    /// The page's button and the Claude bridge (TelegramBridge) both come here.
+    func hear(_ file: TelegramService.FileRef, language: Language) async -> Transcriber.Output? {
+        guard let path = await TelegramService.shared.localPath(file, priority: 32),
+              let audio = try? await CRMVoice.samples(URL(fileURLWithPath: path)), !audio.isEmpty else { return nil }
+        return await run(audio, language)
     }
 
     private func run(_ samples: [Float], _ language: Language) async -> Transcriber.Output? {

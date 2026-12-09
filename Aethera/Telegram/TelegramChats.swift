@@ -82,7 +82,7 @@ extension TelegramService {
         return out
     }
 
-    private func isForum(_ chat: Chat) async -> Bool {
+    func isForum(_ chat: Chat) async -> Bool {
         guard case .chatTypeSupergroup(let s) = chat.type, !s.isChannel else { return false }
         if let known = forumCache[s.supergroupId] { return known }
         let forum = (try? await client?.getSupergroup(supergroupId: s.supergroupId))?.isForum ?? false
@@ -153,16 +153,21 @@ extension TelegramService {
 
     /// A file the owner picked or dropped: pictures go as photos, everything else as a document.
     func sendFile(_ url: URL, chat: Int64, topic: Int? = nil) async -> Bool {
+        await send(Self.fileContent(url, caption: nil, asDocument: false), chat: chat, topic: topic)
+    }
+
+    /// A picture as a photo (unless `asDocument`), anything else as a document; an empty caption is none.
+    nonisolated static func fileContent(_ url: URL, caption: String?, asDocument: Bool) -> InputMessageContent {
         let file = InputFile.inputFileLocal(InputFileLocal(path: url.path))
-        let content: InputMessageContent = Self.isPicture(url)
-            ? .inputMessagePhoto(InputMessagePhoto(caption: nil, hasSpoiler: false,
+        let text = caption.flatMap { $0.isEmpty ? nil : FormattedText(entities: [], text: $0) }
+        return !asDocument && isPicture(url)
+            ? .inputMessagePhoto(InputMessagePhoto(caption: text, hasSpoiler: false,
                                                    photo: InputPhoto(addedStickerFileIds: [], height: 0, photo: file,
                                                                      thumbnail: nil, video: nil, width: 0),
                                                    selfDestructType: nil, showCaptionAboveMedia: false))
-            : .inputMessageDocument(InputMessageDocument(caption: nil,
+            : .inputMessageDocument(InputMessageDocument(caption: text,
                                                          document: InputDocument(disableContentTypeDetection: false,
                                                                                  document: file, thumbnail: nil)))
-        return await send(content, chat: chat, topic: topic)
     }
 
     nonisolated static func isPicture(_ url: URL) -> Bool {
@@ -170,11 +175,21 @@ extension TelegramService {
     }
 
     private func send(_ content: InputMessageContent, chat: Int64, topic: Int?) async -> Bool {
-        guard let client, isReady else { return false }
+        (try? await post(content, chat: chat, topic: topic)) != nil
+    }
+
+    /// Sends `content` (in a forum topic, as a reply). The message comes back pending: its id is temporary until
+    /// Telegram confirms it (SendWatch).
+    func post(_ content: InputMessageContent, chat: Int64, topic: Int?, replyTo: Int64? = nil) async throws -> Message {
+        guard let client, isReady else { throw TelegramBridge.Failure(status: 503, message: "Telegram isn't connected") }
         // MessageTopic is not marked Sendable (indirect enum); it is built here and only read by TDLib.
         nonisolated(unsafe) let where_ = topic.map { MessageTopic.messageTopicForum(MessageTopicForum(forumTopicId: $0)) }
-        return (try? await client.sendMessage(chatId: chat, inputMessageContent: content, options: nil,
-                                              replyMarkup: nil, replyTo: nil, topicId: where_)) != nil
+        nonisolated(unsafe) let reply = replyTo.map {
+            InputMessageReplyTo.inputMessageReplyToMessage(
+                InputMessageReplyToMessage(checklistTaskId: 0, messageId: $0, pollOptionId: "", quote: nil))
+        }
+        return try await client.sendMessage(chatId: chat, inputMessageContent: content, options: nil,
+                                            replyMarkup: nil, replyTo: reply, topicId: where_)
     }
 
     nonisolated static func text(of content: MessageContent) -> String {

@@ -8,6 +8,8 @@ import Observation
 /// sending, and reading new messages. Telegram's API terms: the app says it uses the Telegram API, its name has no
 /// "Telegram", nothing is sent without the owner's knowledge (every send needs his yes), read status is kept honest
 /// (messages read aloud are marked read), and message text is read out word for word — never given to the model.
+/// The one exception is the Claude bridge (TelegramBridge, off by default): the owner asked for it so Claude Code
+/// could read his groups (2026-12-09); it never marks anything read and sends only after he says yes to Claude.
 @MainActor
 @Observable
 final class TelegramService {
@@ -229,8 +231,13 @@ final class TelegramService {
             if case .updateAuthorizationState(let u) = update {
                 let auth = u.authorizationState
                 Task { @MainActor in TelegramService.shared.handle(auth) }
-            } else if let chat = TelegramService.changedChat(update) {
-                Task { @MainActor in TelegramService.shared.changed(chat) }
+            } else {
+                if let sent = SendWatch.outcome(of: update) {  // a send confirmed or refused (TelegramBridge waits)
+                    Task { @MainActor in SendWatch.shared.finish(old: sent.old, sent.outcome) }
+                }
+                if let chat = TelegramService.changedChat(update) {
+                    Task { @MainActor in TelegramService.shared.changed(chat) }
+                }
             }
         }
     }
