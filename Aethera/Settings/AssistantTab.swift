@@ -21,8 +21,7 @@ struct AssistantTab: View {
                 }
                 Text("""
                     Speak to Aethera in Uzbek, Russian or English. Uzbek is heard by Telegram's Uzbek speech \
-                    model, on this Mac, and read into English for the commands; a message or note you dictate in \
-                    Uzbek stays in Uzbek.
+                    model on this Mac and goes to your AI as you said it; text you dictate in Uzbek stays in Uzbek.
                     """)
                     .font(Tokens.Text.caption).foregroundStyle(.secondary)
             }

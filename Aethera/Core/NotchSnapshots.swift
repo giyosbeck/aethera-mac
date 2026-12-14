@@ -94,7 +94,7 @@ enum NotchSnapshots {
             }),
             ("8-answer", {
                 $0.state = .listening
-                $0.card = .result(for: .answer, spoken: "I run entirely on this Mac: Qwen 2B understands your commands, the 4B words my replies, and Telegram's tinyasr hears you.", facts: "")
+                $0.card = .result(for: .answer, spoken: "Telegram's tinyasr hears you on this Mac; the AI you connected understands your commands and words my replies.", facts: "")
             }),
             ("9b-copy", {
                 $0.state = .result("x")

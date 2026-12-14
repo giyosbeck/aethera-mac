@@ -2792,18 +2792,18 @@
         }
       }
     },
-    "Speak to Aethera in Uzbek, Russian or English. Uzbek is heard by Telegram's Uzbek speech model, on this Mac, and read into English for the commands; a message or note you dictate in Uzbek stays in Uzbek.": {
+    "Speak to Aethera in Uzbek, Russian or English. Uzbek is heard by Telegram's Uzbek speech model on this Mac and goes to your AI as you said it; text you dictate in Uzbek stays in Uzbek.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Говорите с Aethera на узбекском, русском или английском. Узбекскую речь слышит узбекская модель речи Telegram на этом Mac и переводит команды на английский; сообщение или заметка, надиктованные на узбекском, остаются на узбекском."
+            "value": "Говорите с Aethera по-узбекски, по-русски или по-английски. Узбекскую речь распознаёт узбекская модель Telegram на этом Mac, и она уходит вашему ИИ как есть; текст, который вы диктуете по-узбекски, остаётся узбекским."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aethera bilan oʻzbek, rus yoki ingliz tilida gaplashing. Oʻzbekcha nutqni shu Mac’dagi Telegramning oʻzbek nutq modeli eshitadi va buyruqlar uchun inglizchaga oʻgiradi; oʻzbekcha diktovka qilingan xabar yoki qayd oʻzbekcha qoladi."
+            "value": "Aethera bilan oʻzbekcha, ruscha yoki inglizcha gaplashing. Oʻzbekcha nutqni Telegramning oʻzbekcha nutq modeli shu Mac’da taniydi va u AI’ga aytganingizdek boradi; oʻzbekcha diktovka qilgan matningiz oʻzbekcha qoladi."
           }
         }
       }
