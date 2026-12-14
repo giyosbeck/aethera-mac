@@ -329,6 +329,38 @@ enum SelfTest {
         return needles.allSatisfy { n in n.split(separator: "|").contains { blob.contains($0.lowercased()) } }
     }
 
+    /// A reply the Uzbek voice can say as it stands: no Cyrillic, no common English word, nothing the app would
+    /// still translate, and at least one word Uzbek by the word list, oʻ/gʻ or an ending. (An English line with no
+    /// common word in it — "Opening Telegram." — would pass; the AI's English answers always have some.)
+    nonisolated static func readsUzbek(_ reply: String) -> Bool {
+        let words = UzbekText.normalizedApostrophes(reply.lowercased()).split { !$0.isLetter && $0 != "'" }
+        return !reply.unicodeScalars.contains { (0x0400...0x04FF).contains($0.value) }
+            && !CommandBrain.needsTranslation(reply, to: .uzbek) && CommandBrain.englishWords(reply) == 0
+            && (UzbekText.isUzbek(reply) || words.contains { UzbekText.uzbekWord(String($0)) })
+    }
+
+    /// What ActionRunner would hand `phrase` for a routed case, without doing it (no app quits, no volume change):
+    /// the runner's own Persona lines where it uses them, ComputerActions' English facts where those answer.
+    static func sampleFacts(_ intent: Intent, command: String, _ l: SpokenLanguage) -> String {
+        let arg = intent.arg(0) ?? command
+        switch intent.tool {
+        case .timerSet: return TimeParser.duration(arg).map { Persona.timerSet(arg, seconds: $0, l) } ?? Persona.didNotCatch(l)
+        case .browserOpen: return Persona.opening(arg, l)
+        case .webSearch: return Persona.searching(arg, l)
+        case .musicControl: return Persona.music(arg, l)
+        case .fileFind: return Persona.found("Aethera-narxlar.pdf", l)
+        case .volumeSet: return "Volume set to 60%."
+        case .appControl: return "Quitting \(intent.arg(1) ?? arg)."
+        case .systemInfo:
+            switch arg.lowercased() {
+            case "battery": return "Battery at 84%, charging."
+            case "disk": return "112 GB free of 494 GB."
+            default: return "4 apps open: Safari, Telegram, Mail, Notes. In front: Safari."
+            }
+        default: return Persona.failed(l)
+        }
+    }
+
     private static func router(file: URL, uzbek: Bool = false) async {
         let brain = CommandBrain()
         let loadStart = ContinuousClock.now
@@ -344,12 +376,25 @@ enum SelfTest {
             let text = uzbek ? UzbekNumbers.digits(in: c.utt) : c.utt  // as AssistantTurns does with a heard Uzbek turn
             guard let r = try? await brain.route(text) else { continue }
             let intent = r.intent
-            let pass = passes(intent, tool: c.tool, needles: c.needles)
+            var pass = passes(intent, tool: c.tool, needles: c.needles)
+            var line: [String: Any] = ["utt": c.utt, "tool": intent.tool.rawValue, "args": intent.args,
+                                       "ms": r.milliseconds, "rules": r.viaRules]
+            if uzbek {
+                // Uzbek is answered in Uzbek (PM 2026-12-15): the reply this turn would be spoken with must read as
+                // Uzbek too — the answer itself, or the action's facts in Aethera's words (the action not done).
+                let reply = intent.tool == .answer
+                    ? ((try? await brain.answer(text, language: .uzbek, context: AssistantController.nowLine())) ?? "")
+                    : await brain.phrase(sampleFacts(intent, command: text, .uzbek), userSaid: text, previous: "",
+                                         language: .uzbek)
+                let replyOK = readsUzbek(reply)
+                line["reply"] = reply
+                line["reply_ok"] = replyOK
+                pass = pass && replyOK
+            }
+            line["ok"] = pass
             ok += pass ? 1 : 0
             rules += r.viaRules ? 1 : 0
             times.append(r.milliseconds)
-            var line: [String: Any] = ["utt": c.utt, "tool": intent.tool.rawValue, "args": intent.args,
-                                       "ok": pass, "ms": r.milliseconds, "rules": r.viaRules]
             if let d = try? JSONSerialization.data(withJSONObject: line), let s = String(data: d, encoding: .utf8) {
                 print(s)
             }

@@ -11,10 +11,11 @@ enum LegacyCleanup {
     static let maxAttempts = 3
 
     /// The wake word, the voice lesson, the data level, the old voice picks, the update switch, the smart-notch
-    /// switch. "dictation.handsFree" stays: it still says which dictation key an existing install had chosen.
+    /// switch, the Uzbek reply pick (Uzbek is answered in Uzbek since 2026-12-15). "dictation.handsFree" stays: it still says which dictation key an existing install had chosen.
     static let retiredDefaults = [
         "jarvis.enabled", "jarvis.wakeThreshold", "jarvis.ignoreComputerAudio", "wake.aethera.learned",
         "wake.voice.threshold", "data.level", "voice.pace", "voice.en", "voice.ru", "updates.check", "notch.smart",
+        "uzbek.reply",
     ]
     /// Inside the one SecretStore item, next to the AI keys (which stay).
     static let retiredSecrets = [

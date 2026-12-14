@@ -132,12 +132,13 @@ final class AppSettings {
         }
         /// The Uzbek model may be needed: load it ahead, so no key press waits for the load.
         var usesUzbek: Bool { self == .uzbek || self == .automatic }
-        /// The fixed reply language; nil = follow what was said (Mixed).
-        func reply(_ uzbekReply: UzbekReply) -> SpokenLanguage? {
+        /// The fixed reply language; nil = follow what was said (Mixed). Uzbek is answered in Uzbek, in its own voice
+        /// (2026-12-15: the Russian/English choice went with the reason for it — Uzbek had no voice).
+        var reply: SpokenLanguage? {
             switch self {
             case .russian: .russian
             case .english: .english
-            case .uzbek: uzbekReply.language
+            case .uzbek: .uzbek
             case .automatic: nil
             }
         }
@@ -157,31 +158,6 @@ final class AppSettings {
             defaults.set(language.rawValue, forKey: "assistant.language")
             onLanguage?(language)
         }
-    }
-    /// The reply language when the owner speaks Uzbek. Uzbek, in the Uzbek voice, since 2026-12-15 (owner: "in UZ
-    /// mode the reply is Uzbek text in the Gapiring voice"); Russian or English stay a choice (owner 2026-11-14: "I
-    /// talk Uzbek; answer in Russian or English, whichever is chosen" — when Uzbek had no voice).
-    enum UzbekReply: String, CaseIterable, Identifiable {
-        case uzbek, russian, english
-        var id: String { rawValue }
-        var title: String {
-            switch self {
-            case .uzbek: String(localized: "Uzbek")
-            case .russian: String(localized: "Russian")
-            case .english: String(localized: "English")
-            }
-        }
-        var language: SpokenLanguage {
-            switch self {
-            case .uzbek: .uzbek
-            case .russian: .russian
-            case .english: .english
-            }
-        }
-    }
-
-    var uzbekReply: UzbekReply {
-        didSet { defaults.set(uzbekReply.rawValue, forKey: "uzbek.reply") }
     }
 
 
@@ -233,7 +209,6 @@ final class AppSettings {
         // The old dictation-only choice carries over: Uzbek stays Uzbek; anything else starts Mixed (as it was).
         language = AssistantLanguage(rawValue: defaults.string(forKey: "assistant.language") ?? "")
             ?? (defaults.string(forKey: "dictation.language") == "uzbek" ? .uzbek : .automatic)
-        uzbekReply = UzbekReply(rawValue: defaults.string(forKey: "uzbek.reply") ?? "") ?? .uzbek
         powerMode = PowerMode(rawValue: defaults.string(forKey: "power.mode") ?? "") ?? .auto
     }
 }

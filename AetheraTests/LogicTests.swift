@@ -900,7 +900,7 @@ struct SettingsSearchTests {
     func finds() {
         #expect(SettingsSearch.results("mute").map(\.tab) == [.general])
         #expect(SettingsSearch.results("звук").map(\.title) == ["Mute the Mac while you dictate"])
-        #expect(SettingsSearch.results("OZBEKCHA").contains { $0.title == "In Oʻzbekcha (and Mixed), reply in" })
+        #expect(SettingsSearch.results("OZBEKCHA").contains { $0.title == "Aethera speaks" })  // oʻ typed as plain o
         #expect(SettingsSearch.results("battery power").map(\.title) == ["Power mode"])
     }
 

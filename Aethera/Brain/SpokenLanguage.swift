@@ -31,7 +31,7 @@ enum SpokenLanguage: String, Sendable, Codable {
         switch self {
         case .english: "English"
         case .russian: "Russian"
-        case .uzbek: "Uzbek (Latin letters)"
+        case .uzbek: "Uzbek (Latin letters, with oʻ and gʻ)"
         }
     }
 

@@ -126,9 +126,12 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
 - Latency target: ≤1 s from end of speech to reply start (1.5 s max). Every feature is measured against it.
 - Resource budget: idle ≤60 MB RAM and 0% CPU between conversations; ~2 GB during one; peak ~4.5 GB. No `mlock`,
   never raise `iogpu.wired_limit_mb`. Models unload on memory pressure.
-- Languages: Russian + English; Uzbek too since 2026-12-15 (owner chose Gapiring's voice): Uzbek mode answers in
-  Uzbek by default (`UzbekReply.uzbek`; Russian/English stay a pick, and Russian is used when no Uzbek voice is
-  installed). Every line said from code has its Uzbek in Latin (`Persona.pick`); the AI is told "Uzbek (Latin letters)".
+- Languages: Russian + English; Uzbek too since 2026-12-15 (owner chose Gapiring's voice): Uzbek is always answered in
+  Uzbek text in Gapiring's voice — Uzbek mode, and Uzbek heard in Mixed (PM 2026-12-15: the Russian/English reply
+  picker went; a saved `uzbek.reply` is ignored and removed by LegacyCleanup). Every line said from code has its
+  Uzbek in Latin with oʻ/gʻ (`Persona.pick`); the AI is told "Uzbek (Latin letters, with oʻ and gʻ)"; apostrophes are
+  normalized only at Gapiring's input (`GapiringText`), never in the text shown. `--selftest-router … --uzbek` also
+  checks that the reply to every case reads as Uzbek.
 - Licences: Aethera Mac is GPL-3.0 since 2026-12-04 (`LICENSE`, owner's choice so every build carries tinyasr), so
   GPL-compatible components may ship; non-commercial ones (CC BY-NC) only as user-supplied optional add-ons, never
   bundled. tinylid is GPL-3.0 since the author's commit 3aa39d3 (2026-12-07; only LICENSE and Cargo.toml changed

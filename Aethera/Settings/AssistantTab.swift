@@ -16,9 +16,6 @@ struct AssistantTab: View {
                 Toggle("Let me talk over Aethera (echo cancellation)", isOn: $settings.echoCancellation)
             }
             Section("Uzbek") {
-                Picker("In Oʻzbekcha (and Mixed), reply in", selection: $settings.uzbekReply) {
-                    ForEach(AppSettings.UzbekReply.allCases) { Text($0.title).tag($0) }
-                }
                 Text("""
                     Speak to Aethera in Uzbek, Russian or English. Uzbek is heard by Telegram's Uzbek speech \
                     model on this Mac and goes to your AI as you said it; text you dictate in Uzbek stays in Uzbek.

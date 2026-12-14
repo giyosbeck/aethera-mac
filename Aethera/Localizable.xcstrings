@@ -1112,22 +1112,6 @@
         }
       }
     },
-    "English": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Английский"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inglizcha"
-          }
-        }
-      }
-    },
     "Fast — quickest replies": {
       "localizations": {
         "ru": {
@@ -1348,22 +1332,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Birinchi ishlatganingizda soʻraladi"
-          }
-        }
-      }
-    },
-    "In Oʻzbekcha (and Mixed), reply in": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На узбекском (и в смешанном) отвечать на"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oʻzbekcha (va aralash) rejimda javob tili"
           }
         }
       }
@@ -2440,22 +2408,6 @@
         }
       }
     },
-    "Russian": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Русский"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ruscha"
-          }
-        }
-      }
-    },
     "Save": {
       "localizations": {
         "ru": {
@@ -3204,22 +3156,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oʻzbekcha"
-          }
-        }
-      }
-    },
-    "Uzbek is answered in": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На узбекский отвечать на"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oʻzbekchaga javob tili"
           }
         }
       }

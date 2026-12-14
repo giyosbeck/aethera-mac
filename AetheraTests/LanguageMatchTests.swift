@@ -6,26 +6,23 @@ import Testing
 /// answered in Russian, English speech in English, and the words must always be in the voice's language.
 @Suite("Reply language matches the voice")
 struct LanguageMatchTests {
-    @Test("Reply language: RU and EN their own, UZ the Settings choice (Russian by default), only Mixed follows the speech")
+    @Test("Reply language: every mode its own — Uzbek in Uzbek (2026-12-15: no Russian/English pick); only Mixed follows the speech")
     func replyLanguage() {
         let pick = { (mode: AppSettings.AssistantLanguage, uzbek: Bool, said: String) in
-            AssistantController.replyLanguage(mode: mode, uzbekReply: .russian, heardUzbek: uzbek, said: said, session: nil)
+            AssistantController.replyLanguage(mode: mode, heardUzbek: uzbek, said: said, session: nil)
         }
-        #expect(pick(.uzbek, true, "Open YouTube") == .russian)  // his Uzbek, read into English, answered in Russian
+        #expect(pick(.uzbek, true, "YouTube'ni och") == .uzbek)
+        #expect(pick(.uzbek, false, "Open YouTube") == .uzbek)  // the mode decides, not the words
         #expect(pick(.russian, false, "Открой YouTube") == .russian)
         #expect(pick(.english, false, "Open YouTube") == .english)
-        #expect(pick(.automatic, true, "Open YouTube") == .russian)
+        #expect(pick(.automatic, true, "YouTube'ni och") == .uzbek)  // Uzbek heard in Mixed: Uzbek back
         #expect(pick(.automatic, false, "What's the weather like tomorrow") == .english)
         #expect(pick(.automatic, false, "Какая погода завтра") == .russian)
-        #expect(AssistantController.replyLanguage(mode: .uzbek, uzbekReply: .english, heardUzbek: true,
-                                               said: "Open YouTube", session: nil) == .english)
-        // Uzbek chosen (the default): Uzbek mode and Uzbek heard in Mixed are answered in Uzbek; Russian in Mixed isn't.
-        let uz = { (mode: AppSettings.AssistantLanguage, uzbek: Bool, said: String) in
-            AssistantController.replyLanguage(mode: mode, uzbekReply: .uzbek, heardUzbek: uzbek, said: said, session: nil)
-        }
-        #expect(uz(.uzbek, true, "YouTube'ni och") == .uzbek)
-        #expect(uz(.automatic, true, "YouTube'ni och") == .uzbek)
-        #expect(uz(.automatic, false, "Какая погода завтра") == .russian)
+        // After an Uzbek turn in Mixed, a short Russian line not heard as Uzbek is answered in Russian.
+        #expect(AssistantController.replyLanguage(mode: .automatic, heardUzbek: false, said: "Какая погода завтра",
+                                                  session: .uzbek) == .russian)
+        #expect(AssistantController.replyLanguage(mode: .automatic, heardUzbek: false, said: "Okay, bye",
+                                                  session: .english) == .english)
     }
 
     @Test("An Uzbek reply is not 'in the wrong language': no translation request, no English nudge, first sentence early")
@@ -71,10 +68,25 @@ struct LanguageMatchTests {
             let uz = line(.uzbek)
             #expect(uz != line(.english) && uz != line(.russian), "\(uz)")
             #expect(!uz.unicodeScalars.contains { (0x0400...0x04FF).contains($0.value) }, "Cyrillic in \(uz)")
+            // Written as Uzbek is written (oʻ gʻ); only Gapiring's input turns them into the apostrophe it was taught.
+            #expect(uz.range(of: #"[OoGg]['’‘`]"#, options: .regularExpression) == nil, "write oʻ/gʻ in \(uz)")
         }
         #expect(Persona.timerSet("five minutes", seconds: 300, .uzbek) == "Taymer 5 daqiqaga qoʻyildi.")
         #expect(Persona.uzbekDuration(90) == "1 daqiqa 30 soniya")
         #expect(UzbekNumbers.spoken(Persona.timerSet("", seconds: 300, .uzbek)) == "Taymer besh daqiqaga qoʻyildi.")
+    }
+
+    @Test("The router gate's Uzbek-reply check passes Uzbek and fails what the Uzbek voice can't say as it stands")
+    func readsUzbek() {
+        #expect(SelfTest.readsUzbek("Taymer 5 daqiqaga qoʻyildi."))
+        #expect(SelfTest.readsUzbek("Batareya 84 foiz, quvvatlanmoqda."))
+        #expect(SelfTest.readsUzbek("Musiqa pauzada, tinchlik qaror topdi."))  // the gate's own first misses
+        #expect(SelfTest.readsUzbek("Diskingizda 494 GB dan 112 GB boʻsh joy qolgan."))
+        #expect(!SelfTest.readsUzbek("Timer set for 5 minutes."))  // English facts that weren't put into Uzbek
+        #expect(!SelfTest.readsUzbek("Таймер на 5 минут."))
+        #expect(!SelfTest.readsUzbek(""))
+        let quit = Intent(tool: .appControl, args: ["quit", "Telegram"])
+        #expect(SelfTest.sampleFacts(quit, command: "Telegramni yop", .uzbek) == "Quitting Telegram.")
     }
 
     @Test("No fallback outside Mixed: English in Russian mode, Russian in English mode, Uzbek in either is not answered")

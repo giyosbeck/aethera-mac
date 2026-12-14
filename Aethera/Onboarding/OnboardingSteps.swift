@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Onboarding → Your language: the same choice as Settings → General → Language, plus what Uzbek is answered in
-/// (Uzbek by default since it got its voice, 2026-12-15; Russian or English stay a choice).
+/// Onboarding → Your language: the same choice as Settings → General → Language (each language is answered in
+/// itself; Uzbek in its own voice since 2026-12-15).
 struct LanguageChoice: View {
     @Bindable var settings: AppSettings
     /// tinyasr's models hear every language since Parakeet went (2026-12-04): without them nothing is heard.
@@ -18,13 +18,6 @@ struct LanguageChoice: View {
                 }
             }
             .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: Tokens.Space.s))
-            if settings.language.usesUzbek {
-                Picker("Uzbek is answered in", selection: $settings.uzbekReply) {
-                    ForEach(AppSettings.UzbekReply.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .fixedSize()
-            }
         }
     }
 

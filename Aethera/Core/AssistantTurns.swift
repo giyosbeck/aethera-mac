@@ -86,13 +86,13 @@ extension AssistantController {
         guard typed || phase == .session else { return false }
         var command = WakePhrase.strip(rawText)
         let addressed = typed || WakePhrase.startsWithWake(rawText)
-        let language = Self.replyLanguage(mode: settings.language, uzbekReply: uzbekReply, heardUzbek: uzbek,
+        let language = Self.replyLanguage(mode: settings.language, heardUzbek: uzbek,
                                           said: command.isEmpty ? rawText : command, session: context.language)
         if !typed, Self.outsideMode(settings.language, said: command) { outside = true }
         entry.transcript = rawText
         // Uzbek (owner 2026-11-14): the request goes on in his Uzbek — the rules know the quick commands, the AI the
         // rest, in one request (the separate reading into English went on 2026-12-14: it cost ~1 s a command). Number
-        // words become digits in code first; the reply comes in the language he chose.
+        // words become digits in code first; the reply comes in Uzbek, in its own voice.
         if uzbek { command = UzbekNumbers.digits(in: command) }
         // "Switch to Russian" / "o'zbekchaga o't": the language changes before anything else is done with the words.
         if let target = voiceSwitch ?? LanguageSwitch.target(command) {

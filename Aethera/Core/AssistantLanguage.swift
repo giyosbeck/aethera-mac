@@ -62,17 +62,14 @@ extension AssistantController {
             && !(uzbek.map { UzbekText.mostlyUzbek($0) || UzbekText.uzbekWord($0) } ?? false)
     }
 
-    /// Which language the reply is in (owner 2026-11-14). Russian / English: theirs. Uzbek: the reply language chosen in
-    /// Settings (Uzbek by default since 2026-12-15). Mixed — the only mode with a fallback: Uzbek in that reply
-    /// language, Russian or English in their own.
-    nonisolated static func replyLanguage(mode: AppSettings.AssistantLanguage, uzbekReply: AppSettings.UzbekReply,
-                                          heardUzbek: Bool, said: String, session: SpokenLanguage?) -> SpokenLanguage {
-        switch mode {
-        case .russian, .english: return mode.reply(uzbekReply) ?? .english
-        case .uzbek: return uzbekReply.language
-        case .automatic:
-            return heardUzbek && !said.isEmpty ? uzbekReply.language : SpokenLanguage.resolve(said, session: session)
-        }
+    /// Which language the reply is in: each mode its own (Uzbek in Uzbek since 2026-12-15, in its own voice). Mixed —
+    /// the only mode with a fallback: what was heard as Uzbek in Uzbek, Russian or English in their own.
+    nonisolated static func replyLanguage(mode: AppSettings.AssistantLanguage, heardUzbek: Bool, said: String,
+                                          session: SpokenLanguage?) -> SpokenLanguage {
+        if let fixed = mode.reply { return fixed }
+        if heardUzbek && !said.isEmpty { return .uzbek }
+        // Not heard as Uzbek: an Uzbek conversation so far doesn't make a short Russian line Uzbek (review 2026-12-15).
+        return SpokenLanguage.resolve(said, session: session == .uzbek ? nil : session)
     }
 
     /// One language per mode, no fallback (owner 2026-11-14: "Russian chosen and English spoken — don't answer, just
@@ -87,16 +84,10 @@ extension AssistantController {
         }
     }
 
-    /// The Uzbek reply language as chosen, but Russian when no Uzbek voice is on this Mac (Gapiring missing from a
-    /// build): an Uzbek reply would be silent, text only.
-    var uzbekReply: AppSettings.UzbekReply {
-        settings.uzbekReply == .uzbek && Voices.usable(for: .uzbek).isEmpty ? .russian : settings.uzbekReply
-    }
-
     /// Switches Aethera's language and says so in the new one.
     func switchLanguage(to target: AppSettings.AssistantLanguage) -> (spoken: String, language: SpokenLanguage) {
         settings.language = target
-        let reply = target.reply(uzbekReply) ?? context.language ?? .english
+        let reply = target.reply ?? context.language ?? .english
         let spoken = LanguageSwitch.confirmation(target, reply: reply)
         model.card = NotchCard(kind: .result, symbol: "globe", title: spoken)
         Log.assistant.notice("language switched by voice: \(target.rawValue, privacy: .public)")

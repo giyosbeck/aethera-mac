@@ -22,13 +22,12 @@ struct UzbekDictationTests {
         #expect(AppSettings(defaults: legacy).language == .uzbek)
     }
 
-    @Test("Each mode answers in its own language; Uzbek mode in the reply language he chose; Mixed follows him")
+    @Test("Each mode answers in its own language, Uzbek in Uzbek; Mixed follows him")
     func replyLanguage() {
-        #expect(AppSettings.AssistantLanguage.russian.reply(.english) == .russian)
-        #expect(AppSettings.AssistantLanguage.english.reply(.russian) == .english)
-        #expect(AppSettings.AssistantLanguage.uzbek.reply(.russian) == .russian)
-        #expect(AppSettings.AssistantLanguage.uzbek.reply(.uzbek) == .uzbek)
-        #expect(AppSettings.AssistantLanguage.automatic.reply(.russian) == nil)
+        #expect(AppSettings.AssistantLanguage.russian.reply == .russian)
+        #expect(AppSettings.AssistantLanguage.english.reply == .english)
+        #expect(AppSettings.AssistantLanguage.uzbek.reply == .uzbek)
+        #expect(AppSettings.AssistantLanguage.automatic.reply == nil)
         #expect(AppSettings.AssistantLanguage.russian.next == .english)  // the notch button cycles
     }
 
