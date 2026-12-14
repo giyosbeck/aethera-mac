@@ -26,6 +26,24 @@ enum SecretStore {
         }
     }
 
+    /// Removes `keys` in one write. Nothing is written when none of them is there — also when the item could not be
+    /// read, so a refused Keychain prompt never wipes the AI keys.
+    nonisolated static func remove(_ keys: [String]) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let kept = without(keys, in: loaded()) else { return }
+        cache = kept
+        if let data = try? JSONEncoder().encode(kept), let text = String(data: data, encoding: .utf8) {
+            Keychain.set(text, for: account)
+        }
+    }
+
+    /// `all` minus `keys`, or nil when there is nothing to remove.
+    nonisolated static func without(_ keys: [String], in all: [String: String]) -> [String: String]? {
+        guard keys.contains(where: { all[$0] != nil }) else { return nil }
+        return all.filter { !keys.contains($0.key) }
+    }
+
     /// Caller holds the lock.
     private nonisolated static func loaded() -> [String: String] {
         if let cache { return cache }

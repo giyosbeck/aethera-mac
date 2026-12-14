@@ -3,10 +3,11 @@ import CryptoKit
 import Security
 
 /// Updates for copies of Aethera outside this Mac (idea from Coucou's MacUpdater: check the new app's signature and
-/// Gatekeeper before replacing anything; own code). Off until two things exist: a feed URL in Info.plist
-/// (`AetheraUpdateFeed` = the public releases repo's releases/latest/download/update.json, built in from
-/// `credentials` AETHERA_RELEASE_REPO) and the owner's consent (Settings → General).
-/// Checked once at launch, never on a timer. Nothing is installed without a click.
+/// Gatekeeper before replacing anything; own code). Only release builds have a feed URL in Info.plist
+/// (`AetheraUpdateFeed` = the public releases repo's releases/latest/download/update.json, built in by
+/// scripts/release.sh from `credentials` AETHERA_RELEASE_REPO), so a personal build is never replaced.
+/// Owner 2026-12-14 (Q3, option A): checked at launch and every 12 hours, installed by itself at a quiet moment —
+/// no button, no switch.
 ///
 /// Feed (written by scripts/release.sh): {"version":"0.2.0","build":"7","url":"https://…/Aethera-0.2.0-7.dmg",
 /// "sha256":"…","notes":"…"}.
@@ -135,7 +136,7 @@ enum Updater {
     }
 }
 
-/// What Settings → About shows about updates, and the one found at launch.
+/// Finds and installs updates by itself (release builds only); Settings → About shows what it last did.
 @MainActor
 @Observable
 final class UpdateCenter {
@@ -143,8 +144,48 @@ final class UpdateCenter {
     private(set) var available: Updater.Update?
     private(set) var status = ""
     private(set) var busy = false
+    private var loop: Task<Void, Never>?
+
+    static let checkEvery: Duration = .seconds(12 * 3600)
+    /// A quiet moment: nobody has touched the Mac for this long, and Aethera isn't listening, typing or answering.
+    nonisolated static let quietAfter: TimeInterval = 600
+    static let quietRetry: Duration = .seconds(300)
 
     var isConfigured: Bool { Updater.feedURL != nil }
+
+    /// Checks now and every 12 hours; a newer version is installed at the next quiet moment (Aethera restarts into it).
+    /// `isBusy`: Aethera is in the middle of something the user is doing.
+    func startAutomatic(isBusy: @escaping @MainActor () -> Bool) {
+        guard isConfigured, loop == nil else { return }
+        loop = Task { [weak self] in
+            while !Task.isCancelled {
+                await self?.check()
+                if self?.available != nil { await self?.installWhenQuiet(isBusy: isBusy) }
+                try? await Task.sleep(for: Self.checkEvery)
+            }
+        }
+    }
+
+    /// Waits for a quiet moment, then installs. A failed install waits for the next check.
+    private func installWhenQuiet(isBusy: @MainActor () -> Bool) async {
+        while !Task.isCancelled {
+            if Self.isQuiet(userIdle: Self.userIdleSeconds(), busy: isBusy()) {
+                await install()
+                return
+            }
+            try? await Task.sleep(for: Self.quietRetry)
+        }
+    }
+
+    nonisolated static func isQuiet(userIdle: TimeInterval, busy: Bool) -> Bool {
+        !busy && userIdle >= quietAfter
+    }
+
+    /// Seconds since the last key press, click or mouse move anywhere on this Mac.
+    private static func userIdleSeconds() -> TimeInterval {
+        guard let any = CGEventType(rawValue: ~0) else { return 0 }
+        return CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: any)
+    }
 
     func check() async {
         guard isConfigured else {

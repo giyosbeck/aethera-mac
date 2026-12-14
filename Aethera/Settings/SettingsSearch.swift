@@ -69,9 +69,6 @@ enum SettingsSearch {
         Entry(title: "Words and app styles (Aethera window → Dictations)", tab: .general,
               keywords: "vocabulary replace style per app словарь lugʻat uslub", window: .dictations),
         Entry(title: "Version and acknowledgements", tab: .about, keywords: "licence license credits coucou"),
-        Entry(title: "Check for updates when Aethera opens", tab: .general, keywords: "update version new обновление yangilash"),
-        Entry(title: "Smart notch", tab: .general,
-              keywords: "music video media full screen battery dynamic island вырез музыка видео aqlli musiqa"),
     ]
 
     /// Entries where every word of the query is found in the title or its other words.

@@ -219,22 +219,6 @@
     "Aethera": {
       "shouldTranslate": false
     },
-    "Aethera %@ is ready": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera %@ готова"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera %@ tayyor"
-          }
-        }
-      }
-    },
     "Aethera forgets these %lld exchanges. This can't be undone; summaries made earlier may still mention them.": {
       "localizations": {
         "en": {
@@ -612,38 +596,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quvvatlanmoqda · %lld%%"
-          }
-        }
-      }
-    },
-    "Check for updates": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверить обновления"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yangilanishlarni tekshirish"
-          }
-        }
-      }
-    },
-    "Check for updates when Aethera opens": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверять обновления при запуске Aethera"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera ochilganda yangilanishlarni tekshirish"
           }
         }
       }
@@ -1416,22 +1368,6 @@
         }
       }
     },
-    "Install %@": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Установить %@"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oʻrnatish: %@"
-          }
-        }
-      }
-    },
     "Interface language": {
       "localizations": {
         "ru": {
@@ -1656,22 +1592,6 @@
         }
       }
     },
-    "Music and video step aside while their app is in front or a video fills the screen, and the notch moves only when something changes — easier on the battery. Off: whatever plays always shows.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Музыка и видео уходят из выреза, пока их приложение впереди или видео на весь экран, а вырез двигается, только когда что-то меняется, — так бережнее для батареи. Выкл.: всё, что играет, видно всегда."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Musiqa va video ilovasi oldinda turganda yoki video butun ekranni egallaganda notch’dan chetga chiqadi, notch esa faqat nimadir oʻzgarganda harakatlanadi — batareyani tejaydi. Oʻchiq: nima ijro etilsa, doim koʻrinadi."
-          }
-        }
-      }
-    },
     "Mute the Mac while you dictate": {
       "localizations": {
         "ru": {
@@ -1876,22 +1796,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu versiyaga kiritilmagan."
-          }
-        }
-      }
-    },
-    "Notch": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вырез"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notch"
           }
         }
       }
@@ -2744,22 +2648,6 @@
         }
       }
     },
-    "Settings → About → Install": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Настройки → О программе → Установить"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sozlamalar → Ilova haqida → Oʻrnatish"
-          }
-        }
-      }
-    },
     "Settings…": {
       "localizations": {
         "ru": {
@@ -2884,22 +2772,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Imkoniyatlar"
-          }
-        }
-      }
-    },
-    "Smart notch": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Умный вырез"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aqlli notch"
           }
         }
       }

@@ -87,6 +87,6 @@ struct NotchContext: Equatable, Sendable {
     var screenOff = false
     /// On battery, Low Power Mode, Reduce Motion or a hot Mac: motion only where it tells something.
     var saveEnergy = false
-    /// Settings → Smart notch.
+    /// Always on in the app since 2026-12-14 (the switch went); off only in self-tests that show the old behaviour.
     var smart = true
 }

@@ -23,7 +23,7 @@ if ! xcrun notarytool history --keychain-profile "$PROFILE" >/dev/null 2>&1; the
   exit 1
 fi
 
-AETHERA_NO_PIPER=1 AETHERA_NO_DEV_KEYS=1 AETHERA_SIGN_IDENTITY="$SIGN" "$ROOT/scripts/build.sh"
+AETHERA_RELEASE=1 AETHERA_NO_PIPER=1 AETHERA_NO_DEV_KEYS=1 AETHERA_SIGN_IDENTITY="$SIGN" "$ROOT/scripts/build.sh"
 
 # Paid / per-account developer keys (AI keys: users bring their own) must not travel inside a copy given to others (anyone can read Info.plist): a proxy comes first.
 for key in AetheraBraveSearchKey AetheraTavilyKey AetheraGroqKey AetheraAnthropicKey; do

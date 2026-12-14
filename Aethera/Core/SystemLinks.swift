@@ -72,6 +72,17 @@ enum LaunchAtLogin {
     }
 
     private static let pathKey = "launchAtLoginPath"
+    private static let firstLaunchKey = "launchAtLogin.firstLaunchDone"
+
+    /// Owner 2026-12-14: the installed copy turns itself on once, at its first launch. Never again after that — a
+    /// later "off" (here or in System Settings → Login Items) stays off — and never on a Mac that already used
+    /// Aethera, where the user's choice is already made.
+    static func enableOnFirstLaunch(defaults: UserDefaults = .standard) {
+        guard Bundle.main.bundlePath.hasPrefix("/Applications/"), !defaults.bool(forKey: firstLaunchKey) else { return }
+        defaults.set(true, forKey: firstLaunchKey)
+        guard !defaults.bool(forKey: "onboarding.completed"), SMAppService.mainApp.status != .enabled else { return }
+        set(true)
+    }
 
     /// The login item keeps the path of the copy that registered it. On the owner's Mac (found 2026-11-26) it still
     /// pointed at a deleted Xcode build folder, so Aethera never came back after it stopped. At launch the installed

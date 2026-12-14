@@ -52,9 +52,10 @@ APP="$DD/Build/Products/Release/Aethera.app"
 CRED="$ROOT/credentials"
 if [[ -f "$CRED" ]]; then
   # Update feed for copies on other Macs (Aethera/App/Updater.swift): the newest GitHub release's update.json of the
-  # public releases repo (scripts/release.sh publishes it). Absent = updates stay off.
+  # public releases repo (scripts/release.sh publishes it). Release builds only (AETHERA_RELEASE, set by release.sh):
+  # a personal build has no feed, so it is never replaced by a release. Absent = updates stay off.
   RELEASE_REPO=$(grep -E '^AETHERA_RELEASE_REPO=' "$CRED" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
-  if [[ "${RELEASE_REPO:-}" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+  if [[ -n "${AETHERA_RELEASE:-}" && "${RELEASE_REPO:-}" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
     FEED="https://github.com/$RELEASE_REPO/releases/latest/download/update.json"
     PL="$APP/Contents/Info.plist"
     /usr/libexec/PlistBuddy -c "Delete :AetheraUpdateFeed" "$PL" >/dev/null 2>&1 || true

@@ -76,8 +76,6 @@ struct GeneralTab: View {
             }
             Section {
                 Toggle("Open Aethera at login", isOn: $launchAtLogin)
-                Toggle("Check for updates when Aethera opens", isOn: $settings.checkForUpdates)
-                    .disabled(!UpdateCenter.shared.isConfigured)
                     .onChange(of: launchAtLogin) { _, on in LaunchAtLogin.set(on) }
                 DictationKeyPicker(settings: settings)
                 Toggle("Mute the Mac while you dictate", isOn: $settings.dictationMutesMac)
@@ -101,11 +99,6 @@ struct GeneralTab: View {
             }
             Section("Screen") {
                 ScreenChoiceList(displays: DisplayInfo.current(), placement: placement, onChange: onPlacementChange)
-            }
-            Section("Notch") {
-                Toggle("Smart notch", isOn: $settings.smartNotch)
-                Text("Music and video step aside while their app is in front or a video fills the screen, and the notch moves only when something changes — easier on the battery. Off: whatever plays always shows.")
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
             }
             Section {
                 Button("Show welcome tour again", action: onShowOnboarding)
@@ -146,19 +139,11 @@ private struct AboutTab: View {
     @State private var showNotices = false
     private let center = UpdateCenter.shared
 
+    /// Release builds update themselves (no button since 2026-12-14); this says what the last check found.
     @ViewBuilder private var updates: some View {
-        HStack(spacing: Tokens.Space.s) {
-            if center.available != nil {
-                Button("Install \(center.available?.version ?? "")") { Task { await center.install() } }
-                    .disabled(center.busy)
-            } else {
-                Button("Check for updates") { Task { await center.check() } }
-                    .disabled(center.busy || !center.isConfigured)
-            }
-            if center.busy { ProgressView().controlSize(.small) }
+        if center.isConfigured, !center.status.isEmpty {
+            Text(center.status).font(Tokens.Text.caption).foregroundStyle(.secondary)
         }
-        Text(center.isConfigured ? center.status : String(localized: "Updates are not set up for this copy."))
-            .font(Tokens.Text.caption).foregroundStyle(.secondary)
     }
     private static var notices: String {
         Bundle.main.url(forResource: "THIRD_PARTY_NOTICES", withExtension: "md")

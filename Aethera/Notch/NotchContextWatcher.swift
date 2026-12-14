@@ -4,13 +4,9 @@ import CoreGraphics
 /// Keeps `NotchModel.context` current from system events — nothing is polled. It looks again only when the app in
 /// front changes, a Space changes (an app entering or leaving full screen gets its own), displays sleep, wake or
 /// change, the Mac locks or unlocks, the power source, Low Power Mode, the Mac's temperature or Reduce Motion
-/// change, or Settings → Smart notch is switched.
+/// change. Always smart since 2026-12-14 (owner): the switch went, and a stored "off" is ignored.
 @MainActor
 final class NotchContextWatcher {
-    /// Settings → Smart notch (AppSettings writes it and posts `smartChanged`).
-    nonisolated static let smartKey = "notch.smart"
-    nonisolated static let smartChanged = Notification.Name("AetheraSmartNotchChanged")
-
     private let model: NotchModel
     /// The screen the notch lives on (NotchPanelController's current display).
     private let screen: @MainActor () -> NSScreen?
@@ -36,8 +32,7 @@ final class NotchContextWatcher {
         observe(distributed, Notification.Name("com.apple.screenIsLocked"))
         observe(distributed, Notification.Name("com.apple.screenIsUnlocked"))
         for name in [Notification.Name.NSProcessInfoPowerStateDidChange, ProcessInfo.thermalStateDidChangeNotification,
-                     PowerWatcher.changedNotification, NSApplication.didChangeScreenParametersNotification,
-                     Self.smartChanged] {
+                     PowerWatcher.changedNotification, NSApplication.didChangeScreenParametersNotification] {
             observe(NotificationCenter.default, name)
         }
         // A full-screen app hides the menu bar: when macOS reports it through the presentation options, that is one
@@ -77,7 +72,6 @@ final class NotchContextWatcher {
         c.saveEnergy = process.isLowPowerModeEnabled || process.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue
             || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
             || ComputerActions.batteryStatus().map { !$0.plugged } == true
-        c.smart = UserDefaults.standard.object(forKey: Self.smartKey) as? Bool ?? true
         if c != model.context { model.context = c }
     }
 

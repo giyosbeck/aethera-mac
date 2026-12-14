@@ -12,15 +12,6 @@ final class AppSettings {
         didSet { defaults.set(autoMemory, forKey: "memory.auto") }
     }
 
-    /// Smart notch (owner 2026-12-14): media steps aside while its app is in front or an app fills the screen, and the
-    /// notch moves only when something changes. Off: whatever plays always shows, as before.
-    var smartNotch: Bool {
-        didSet {
-            defaults.set(smartNotch, forKey: NotchContextWatcher.smartKey)
-            NotificationCenter.default.post(name: NotchContextWatcher.smartChanged, object: nil)
-        }
-    }
-
     var onboardingCompleted: Bool {
         didSet { defaults.set(onboardingCompleted, forKey: "onboarding.completed") }
     }
@@ -95,11 +86,6 @@ final class AppSettings {
     /// SystemMute). The key is read by SystemMute itself.
     var dictationMutesMac: Bool {
         didSet { defaults.set(dictationMutesMac, forKey: SystemMute.enabledKey) }
-    }
-
-    /// Ask the update feed for a newer version at launch (off until the owner agrees; never on a timer).
-    var checkForUpdates: Bool {
-        didSet { defaults.set(checkForUpdates, forKey: "updates.check") }
     }
 
     /// The dictation level per app (bundle id → level): mail polished, code and terminals exactly as said.
@@ -218,7 +204,6 @@ final class AppSettings {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         autoMemory = defaults.object(forKey: "memory.auto") as? Bool ?? true
-        smartNotch = defaults.object(forKey: NotchContextWatcher.smartKey) as? Bool ?? true
         onboardingCompleted = defaults.bool(forKey: "onboarding.completed")
         followUp = defaults.object(forKey: "jarvis.followUp") as? Bool ?? true
         echoCancellation = defaults.object(forKey: "jarvis.echoCancellation") as? Bool ?? true
@@ -230,7 +215,6 @@ final class AppSettings {
         dictationShortcut = defaults.data(forKey: "dictation.shortcut")
             .flatMap { try? JSONDecoder().decode(DictationShortcut.self, from: $0) }
         dictationMutesMac = defaults.object(forKey: SystemMute.enabledKey) as? Bool ?? true
-        checkForUpdates = defaults.bool(forKey: "updates.check")
         dictationAppStyles = (defaults.dictionary(forKey: "dictation.appStyles") as? [String: String])
             .map { $0.compactMapValues(DictationPolish.init(rawValue:)) } ?? Self.defaultAppStyles
         // The old dictation-only choice carries over: Uzbek stays Uzbek; anything else starts Mixed (as it was).

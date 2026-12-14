@@ -145,6 +145,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         Log.app.notice("launch pid=\(ProcessInfo.processInfo.processIdentifier)")
         LaunchAtLogin.repointToThisCopy()
+        LaunchAtLogin.enableOnFirstLaunch()
+        LegacyCleanup.runIfNeeded()
         DiskWatch.start(model: model)  // the notch warns before a full disk makes macOS delete app caches
         SystemMute.shared.restoreLeftover()  // a dictation cut short by a crash left the Mac muted
         let log = try? EventLog(url: EventLog.defaultURL())
@@ -191,13 +193,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.onOpenApp = { [weak self] in self?.openWindow() }
         panel.show()
         WhatsNew.peekIfNew(on: model)
-        if settings.checkForUpdates {
-            Task { [weak model] in
-                await UpdateCenter.shared.check()
-                guard let update = UpdateCenter.shared.available else { return }
-                model?.showPeek(.init(symbol: "arrow.down.circle", text: String(localized: "Aethera \(update.version) is ready"),
-                                      detail: String(localized: "Settings → About → Install"), mark: true, urgency: 1), for: 8)
-            }
+        UpdateCenter.shared.startAutomatic { [weak model, weak assistant] in
+            model?.state != .idle || assistant?.phase == .session
         }
         let monitor = HotkeyMonitor(key: { [settings] in (settings.dictationKey, settings.dictationShortcut) }) {
             [weak controller, weak panel] event in
