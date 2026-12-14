@@ -148,8 +148,6 @@ enum Tokens {
         static let liveEar: CGFloat = 100
         /// AE mark height beside words inside the island (190:100 symbol).
         static let markInline: CGFloat = 13
-        /// The red "recording" dot beside the notch while Notes records a call.
-        static let recordDot: CGFloat = 8
         static let rowHeight: CGFloat = 17
         static let button: CGFloat = 28
         static let icon: CGFloat = 16
@@ -192,7 +190,7 @@ enum Tokens {
     }
 
     /// Aethera's character in the notch (AetheraAvatar). It must cost nothing at rest: redraws only at blinks when
-    /// idle or recording a call, none at all asleep; frames only while it listens or thinks, and briefly to speak,
+    /// idle, none at all asleep; frames only while it listens or thinks, and briefly to speak,
     /// hop, shake or change mood.
     enum Avatar {
         /// Character heights: the closed notch's ear (and the island's strip beside the camera), next to words

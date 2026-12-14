@@ -550,7 +550,6 @@ final class AssistantController {
         if !dictated.isEmpty { line += " · \(dictated)" }
         if !context.history.isEmpty { line += " · Conversation so far: \(context.dialogue)" }
         if let research = researchStatus() { line += " · \(research)" }
-        if let notes = notesStatus() { line += " · \(notes)" }
         return line
     }
 

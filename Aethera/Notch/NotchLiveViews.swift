@@ -29,7 +29,7 @@ struct NotchLiveActivity: View {
     private var symbol: some View {
         switch activity.glyph {
         case .character:
-            // A recording: the character carries the red dot on its shoulder; a note or a research: it thinks.
+            // A research: it thinks.
             // Holding still, it is drawn once at a fixed moment instead of on a schedule.
             if moving {
                 AetheraAvatar(mood: model.avatarMood, height: Tokens.Avatar.ear)
@@ -47,9 +47,6 @@ struct NotchLiveActivity: View {
     @ViewBuilder
     private var value: some View {
         switch activity.value {
-        case .elapsed(let since):
-            Text(timerInterval: since...Date.distantFuture, countsDown: false)
-                .font(Tokens.Font.mono).foregroundStyle(Tokens.Color.textPrimary).lineLimit(1).fixedSize()
         case .countdown(let end):
             // The arbiter's clock may trail the wall clock by a moment: never a range that runs backwards.
             Text(timerInterval: Date.now...max(end, .now), countsDown: true)

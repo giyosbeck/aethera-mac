@@ -14,7 +14,7 @@ struct NotchShelfView: View {
                 RoundedRectangle(cornerRadius: Tokens.Radius.widget, style: .continuous)
                     .strokeBorder(targeted ? Tokens.Color.accent : Tokens.Color.textSecondary,
                                   style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                    .overlay(Label("Drop files here — audio and video become notes", systemImage: "tray.and.arrow.down")
+                    .overlay(Label("Drop files here", systemImage: "tray.and.arrow.down")
                         .font(Tokens.Font.caption).foregroundStyle(Tokens.Color.textSecondary))
             } else {
                 if model.shelf.count <= 4 {
@@ -37,12 +37,7 @@ struct NotchShelfView: View {
                 _ = p.loadObject(ofClass: NSURL.self) { item, _ in
                     guard let url = (item as? NSURL) as URL?, url.isFileURL else { return }
                     Task { @MainActor in
-                        // Audio or video: a note is written from it (owner 2026-11-17); anything else is shelved.
-                        if NotesPipeline.isMedia(url), let transcribe = model.onTranscribeFile {
-                            transcribe(url)
-                        } else if !model.shelf.contains(url) {
-                            model.shelf.append(url)
-                        }
+                        if !model.shelf.contains(url) { model.shelf.append(url) }
                     }
                 }
             }

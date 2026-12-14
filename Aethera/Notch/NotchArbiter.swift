@@ -61,13 +61,12 @@ enum NotchArbiter {
     }
 
     /// A new song's peek (the media activity's expanded moment): only where its compact form would show, while the
-    /// screen is on, and never over something that must stay in view (a recording). Not smart: as before.
+    /// screen is on. Not smart: as before.
     static func allowsSongPeek(_ i: Input, now: Date) -> Bool {
         guard i.state == .idle, !i.home else { return false }
         guard i.context.smart else { return true }
         if i.context.screenOff { return false }
-        guard let media = i.activities.first(where: { $0.kind == .media }),
-              relevant(media, context: i.context, now: now) else { return false }
-        return live(i.activities, context: i.context, now: now)?.quietsSongPeeks != true
+        guard let media = i.activities.first(where: { $0.kind == .media }) else { return false }
+        return relevant(media, context: i.context, now: now)
     }
 }

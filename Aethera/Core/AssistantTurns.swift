@@ -389,10 +389,6 @@ extension AssistantController {
             await say(spoken, language: language, entry: &entry, from: endpointAt)
             return true
         }
-        if intent.tool == .meetingNotes {
-            await notesTurn(intent, command: command, language: language, entry: &entry, from: endpointAt)
-            return true
-        }
         if intent.tool == .dictationRecall {
             // The owner's own words come back unchanged — the model would shorten or reword them.
             let facts = await runner.run(intent, command: command, language: language)

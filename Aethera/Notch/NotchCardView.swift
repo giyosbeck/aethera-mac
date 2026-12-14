@@ -53,21 +53,13 @@ struct NotchCardView: View {
                 }
                 .padding(.top, Tokens.Space.xs)
             }
-            if card.kind == .note {
-                HStack(spacing: Tokens.Space.s) {
-                    Spacer()
-                    NotchButton(symbol: "doc.on.doc", title: String(localized: "Copy transcript")) { onAnswer(true) }
-                    NotchButton(symbol: "arrow.up.forward.app", title: String(localized: "Open"), role: .primary) { onAnswer(false) }
-                }
-                .padding(.top, Tokens.Space.xs)
-            }
         }
         .frame(width: Tokens.Size.cardWidth - 2 * Tokens.Space.islandSide, alignment: .leading)
     }
 
     private var tint: Color {
         switch card.kind {
-        case .confirm, .copy, .note: Tokens.Color.accent
+        case .confirm, .copy: Tokens.Color.accent
         case .problem: Tokens.Color.danger
         case .result, .answer: Tokens.Color.good
         }

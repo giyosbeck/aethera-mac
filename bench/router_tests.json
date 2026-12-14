@@ -319,31 +319,23 @@
  },
  {
   "utt": "Take notes of this call",
-  "tool": "meeting_notes",
-  "needles": [
-   "start"
-  ]
+  "tool": "answer",
+  "needles": []
  },
  {
   "utt": "Stop the notes",
-  "tool": "meeting_notes",
-  "needles": [
-   "stop"
-  ]
+  "tool": "answer",
+  "needles": []
  },
  {
   "utt": "Запиши этот звонок",
-  "tool": "meeting_notes",
-  "needles": [
-   "start"
-  ]
+  "tool": "answer",
+  "needles": []
  },
  {
   "utt": "Can you start recording our meeting please",
-  "tool": "meeting_notes",
-  "needles": [
-   "start"
-  ]
+  "tool": "answer",
+  "needles": []
  },
  {
   "utt": "Remind me at 6 to send the invoice",

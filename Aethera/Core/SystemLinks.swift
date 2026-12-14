@@ -12,11 +12,6 @@ enum SystemLinks {
         open("x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
     }
 
-    /// Privacy & Security → Screen & System Audio Recording (the Mac's own sound for Notes and the echo filter).
-    static func openSystemAudio() {
-        open("x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture")
-    }
-
     static func openKeyboard() {
         open("x-apple.systempreferences:com.apple.Keyboard-Settings.extension")
     }

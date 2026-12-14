@@ -3,7 +3,7 @@
 import SwiftUI
 
 /// When Aethera's character redraws. The notch panel is redrawn for every entry, so idle must be sparse and asleep
-/// must be empty: frames for a while (a mood change, a hop, or for as long as it listens/thinks/records), then only
+/// must be empty: frames for a while (a mood change, a hop, or for as long as it listens/thinks), then only
 /// each blink's close and reopen until it falls asleep, then nothing.
 struct AvatarSchedule: TimelineSchedule, Equatable {
     /// Seconds between frames while it moves.
@@ -79,9 +79,6 @@ struct AvatarSchedule: TimelineSchedule, Equatable {
         switch mood {
         case .listening, .thinking:
             return AvatarSchedule(interval: 1 / A.fps, framesUntil: .distantFuture, blinksUntil: nil)
-        case .recording:
-            return AvatarSchedule(interval: 1 / A.fps, framesUntil: settle, blinksUntil: .distantFuture,
-                                  blinkPeriod: A.blinkPeriodBusy)
         case .speaking:
             return AvatarSchedule(interval: 1 / A.fps, framesUntil: until(A.speakingFor), blinksUntil: .distantFuture,
                                   blinkPeriod: A.blinkPeriodBusy)

@@ -64,8 +64,6 @@ final class ActionRunner {
             return "The web job runs in the background."  // started by the turn (AssistantAgent)
         case .research:
             return "The research runs in the background."  // started by the turn (AssistantResearch)
-        case .meetingNotes:
-            return "Notes are started and stopped by the turn."  // AssistantNotes
         case .dictationRecall:
             guard let d = DictationHistory.shared.last else { return "Nothing has been dictated since Aethera started." }
             return "You dictated into \(d.app): \(d.text)"

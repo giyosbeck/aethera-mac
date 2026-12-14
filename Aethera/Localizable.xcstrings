@@ -596,22 +596,6 @@
         }
       }
     },
-    "Allow the Mac's sound": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Разрешить звук Mac"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac ovoziga ruxsat berish"
-          }
-        }
-      }
-    },
     "Allow the microphone first (step 2).": {
       "localizations": {
         "ru": {
@@ -708,38 +692,6 @@
         }
       }
     },
-    "Always tell the other people on the call that you are recording it — in many places that is the law.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Всегда предупреждайте собеседников, что ведёте запись, — во многих странах этого требует закон."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qoʻngʻiroqdagi boshqalarga yozib olayotganingizni doim ayting — koʻp joylarda bu qonun talabi."
-          }
-        }
-      }
-    },
-    "An unfinished recording was kept in Notes": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Незавершённая запись сохранена в заметках"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tugallanmagan yozuv Qaydlarda saqlandi"
-          }
-        }
-      }
-    },
     "Any of the three — each phrase is checked, a little slower": {
       "localizations": {
         "ru": {
@@ -784,38 +736,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Istalgan Word, Excel, PDF yoki CSV fayl haqida soʻrang — “savdo Excel’ida jami qancha?”"
-          }
-        }
-      }
-    },
-    "Ask again": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Спросить снова"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yana soʻrash"
-          }
-        }
-      }
-    },
-    "Asked — choose Allow if macOS showed a prompt": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запрошено — нажмите «Разрешить», если macOS показала запрос"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Soʻraldi — macOS soʻrov koʻrsatgan boʻlsa, “Ruxsat berish”ni tanlang"
           }
         }
       }
@@ -944,38 +864,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Brauzer"
-          }
-        }
-      }
-    },
-    "Call notes": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Заметки звонка"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qoʻngʻiroq qaydlari"
-          }
-        }
-      }
-    },
-    "Call notes audio (Aethera window → Notes)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Аудио заметок звонков (окно Aethera → Заметки)"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qoʻngʻiroq qaydlari audiosi (Aethera oynasi → Qaydlar)"
           }
         }
       }
@@ -1268,22 +1156,6 @@
         }
       }
     },
-    "Copy transcript": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Копировать текст"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Matnni nusxalash"
-          }
-        }
-      }
-    },
     "Could not transcribe": {
       "localizations": {
         "ru": {
@@ -1556,18 +1428,18 @@
         }
       }
     },
-    "Drop files here — audio and video become notes": {
+    "Drop files here": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перетащите файлы сюда — аудио и видео станут заметками"
+            "value": "Перетащите файлы сюда"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fayllarni shu yerga tashlang — audio va video qaydga aylanadi"
+            "value": "Fayllarni shu yerga tashlang"
           }
         }
       }
@@ -1712,22 +1584,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sozlashni yakunlash…"
-          }
-        }
-      }
-    },
-    "Finishing the transcript": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Завершаю расшифровку"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Matnni yakunlayapman"
           }
         }
       }
@@ -2016,22 +1872,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Interfeys tili"
-          }
-        }
-      }
-    },
-    "Keep the audio of recorded calls": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Хранить аудио записанных звонков"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yozilgan qoʻngʻiroqlar audiosini saqlash"
           }
         }
       }
@@ -2378,38 +2218,6 @@
         }
       }
     },
-    "Move this note to the Trash?": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Переместить заметку в Корзину?"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu qayd Savatga oʻtkazilsinmi?"
-          }
-        }
-      }
-    },
-    "Move to Trash": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В Корзину"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Savatga oʻtkazish"
-          }
-        }
-      }
-    },
     "Moves to the display under the pointer when you start talking": {
       "localizations": {
         "ru": {
@@ -2586,22 +2394,6 @@
         }
       }
     },
-    "No notes yet": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Заметок пока нет"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hali qaydlar yoʻq"
-          }
-        }
-      }
-    },
     "No reports or dashboards yet": {
       "localizations": {
         "ru": {
@@ -2646,22 +2438,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@” boʻyicha sozlama topilmadi"
-          }
-        }
-      }
-    },
-    "No speech was heard.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Речи не было слышно."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nutq eshitilmadi."
           }
         }
       }
@@ -2730,22 +2506,6 @@
         }
       }
     },
-    "Not asked yet": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ещё не запрошено"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hali soʻralmagan"
-          }
-        }
-      }
-    },
     "Not connected": {
       "localizations": {
         "ru": {
@@ -2806,54 +2566,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faqat notch tugmasi va fn"
-          }
-        }
-      }
-    },
-    "Notes": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Заметки"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qaydlar"
-          }
-        }
-      }
-    },
-    "Notes of calls and meetings": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Заметки звонков и встреч"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qoʻngʻiroq va uchrashuv qaydlari"
-          }
-        }
-      }
-    },
-    "Notes ready: %@": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Заметки готовы: %@"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qaydlar tayyor: %@"
           }
         }
       }
@@ -2938,22 +2650,6 @@
         }
       }
     },
-    "Off: the recording is deleted once its note is written.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выкл.: запись удаляется, как только заметка готова."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oʻchiq: qayd yozilgach, yozuv oʻchiriladi."
-          }
-        }
-      }
-    },
     "On battery · %lld%%": {
       "localizations": {
         "ru": {
@@ -2966,22 +2662,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Batareyada · %lld%%"
-          }
-        }
-      }
-    },
-    "On: kept beside each note as a small audio file.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вкл.: хранится рядом с заметкой небольшим аудиофайлом."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yoqiq: har bir qayd yonida kichik audio fayl sifatida saqlanadi."
           }
         }
       }
@@ -3290,22 +2970,6 @@
         }
       }
     },
-    "Pick a recording — a note with its transcript and summary is written from it.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выберите запись — по ней будет написана заметка с расшифровкой и сводкой."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yozuvni tanlang — undan matn va xulosali qayd tayyorlanadi."
-          }
-        }
-      }
-    },
     "Places": {
       "localizations": {
         "ru": {
@@ -3530,38 +3194,6 @@
         }
       }
     },
-    "Reading the file": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Читаю файл"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Faylni oʻqiyapman"
-          }
-        }
-      }
-    },
-    "Ready to take notes": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Готово к записи заметок"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qayd olishga tayyor"
-          }
-        }
-      }
-    },
     "Ready: %@. Research uses %@.": {
       "localizations": {
         "en": {
@@ -3612,54 +3244,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "“Aethera” tanildi: %@."
-          }
-        }
-      }
-    },
-    "Record this call or meeting into notes — tell the others they are recorded": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Записать звонок или встречу в заметки — предупредите остальных о записи"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu qoʻngʻiroq yoki uchrashuvni qaydga yozish — boshqalarga yozilayotganini ayting"
-          }
-        }
-      }
-    },
-    "Recording": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запись"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yozilmoqda"
-          }
-        }
-      }
-    },
-    "Recording — the transcript is written as you talk.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Идёт запись — расшифровка пишется по ходу разговора."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yozilmoqda — matn gaplashayotganingizda yoziladi."
           }
         }
       }
@@ -4042,22 +3626,6 @@
         }
       }
     },
-    "Say “Aethera, take notes” when a call starts, press the notes button beside “Talk to Aethera” in the notch, or drop a recording on the notch.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скажите «Aethera, веди заметки», когда начнётся звонок, нажмите кнопку заметок рядом с «Спросить Aethera» в вырезе или перетащите запись на вырез."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qoʻngʻiroq boshlanganda “Aethera, qayd ol” deng, notch’dagi “Aethera’ga ayting” yonidagi qayd tugmasini bosing yoki yozuvni notch’ga tashlang."
-          }
-        }
-      }
-    },
     "Say “Aethera” and ask in your own words — or type in Conversations.": {
       "localizations": {
         "ru": {
@@ -4294,22 +3862,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sozlamalar → Ilova haqida → Oʻrnatish"
-          }
-        }
-      }
-    },
-    "Settings → Data is Minimal, so audio is never kept.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В Настройки → Данные выбран минимум, поэтому аудио не хранится."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sozlamalar → Maʼlumotlar “Minimal”, shuning uchun audio saqlanmaydi."
           }
         }
       }
@@ -4634,22 +4186,6 @@
         }
       }
     },
-    "Start recording": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Начать запись"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yozishni boshlash"
-          }
-        }
-      }
-    },
     "Start using Aethera": {
       "localizations": {
         "ru": {
@@ -4688,22 +4224,6 @@
         }
       }
     },
-    "Still writing a note — try again after it": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ещё пишу заметку — попробуйте после неё"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hali qayd yozilyapti — undan keyin urinib koʻring"
-          }
-        }
-      }
-    },
     "Stop": {
       "localizations": {
         "ru": {
@@ -4716,38 +4236,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toʻxtat"
-          }
-        }
-      }
-    },
-    "Stop and write the note": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Остановить и написать заметку"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toʻxtatib, qaydni yozish"
-          }
-        }
-      }
-    },
-    "Stop recording and write the note": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Остановить запись и написать заметку"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yozishni toʻxtatib, qaydni tayyorlash"
           }
         }
       }
@@ -4838,22 +4326,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tizim tili"
-          }
-        }
-      }
-    },
-    "Taking notes": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Записываю заметки"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qayd olinmoqda"
           }
         }
       }
@@ -4970,22 +4442,6 @@
         }
       }
     },
-    "Telling the voices apart": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Различаю голоса"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovozlarni ajratyapman"
-          }
-        }
-      }
-    },
     "Text to type": {
       "localizations": {
         "ru": {
@@ -4998,54 +4454,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yoziladigan matn"
-          }
-        }
-      }
-    },
-    "That file couldn't be read.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Этот файл не удалось прочитать."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu faylni oʻqib boʻlmadi."
-          }
-        }
-      }
-    },
-    "That file couldn't be transcribed.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Этот файл не удалось расшифровать."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu faylni matnga oʻgirib boʻlmadi."
-          }
-        }
-      }
-    },
-    "That file has no sound in it.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В этом файле нет звука."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu faylda ovoz yoʻq."
           }
         }
       }
@@ -5082,70 +4490,6 @@
         }
       }
     },
-    "The microphone couldn't start.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Микрофон не запустился."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mikrofon ishga tushmadi."
-          }
-        }
-      }
-    },
-    "The microphone isn't allowed — Settings, Privacy, Microphone.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Микрофон не разрешён — Настройки, Конфиденциальность, Микрофон."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mikrofonga ruxsat yoʻq — Sozlamalar, Maxfiylik, Mikrofon."
-          }
-        }
-      }
-    },
-    "The note couldn't be saved.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Заметку не удалось сохранить."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qaydni saqlab boʻlmadi."
-          }
-        }
-      }
-    },
-    "The page, its transcript and any kept audio go to the Trash — you can still put them back from there.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Страница, её расшифровка и сохранённое аудио попадут в Корзину — оттуда их можно вернуть."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sahifa, uning matni va saqlangan audio Savatga tushadi — ularni u yerdan qaytarish mumkin."
-          }
-        }
-      }
-    },
     "Thinking…": {
       "localizations": {
         "ru": {
@@ -5174,38 +4518,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buni qaytarib boʻlmaydi. Matnlar va vaqtlar qoladi."
-          }
-        }
-      }
-    },
-    "Transcribe a file…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Расшифровать файл…"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Faylni matnga oʻgirish…"
-          }
-        }
-      }
-    },
-    "Transcribing": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Расшифровываю"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Matnga oʻgiryapman"
           }
         }
       }
@@ -5254,22 +4566,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avval “Aethera’ni tinglash”ni yoqing."
-          }
-        }
-      }
-    },
-    "Unfinished recording": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Незавершённая запись"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tugallanmagan yozuv"
           }
         }
       }
@@ -5840,38 +5136,6 @@
         }
       }
     },
-    "Writing the summary": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пишу сводку"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xulosa yozyapman"
-          }
-        }
-      }
-    },
-    "Writing “%@”": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пишу «%@»"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@” yozilmoqda"
-          }
-        }
-      }
-    },
     "Yes": {
       "localizations": {
         "ru": {
@@ -5948,22 +5212,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tilingiz"
-          }
-        }
-      }
-    },
-    "Your microphone is you; what the Mac plays is the others. Tell everyone they are being recorded.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ваш микрофон — это вы, звук Mac — собеседники. Предупредите всех, что идёт запись."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mikrofoningiz — siz, Mac ijro etayotgani — boshqalar. Hammaga yozib olinayotganini ayting."
           }
         }
       }
@@ -6495,38 +5743,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "API kalitini qoʻying (%@…)"
-          }
-        }
-      }
-    },
-    "Record a call or meeting — the transcript is made on this Mac, the summary and action items by your AI.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запишите звонок или встречу — расшифровка делается на этом Mac, сводка и задачи — вашим ИИ."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qoʻngʻiroq yoki uchrashuvni yozib oling — matn shu Mac’da tayyorlanadi, xulosa va vazifalarni AI’ingiz yozadi."
-          }
-        }
-      }
-    },
-    "Say “Aethera, take notes” or press the notes button beside “Talk to Aethera” in the notch: your microphone is you, what the Mac plays is the others. You get a transcript (made on this Mac), a summary and action items (by your AI). Drop a recording on the notch to transcribe it too.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скажите «Aethera, веди заметки» или нажмите кнопку заметок рядом с «Спросить Aethera» в вырезе: ваш микрофон — это вы, звук Mac — собеседники. Вы получите расшифровку (делается на этом Mac), сводку и задачи (пишет ваш ИИ). Перетащите запись на вырез, чтобы расшифровать и её."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Aethera, qayd ol” deng yoki notch’dagi “Aethera’ga ayting” yonidagi qayd tugmasini bosing: mikrofoningiz — siz, Mac ijro etayotgani — boshqalar. Matn (shu Mac’da tayyorlanadi), xulosa va vazifalar (AI’ingiz yozadi) olasiz. Yozuvni ham matnga oʻgirish uchun uni notch’ga tashlang."
           }
         }
       }

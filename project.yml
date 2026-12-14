@@ -24,9 +24,6 @@ settings:
     # Signed after the build by scripts/build.sh with the local "Aethera Local Signing" identity, so the
     # designated requirement (cert leaf hash) is stable and macOS keeps Mic/Accessibility grants across rebuilds.
     CODE_SIGNING_ALLOWED: NO
-packages:
-  FluidAudio:
-    path: bench/vendor/FluidAudio
 targets:
   Aethera:
     type: application
@@ -39,7 +36,6 @@ targets:
         buildPhase: resources
         optional: true
     dependencies:
-      - package: FluidAudio
       # Native engines fetched by scripts/fetch-deps.sh (pinned, not committed).
       - framework: Vendor/llama.xcframework
         embed: true
@@ -70,8 +66,8 @@ targets:
         CFBundleVersion: "1"
         LSUIElement: true
         LSMinimumSystemVersion: "14.0"
-        NSMicrophoneUsageDescription: "Aethera listens only while you hold the dictation key, talk to it, or ask it to take notes of a call — or, if you turn it on, for its name."
-        NSAudioCaptureUsageDescription: "Aethera listens to what your Mac plays so a video saying “Aethera” doesn't wake it (kept in memory for 15 seconds, never saved) — and, only when you ask it to take notes of a call, records the call for the note."
+        NSMicrophoneUsageDescription: "Aethera listens only while you hold the dictation key or talk to it — or, if you turn it on, for its name."
+        NSAudioCaptureUsageDescription: "Aethera listens to what your Mac plays so a video saying “Aethera” doesn't wake it (kept in memory for 15 seconds, never saved)."
         NSAppleEventsUsageDescription: "Aethera controls apps like Music and your browser when you ask it to."
     entitlements:
       path: Aethera/Aethera.entitlements

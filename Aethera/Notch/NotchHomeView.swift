@@ -62,28 +62,9 @@ struct NotchHomeView: View {
             VStack(alignment: .leading, spacing: Tokens.Space.s) {
                 timers
                 Spacer(minLength: 0)
-                HStack(spacing: Tokens.Space.xs) {
-                    NotchButton(mark: true, title: String(localized: "Talk to Aethera")) { model.onTalk?() }.fixedSize()
-                    notesButton.fixedSize()
-                }
+                NotchButton(mark: true, title: String(localized: "Talk to Aethera")) { model.onTalk?() }.fixedSize()
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    /// Notes: record this call or meeting (Stop while it records; the note's progress while it is written).
-    @ViewBuilder
-    private var notesButton: some View {
-        if let n = model.notes, n.recording {
-            NotchButton(symbol: "stop.fill", title: String(localized: "Stop"), role: .danger) { model.onNotes?() }
-                .help("Stop recording and write the note")
-        } else if let n = model.notes {
-            Label("\(Int(n.progress * 100))%", systemImage: "doc.text")
-                .font(Tokens.Font.caption).foregroundStyle(Tokens.Color.textSecondary)
-                .help(NotesPhase.shown(n.step))
-        } else {
-            NotchButton(symbol: "waveform.badge.mic") { model.onNotes?() }
-                .help("Record this call or meeting into notes — tell the others they are recorded")
         }
     }
 

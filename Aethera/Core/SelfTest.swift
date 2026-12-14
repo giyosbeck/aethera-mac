@@ -327,7 +327,6 @@ enum SelfTest {
             fflush(stdout)
             return true
         }
-        if args.contains("--selftest-notes") { await NotesSelfTest.run(args); return true }
         if let i = args.firstIndex(of: "--selftest-window"), args.indices.contains(i + 1) {
             await WindowSnapshots.render(to: URL(fileURLWithPath: args[i + 1]))
             return true

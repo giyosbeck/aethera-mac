@@ -38,7 +38,6 @@ struct NotchView: View {
             .animation(morph, value: model.tab)
             .animation(morph, value: model.presentation)
             .animation(morph, value: model.browserOpen)
-            .animation(morph, value: model.notes?.recording)
             Spacer(minLength: 0)
         }
         .frame(width: Tokens.Size.panelMax.width, height: Tokens.Size.panelMax.height, alignment: .top)

@@ -1,4 +1,3 @@
-import FluidAudio
 import Foundation
 
 /// Whether speech can be turned into text on this Mac. Owner 2026-12-03, after trying Telegram's models on his iPhone
@@ -37,6 +36,14 @@ final class TinyASR: @unchecked Sendable {
 
         /// Russian or English, the surer of the two (each pass runs in both); Uzbek in Latin letters.
         var langs: String { self == .russianEnglish ? "en,ru" : "uz-Latn" }
+    }
+
+    /// A word and where it was said, in seconds from the start of the audio (used to keep one copy of a word said
+    /// twice — `firstCopy`).
+    struct WordTiming: Sendable, Equatable {
+        let word: String
+        let startTime: TimeInterval
+        let endTime: TimeInterval
     }
 
     struct Result: Sendable {

@@ -1,4 +1,3 @@
-import FluidAudio
 import Foundation
 
 /// Russian + English speech to text: Telegram's tinyasr en-ru-uk model (owner 2026-12-03). Parakeet, which did this
@@ -36,13 +35,8 @@ actor Transcriber {
     }
 
     func transcribe(_ samples: [Float]) async throws -> Output {
-        try await transcribeWords(samples).output
-    }
-
-    /// Notes: the text with each word's time in `samples` (seconds from their start).
-    func transcribeWords(_ samples: [Float]) async throws -> (output: Output, words: [WordTiming]) {
         guard available else { throw TinyASR.Failure.modelMissing("en-ru-uk.tzf") }
         let r = try await TinyASR.shared.transcribe(samples, model: .russianEnglish)
-        return (Output(text: r.text, confidence: 1, seconds: r.seconds), r.words)
+        return Output(text: r.text, confidence: 1, seconds: r.seconds)
     }
 }

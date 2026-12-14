@@ -5,7 +5,7 @@
 #   end of turn: Smart Turn v3.2 CPU (pipecat-ai, BSD-2)    ~9 MB
 #   recall     : Qwen3-Embedding-0.6B Q8_0 GGUF (Apache-2.0) ~639 MB — memory by meaning (M3)
 # Speech-to-text (tinyasr) and language identification (tinylid) come from scripts/build-tinyasr.sh and
-# scripts/build-tinylid.sh; FluidAudio fetches only the diarization models, into ~/Library/Application Support/FluidAudio.
+# scripts/build-tinylid.sh.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$HOME/Library/Application Support/Aethera/Models"; mkdir -p "$DEST"

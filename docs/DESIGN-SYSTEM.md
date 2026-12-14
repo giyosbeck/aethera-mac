@@ -53,7 +53,7 @@ colours, sizes or fonts. New token → add it here and in `Tokens.swift` first, 
 | 3 | `NotchShelfView` | `Notch/NotchShelfView.swift` | Files kept on the notch: drop in, drag out, AirDrop |
 | 2 | `NotchWidget` | `Notch/NotchHomeView.swift` | Rounded panel inside the home view |
 | 3 | `NotchView` | `Notch/NotchView.swift` | State → content mapping for the notch |
-| 1 | `AetheraAvatar` | `Components/Avatar/AetheraAvatar.swift` | Aethera's character (lapis glass "A", paper eyes, redline mouth): moods sleeping · idle · listening · thinking · speaking · happy · error · recording from `AvatarMood.resolve` (`Notch/AvatarMood.swift`); redraws on `AvatarSchedule`; drawn by `AvatarPainter` from an `AvatarPose` |
+| 1 | `AetheraAvatar` | `Components/Avatar/AetheraAvatar.swift` | Aethera's character (lapis glass "A", paper eyes, redline mouth): moods sleeping · idle · listening · thinking · speaking · happy · error from `AvatarMood.resolve` (`Notch/AvatarMood.swift`); redraws on `AvatarSchedule`; drawn by `AvatarPainter` from an `AvatarPose` |
 | 1 | `AetheraGlyph` | `Components/AetheraGlyph.swift` | The AE mark with simple moods — kept for non-notch use; the notch now uses `AetheraAvatar` |
 | 1 | `MessageBubble` | `Components/AppCard.swift` | One side of a conversation (owner: lapis, right; Aethera: left) |
 | 2 | `AppCard` (`fill:`) | `Components/AppCard.swift` | Rounded panel on a page of the Aethera window |
@@ -61,7 +61,6 @@ colours, sizes or fonts. New token → add it here and in `Tokens.swift` first, 
 | 2 | `EmptyState` | `Components/AppCard.swift` | Symbol + title + how to fill an empty page |
 | 2 | `StatTile` | `Components/StatTile.swift` | Big number + label + quiet detail (Dictations statistics) |
 | 4 | `MainWindowView` | `AppWindow/MainWindowView.swift` | Sidebar of `AppSection`s + the chosen page |
-| 3 | `NotesPage` | `AppWindow/NotesPage.swift` | Notes: recording status (start/stop/progress), keep-audio switch, notes list (Open, Finder, Trash after asking), Transcribe a file… |
 | 2 | `NotchCardView` `.note` | `Notch/NotchCardView.swift` | A finished note: first lines, Copy transcript, Open |
 
 Notch tokens added 2026-11-13: `Color.surface/surfaceHover/good`, `Radius.widget`, `Size.cardWidth/cardMaxHeight/home/
@@ -72,14 +71,13 @@ Aethera window (2026-11-13): `AppColor.*` (system colours — light + dark), `Ap
 translucent material doesn't show in those snapshots — check the real window for it.
 2026-11-13 (owner: "everything sticks to the borders"): `Space.islandSide/islandBottom`, taller listening/result/cards,
 `Radius.widget` 14, `NotchWidget(fill:)` lets the player fill its column.
-2026-11-17 Notes: `Size.recordDot` (8) — the red recording dot in the notch ear (`NotchLiveActivity`, recording beats
-timers/research/music); the home view's Now tab has a Notes / Stop notes button beside Talk. Snapshots: `3i`–`3k`, `9c`
-in `--selftest-notch`, `notes-*` and `onboarding-notes-*` in `--selftest-window`.
+2026-11-17 Notes (`Size.recordDot`, the Notes / Stop notes button, the recording mood) — removed with call notes on
+2026-12-14.
 2026-11-17 Aethera's character (`AetheraAvatar`, `Tokens.Avatar.*`, `Brand.ink/paper`) replaces the AE glyph in the
-notch: closed-notch ear (idle → asleep after `sleepAfter`), Notes recording (red light on its shoulder) and research
-(thinking) ears, Aethera's own peeks (happy), beside the island's words (listening / thinking / speaking / error), in
+notch: closed-notch ear (idle → asleep after `sleepAfter`), research
+(thinking) ear, Aethera's own peeks (happy), beside the island's words (listening / thinking / speaking / error), in
 the strip right of the camera over cards (happy, error on a problem card), and in the home view's ear.
 `NotchButton(avatar:)` draws it as a button's icon. Rules: one pure mood function, no `repeatForever`, frames only
-while it listens/thinks (a recording only blinks — calls are long); a finished schedule parks on `.distantFuture`
+while it listens/thinks; a finished schedule parks on `.distantFuture`
 (running out made SwiftUI re-ask nonstop, ~4 % CPU asleep). Snapshots: `--selftest-notch DIR` writes `DIR/avatar/` (`a*` in the notch, `b-gallery`,
 `c-strip-<mood>`, `d-change-<from>-<to>`); cost: `--selftest-avatar-cost [SECONDS] [--out FILE]`.

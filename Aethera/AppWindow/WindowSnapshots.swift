@@ -14,8 +14,6 @@ enum WindowSnapshots {
         await seed(memory, log)
         let settings = AppSettings(defaults: UserDefaults(suiteName: "aethera-window-snapshots") ?? .standard)
         let state = AppWindowState(log: log, memory: memory, settings: settings) { _ in "Demo reply." }
-        state.notesFolder = tmp.appendingPathComponent("Notes", isDirectory: true)
-        seedNotes(in: state.notesFolder)
         await state.refresh()
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
             for section in AppSection.allCases where section != .browser {
@@ -57,7 +55,7 @@ enum WindowSnapshots {
         defer { defaults.removePersistentDomain(forName: suite) }
         let settings = AppSettings(defaults: defaults)
         settings.language = .uzbek
-        for step in [OnboardingModel.Step.welcome, .microphone, .fnKey, .language, .listening, .wakeWord, .cloud, .notes, .ready] {
+        for step in [OnboardingModel.Step.welcome, .microphone, .fnKey, .language, .listening, .wakeWord, .cloud, .ready] {
             defaults.set(step.rawValue, forKey: "onboarding.step")
             let model = OnboardingModel(defaults: defaults)
             model.listening = step == .wakeWord
@@ -69,20 +67,6 @@ enum WindowSnapshots {
                 await snapshot(view, appearance: appearance, to: dir.appendingPathComponent(name),
                                size: Tokens.Window.onboarding, settle: step == .cloud ? .seconds(3) : .milliseconds(700))
             }
-        }
-    }
-
-    /// Two demo notes in the temporary folder (the Notes page lists files, never the owner's own notes here).
-    private static func seedNotes(in folder: URL) {
-        let lines = [NoteLine(speaker: "me", start: 2, end: 6, text: "Let's go through the warehouse budget."),
-                     NoteLine(speaker: "s1", start: 7, end: 12, text: "The rent went up to 4,200 a month.")]
-        let speakers = [NoteSpeaker(id: "me", name: "Me", isMe: true), NoteSpeaker(id: "s1", name: "Speaker 1")]
-        for (title, hours) in [("Warehouse budget review", 2.0), ("Interview with Lola", 30.0)] {
-            let doc = NoteDocument(title: title, started: Date.now.addingTimeInterval(-hours * 3600), seconds: 1520,
-                                   source: .call, speakers: speakers, lines: lines,
-                                   summary: NoteSummary(title: title, summary: "The rent rose.", points: [], actions: []),
-                                   language: .english)
-            _ = try? NoteStore.save(doc, in: folder)
         }
     }
 

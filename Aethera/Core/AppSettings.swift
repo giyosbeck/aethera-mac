@@ -40,12 +40,6 @@ final class AppSettings {
         didSet { defaults.set(autoMemory, forKey: "memory.auto") }
     }
 
-    /// Notes (calls and meetings): keep each recording's audio next to its note. Off by default — the audio is deleted
-    /// once the note is written; never kept while Data is Minimal (NotesController.keepsAudio).
-    var notesKeepAudio: Bool {
-        didSet { defaults.set(notesKeepAudio, forKey: "notes.keepAudio") }
-    }
-
     /// Smart notch (owner 2026-12-14): media steps aside while its app is in front or an app fills the screen, and the
     /// notch moves only when something changes. Off: whatever plays always shows, as before.
     var smartNotch: Bool {
@@ -304,7 +298,6 @@ final class AppSettings {
         self.defaults = defaults
         dataLevel = DataCollectionLevel(rawValue: defaults.string(forKey: "data.level") ?? "") ?? .full
         autoMemory = defaults.object(forKey: "memory.auto") as? Bool ?? true
-        notesKeepAudio = defaults.bool(forKey: "notes.keepAudio")
         smartNotch = defaults.object(forKey: NotchContextWatcher.smartKey) as? Bool ?? true
         onboardingCompleted = defaults.bool(forKey: "onboarding.completed")
         // Off for a new Mac (owner 2026-11-14: not always listening — the notch Talk button and fn); onboarding offers it.

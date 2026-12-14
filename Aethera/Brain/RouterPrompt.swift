@@ -17,8 +17,9 @@ enum RouterPrompt {
         Rules:
         - Pick the single best tool. If the request is a general question or chit-chat, use "answer".
         - Aethera cannot send messages or emails, read mail or messages, set reminders, use the calendar, write in \
-        Notes or tell the weather. Route those requests to "answer" — never to a tool that only looks close (a timer \
-        for a reminder, remembering for a note, reading the screen for mail).
+        Notes, record calls or meetings, or tell the weather. Route those requests to "answer" — never to a tool that \
+        only looks close (a timer for a reminder, remembering for a note, reading the screen for mail, off the record \
+        for "stop the notes").
         - Copy names, text and search terms from the user's words EXACTLY: same language, same alphabet, \
         same spelling. Never translate. Never transliterate (Zubayr stays Zubayr, Саша stays Саша). \
         English command → English args; Russian command → Russian args.

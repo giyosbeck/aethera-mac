@@ -79,13 +79,6 @@ enum NotchSnapshots {
                                 position: 30, positionAt: .now, id: "v", bundle: "com.google.Chrome")
                 m.context = NotchContext(frontmost: "org.videolan.vlc", fullScreen: true)  // only the mark
             }),
-            ("3c7-recording-full-screen-over-music", { m in
-                m.track = .init(title: "Midnight City", artist: "M83", app: "Spotify", playing: true, duration: 243,
-                                position: 81, positionAt: .now, id: "x", bundle: "com.spotify.client")
-                m.notes = .init(recording: true, title: "Taking notes", step: "Recording", progress: 0,
-                                started: Date.now.addingTimeInterval(-754))
-                m.context = NotchContext(fullScreen: true)  // the recording stays, still
-            }),
             ("3c8-music-smart-off-app-in-front", { m in
                 m.track = .init(title: "Midnight City", artist: "M83", app: "Spotify", playing: true, duration: 243,
                                 position: 81, positionAt: .now, id: "x", bundle: "com.spotify.client")
@@ -124,24 +117,6 @@ enum NotchSnapshots {
             ("9b-copy", {
                 $0.state = .result("x")
                 $0.card = .copy("Send the contract to Lola by Friday and ask her to sign the second page as well.")
-            }),
-            ("3i-live-notes-recording", { m in
-                m.notes = .init(recording: true, title: "Taking notes", step: "Recording", progress: 0,
-                                started: Date.now.addingTimeInterval(-754))
-            }),
-            ("3j-live-notes-writing", { m in
-                m.notes = .init(recording: false, title: "Interview", step: "Transcribing", progress: 0.37, started: .now)
-            }),
-            ("3k-home-notes-recording", { m in
-                m.home = true
-                m.notes = .init(recording: true, title: "Taking notes", step: "Recording", progress: 0,
-                                started: Date.now.addingTimeInterval(-754))
-            }),
-            ("9c-note-ready", {
-                $0.state = .result("x")
-                $0.card = .note(title: "Warehouse budget review",
-                                firstLines: "Me: Let's go through the warehouse budget. · Speaker 1: The rent went up to 4,200 a month. · Me: Then we move the shelves by Friday.",
-                                transcript: "…", page: URL(fileURLWithPath: "/tmp/note.html"))
             }),
             ("9-problem", {
                 $0.state = .result("x")

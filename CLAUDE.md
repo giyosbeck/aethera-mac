@@ -101,8 +101,7 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   References: DynamicNotchKit (MIT), NotchDrop (MIT) — OK to reuse; boring.notch is GPL-3.0 — read only, never copy.
 - No Python / Node / Electron / sidecar servers in the shipped app. Python is allowed only in `bench/` (F0 measurements).
 - Engines (Swift packages, in-process): tinyasr + tinylid (Telegram's STT and spoken-language ID, Rust, embedded
-  dylibs), FluidAudio (speaker diarization and its `WordTiming` type only — its Parakeet STT was removed 2026-12-04),
-  mlx-swift OR llama.cpp (decided in F0), sherpa-onnx (wake word, Silero VAD, Piper TTS), MCP Swift SDK.
+  dylibs), mlx-swift OR llama.cpp (decided in F0), sherpa-onnx (wake word, Silero VAD, Piper TTS), MCP Swift SDK.
 
 ### Commands
 - Bench env: `uv venv bench/.venv --python 3.13 && uv pip install -p bench/.venv mlx-lm`

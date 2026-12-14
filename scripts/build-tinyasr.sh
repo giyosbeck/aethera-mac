@@ -31,8 +31,8 @@ TOOLBIN="$(dirname "$(rustup which --toolchain "$TOOLCHAIN" cargo)")"
   --target aarch64-apple-darwin)
 
 rm -rf "$OUT" && mkdir -p "$OUT/lib" "$OUT/include"
-# A dylib of its own, not a static archive: FluidAudio already links a Rust library (text_processing_rs) with its own
-# std, and two std copies in one binary clash (_rust_eh_personality defined twice; and one image cannot hold four
+# A dylib of its own, not a static archive: FluidAudio (in the app until 2026-12-14) linked a Rust library
+# (text_processing_rs) with its own std, and two std copies in one binary clash (_rust_eh_personality defined twice; and one image cannot hold four
 # personality routines for compact unwind). The dylib exports only the C API (_tinyasr_*); its std stays inside it.
 echo '_tinyasr_*' > "$SRC/exports.txt"
 xcrun clang -dynamiclib -arch arm64 -mmacosx-version-min=14.0 -install_name @rpath/libtinyasr.dylib \

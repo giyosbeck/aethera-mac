@@ -59,10 +59,6 @@ enum AvatarCostSelfTest {
         await measure("closed notch, asleep", seconds, settle: 5)
         host(NotchView(model: model { $0.state = .thinking }, home: home))
         await measure("open, thinking (control: 12 fps)", short)
-        host(NotchView(model: model { m in
-            m.notes = .init(recording: true, title: "Taking notes", step: "Recording", progress: 0, started: .now)
-        }, home: home))
-        await measure("closed notch, recording a call (blinks only)", short)
         host(HStack { AetheraGlyph(mood: .thinking) }.padding().background(Tokens.Color.notch))
         await measure("old AE glyph, thinking (before)", short)
         panel.orderOut(nil)

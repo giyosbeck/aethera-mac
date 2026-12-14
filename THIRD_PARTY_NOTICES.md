@@ -72,12 +72,6 @@ The homograph model (`tiny-voca/phonemizer/homographs.json`) is trained on
 https://github.com/google-research-datasets/WikipediaHomographData (commit 8f008f0), published by Google Research.
 Apache License 2.0; text in `tiny-voca/phonemizer/LICENSE.homograph-data`.
 
-## Speaker diarization models
-
-Notes split the other people on a call with pyannote's speaker-diarization-community-1 (pyannoteAI), Core ML
-conversion by FluidInference (https://huggingface.co/FluidInference/speaker-diarization-coreml), run through
-FluidAudio. CC-BY-4.0. Downloaded on first use, not bundled.
-
 ## tinyasr
 
 Speech recognition: tinyasr by dkaraush (https://github.com/dkaraush/tinyasr, commit 074a327), its en-ru-uk and uz

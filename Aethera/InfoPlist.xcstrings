@@ -32,19 +32,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aethera listens to what your Mac plays so a video saying “Aethera” doesn't wake it (kept in memory for 15 seconds, never saved) — and, only when you ask it to take notes of a call, records the call for the note."
+            "value": "Aethera listens to what your Mac plays so a video saying “Aethera” doesn't wake it (kept in memory for 15 seconds, never saved)."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aethera слушает звук вашего Mac, чтобы видео со словом «Aethera» её не будило (держится в памяти 15 секунд, никогда не сохраняется), — и, только когда вы просите вести заметки звонка, записывает звонок для заметки."
+            "value": "Aethera слушает звук вашего Mac, чтобы видео со словом «Aethera» её не будило (держится в памяти 15 секунд, никогда не сохраняется)."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aethera Mac ijro etayotgan ovozni tinglaydi, toki “Aethera” degan video uni uygʻotmasin (xotirada 15 soniya turadi, hech qachon saqlanmaydi) — va faqat qoʻngʻiroq qaydini soʻraganingizda qayd uchun qoʻngʻiroqni yozib oladi."
+            "value": "Aethera Mac ijro etayotgan ovozni tinglaydi, toki “Aethera” degan video uni uygʻotmasin (xotirada 15 soniya turadi, hech qachon saqlanmaydi)."
           }
         }
       }
@@ -56,19 +56,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aethera listens only while you hold the dictation key, talk to it, or ask it to take notes of a call — or, if you turn it on, for its name."
+            "value": "Aethera listens only while you hold the dictation key or talk to it — or, if you turn it on, for its name."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aethera слушает только пока вы удерживаете клавишу диктовки, говорите с ней или просите вести заметки звонка — или, если вы это включите, ждёт своё имя."
+            "value": "Aethera слушает только пока вы удерживаете клавишу диктовки или говорите с ней — или, если вы это включите, ждёт своё имя."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aethera faqat diktovka tugmasini bosib turganingizda, u bilan gaplashganingizda yoki qoʻngʻiroq qaydini olishni soʻraganingizda tinglaydi — yoki, agar yoqsangiz, oʻz ismini kutadi."
+            "value": "Aethera faqat diktovka tugmasini bosib turganingizda yoki u bilan gaplashganingizda tinglaydi — yoki, agar yoqsangiz, oʻz ismini kutadi."
           }
         }
       }

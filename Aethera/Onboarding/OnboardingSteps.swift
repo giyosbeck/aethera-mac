@@ -39,25 +39,3 @@ struct LanguageChoice: View {
     }
 }
 
-/// Onboarding → Notes: recording a call needs the Mac's own sound (macOS "Screen & System Audio Recording"), and
-/// the others must know they are recorded. macOS has no way to read that permission back, so the step says it was
-/// asked rather than showing a green "allowed" it can't know.
-struct OnboardingNotesStep: View {
-    let asked: Bool
-    let onAsk: () -> Void
-
-    var body: some View {
-        OnboardingStep(symbol: "waveform.badge.mic", title: "Notes of calls and meetings",
-                       text: "Say “Aethera, take notes” or press the notes button beside “Talk to Aethera” in the notch: your microphone is you, what the Mac plays is the others. You get a transcript (made on this Mac), a summary and action items (by your AI). Drop a recording on the notch to transcribe it too.") {
-            StatusPill(text: asked ? String(localized: "Asked — choose Allow if macOS showed a prompt")
-                                   : String(localized: "Not asked yet"),
-                       kind: .info)  // the wake-word filter may have asked already — no way to read it, so no red
-            Text("Always tell the other people on the call that you are recording it — in many places that is the law.")
-                .font(Tokens.Text.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        } actions: {
-            Button(asked ? "Ask again" : "Allow the Mac's sound") { onAsk() }.buttonStyle(BrandButtonStyle())
-            Button("Open settings") { SystemLinks.openSystemAudio() }.buttonStyle(BrandButtonStyle(variant: .secondary))
-        }
-    }
-}

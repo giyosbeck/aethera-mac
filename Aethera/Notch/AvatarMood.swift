@@ -3,7 +3,7 @@ import Foundation
 /// How Aethera's character feels right now. One pure rule (`resolve`) maps the notch's state to it, so every case is
 /// unit-tested instead of decided inside views.
 enum AvatarMood: Equatable, Sendable, CaseIterable {
-    case sleeping, idle, listening, thinking, speaking, happy, error, recording
+    case sleeping, idle, listening, thinking, speaking, happy, error
 
     /// What the notch knows, reduced to what the character reacts to.
     struct Input: Equatable, Sendable {
@@ -11,9 +11,6 @@ enum AvatarMood: Equatable, Sendable, CaseIterable {
         var card: NotchCard.Kind?
         /// A peek with Aethera's own news (something it remembered).
         var peekMark = false
-        /// Notes: a call is being recorded / a note is being written.
-        var notesRecording = false
-        var notesWriting = false
         var researching = false
     }
 
@@ -21,9 +18,8 @@ enum AvatarMood: Equatable, Sendable, CaseIterable {
     /// - an error, or a card saying something went wrong → error;
     /// - Aethera listens (with or without a question card) → listening;
     /// - it loads, transcribes or works out a command → thinking;
-    /// - it says something: a finished action or a note → happy, a spoken answer or a question → speaking;
-    /// - idle: a call being recorded beats everything (he must always see it), then its own background work
-    ///   (a note being written, a research) → thinking, then its own news → happy, else idle.
+    /// - it says something: a finished action → happy, a spoken answer or a question → speaking;
+    /// - idle: its own background work (a research) → thinking, then its own news → happy, else idle.
     static func resolve(_ i: Input) -> AvatarMood {
         if case .error = i.state { return .error }
         if i.card == .problem, i.state != .idle { return .error }
@@ -34,12 +30,11 @@ enum AvatarMood: Equatable, Sendable, CaseIterable {
             return .thinking
         case .result:
             switch i.card {
-            case .result, .copy, .note: return .happy
+            case .result, .copy: return .happy
             case .answer, .confirm, .problem, nil: return .speaking
             }
         case .error, .idle:
-            if i.notesRecording { return .recording }
-            if i.notesWriting || i.researching { return .thinking }
+            if i.researching { return .thinking }
             if i.peekMark { return .happy }
             return .idle
         }
@@ -51,21 +46,18 @@ enum AvatarMood: Equatable, Sendable, CaseIterable {
         return .sleeping
     }
 
-    /// Moods that move every frame for as long as they last (the rest move briefly, blink, or hold still). A
-    /// recording is not one of them: a call can last an hour, so its light is steady and it only blinks.
+    /// Moods that move every frame for as long as they last (the rest move briefly, blink, or hold still).
     var movesContinuously: Bool {
         switch self {
         case .listening, .thinking: true
-        case .sleeping, .idle, .speaking, .happy, .error, .recording: false
+        case .sleeping, .idle, .speaking, .happy, .error: false
         }
     }
 }
 
 extension NotchModel {
     var avatarInput: AvatarMood.Input {
-        AvatarMood.Input(state: state, card: card?.kind, peekMark: peek?.mark == true,
-                         notesRecording: notes?.recording == true, notesWriting: notes.map { !$0.recording } ?? false,
-                         researching: research != nil)
+        AvatarMood.Input(state: state, card: card?.kind, peekMark: peek?.mark == true, researching: research != nil)
     }
 
     var avatarMood: AvatarMood { AvatarMood.resolve(avatarInput) }

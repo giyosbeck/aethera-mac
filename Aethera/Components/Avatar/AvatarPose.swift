@@ -30,8 +30,7 @@ struct AvatarPose: Equatable, Sendable {
     var glow = 0.28
     /// 0…1 tints body and glow towards the danger colour.
     var danger = 0.0
-    /// Red "recording" light on its shoulder (0 = none); thought dots while it thinks; "z" while it sleeps.
-    var recordDot = 0.0
+    /// Thought dots while it thinks; "z" while it sleeps.
     var thoughts = 0.0
     var thoughtPhase = 0.0
     var zzz = 0.0
@@ -44,7 +43,7 @@ struct AvatarPose: Equatable, Sendable {
                           lookY: m(lookY, o.lookY), happyEyes: m(happyEyes, o.happyEyes),
                           errorEyes: m(errorEyes, o.errorEyes), sleepEyes: m(sleepEyes, o.sleepEyes),
                           mouthOpen: m(mouthOpen, o.mouthOpen), smile: m(smile, o.smile), cheeks: m(cheeks, o.cheeks),
-                          glow: m(glow, o.glow), danger: m(danger, o.danger), recordDot: m(recordDot, o.recordDot),
+                          glow: m(glow, o.glow), danger: m(danger, o.danger),
                           thoughts: m(thoughts, o.thoughts), thoughtPhase: k < 0.5 ? thoughtPhase : o.thoughtPhase,
                           zzz: m(zzz, o.zzz))
     }
@@ -106,12 +105,6 @@ struct AvatarPose: Equatable, Sendable {
             p.offsetX = 0.07 * shake
             p.errorEyes = 1; p.danger = 0.7; p.tilt = -3; p.lookY = 0.15; p.smile = -0.6; p.cheeks = 0.2
             p.glow = 0.3
-        case .recording:
-            // A call can run for an hour: a steady red light and attentive eyes that only blink (each frame of a
-            // moving mood costs ~5 % of a core while it runs, measured 2026-11-17).
-            p.recordDot = 1
-            p.lookY = 0.3; p.eyeOpen = 0.85 * blink(clock, period: A.blinkPeriodBusy); p.smile = 0.05
-            p.glow = 0.26
         }
         return p
     }

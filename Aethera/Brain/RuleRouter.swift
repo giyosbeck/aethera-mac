@@ -8,7 +8,6 @@ enum RuleRouter {
         let s = raw.lowercased()
             .replacingOccurrences(of: "ё", with: "е")
             .trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
-        if let notes = meetingNotes(s) { return Intent(tool: .meetingNotes, args: [notes]) }
         if let topic = research(raw) { return Intent(tool: .research, args: [topic]) }
         if let music = music(s) { return Intent(tool: .musicControl, args: [music]) }
         if let timer = timer(s) { return Intent(tool: .timerSet, args: [timer]) }
@@ -32,17 +31,6 @@ enum RuleRouter {
             return Intent(tool: .musicControl, args: ["play"])
         }
         if let site = openTarget(raw) { return Intent(tool: .browserOpen, args: [site]) }
-        return nil
-    }
-
-    /// Notes of a call or meeting (plan C3): "take notes", "record this call", "stop the notes"; "запиши этот звонок",
-    /// "веди заметки", "останови запись". "Take a note that …" stays a note in Notes, and "write our conversation to my
-    /// notes" a summary of the talk with Aethera — neither starts a recording. "start" / "stop", or nil.
-    static func meetingNotes(_ s: String) -> String? {
-        let start = #"^(please |(aethera|ethera|jarvis),? )?(start |begin )?(taking|take) (meeting |call )?notes( (of|for|on|during|in))?( (this|the|my|our) (call|meeting|conversation|zoom|meet))?( please)?$|^(please |(aethera|ethera|jarvis),? )?(start |begin )?(recording|record|transcribing|transcribe) (this|the|my|our) (call|meeting|zoom|meet|conversation)( please)?$|^(start|begin) (the )?(meeting|call) notes$|^(начни |давай )?(вести|веди|делай) (заметки|конспект)( (звонка|встречи|созвона))?$|^(начни |давай )?(запиши|записывай|записать) (этот |этого |эту |наш |нашу )?(звонок|созвон|встречу|митинг)$|^(начни|включи) запись (звонка|встречи|созвона)$|^конспектируй( (звонок|встречу))?$"#
-        let stop = #"^(please |(aethera|ethera|jarvis),? )?(stop|end|finish)( taking)? (the |my )?(meeting |call )?(notes|note taking|recording)( (of )?(the|this) (call|meeting))?( please)?$|^(please )?(stop|end|finish) recording( (the|this) (call|meeting))?$|^(останови|остановить|закончи|заверши|выключи|стоп|хватит)( запись| заметки| записывать| вести заметки| конспект)( (звонка|встречи|созвона))?$"#
-        if s.range(of: start, options: .regularExpression) != nil { return "start" }
-        if s.range(of: stop, options: .regularExpression) != nil { return "stop" }
         return nil
     }
 
@@ -249,11 +237,10 @@ enum RuleRouter {
     /// Without a separator ("to/about/что/чтобы/про") the model decides; without a time the turn asks "when?".
     /// "Open the Aethera app", "show my conversations", "открой окно Aethera" → which section of the window.
     static func appWindow(_ s: String) -> String? {
-        guard s.range(of: #"^(please )?(open|show)( me)? (the |my |your )?(aethera|jarvis'?s?)( app| window| application)?$|^(open|show)( me)? (the |my )?(conversations|conversation history|chat history|dictations|memories|skills|call notes|meeting notes)( window| page)?$|^(открой|покажи) (мои )?(заметки|записи) (звонков|встреч)$|^(открой|покажи) (окно |приложение )?(aethera|аэтера|джарвиса?)$|^(открой|покажи) (мои |наши )?(разговоры|переписку|диктовки|историю разговоров)"#,
+        guard s.range(of: #"^(please )?(open|show)( me)? (the |my |your )?(aethera|jarvis'?s?)( app| window| application)?$|^(open|show)( me)? (the |my )?(conversations|conversation history|chat history|dictations|memories|skills)( window| page)?$|^(открой|покажи) (окно |приложение )?(aethera|аэтера|джарвиса?)$|^(открой|покажи) (мои |наши )?(разговоры|переписку|диктовки|историю разговоров)"#,
                       options: .regularExpression) != nil else { return nil }
         if s.range(of: #"dictation|диктовк"#, options: .regularExpression) != nil { return "dictations" }
         if s.range(of: #"memor"#, options: .regularExpression) != nil { return "memory" }
-        if s.range(of: #"call notes|meeting notes|звонков|встреч"#, options: .regularExpression) != nil { return "notes" }
         if s.range(of: #"skill"#, options: .regularExpression) != nil { return "skills" }
         return "conversations"
     }

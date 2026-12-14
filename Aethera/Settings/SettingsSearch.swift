@@ -64,8 +64,6 @@ enum SettingsSearch {
         Entry(title: "What Aethera records", tab: .data, keywords: "privacy collection logs приватность"),
         Entry(title: "Remember automatically", tab: .data, keywords: "memory facts память xotira"),
         Entry(title: "Storage on this Mac", tab: .data, keywords: "disk space audio clips delete место"),
-        Entry(title: "Call notes audio (Aethera window → Notes)", tab: .data,
-              keywords: "notes meeting call record transcript заметки звонок встреча запись qayd yozuv", window: .notes),
         Entry(title: "Words, snippets and app styles (Aethera window → Dictations)", tab: .general,
               keywords: "vocabulary replace snippet style per app словарь сниппет lugʻat uslub", window: .dictations),
         Entry(title: "Version and acknowledgements", tab: .about, keywords: "licence license credits coucou"),

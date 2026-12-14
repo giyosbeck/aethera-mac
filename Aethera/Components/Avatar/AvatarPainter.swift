@@ -165,13 +165,6 @@ enum AvatarPainter {
     // MARK: - Around it
 
     private static func decorations(_ p: AvatarPose, in g: GraphicsContext, side s: CGFloat) {
-        if p.recordDot > 0.01 {
-            // The recording light: the notch's red dot, on its shoulder, at least as big as it was beside the notch.
-            let d = max(Tokens.Size.recordDot, s * 0.24)
-            let r = CGRect(x: s * 0.97 - d, y: s * 0.2, width: d, height: d)
-            g.fill(Path(ellipseIn: r.insetBy(dx: -d * 0.2, dy: -d * 0.2)), with: .color(Tokens.Color.notch))
-            g.fill(Path(ellipseIn: r), with: .color(Tokens.Color.danger.opacity(min(p.recordDot, 1))))
-        }
         // Thought dots and "z" only where they can be seen (not in the closed notch's ear).
         guard s >= Tokens.Avatar.inline - 1 else { return }
         if p.thoughts > 0.01 {

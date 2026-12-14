@@ -20,7 +20,7 @@ enum SelfKnowledge {
         + "asks you to remember; you ignore 'Aethera' said by videos; you speak English and Russian; your thinking is the AI "
         + "connected in Settings → AI."
 
-    static let limits = "You cannot: make phone calls; see what is in photos or videos; type passwords or card "
+    static let limits = "You cannot: make phone calls or record them; see what is in photos or videos; type passwords or card "
         + "details (the user does that part); send messages or emails, read mail, or use the calendar, reminders "
         + "and contacts; tell the weather; buy or pay anything "
         + "yourself; know live facts (news, prices) without opening a web page; run when the Mac is asleep; read "
@@ -51,8 +51,7 @@ enum SelfKnowledge {
                 : "finding files, reading Word, Excel and PDF files, and dashboards from tables"
             case .screen: return ru ? "чтение экрана, правка выделенного текста, печать и клики за вас"
                 : "reading your screen, rewriting selected text, typing and clicking for you"
-            case .memory: return ru ? "записи звонков и то, что вы просите запомнить"
-                : "call notes, and remembering what you tell me"
+            case .memory: return ru ? "то, что вы просите запомнить" : "remembering what you tell me"
             case .mac: return ru ? "время, заряд и место на диске" : "the time, battery and disk space"
             }
         }
@@ -66,7 +65,7 @@ enum SelfKnowledge {
         case .web: ["Open YouTube", "Research the company Bridge II", "Find the cheapest flight to Istanbul and tell me"]
         case .files: ["What's the total in the sales Excel?", "Summarize contract.pdf", "Make a dashboard from sales"]
         case .screen: ["What's on my screen?", "Make this more formal", "Type it again"]
-        case .memory: ["Remember that my car is parked on level 2", "What do you know about me?", "Take notes of this call"]
+        case .memory: ["Remember that my car is parked on level 2", "What do you know about me?", "Where did I park?"]
         case .mac: ["What time is it?", "How much battery is left?", "How much disk space is left?"]
         }
     }
@@ -78,7 +77,7 @@ enum SelfKnowledge {
         case .web: "Apps and the web"
         case .files: "Files"
         case .screen: "Your screen and text"
-        case .memory: "Notes and memory"
+        case .memory: "Memory"
         case .mac: "This Mac"
         }
     }
@@ -103,7 +102,7 @@ enum SelfKnowledge {
         case .fileFind, .fileQuery, .fileTrash, .documentRead, .dashboardMake: .files
         case .screenRead, .textEdit, .uiClick, .uiType, .uiKey, .uiScroll, .screenshot, .windowControl, .clipboardRead,
              .dictationRecall, .dictationRetype: .screen
-        case .meetingNotes, .memorySave, .memoryForget, .memoryRecall, .offRecord: .memory
+        case .memorySave, .memoryForget, .memoryRecall, .offRecord: .memory
         case .systemInfo, .appWindow: .mac
         case .answer: nil
         }

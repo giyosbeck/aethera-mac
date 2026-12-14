@@ -66,7 +66,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// is still loaded — every Quit showed up as a crash report (2026-11-12 23:28).
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         assistant?.disable()
-        NotesController.shared.shutdown()  // a recording stops; its audio stays in notes-work
         // The now-playing perl child outlives _exit otherwise (left running after the 2026-11-17 install).
         MediaAdapter.shared.stop()
         SystemMute.shared.releaseNow()  // never leave the Mac silent after a quit mid-dictation
@@ -157,7 +156,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         Log.app.notice("launch pid=\(ProcessInfo.processInfo.processIdentifier)")
         LaunchAtLogin.repointToThisCopy()
-        DiskWatch.start(model: model)  // a full disk makes macOS empty the Core ML cache (the diarizer then recompiles)
+        DiskWatch.start(model: model)  // the notch warns before a full disk makes macOS delete app caches
         SystemMute.shared.restoreLeftover()  // a dictation cut short by a crash left the Mac muted
         let log = try? EventLog(url: EventLog.defaultURL())
         let transcriber = Transcriber()
@@ -184,8 +183,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                       settings: settings, log: log)
         self.assistant = assistant
         assistant.uzbekEngine = AutoDictationEngine(russianEnglish: transcriber, uzbek: uzbek)  // Uzbek voice commands
-        // Notes (calls, meetings, files) share the speech models; nothing of it runs until a recording starts.
-        NotesController.shared.configure(transcriber: transcriber, uzbek: uzbek, settings: settings, notch: model)
         controller.onPressBegan = { [weak assistant] in assistant?.yieldToDictation() }
         controller.onPressEnded = { [weak assistant] in assistant?.suspended = false }
         // F5: the power mode is applied once listening has started (Battery may pause it), then on every change.

@@ -13,6 +13,5 @@ credentials.*
 !credentials.example
 build/
 Aethera.xcodeproj/
-bench/vendor/FluidAudio/.build/
 bench/audio/*.wav
 Vendor/

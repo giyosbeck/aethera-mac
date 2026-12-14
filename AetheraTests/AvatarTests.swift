@@ -25,22 +25,18 @@ struct AvatarMoodTests {
         #expect(AvatarMood.resolve(I(state: .listening, card: .problem)) == .error)
     }
 
-    @Test("A finished action or note is happy; a spoken answer or a question keeps it speaking; a question card while the mic is on keeps it listening")
+    @Test("A finished action is happy; a spoken answer or a question keeps it speaking; a question card while the mic is on keeps it listening")
     func cards() {
         #expect(AvatarMood.resolve(I(state: .result("x"), card: .result)) == .happy)
-        #expect(AvatarMood.resolve(I(state: .result("x"), card: .note)) == .happy)
         #expect(AvatarMood.resolve(I(state: .result("x"), card: .copy)) == .happy)
         #expect(AvatarMood.resolve(I(state: .result("x"), card: .answer)) == .speaking)
         #expect(AvatarMood.resolve(I(state: .result("x"), card: .confirm)) == .speaking)
         #expect(AvatarMood.resolve(I(state: .listening, card: .confirm)) == .listening)
     }
 
-    /// The owner must always see a call is being recorded (NotesActivity) — nothing in the closed notch may hide it.
-    @Test("In the closed notch a recording beats everything; its own background work is thinking; its own news is happy")
+    @Test("In the closed notch its own background work is thinking, ahead of its own news, which is happy")
     func idle() {
         #expect(AvatarMood.resolve(I()) == .idle)
-        #expect(AvatarMood.resolve(I(peekMark: true, notesRecording: true, researching: true)) == .recording)
-        #expect(AvatarMood.resolve(I(notesWriting: true)) == .thinking)
         #expect(AvatarMood.resolve(I(peekMark: true, researching: true)) == .thinking)
         #expect(AvatarMood.resolve(I(peekMark: true)) == .happy)
     }
@@ -56,14 +52,12 @@ struct AvatarMoodTests {
         }
     }
 
-    @MainActor @Test("The notch model feeds the rule: a recording, a research, Aethera's own peek")
+    @MainActor @Test("The notch model feeds the rule: a research, then Aethera's own work")
     func fromModel() {
         let m = NotchModel()
         #expect(m.avatarMood == .idle)
         m.research = .init(topic: "t", step: "s", progress: 0.1, started: .now)
         #expect(m.avatarMood == .thinking)
-        m.notes = .init(recording: true, title: "t", step: "s", progress: 0, started: .now)
-        #expect(m.avatarMood == .recording)
         m.state = .thinking
         #expect(m.avatarMood == .thinking)
     }
@@ -125,14 +119,12 @@ struct AvatarScheduleTests {
         #expect(dates.filter { $0 > sleepsAt }.count <= Int(Tokens.Avatar.transition * Tokens.Avatar.fps) + 1)
     }
 
-    @Test("It moves continuously only while it listens or thinks, at 12 fps; a call being recorded (it can last an hour) only blinks")
+    @Test("It moves continuously only while it listens or thinks, at 12 fps")
     func continuousMoods() {
         for mood in [AvatarMood.listening, .thinking] {
             let n = entries(AvatarSchedule.plan(mood, since: start, changed: false), within: 10).count
             #expect(abs(n - Int(10 * Tokens.Avatar.fps)) <= 2)
         }
-        let rec = entries(AvatarSchedule.plan(.recording, since: start, changed: false), within: 60).count
-        #expect(rec <= 2 * Int((60 / Tokens.Avatar.blinkPeriodBusy).rounded(.up)) + 1)
         #expect(AvatarMood.allCases.filter(\.movesContinuously) == [.listening, .thinking])
     }
 
@@ -192,15 +184,6 @@ struct AvatarPoseTests {
                 #expect(bottom <= 1, "\(mood) bottom \(bottom)")
                 #expect(halfWidth <= 0.5, "\(mood) width \(halfWidth)")
             }
-        }
-    }
-
-    /// Owner rule (NotesActivity): he must always see that a call is being recorded.
-    @Test("Recording always carries the red light, at full strength; no other mood shows it")
-    func recordingLight() {
-        #expect(samples(.recording).allSatisfy { $0.recordDot == 1 })
-        for mood in AvatarMood.allCases where mood != .recording {
-            #expect(samples(mood).allSatisfy { $0.recordDot == 0 })
         }
     }
 

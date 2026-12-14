@@ -1,7 +1,7 @@
 import Foundation
 
 /// Every action Aethera can route a spoken command to. The F0 benchmark (bench/router_spec.py, kept as measured) had
-/// a longer list: reminders, calendar, mail, messages, notes, weather and Shortcuts were removed on 2026-12-14.
+/// a longer list: reminders, calendar, mail, messages, notes, weather, Shortcuts and call notes were removed on 2026-12-14.
 enum Tool: String, CaseIterable, Codable, Sendable {
     case timerSet = "timer_set"
     case browserOpen = "browser_open"
@@ -26,7 +26,6 @@ enum Tool: String, CaseIterable, Codable, Sendable {
     case dictationRecall = "dictation_recall"
     case agentTask = "agent_task"
     case research
-    case meetingNotes = "meeting_notes"
     case dictationRetype = "dictation_retype"
     case documentRead = "document_read"
     case dashboardMake = "dashboard_make"
@@ -61,7 +60,6 @@ enum Tool: String, CaseIterable, Codable, Sendable {
         case .screenRead: "Answer about what is on the screen or selected (read, summarise, translate, explain). args: [question]"
         case .agentTask: "Do a multi-step job on the web in Aethera's own browser (find and compare, check a site, look something up and report back). args: [task]"
         case .research: "Research a company, person, product or market on the web and report back with sources (a short summary or a full report). args: [topic]"
-        case .meetingNotes: "Record a call or meeting into notes: transcript, summary and action items. args: [start|stop]"
         case .dictationRecall: "Say what the user last dictated (typed by voice with the fn key). args: []"
         case .dictationRetype: "Type the user's last dictation again at the cursor. args: []"
         case .documentRead: "Answer about a Word, Excel, PowerPoint, PDF or CSV file (what is in it, totals, summary). args: [question with the file name]"
@@ -85,7 +83,7 @@ extension Intent {
          .windowControl, .volumeSet, .screenshot, .uiClick, .uiType, .uiKey, .uiScroll, .textEdit, .dictationRetype, .agentTask, .dashboardMake,
          // Opening a site or searching acts on the screen too: talking ABOUT my.telegram.org opened Telegram Web
          // (owner 2026-11-13 11:12, "it does things immediately, I was only asking").
-         .browserOpen, .webSearch, .musicControl, .meetingNotes].contains(tool)
+         .browserOpen, .webSearch, .musicControl].contains(tool)
     }
 
     /// Destructive or outward actions: done only after the user says yes, decided here in code — never by the model
@@ -104,10 +102,6 @@ extension Intent {
     private static let dashboardVerb = try! NSRegularExpression(
         pattern: #"\b(make|create|build|generate|draw|show|сделай|создай|построй|собери|нарисуй|покажи)"#,
         options: [.caseInsensitive])
-    /// Recording a call starts or stops only on its own words — "what notes do I have?" must never start a recording.
-    private static let notesVerb = try! NSRegularExpression(
-        pattern: #"\b(record|recording|transcribe|take notes|taking notes|start|stop|end|finish|запиши|записывай|запись|веди|конспект|останови|законч|хватит запис)"#,
-        options: [.caseInsensitive])
     private static let musicVerb = try! NSRegularExpression(
         pattern: #"\b(play|pause|resume|next|skip|previous|music|song|track|включи|выключи|пауз|следующ|предыдущ|музык|песн|трек)"#,
         options: [.caseInsensitive])
@@ -117,8 +111,7 @@ extension Intent {
     func guarded(for command: String) -> Intent {
         guard hasSideEffects else { return self }
         let verbs = [.browserOpen, .webSearch, .agentTask].contains(tool) ? Self.browseVerb
-            : tool == .musicControl ? Self.musicVerb : tool == .dashboardMake ? Self.dashboardVerb
-            : tool == .meetingNotes ? Self.notesVerb : Self.actionVerb
+            : tool == .musicControl ? Self.musicVerb : tool == .dashboardMake ? Self.dashboardVerb : Self.actionVerb
         let asked = verbs.firstMatch(in: command, range: NSRange(command.startIndex..., in: command)) != nil
         return asked ? self : Intent(tool: .answer, args: [command])
     }

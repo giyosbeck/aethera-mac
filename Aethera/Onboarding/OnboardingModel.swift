@@ -10,12 +10,12 @@ final class OnboardingModel {
     enum Step: Int, CaseIterable {
         // `cloud` (12) is "Connect an AI" since 2026-12-14 — nothing is understood without it, so it comes early.
         case welcome = 0, microphone = 1, accessibility = 2, fnKey = 3, language = 8, cloud = 12,
-             listening = 9, wakeWord = 7, notes = 13, screen = 5, ready = 6
+             listening = 9, wakeWord = 7, screen = 5, ready = 6
     }
 
     /// Steps that are gone, and the step that came after them — a tour stored on one carries on there instead of
-    /// starting over. Their numbers are never used again: location 4, personal 11, connect 10.
-    static let retired: [Int: Step] = [4: .listening, 11: .listening, 10: .notes]
+    /// starting over. Their numbers are never used again: location 4, personal 11, connect 10, call notes 13.
+    static let retired: [Int: Step] = [4: .listening, 11: .listening, 10: .screen, 13: .screen]
 
     private let defaults: UserDefaults
     private(set) var step: Step
@@ -26,8 +26,6 @@ final class OnboardingModel {
     /// Mirrors “Listen for Aethera”. Off by default (owner 2026-11-14: the notch Talk button and fn are the way in), and
     /// the voice lesson only matters — and only shows — when it is on.
     var listening = false
-    /// Notes: the macOS "record system audio" prompt was asked for (there is no API to read its answer).
-    private(set) var systemAudioAsked: Bool
     private var timer: Timer?
 
     /// `defaults`: tests pass their own suite — the test host is the app, so `.standard` is the owner's real settings.
@@ -35,18 +33,6 @@ final class OnboardingModel {
         self.defaults = defaults
         let stored = defaults.integer(forKey: "onboarding.step")
         step = Step(rawValue: stored) ?? Self.retired[stored] ?? .welcome
-        systemAudioAsked = defaults.bool(forKey: Self.systemAudioAskedKey)
-    }
-
-    static let systemAudioAskedKey = "notes.systemAudioAsked"
-
-    /// Opens the Mac's sound for a moment so macOS asks "record system audio" now, not in the middle of a call.
-    func askSystemAudio() {
-        let tap = SystemAudioTap()
-        tap.start { _ in }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { tap.stop() }  // the prompt is answered by then (or later)
-        systemAudioAsked = true
-        defaults.set(true, forKey: Self.systemAudioAskedKey)
     }
 
     /// Steps actually shown: the screen step only with more than one display, the voice lesson only while listening.

@@ -112,8 +112,6 @@ struct OnboardingView: View {
                            text: "Aethera understands you and answers with an AI service you choose — Claude, ChatGPT, Gemini, Groq or another. Pick one and paste its API key; the steps are below. You can change it any time in Settings → AI.") {
                 AIProviderForm()
             }
-        case .notes:
-            OnboardingNotesStep(asked: model.systemAudioAsked, onAsk: model.askSystemAudio)
         case .screen:
             OnboardingStep(symbol: "display.2", title: "Which screen?",
                            text: "You have more than one display. Pick where Aethera should appear — it follows when monitors connect or disconnect.") {

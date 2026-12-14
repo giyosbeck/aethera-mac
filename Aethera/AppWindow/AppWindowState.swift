@@ -2,7 +2,7 @@ import AppKit
 
 /// The sections of the Aethera window, in sidebar order.
 enum AppSection: String, CaseIterable, Identifiable, Sendable {
-    case conversations, browser, dictations, notes, files, memory, skills
+    case conversations, browser, dictations, files, memory, skills
 
     var id: Self { self }
 
@@ -11,7 +11,6 @@ enum AppSection: String, CaseIterable, Identifiable, Sendable {
         case .conversations: String(localized: "Conversations")
         case .browser: String(localized: "Browser")
         case .dictations: String(localized: "Dictations")
-        case .notes: String(localized: "Notes")
         case .files: String(localized: "Files")
         case .memory: String(localized: "Memory")
         case .skills: String(localized: "Skills")
@@ -23,7 +22,6 @@ enum AppSection: String, CaseIterable, Identifiable, Sendable {
         case .conversations: "bubble.left.and.bubble.right"
         case .browser: "globe"
         case .dictations: "mic"
-        case .notes: "waveform.badge.mic"
         case .files: "chart.bar.doc.horizontal"
         case .memory: "brain"
         case .skills: "sparkles"
@@ -45,10 +43,6 @@ final class AppWindowState {
     private(set) var memories: [MemoryStore.Memory] = []
     private(set) var dashboards: [URL] = []
     private(set) var reports: [URL] = []
-    /// Notes of calls, meetings and transcribed files, newest first.
-    private(set) var notes: [URL] = []
-    /// Where the Notes page looks (snapshots point it at demo notes).
-    @ObservationIgnored var notesFolder = NoteStore.folder
 
     @ObservationIgnored private let log: EventLog?
     @ObservationIgnored private let memory: MemoryStore?
@@ -68,17 +62,6 @@ final class AppWindowState {
         memories = await memory?.recent(limit: 300) ?? []
         dashboards = Self.files(in: DashboardMaker.folder)
         reports = Self.files(in: ResearchReport.folder)
-        loadNotes()
-    }
-
-    func loadNotes() {
-        notes = NoteStore.list(in: notesFolder)
-    }
-
-    /// Moves the note (page, transcript, kept audio) to the Trash — asked first on the page.
-    func deleteNote(_ page: URL) {
-        _ = NoteStore.trash(page)
-        loadNotes()
     }
 
     func forget(_ m: MemoryStore.Memory) async {

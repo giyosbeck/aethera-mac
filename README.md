@@ -18,7 +18,6 @@ Groq or any OpenAI-compatible server), which receives what a request needs.
 | Memory search by meaning | Qwen3-Embedding 0.6B (GGUF) through [llama.cpp](https://github.com/ggml-org/llama.cpp), on the Mac |
 | Wake word, voice activity | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) |
 | English voice | tiny-voca; Russian uses Apple voices (or Piper in a personal build) |
-| Speakers in meeting notes | [FluidAudio](https://github.com/FluidInference/FluidAudio) diarization |
 
 Full list with licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

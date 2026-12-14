@@ -22,7 +22,6 @@ struct MainWindowView: View {
         case .conversations: ConversationsPage(store: state.conversations)
         case .browser: BrowserPage()
         case .dictations: DictationsPage(state: state)
-        case .notes: NotesPage(state: state, notes: NotesController.shared)
         case .files: FilesPage(state: state)
         case .memory: MemoryPage(state: state)
         case .skills: SkillsPage()

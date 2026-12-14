@@ -1,3 +1,0 @@
-[submodule "bench/vendor/FluidAudio"]
-	path = bench/vendor/FluidAudio
-	url = https://github.com/FluidInference/FluidAudio.git

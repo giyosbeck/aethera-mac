@@ -21,8 +21,8 @@ final class NotchModel {
     var state: NotchState = .idle {
         didSet {
             if state != .idle { home = false }
-            // A new press or turn: the old words (or a finished note's card) go.
-            if state == .listening, card?.kind == .copy || card?.kind == .note { card = nil }
+            // A new press or turn: the old words go.
+            if state == .listening, card?.kind == .copy { card = nil }
         }
     }
     /// Recent microphone levels in 0...1, newest last. Only updated while listening.
@@ -132,36 +132,6 @@ final class NotchModel {
 
     var research: Research?
 
-    /// Notes: a call being recorded (red dot + elapsed time beside the notch — the owner must always see he is
-    /// recording), or a note being written (progress, like a research).
-    struct NotesActivity: Equatable {
-        var recording: Bool
-        var title: String
-        var step: String
-        var progress: Double
-        var started: Date
-
-        init?(_ phase: NotesPhase) {
-            switch phase {
-            case .idle: return nil
-            case .recording(let since):
-                self.init(recording: true, title: String(localized: "Taking notes"), step: String(localized: "Recording"), progress: 0, started: since)
-            case .processing(let title, let step, let progress):
-                self.init(recording: false, title: title, step: step, progress: progress, started: .now)
-            }
-        }
-
-        init(recording: Bool, title: String, step: String, progress: Double, started: Date) {
-            self.recording = recording
-            self.title = title
-            self.step = step
-            self.progress = progress
-            self.started = started
-        }
-    }
-
-    var notes: NotesActivity?
-
     /// What around the notch decides what is worth showing (NotchContextWatcher).
     var context = NotchContext() {
         didSet { rescheduleArbiter() }
@@ -173,8 +143,7 @@ final class NotchModel {
 
     /// Every live activity as its feature declares it (LiveActivity). A new kind of activity is one more line here.
     var activities: [LiveActivity] {
-        [notes.map(LiveActivity.notes),
-         timerEnds.filter { $0 > clock }.min().map(LiveActivity.timer(ending:)),
+        [timerEnds.filter { $0 > clock }.min().map(LiveActivity.timer(ending:)),
          research.map(LiveActivity.research),
          track.flatMap { LiveActivity.media($0, changedAt: mediaChangedAt, smart: context.smart) }].compactMap { $0 }
     }
@@ -227,15 +196,8 @@ final class NotchModel {
 
     /// A card's button: Copy for a copy card; Copy (yes) or Open (no) for a finished note; else Aethera's yes/no.
     func answerCard(_ yes: Bool) {
-        if let card, card.kind == .copy { onCopy?(card.detail ?? "") }
-        else if let card, card.kind == .note {
-            if yes { onCopy?(card.copyText ?? card.detail ?? "") } else if let page = card.page { NSWorkspace.shared.open(page) }
-        } else { onConfirm?(yes) }
+        if let card, card.kind == .copy { onCopy?(card.detail ?? "") } else { onConfirm?(yes) }
     }
-    /// Notes: the home view's Take notes / Stop button.
-    @ObservationIgnored var onNotes: (() -> Void)?
-    /// An audio or video file dropped on the notch: transcribed into a note instead of shelved.
-    @ObservationIgnored var onTranscribeFile: ((URL) -> Void)?
     @ObservationIgnored var onTalk: (() -> Void)?
     /// The home view opened (hover): Talk is likely next, so the models start loading now.
     @ObservationIgnored var onHomeOpened: (() -> Void)?
@@ -300,7 +262,6 @@ final class NotchModel {
     /// The pointer may click inside: the home view, a card waiting for yes/no, or a copy card.
     var isInteractive: Bool {
         browserOpen || (state == .idle && (home || hasLiveActivity)) || card?.kind == .confirm || card?.kind == .copy
-            || card?.kind == .note
     }
 
     func push(level: Float) {

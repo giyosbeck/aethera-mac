@@ -992,7 +992,6 @@ struct SettingsSearchTests {
     @Test("Things that live in the Aethera window open that page, not a Settings tab with nothing to change")
     func windowEntries() {
         #expect(SettingsSearch.results("snippets").first?.window == .dictations)
-        #expect(SettingsSearch.results("call notes").first?.window == .notes)
         #expect(SettingsSearch.results("mute").first?.window == nil)
     }
 

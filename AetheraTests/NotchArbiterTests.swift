@@ -22,9 +22,6 @@ struct NotchArbiterTests {
         LiveActivity.media(track(playing: playing), changedAt: now.addingTimeInterval(-ago), smart: smart)
     }
 
-    var recording: LiveActivity {
-        .notes(.init(recording: true, title: "Taking notes", step: "Recording", progress: 0, started: now))
-    }
     var research: LiveActivity {
         .research(.init(topic: "Bridge II", step: "Reading", progress: 0.4, started: now))
     }
@@ -93,18 +90,8 @@ struct NotchArbiterTests {
 
     // MARK: Priorities
 
-    /// The owner must always see a call is being recorded (Notes, 2026-11-20).
-    @Test("A recording outranks everything and stays in every situation, full screen included")
-    func recordingWins() {
-        #expect(shown([media(), timer, research, recording]) == .recording)
-        #expect(shown([media(), recording], .init(frontmost: spotify, fullScreen: true)) == .recording)
-    }
-
-    @Test("Higher priority wins the ear: a note being written, a timer, a research, then media")
+    @Test("Higher priority wins the ear: a timer, a research, then media")
     func order() {
-        let writing = LiveActivity.notes(.init(recording: false, title: "Call", step: "Transcribing", progress: 0.3,
-                                               started: now))
-        #expect(shown([media(), research, timer, writing]) == .note)
         #expect(shown([media(), research, timer]) == .timer)
         #expect(shown([media(), research]) == .research)
     }
@@ -151,9 +138,8 @@ struct NotchArbiterTests {
         #expect(!allows([media(ago: 0)], home: true))
     }
 
-    @Test("A song never covers a recording; other news still can")
-    func songPeekUnderRecording() {
-        #expect(!allows([media(ago: 0), recording]))
+    @Test("A new song still peeks while a timer holds the ear")
+    func songPeekOverTimer() {
         #expect(allows([media(ago: 0), timer]))
     }
 

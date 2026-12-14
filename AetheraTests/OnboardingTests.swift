@@ -44,7 +44,7 @@ struct OnboardingTests {
         let m = OnboardingModel(defaults: d)
         #expect(m.step == .wakeWord && !m.steps.contains(.wakeWord))
         m.next()
-        #expect(m.step == .notes)
+        #expect(m.step == (m.steps.contains(.screen) ? .screen : .ready))  // the screen step shows only with 2+ displays
         m.back()
         #expect(m.step == .listening)
     }
@@ -58,7 +58,7 @@ struct OnboardingTests {
             d.set(old, forKey: "onboarding.step")
             #expect(OnboardingModel(defaults: d).step == next)
         }
-        #expect(Set(OnboardingModel.retired.keys) == [4, 10, 11])
+        #expect(Set(OnboardingModel.retired.keys) == [4, 10, 11, 13])
     }
 
     @Test("The step is remembered across launches, in its own defaults")
