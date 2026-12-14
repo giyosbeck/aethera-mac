@@ -194,7 +194,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.show()
         WhatsNew.peekIfNew(on: model)
         UpdateCenter.shared.startAutomatic { [weak model, weak assistant] in
-            model?.state != .idle || assistant?.phase == .session
+            model?.state != .idle || assistant?.phase == .session || assistant?.runner.timers.isRunning == true
         }
         let monitor = HotkeyMonitor(key: { [settings] in (settings.dictationKey, settings.dictationShortcut) }) {
             [weak controller, weak panel] event in

@@ -51,6 +51,9 @@ final class TimerCenter {
     /// End times of the running timers, whenever they change (the notch shows them live).
     var onChange: (([Date]) -> Void)?
 
+    /// A timer lives only in this process: an update restart would lose it.
+    var isRunning: Bool { !tasks.isEmpty }
+
     func start(seconds: TimeInterval, language: SpokenLanguage) {
         let id = UUID()
         let task = Task { [weak self] in

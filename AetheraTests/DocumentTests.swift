@@ -120,20 +120,30 @@ struct DocumentReaderTests {
         }
         let s = TableStats([["Sana", "Filial", "Mahsulot", "Soni", "Summa"]] + rows)
         #expect(s.columns[0].dated && !s.categories.contains(0))
-        #expect(s.breakdown?.label == 1 && s.breakdown?.value == 4)  // Summa by Filial (3 groups before 4 products)
+        #expect(s.breakdown?.label == 1 && s.breakdown?.value == 4)  // Summa by Filial, the first group after the date
         let excel = TableStats([["Sana", "Mijoz", "Summa"], ["45962", "Ali", "100"], ["45963", "Vali", "200"],
                                 ["45963", "Ali", "300"]])
         #expect(!excel.columns[0].summable && excel.values == [2])
-        // A yes/no column is a group only when nothing better is there.
-        let paid = TableStats([["Client", "Paid", "Amount"], ["A", "yes", "1"], ["B", "no", "2"], ["C", "yes", "3"],
-                               ["A", "no", "4"]])
-        #expect(paid.breakdown?.label == 0)
+    }
+
+    /// "Who is the biggest client" needs per-client totals in what the AI is told — a short status column must not
+    /// push the client column out (it did while groups were sorted by size, caught in review 2026-12-15).
+    @Test("File answers keep totals by client even when a small status column is there")
+    func factsKeepClient() {
+        let rows = (0..<12).map { i in ["Client \(i % 6)", ["North", "South"][i % 2], ["paid", "due", "late"][i % 3], "\(i * 10)"] }
+        let s = TableStats([["Client", "Region", "Status", "Amount"]] + rows)
+        #expect(s.facts.contains("Amount by Client") && s.breakdown?.label == 0)
     }
 
     @Test("The dashboard speaks the user's language: Uzbek when asked in Uzbek, else the reply language")
     func dashboardLanguage() throws {
         // Heard as Uzbek (the turn knows) — even when the words alone don't read as Uzbek.
         #expect(DashboardMaker.Language.of(request: "savdo faylidan dashboard yasab ber", reply: .russian, heardUzbek: true) == .uzbek)
+        // Typed in the window in Uzbek mode: nothing was "heard", the mode says it.
+        let typedInUzbekMode = AssistantController.requestInUzbek(heard: false, mode: .uzbek)
+        #expect(DashboardMaker.Language.of(request: "sotuvlar haqidagi jadvaldan dashboard yasang", reply: .russian,
+                                           heardUzbek: typedInUzbekMode) == .uzbek)
+        #expect(!AssistantController.requestInUzbek(heard: false, mode: .automatic))
         #expect(DashboardMaker.Language.of(request: "Oʻsha jadvaldan menga dashboard yasab beringlar, rahmat", reply: .english) == .uzbek)
         #expect(DashboardMaker.Language.of(request: "сделай дашборд из продаж", reply: .russian) == .russian)
         #expect(DashboardMaker.Language.of(request: "make a dashboard from sales", reply: .english) == .english)

@@ -78,10 +78,18 @@ enum LaunchAtLogin {
     /// later "off" (here or in System Settings → Login Items) stays off — and never on a Mac that already used
     /// Aethera, where the user's choice is already made.
     static func enableOnFirstLaunch(defaults: UserDefaults = .standard) {
-        guard Bundle.main.bundlePath.hasPrefix("/Applications/"), !defaults.bool(forKey: firstLaunchKey) else { return }
+        let path = Bundle.main.bundlePath
+        guard path.hasPrefix("/Applications/"), !defaults.bool(forKey: firstLaunchKey) else { return }
         defaults.set(true, forKey: firstLaunchKey)
-        guard !defaults.bool(forKey: "onboarding.completed"), SMAppService.mainApp.status != .enabled else { return }
-        set(true)
+        if shouldEnableOnFirstLaunch(bundlePath: path, done: false, existingInstall: defaults.bool(forKey: "onboarding.completed")),
+           SMAppService.mainApp.status != .enabled {
+            set(true)
+        }
+    }
+
+    /// The installed copy, the first time only, and not on a Mac that already used Aethera.
+    nonisolated static func shouldEnableOnFirstLaunch(bundlePath: String, done: Bool, existingInstall: Bool) -> Bool {
+        bundlePath.hasPrefix("/Applications/") && !done && !existingInstall
     }
 
     /// The login item keeps the path of the copy that registered it. On the owner's Mac (found 2026-11-26) it still

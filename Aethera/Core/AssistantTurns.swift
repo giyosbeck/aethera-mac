@@ -7,6 +7,12 @@ import AppKit
 /// A newer accepted utterance supersedes older ones: their answers are cancelled and their replies not spoken,
 /// but their actions still run — interrupting never undoes what the user asked for.
 extension AssistantController {
+    /// The request was in Uzbek: heard as Uzbek, or Aethera is in Uzbek mode — where a typed message is Uzbek too,
+    /// though its words alone may not read as Uzbek ("savdo faylidan dashboard yasab ber").
+    nonisolated static func requestInUzbek(heard: Bool, mode: AppSettings.AssistantLanguage) -> Bool {
+        heard || mode == .uzbek
+    }
+
     /// A message typed in the Aethera window: the same turn as a spoken one (same rules, tools and memory), answered
     /// in text — nothing is said aloud. One at a time (the window waits for the reply).
     func typed(_ text: String) async -> String? {
@@ -287,7 +293,8 @@ extension AssistantController {
         } else {
             // Actions are never cancelled — even if the user has already said something else. The runner returns
             // plain facts; the model says them in its own words (owner: "give a reference, don't hard-code").
-            let facts = await runner.run(intent, command: command, language: language, heardUzbek: uzbek)
+            let facts = await runner.run(intent, command: command, language: language,
+                                         heardUzbek: Self.requestInUzbek(heard: uzbek, mode: settings.language))
             if id <= supersededThrough {
                 reply = facts
             } else {

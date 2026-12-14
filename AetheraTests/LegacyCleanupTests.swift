@@ -71,6 +71,20 @@ struct LegacyCleanupTests {
     }
 }
 
+/// Owner 2026-12-14: Aethera opens at login from its first launch — the installed copy, once, so a later "off" stays.
+@Suite("Open at login on first launch")
+struct LoginOnFirstLaunchTests {
+    @Test("Only the installed copy, only the first time, and a Mac that already used Aethera keeps its choice")
+    func once() {
+        let app = "/Applications/Aethera.app"
+        #expect(LaunchAtLogin.shouldEnableOnFirstLaunch(bundlePath: app, done: false, existingInstall: false))
+        #expect(!LaunchAtLogin.shouldEnableOnFirstLaunch(bundlePath: app, done: true, existingInstall: false))
+        #expect(!LaunchAtLogin.shouldEnableOnFirstLaunch(bundlePath: app, done: false, existingInstall: true))
+        #expect(!LaunchAtLogin.shouldEnableOnFirstLaunch(bundlePath: "/Users/x/build/Aethera.app", done: false,
+                                                        existingInstall: false))
+    }
+}
+
 /// Owner 2026-12-14 (Q3, option A): updates install themselves, but only when nobody is using the Mac or Aethera.
 @Suite("Quiet updates")
 struct QuietUpdateTests {

@@ -103,16 +103,12 @@ struct TableStats: Sendable, Equatable {
         return all.filter(isMoney) + all.filter { !isMoney($0) }
     }
 
-    /// Text columns whose values repeat (branch, product, client) — a date or a name per row is not a group. Fewest
-    /// groups first (5 branches before 40 clients); a two-value column (yes/no) only after the others.
+    /// Text columns whose values repeat (client, product, region), in the file's order — a date or a name per row
+    /// is not a group (the 2026-12-14 sample chart was drawn by date before dates were left out).
     var categories: [Int] {
-        columns.indices
-            .filter { !columns[$0].numeric && !columns[$0].dated && columns[$0].distinct > 1 && columns[$0].distinct < rows.count }
-            .sorted { a, b in
-                let ka = (columns[a].distinct < 3 ? 1 : 0, columns[a].distinct, a)
-                let kb = (columns[b].distinct < 3 ? 1 : 0, columns[b].distinct, b)
-                return ka < kb
-            }
+        columns.indices.filter {
+            !columns[$0].numeric && !columns[$0].dated && columns[$0].distinct > 1 && columns[$0].distinct < rows.count
+        }
     }
 
     /// The main chart: money (or the first number) by the first group column.

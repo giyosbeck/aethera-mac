@@ -149,7 +149,8 @@ final class UpdateCenter {
     private var loop: Task<Void, Never>?
 
     static let checkEvery: Duration = .seconds(12 * 3600)
-    /// A quiet moment: nobody has touched the Mac for this long, and Aethera isn't listening, typing or answering.
+    /// A quiet moment: nobody has touched the Mac for this long, and Aethera isn't listening, typing or answering and
+    /// has no timer running (timers live only in memory; the restart would drop them).
     nonisolated static let quietAfter: TimeInterval = 600
     static let quietRetry: Duration = .seconds(300)
 
