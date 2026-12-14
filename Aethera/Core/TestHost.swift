@@ -26,11 +26,11 @@ enum TestHost {
 }
 
 /// Application Support, where Aethera keeps its own data (history, memory, shelf, vocabulary) under "Aethera/" — a
-/// throwaway folder while tests run. Models and voices are read from the real folder (ModelPaths, PiperVoice): the
-/// app only reads them.
+/// throwaway folder while tests run (in the user's own temporary folder, under a name nobody can guess ahead). Models
+/// and voices are read from the real folder (ModelPaths, PiperVoice): the app only reads them.
 enum AppPaths {
     nonisolated static let support: URL = TestHost.isActive
         ? FileManager.default.temporaryDirectory
-            .appendingPathComponent("aethera-test-host-\(ProcessInfo.processInfo.processIdentifier)", isDirectory: true)
+            .appendingPathComponent("aethera-test-host-\(UUID().uuidString)", isDirectory: true)
         : FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
 }
