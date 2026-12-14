@@ -103,7 +103,8 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   parity scripts).
 - Engines (in-process, embedded dylibs/frameworks; licences in THIRD_PARTY_NOTICES.md): tinyasr + tinylid (Telegram's
   STT and spoken-language ID, Rust), llama.cpp (only Qwen3-Embedding for memory recall), sherpa-onnx + onnxruntime
-  (Silero VAD, Smart Turn), tiny-voca (English voice), Gapiring on that onnxruntime (Uzbek voice), mediaremote-adapter
+  (Silero VAD, Smart Turn), tiny-voca and tiny-voca-ru (English and Russian voices), Gapiring on that onnxruntime
+  (Uzbek voice), mediaremote-adapter
   (Now Playing). Piper TTS and its espeak-ng went on 2026-12-15: every build ships sherpa-onnx without TTS.
   The F0 local-LLM benches (MLX / llama.cpp routing) and the Parakeet STT bench were removed on 2026-12-15.
 
@@ -159,8 +160,14 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   `Speaker.renderUncached`). English = tiny-voca M2 (Apache-2.0, owner 2026-11-17; the Jarvis Piper voice was removed),
   bundled from `models/tiny-voca` (`scripts/install-tiny-voca.sh`); its phonemizer is a Swift port of dizione that
   must stay token-identical to Python — rerun `bench/tinyvoca_parity.py` against a pinned dizione checkout after any
-  change (Whisper read back 20/20 sample replies on 2026-11-17). Russian = Apple's Milena since the Piper Dmitri voice
-  was removed (2026-12-15, owner chose tiny-voca-ru's male voice instead). Every build ships
+  change (Whisper read back 20/20 sample replies on 2026-11-17). Russian = tiny-voca-ru's male voice M (owner
+  2026-12-15; Apache-2.0, data CC BY 4.0 — credit in README and THIRD_PARTY_NOTICES; the Piper Dmitri voice went),
+  same graph and `TinyVocaSynth` with `TinyVocaRussianFront`, bundled from `models/tiny-voca-ru`
+  (`scripts/install-tiny-voca-ru.sh`, SHA-256 pinned, 23 MB, no 10.5 MB homograph model). Its frontend is a Swift port
+  (`Aethera/Speech/RussianFrontend/`) that must stay identical to the pinned Python: `bench/tinyvocaru_parity.py`
+  (onnxruntime 1.28.x only — accent.onnx is quantised at run time and 1.32 rounds differently) writes
+  `AetheraTests/Fixtures/tinyvocaru-parity.json`, `RussianFrontendParityTests` compare (1233/1233 on 2026-12-15).
+  Apple's Milena stays its fallback. Every build ships
   Vendor/sherpa-onnx/lib-notts (`scripts/build-sherpa.sh --no-tts`): no espeak-ng, and build.sh fails if any
   `_espeak_`/`espeak-ng` is left. The owner's old ~/Library/Application Support/Aethera/Voices (dmitri-ru,
   espeak-ng-data) is deleted only after a build without Piper is installed.

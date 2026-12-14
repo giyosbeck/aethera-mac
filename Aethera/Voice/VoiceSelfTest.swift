@@ -50,6 +50,7 @@ enum VoiceSelfTest {
     private static func name(_ voice: Voices.Voice) -> String {
         switch voice {
         case .tinyVoca(let v): v.id
+        case .tinyVocaRussian: "tinyvoca-ru:m"
         case .gapiring: "gapiring:\(GapiringSynth.voice)"
         case .apple(let n): "apple:\(n)"
         }
@@ -61,6 +62,10 @@ enum VoiceSelfTest {
         case .tinyVoca(let v):
             guard let dir = TinyVocaSynth.bundledDirectory, let synth = try? TinyVocaSynth(directory: dir) else { return nil }
             return { text in (await synth.synthesize(text, voice: v, speed: Speaker.pace), TinyVocaSynth.sampleRate) }
+        case .tinyVocaRussian:
+            guard let dir = TinyVocaSynth.bundledRussianDirectory, let synth = try? TinyVocaSynth.russian(directory: dir)
+            else { return nil }
+            return { text in (await synth.synthesize(text, voice: .m2, speed: Speaker.pace), TinyVocaSynth.sampleRate) }
         case .gapiring:
             guard let dir = GapiringSynth.bundledDirectory, let synth = try? GapiringSynth(directory: dir) else { return nil }
             return { text in (await synth.synthesize(text), GapiringSynth.sampleRate) }

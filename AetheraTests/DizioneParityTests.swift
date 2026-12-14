@@ -115,9 +115,10 @@ struct DizioneParityTests {
 
 /// One voice per language since the picker went (owner 2026-12-14), all listed in `Voices`.
 struct TinyVocaVoiceTests {
-    @Test("English is tiny-voca M2, Uzbek Gapiring; Apple's voice for English and Russian when theirs aren't on this Mac")
+    @Test("English is tiny-voca M2, Russian tiny-voca-ru M, Uzbek Gapiring; Apple's for EN/RU when theirs aren't here")
     func defaults() {
         #expect(Voices.usable(for: .english, installed: { _ in true }).first == .tinyVoca(.m2))
+        #expect(Voices.usable(for: .russian, installed: { _ in true }) == [.tinyVocaRussian, .apple("Milena")])
         let appleOnly = { (v: Voices.Voice) -> Bool in if case .apple = v { true } else { false } }
         #expect(Voices.usable(for: .english, installed: appleOnly) == [.apple("Daniel")])
         #expect(Voices.usable(for: .russian, installed: appleOnly) == [.apple("Milena")])

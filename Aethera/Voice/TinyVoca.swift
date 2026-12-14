@@ -24,7 +24,25 @@ final class TinyVocaEnglishFront: TinyVocaFront {
     func shorter(_ piece: String) -> [String] { TinyVocaSynth.shorter(piece) }
 }
 
+/// Russian: tiny-voca-ru's own frontend, ported to Swift (Aethera/Speech/RussianFrontend) — its sentences in the
+/// order its synthesize() reads them, stress from the dictionary and accent.onnx ("lite", no homograph model).
+final class TinyVocaRussianFront: TinyVocaFront {
+    let frontend: RussianFrontend
+    init(directory: URL) throws {
+        frontend = try RussianFrontend(directory: directory.appendingPathComponent("frontend", isDirectory: true))
+    }
+    func pieces(_ text: String) -> [String] { frontend.sentences(text) }
+    func phonemize(_ piece: String) throws -> Phonemized? {
+        do { return try frontend.phonemize(piece) }
+        catch DizioneError.nothingToPronounce { return nil }
+        catch RussianFrontendError.emptyText { return nil }
+    }
+    func shorter(_ piece: String) -> [String] { frontend.splitClause(piece) }
+}
+
 /// English neural voice: tiny-voca (n4ze3m/tiny-voca, Apache-2.0, 4.5 M params, 24 kHz mono, voices F2 and M2).
+/// The same graph speaks Russian as tiny-voca-ru (egnch/tiny-voca-ru, Apache-2.0, trained on CC BY 4.0 data;
+/// voices F and M share the ids 0 and 1) with the Russian front.
 /// Text → phoneme ids + stress with the Swift dizione port → one ONNX Runtime call (CPU) per sentence → PCM.
 /// Files: Aethera.app/Contents/Resources/tiny-voca (scripts/install-tiny-voca.sh → models/tiny-voca, copied by
 /// scripts/build.sh). `finished` and `shorter` are adapted from tiny-voca's src/tiny_voca/infer.py (Apache-2.0,
@@ -60,6 +78,23 @@ final class TinyVocaSynth: @unchecked Sendable {
         ["model.onnx", "phonemizer/lexicon.tsv", "phonemizer/align.json", "phonemizer/g2p.bin", "phonemizer/g2p.index.json",
          "phonemizer/g2p.json", "phonemizer/homographs.json", "phonemizer/tables/exceptions.txt"]
             .allSatisfy { FileManager.default.fileExists(atPath: dir.appendingPathComponent($0).path) }
+    }
+
+    /// The bundled Russian voice (model.onnx, model.json, frontend/), when its files are all there.
+    static let bundledRussianDirectory: URL? = {
+        guard let dir = Bundle.main.resourceURL?.appendingPathComponent("tiny-voca-ru", isDirectory: true) else { return nil }
+        return isCompleteRussian(dir) ? dir : nil
+    }()
+
+    static func isCompleteRussian(_ dir: URL) -> Bool {
+        ["model.onnx", "model.json", "frontend/stress.txt.gz", "frontend/accent.onnx"]
+            .allSatisfy { FileManager.default.fileExists(atPath: dir.appendingPathComponent($0).path) }
+    }
+
+    /// The Russian voice from its folder.
+    static func russian(directory: URL, threads: Int32 = 4) throws -> TinyVocaSynth {
+        try TinyVocaSynth(model: directory.appendingPathComponent("model.onnx"),
+                          front: TinyVocaRussianFront(directory: directory), threads: threads)
     }
 
     /// The English voice from its folder (model.onnx + phonemizer/).

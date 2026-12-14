@@ -1,6 +1,6 @@
 import AVFoundation
 
-/// Aethera's voice. Text is rendered to PCM by the language's voice from `Voices` (tiny-voca, Gapiring, or Apple via
+/// Aethera's voice. Text is rendered to PCM by the language's voice from `Voices` (tiny-voca, tiny-voca-ru, Gapiring, or Apple via
 /// `write`) and played through
 /// a `VoiceOutput` — in Aethera mode that is the microphone's engine, so echo cancellation lets the user interrupt.
 /// Sentences are pipelined: the next one renders while the current one plays. `stop()` is immediate.
@@ -11,6 +11,8 @@ final class Speaker: NSObject {
     private var gapiring: Task<GapiringSynth?, Never>?
     /// tiny-voca loads once, off the main thread (~0.6 s); nil inside when its files are missing or broken.
     private var tinyVoca: Task<TinyVocaSynth?, Never>?
+    /// tiny-voca-ru the same way (its frontend's dictionary and accent model load with it, ~0.15 s).
+    private var tinyVocaRu: Task<TinyVocaSynth?, Never>?
     private let renderer = AVSpeechSynthesizer()
     private let standalone = StandaloneOutput()
     private var recorderOutput: RecorderOutput?
@@ -81,6 +83,7 @@ final class Speaker: NSObject {
         for l in [SpokenLanguage.english, .russian] + (uzbek ? [.uzbek] : []) {
             switch Voices.usable(for: l).first {
             case .tinyVoca: _ = tinyVocaSynth()
+            case .tinyVocaRussian: _ = tinyVocaRussianSynth()
             case .gapiring: _ = gapiringSynth()
             case .apple, nil: break
             }
@@ -165,6 +168,11 @@ final class Speaker: NSObject {
                 // The pace is the model's own speed (1.0 = as trained, larger = faster).
                 let samples = await synth.synthesize(sentence, voice: v, speed: Self.pace)
                 return SpeechAudio.buffer(samples, sampleRate: TinyVocaSynth.sampleRate, pause: pause).map(PCMChunk.init)
+            case .tinyVocaRussian:
+                guard let synth = await tinyVocaRussianSynth().value else { continue }
+                // The male voice M (id 1, as tiny-voca's M2); numbers become words in its own frontend.
+                let samples = await synth.synthesize(sentence, voice: .m2, speed: Self.pace)
+                return SpeechAudio.buffer(samples, sampleRate: TinyVocaSynth.sampleRate, pause: pause).map(PCMChunk.init)
             case .gapiring:
                 // Its own pace (no speed input); digits become Uzbek words inside.
                 guard let synth = await gapiringSynth().value else { continue }
@@ -200,11 +208,12 @@ final class Speaker: NSObject {
         }
     }
 
-    /// Lets the neural voices go (tiny-voca ~95 MB, Gapiring ~200 MB); the next sentence
+    /// Lets the neural voices go (tiny-voca ~95 MB, tiny-voca-ru ~60 MB, Gapiring ~200 MB); the next sentence
     /// loads them again in well under a second. A sentence being rendered keeps its own reference and finishes.
     func releaseVoices() {
-        guard tinyVoca != nil || gapiring != nil else { return }
+        guard tinyVoca != nil || tinyVocaRu != nil || gapiring != nil else { return }
         tinyVoca = nil
+        tinyVocaRu = nil
         gapiring = nil
         Log.app.notice("voices released")
     }
@@ -221,6 +230,21 @@ final class Speaker: NSObject {
             }
         }
         tinyVoca = task
+        return task
+    }
+
+    private func tinyVocaRussianSynth() -> Task<TinyVocaSynth?, Never> {
+        if let tinyVocaRu { return tinyVocaRu }
+        let task = Task.detached(priority: .userInitiated) { () -> TinyVocaSynth? in
+            guard let dir = TinyVocaSynth.bundledRussianDirectory else { return nil }
+            do {
+                return try TinyVocaSynth.russian(directory: dir)
+            } catch {
+                Log.app.error("tiny-voca-ru did not load (Russian falls back to Apple): \(String(describing: error), privacy: .public)")
+                return nil
+            }
+        }
+        tinyVocaRu = task
         return task
     }
 

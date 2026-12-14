@@ -175,6 +175,19 @@ if [[ -f "$TV/model.onnx" && -f "$TV/phonemizer/g2p.bin" ]]; then
 else
   echo "tiny-voca: not installed (scripts/install-tiny-voca.sh) — English falls back to Apple voices"
 fi
+# Russian voice: tiny-voca-ru (Apache-2.0, trained on CC BY 4.0 data) when scripts/install-tiny-voca-ru.sh has put it
+# in models/ — the model, its config, the frontend's stress dictionary and accent model (ruaccent, MIT), the licences.
+TR="$ROOT/models/tiny-voca-ru"
+if [[ -f "$TR/model.onnx" && -f "$TR/frontend/stress.txt.gz" && -f "$TR/frontend/accent.onnx" ]]; then
+  OUT="$APP/Contents/Resources/tiny-voca-ru"
+  rm -rf "$OUT"
+  mkdir -p "$OUT/frontend"
+  cp "$TR/model.onnx" "$TR/model.json" "$TR/LICENSE" "$TR/NOTICE" "$OUT/"
+  cp "$TR/frontend/stress.txt.gz" "$TR/frontend/accent.onnx" "$TR/frontend/LICENSE-ruaccent" "$OUT/frontend/"
+  echo "tiny-voca-ru: bundled ($(du -sh "$OUT" | cut -f1))"
+else
+  echo "tiny-voca-ru: not installed (scripts/install-tiny-voca-ru.sh) — Russian falls back to Apple voices"
+fi
 # Uzbek voice: Gapiring Edge (model CC BY 4.0, runtime MIT) when scripts/install-gapiring.sh has put it in models/ —
 # the graphs, the tokenizer, the m1 voice and the LICENSE. ~120 MB.
 GP="$ROOT/models/gapiring"

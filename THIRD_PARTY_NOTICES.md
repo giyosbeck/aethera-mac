@@ -48,6 +48,22 @@ Source: https://huggingface.co/n4ze3m/tiny-voca (revision d94d2a0) — the Engli
 `shorter` from https://github.com/n4ze3m/tiny-voca `src/tiny_voca/infer.py`. Training audio is synthetic
 (Qwen3-TTS); no recording of a real speaker. Apache License 2.0, Copyright (c) 2026 Muhammed Nazeem.
 
+## tiny-voca-ru
+
+Source: https://huggingface.co/egnch/tiny-voca-ru (revision 4065388) — the Russian voice model (`onnx/model.onnx`,
+`onnx/model.json`), bundled in `Contents/Resources/tiny-voca-ru` with its `LICENSE` and `NOTICE`; Aethera speaks with
+its male voice. tiny-voca-ru by Evgeniy Chetvertkov, based on tiny-voca (Copyright 2026 Muhammed Nazeem). Apache
+License 2.0. Trained on the dataset https://huggingface.co/datasets/egnch/tiny-voca-ru-dataset, licensed
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Its Russian text frontend
+(https://github.com/yilbegan/tiny-voca-ru @ ce5da76, `src/tiny_voca_ru/frontend/`: normalisation, stress, G2P) is
+ported to Swift in `Aethera/Speech/RussianFrontend/` (Apache License 2.0; each file names its origin).
+
+### ruaccent
+
+The stress dictionary (`tiny-voca-ru/frontend/stress.txt.gz`, a subset of RUAccent's) and the unknown-word accent
+model (`tiny-voca-ru/frontend/accent.onnx`) come from https://github.com/Den4ikAI/ruaccent via tiny-voca-ru.
+MIT License, Copyright 2026 Denis Petrov — the full text ships as `tiny-voca-ru/frontend/LICENSE-ruaccent`.
+
 ## Gapiring
 
 Gapiring by Gapi (https://gapi.uz), an adaptation of Kyutai Pocket TTS (https://huggingface.co/kyutai/pocket-tts),
