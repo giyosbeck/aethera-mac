@@ -1,12 +1,19 @@
 import Foundation
 
 extension ModelPaths {
-    /// tinylid's model, tinylid.bin (scripts/build-tinylid.sh).
-    static var tinylid: URL { root.appendingPathComponent("tinylid", isDirectory: true) }
+    /// tinylid's model, tinylid.bin: inside the app since 2026-12-14 (GPL-3.0), else where scripts/build-tinylid.sh
+    /// installs it (tests, older builds).
+    static var tinylid: URL {
+        if let bundled = Bundle.main.resourceURL?.appendingPathComponent("tinylid", isDirectory: true),
+           TinyLID.isInstalled(at: bundled) {
+            return bundled
+        }
+        return root.appendingPathComponent("tinylid", isDirectory: true)
+    }
 }
 
-/// Telegram's spoken language identification (github.com/dkaraush/tinylid @ 5fea3f0 — it publishes no licence; the
-/// author's permission is pending, THIRD_PARTY_NOTICES.md). Owner 2026-12-04: "use Telegram's language detection
+/// Telegram's spoken language identification (github.com/dkaraush/tinylid @ 5fea3f0; GPL-3.0, published by the
+/// author on 2026-12-07 — THIRD_PARTY_NOTICES.md). Owner 2026-12-04: "use Telegram's language detection
 /// ourselves, so we don't use Parakeet or anything" — it hears whether speech is Uzbek, Russian or English, and that
 /// language's tinyasr model writes it, as Telegram does with voice messages.
 ///

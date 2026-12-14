@@ -346,11 +346,22 @@ enum ModelPaths {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Aethera/Models", isDirectory: true)
     }
-    static var vad: URL { root.appendingPathComponent("silero_vad.onnx") }
-    /// Optional: without it, the end of a turn is decided by silence alone.
-    static var smartTurn: URL { root.appendingPathComponent("smart-turn-v3.2-cpu.onnx") }
+    /// Silero VAD (sherpa-onnx's export): inside the app since 2026-12-14 — without it Talk can't start —, else where
+    /// scripts/install-models.sh puts it (tests, older builds).
+    static var vad: URL { bundled("vad/silero_vad.onnx") ?? root.appendingPathComponent("silero_vad.onnx") }
+    /// Optional: without it, the end of a turn is decided by silence alone. Inside the app since 2026-12-14.
+    static var smartTurn: URL {
+        bundled("smart-turn/smart-turn-v3.2-cpu.onnx") ?? root.appendingPathComponent("smart-turn-v3.2-cpu.onnx")
+    }
     /// Optional (M3 recall by meaning): Qwen3-Embedding-0.6B Q8_0, Apache-2.0, ~640 MB.
     static var embedding: URL { root.appendingPathComponent("qwen3-embedding-0.6b-q8_0.gguf") }
+
+    /// A file scripts/build.sh put inside the app, if it is there.
+    static func bundled(_ path: String) -> URL? {
+        guard let url = Bundle.main.resourceURL?.appendingPathComponent(path),
+              FileManager.default.fileExists(atPath: url.path) else { return nil }
+        return url
+    }
 
     static var missing: [String] {
         [vad].filter { !FileManager.default.fileExists(atPath: $0.path) }.map(\.lastPathComponent)

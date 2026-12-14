@@ -20,6 +20,12 @@ ASR_MODELS="$HOME/Library/Application Support/Aethera/Models/tinyasr"
 for f in en-ru-uk.tzf uz.tzf silero_vad.onnx LICENSE; do
   [[ -f "$ASR_MODELS/$f" ]] || { echo "error: no $ASR_MODELS/$f — run scripts/build-tinyasr.sh first" >&2; exit 1; }
 done
+# Talk's voice activity detector, the end-of-turn model and spoken-language ID go inside the app too (2026-12-14):
+# without the VAD the Talk button could not start on any other Mac.
+MODELS="$HOME/Library/Application Support/Aethera/Models"
+for f in silero_vad.onnx smart-turn-v3.2-cpu.onnx tinylid/tinylid.bin; do
+  [[ -f "$MODELS/$f" ]] || { echo "error: no $MODELS/$f — run scripts/install-models.sh and scripts/build-tinylid.sh first" >&2; exit 1; }
+done
 EXTRA=()
 [[ -n "${AETHERA_NO_PIPER:-}" ]] && EXTRA=('SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) AETHERA_NO_PIPER')
 xcodebuild -project Aethera.xcodeproj -scheme Aethera -configuration Release -derivedDataPath "$DD" build \
@@ -121,12 +127,22 @@ else
 fi
 # Speech recognition: tinyasr's models (GPL-3.0, with their LICENSE) inside the app, so every Mac hears — not only one
 # that ran scripts/build-tinyasr.sh (ModelPaths.tinyasr prefers this folder). Data only; sealed by the signature below.
-# tinylid's model stays out: tinylid publishes no licence.
 ASR_OUT="$APP/Contents/Resources/tinyasr"
 rm -rf "$ASR_OUT"
 mkdir -p "$ASR_OUT"
 cp "$ASR_MODELS/en-ru-uk.tzf" "$ASR_MODELS/uz.tzf" "$ASR_MODELS/silero_vad.onnx" "$ASR_MODELS/LICENSE" "$ASR_OUT/"
 echo "tinyasr models: bundled ($(du -sh "$ASR_OUT" | cut -f1))"
+# Each in its own folder (ModelPaths.vad / .smartTurn / .tinylid prefer these): the Silero VAD as sherpa-onnx ships it
+# (MIT) — not tinyasr's own silero_vad.onnx, a different export —, Smart Turn v3.2 (BSD-2-Clause) and tinylid's model
+# (GPL-3.0, with its LICENSE). The MIT and BSD texts are in THIRD_PARTY_NOTICES.md.
+VAD_OUT="$APP/Contents/Resources/vad"; TURN_OUT="$APP/Contents/Resources/smart-turn"; LID_OUT="$APP/Contents/Resources/tinylid"
+rm -rf "$VAD_OUT" "$TURN_OUT" "$LID_OUT"
+mkdir -p "$VAD_OUT" "$TURN_OUT" "$LID_OUT"
+cp "$MODELS/silero_vad.onnx" "$VAD_OUT/"
+cp "$MODELS/smart-turn-v3.2-cpu.onnx" "$TURN_OUT/"
+cp "$MODELS/tinylid/tinylid.bin" "$LID_OUT/"
+cp "$ROOT/LICENSE" "$LID_OUT/LICENSE"  # tinylid's LICENSE is the same GPL-3.0 text (checked 2026-12-14)
+echo "VAD, Smart Turn, tinylid: bundled ($(du -shc "$VAD_OUT" "$TURN_OUT" "$LID_OUT" | tail -1 | cut -f1))"
 # The media adapter framework lives in Resources (perl loads it, Aethera never links it) — signed like the rest.
 if [[ -d "$APP/Contents/Resources/mediaremote/MediaRemoteAdapter.framework" ]]; then
   codesign "${SIGN_FLAGS[@]}" -s "$SIGN" "$APP/Contents/Resources/mediaremote/MediaRemoteAdapter.framework"

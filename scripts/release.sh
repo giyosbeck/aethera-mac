@@ -36,11 +36,11 @@ done
 # any espeak symbol is left. Russian replies use Apple voices in these builds; English is tiny-voca.
 # tinyasr (GPL-3.0) and tinylid are in: Aethera Mac is GPL-3.0 since 2026-12-04 (LICENSE). tinyasr's models ship inside
 # the app (build.sh fails without them: since Parakeet was removed on 2026-12-04 nothing else hears speech).
-# tinylid's model is not bundled — without Models/tinylid the words alone pick the language. tinylid publishes no
-# licence (THIRD_PARTY_NOTICES.md): its library is in this build, so releasing before the author's permission is the
-# owner's call.
-for f in en-ru-uk.tzf uz.tzf silero_vad.onnx LICENSE; do
-  [[ -f "$APP/Contents/Resources/tinyasr/$f" ]] || { echo "error: tinyasr/$f is not inside the app" >&2; exit 1; }
+# The VAD (Talk can't start without it), Smart Turn and tinylid's model (GPL-3.0 since its commit 3aa39d3) ship inside
+# the app since 2026-12-14.
+for f in tinyasr/en-ru-uk.tzf tinyasr/uz.tzf tinyasr/silero_vad.onnx tinyasr/LICENSE vad/silero_vad.onnx \
+         smart-turn/smart-turn-v3.2-cpu.onnx tinylid/tinylid.bin tinylid/LICENSE; do
+  [[ -f "$APP/Contents/Resources/$f" ]] || { echo "error: $f is not inside the app" >&2; exit 1; }
 done
 
 notarize() {  # $1 = file; waits, prints Apple's log and fails unless Accepted

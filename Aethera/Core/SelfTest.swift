@@ -249,6 +249,21 @@ enum SelfTest {
                                  out: value("--out").map { URL(fileURLWithPath: $0) })
             return true
         }
+        if args.contains("--selftest-models") {
+            // Where each on-device model is read from and whether it loads. Run with CFFIXED_USER_HOME=<empty dir> to
+            // prove a build works from its own bundle — this Mac's Application Support copies hide a broken one.
+            let vad = ModelPaths.vad, turn = ModelPaths.smartTurn
+            let turnLoads = (try? SmartTurn(model: turn).probability([Float](repeating: 0, count: 16_000))) != nil
+            let lidLoads = (try? await TinyLID(folder: ModelPaths.tinylid).warmUp()) != nil
+            let row: [String: Any] = ["vad": vad.path, "vad_loads": SpeechEndpointer(model: vad) != nil,
+                                      "smart_turn": turn.path, "smart_turn_loads": turnLoads,
+                                      "tinylid": ModelPaths.tinylid.path, "tinylid_loads": lidLoads,
+                                      "tinyasr": ModelPaths.tinyasr.path, "tinyasr_installed": SpeechEngine.tinyasr]
+            if let data = try? JSONSerialization.data(withJSONObject: row, options: [.sortedKeys]) {
+                print(String(decoding: data, as: UTF8.self))
+            }
+            return true
+        }
         if let i = args.firstIndex(of: "--selftest-wake-spellings"), args.indices.contains(i + 1) {
             // How the speech model writes the name and short words: each clip's transcript and whether it starts with the name (test clips only —
             // synthetic voices and public video, never the owner's private audio).
