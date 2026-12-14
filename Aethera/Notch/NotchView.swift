@@ -36,7 +36,7 @@ struct NotchView: View {
             .animation(morph, value: model.timerEnds)
             .animation(morph, value: model.peek)
             .animation(morph, value: model.tab)
-            .animation(morph, value: model.track?.playing)
+            .animation(morph, value: model.presentation)
             .animation(morph, value: model.browserOpen)
             .animation(morph, value: model.notes?.recording)
             Spacer(minLength: 0)
@@ -57,13 +57,16 @@ struct NotchView: View {
     @ViewBuilder
     private var stateContent: some View {
         if model.state == .idle {
-            if model.home {
+            // What the closed notch shows is NotchArbiter's call alone (busy can't happen here: the browser is
+            // drawn above, every other busy state isn't idle).
+            switch model.presentation {
+            case .home:
                 NotchHomeView(model: model, home: home)
-            } else if let peek = model.peek {
+            case .peek(let peek):
                 NotchPeekView(model: model, peek: peek)
-            } else if model.hasLiveActivity {
-                NotchLiveActivity(model: model)
-            } else {
+            case .compact(let activity, let moving):
+                NotchLiveActivity(model: model, activity: activity, moving: moving)
+            case .mark, .busy:
                 NotchMarkEar(model: model)
             }
         } else if let card = model.card, showsCard {

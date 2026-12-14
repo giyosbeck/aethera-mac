@@ -32,7 +32,7 @@ final class NowPlaying {
         for (name, app) in [("com.spotify.client.PlaybackStateChanged", MediaControl.spotify),
                             ("com.apple.Music.playerInfo", MediaControl.music)] {
             observers.append(center.addObserver(forName: Notification.Name(name), object: nil, queue: .main) { note in
-                let info = Self.parse(note.userInfo ?? [:], app: app.name)
+                let info = Self.parse(note.userInfo ?? [:], app: app.name, bundle: app.bundle)
                 MainActor.assumeIsolated { self.update(info) }
             })
         }
@@ -41,23 +41,22 @@ final class NowPlaying {
 
     /// The notification's fields → our info. Spotify reports the duration in ms and the position in s; Music reports
     /// "Total Time" in ms and no position (it comes from the script).
-    nonisolated static func parse(_ u: [AnyHashable: Any], app: String) -> NotchModel.Track? {
+    nonisolated static func parse(_ u: [AnyHashable: Any], app: String, bundle: String = "") -> NotchModel.Track? {
         let state = (u["Player State"] as? String ?? "").lowercased()
         guard state != "stopped", let name = u["Name"] as? String, !name.isEmpty else { return nil }
         let durationMs = (u["Duration"] as? Double) ?? (u["Total Time"] as? Double) ?? 0
         return NotchModel.Track(title: name, artist: u["Artist"] as? String ?? "", app: app, playing: state == "playing",
                                 duration: durationMs / 1000, position: u["Playback Position"] as? Double ?? 0,
-                                positionAt: .now, id: (u["Track ID"] as? String) ?? "\(app):\(name)")
+                                positionAt: .now, id: (u["Track ID"] as? String) ?? "\(app):\(name)", bundle: bundle)
     }
 
     private func update(_ info: NotchModel.Track?) {
         let old = model.track
-        model.track = info
+        if info != old { model.track = info }
         guard let info else { model.artwork = nil; return }
         if old?.id != info.id {
-            if model.state == .idle, !model.home, info.playing {
-                model.showPeek(.song(info))
-            }
+            // A new song asks for its peek; the arbiter decides whether it shows (NotchModel.showPeek).
+            if info.playing { model.showPeek(.song(info)) }
             Task { await fetchArtwork(for: info) }
         }
         if info.position == 0 { Task { await refreshPosition(app: info.app) } }
@@ -81,7 +80,7 @@ final class NowPlaying {
         update(.init(title: l[0], artist: l[1], app: p.name, playing: l[2] == "playing",
                      duration: p.name == "Spotify" ? d / 1000 : d,
                      position: Double(l[3].replacingOccurrences(of: ",", with: ".")) ?? 0, positionAt: .now,
-                     id: "\(p.name):\(l[0])"))
+                     id: "\(p.name):\(l[0])", bundle: p.bundle))
     }
 
     private func refreshPosition(app: String) async {
@@ -98,11 +97,11 @@ final class NowPlaying {
 
     private func adapterUpdate(_ info: NotchModel.Track?, artBase64: String?) {
         let old = model.track
-        model.track = info
+        // The stream repeats itself (artwork arriving, the same state again): unchanged, nothing is redrawn.
+        if info != old { model.track = info }
         guard let info else { model.artwork = nil; artKey = ""; return }
-        if old?.id != info.id, model.state == .idle, !model.home, info.playing {
-            model.showPeek(.song(info))
-        }
+        // A new song asks for its peek; the arbiter decides whether it shows (NotchModel.showPeek).
+        if old?.id != info.id, info.playing { model.showPeek(.song(info)) }
         // Artwork arrives a little later than the title, as base64; decode only when it changes.
         if let b64 = artBase64, b64.count > 100, String(b64.prefix(200)) + String(b64.count) != artKey {
             artKey = String(b64.prefix(200)) + String(b64.count)

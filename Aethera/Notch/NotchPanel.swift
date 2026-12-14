@@ -17,6 +17,7 @@ final class NotchPanelController {
     private let home = NotchHome()
     private let nowPlaying: NowPlaying
     private let power: PowerWatcher
+    private var context: NotchContextWatcher?
     private var geometry: NotchGeometry?
     private var monitors: [Any] = []
     private var hoverTask: Task<Void, Never>?
@@ -68,6 +69,12 @@ final class NotchPanelController {
         model.onSeek = { [weak nowPlaying] in nowPlaying?.seek(to: $0) }
         nowPlaying.start()
         power.start()
+        // Smart notch: the app in front, full screen, screen off, energy — read on system events only.
+        let watcher = NotchContextWatcher(model: model) { [weak self] in
+            self?.currentDisplayID.flatMap(DisplayInfo.screen(for:))
+        }
+        context = watcher
+        watcher.start()
     }
 
     /// Pointer moves (anywhere — global monitor; over the panel — local monitor). Event-driven: nothing runs while
@@ -145,7 +152,9 @@ final class NotchPanelController {
         let inside = model.dragging
             ? shape.insetBy(dx: -40, dy: -60).contains(p) || NotchGeometry.hovers(p, shape: shape)
             : NotchGeometry.hovers(p, shape: shape)
-        panel.ignoresMouseEvents = !(inside && (model.isInteractive || model.dragging))
+        // Every mouse move anywhere lands here: touch the window only when the answer changes.
+        let ignores = !(inside && (model.isInteractive || model.dragging))
+        if panel.ignoresMouseEvents != ignores { panel.ignoresMouseEvents = ignores }
         hoverTask?.cancel()
         if inside, model.dragging, model.state == .idle {
             openHome(tab: .shelf)
@@ -177,12 +186,17 @@ final class NotchPanelController {
                                                askedConfigurations: store.askedConfigurations)
         if decision.shouldAsk { onNeedsChoice() }
         guard let id = decision.displayID, let screen = DisplayInfo.screen(for: id) else { return }
+        let movedScreen = currentDisplayID != id
         currentDisplayID = id
         let geo = NotchGeometry.detect(on: screen)
         geometry = geo
-        model.hasNotch = geo.hasNotch
-        model.collapsedSize = geo.collapsedSize(virtual: Tokens.Size.virtualNotch)
-        panel.setFrame(geo.topCentredRect(size: Tokens.Size.panelMax), display: true)
+        // This runs on every app switch ("the screen I'm working on"): change — and redraw — only what moved.
+        let collapsed = geo.collapsedSize(virtual: Tokens.Size.virtualNotch)
+        if model.hasNotch != geo.hasNotch { model.hasNotch = geo.hasNotch }
+        if model.collapsedSize != collapsed { model.collapsedSize = collapsed }
+        let frame = geo.topCentredRect(size: Tokens.Size.panelMax)
+        if panel.frame != frame { panel.setFrame(frame, display: true) }
+        if movedScreen { context?.refresh() }  // full screen and sleep are read for the notch's own screen
     }
 }
 

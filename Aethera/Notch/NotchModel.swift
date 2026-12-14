@@ -36,7 +36,9 @@ final class NotchModel {
     /// The pointer rests on the idle notch: show the home view (music, next event, timers, Aethera button).
     var home = false
     /// Running timers' end times — a live activity beside the notch while idle.
-    var timerEnds: [Date] = []
+    var timerEnds: [Date] = [] {
+        didSet { rescheduleArbiter() }
+    }
 
     /// Spotify / Music, from NowPlaying (nil = nothing playing or paused).
     struct Track: Equatable, Sendable {
@@ -50,6 +52,8 @@ final class NotchModel {
         var position: Double
         var positionAt: Date
         var id: String
+        /// The playing app's bundle id: its media steps aside while that app is in front (smart notch).
+        var bundle: String = ""
 
         func position(at now: Date) -> Double {
             let p = playing ? position + now.timeIntervalSince(positionAt) : position
@@ -57,8 +61,22 @@ final class NotchModel {
         }
     }
 
-    var track: Track?
+    var track: Track? {
+        didSet {
+            // A play, a pause or a new track (not a seek): the media's activity moves and stays from now. Media first
+            // seen already paused (a video paused hours ago when Aethera starts) is old news: nothing to show.
+            if let track {
+                if oldValue?.id != track.id { mediaChangedAt = track.playing ? .now : .distantPast }
+                else if oldValue?.playing != track.playing { mediaChangedAt = .now }
+            }
+            rescheduleArbiter()
+        }
+    }
     var artwork: NSImage?
+    /// The media's last play, pause or new track.
+    var mediaChangedAt = Date.distantPast {
+        didSet { rescheduleArbiter() }
+    }
 
     /// A few seconds of news beside the closed notch: a new song, the charger plugged in.
     struct Peek: Equatable {
@@ -85,6 +103,8 @@ final class NotchModel {
     var peeksWaiting: Int { peeks.extra }
 
     func showPeek(_ p: Peek, for seconds: Double = 3) {
+        // A new song is the media activity's expanded moment: the arbiter drops it where the ear wouldn't show it.
+        if p.music, !NotchArbiter.allowsSongPeek(arbiterInput, now: .now) { return }
         var p = p
         p.seconds = seconds
         if peeks.add(p) { present() }
@@ -142,8 +162,46 @@ final class NotchModel {
 
     var notes: NotesActivity?
 
-    /// Something live beside the closed notch: a recording or a note being written, a timer, a research, music.
-    var hasLiveActivity: Bool { notes != nil || !timerEnds.isEmpty || research != nil || track?.playing == true }
+    /// What around the notch decides what is worth showing (NotchContextWatcher).
+    var context = NotchContext() {
+        didSet { rescheduleArbiter() }
+    }
+    /// "Now" for the arbiter's time rules: read again on every change that has one, and once at the next moment a
+    /// rule changes what is shown (a paused song leaving, the bars stopping) — nothing ticks in between.
+    private(set) var clock = Date()
+    @ObservationIgnored private var arbiterWake: Task<Void, Never>?
+
+    /// Every live activity as its feature declares it (LiveActivity). A new kind of activity is one more line here.
+    var activities: [LiveActivity] {
+        [notes.map(LiveActivity.notes),
+         timerEnds.filter { $0 > clock }.min().map(LiveActivity.timer(ending:)),
+         research.map(LiveActivity.research),
+         track.flatMap { LiveActivity.media($0, changedAt: mediaChangedAt, smart: context.smart) }].compactMap { $0 }
+    }
+
+    var arbiterInput: NotchArbiter.Input {
+        .init(state: state, home: home, browserOpen: browserOpen, peek: peek, activities: activities, context: context)
+    }
+
+    /// What the closed notch shows — decided by NotchArbiter alone; every size, the hit area and the view follow it.
+    var presentation: NotchPresentation { NotchArbiter.presentation(arbiterInput, now: clock) }
+
+    /// A live activity holds the ear beside the closed notch.
+    var hasLiveActivity: Bool {
+        if case .compact = presentation { return true }
+        return false
+    }
+
+    private func rescheduleArbiter() {
+        clock = .now
+        arbiterWake?.cancel()
+        guard let next = NotchArbiter.nextChange(activities, now: clock) else { return }
+        arbiterWake = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(next.timeIntervalSinceNow + 0.05))
+            guard !Task.isCancelled else { return }
+            self?.rescheduleArbiter()
+        }
+    }
 
     /// The home view's tabs.
     enum Tab: Equatable { case now, shelf, research }
@@ -193,18 +251,18 @@ final class NotchModel {
 
     /// Nothing else going on: the closed notch shows only Aethera's mark — in an ear right of the hardware notch
     /// (which would hide anything drawn inside it), or in the floating pill on screens without one.
-    var showsMarkOnly: Bool {
-        state == .idle && !home && peek == nil && !hasLiveActivity && !browserOpen
-    }
+    var showsMarkOnly: Bool { presentation == .mark }
 
     /// On a notched Mac the closed notch only ever grows to the right of the camera — the mark alone, or a live
     /// activity (media artwork and bars — music or video —, a countdown, a research's progress) — so the left side never covers the app's
     /// menus (owner 2026-11-14). 0 = nothing beside the notch (expanded, or no hardware notch).
     var rightEar: CGFloat {
-        guard hasNotch, state == .idle, !home, peek == nil, !browserOpen else { return 0 }
-        guard hasLiveActivity else { return Tokens.Size.markWing }
-        let mediaOnly = timerEnds.isEmpty && research == nil && notes == nil
-        return mediaOnly ? Tokens.Size.liveEarMedia : Tokens.Size.liveEar
+        guard hasNotch else { return 0 }
+        switch presentation {
+        case .compact(let activity, _): return activity.ear
+        case .mark: return Tokens.Size.markWing
+        case .busy, .home, .peek: return 0
+        }
     }
 
     /// The visible shape's centre, from the hardware notch's centre: the ear grows to the right only, so the left edge

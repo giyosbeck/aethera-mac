@@ -46,6 +46,15 @@ final class AppSettings {
         didSet { defaults.set(notesKeepAudio, forKey: "notes.keepAudio") }
     }
 
+    /// Smart notch (owner 2026-12-14): media steps aside while its app is in front or an app fills the screen, and the
+    /// notch moves only when something changes. Off: whatever plays always shows, as before.
+    var smartNotch: Bool {
+        didSet {
+            defaults.set(smartNotch, forKey: NotchContextWatcher.smartKey)
+            NotificationCenter.default.post(name: NotchContextWatcher.smartChanged, object: nil)
+        }
+    }
+
     var onboardingCompleted: Bool {
         didSet { defaults.set(onboardingCompleted, forKey: "onboarding.completed") }
     }
@@ -313,6 +322,7 @@ final class AppSettings {
         dataLevel = DataCollectionLevel(rawValue: defaults.string(forKey: "data.level") ?? "") ?? .full
         autoMemory = defaults.object(forKey: "memory.auto") as? Bool ?? true
         notesKeepAudio = defaults.bool(forKey: "notes.keepAudio")
+        smartNotch = defaults.object(forKey: NotchContextWatcher.smartKey) as? Bool ?? true
         onboardingCompleted = defaults.bool(forKey: "onboarding.completed")
         // Off for a new Mac (owner 2026-11-14: not always listening — the notch Talk button and fn); onboarding offers it.
         listeningEnabled = defaults.object(forKey: "jarvis.enabled") as? Bool ?? false

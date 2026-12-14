@@ -149,6 +149,11 @@ struct OnboardingView: View {
                         Toggle("Check for updates when Aethera opens", isOn: $settings.checkForUpdates)
                             .toggleStyle(.switch)
                     }
+                    // Smart notch (owner 2026-12-14): on by default, explained once here and in Settings → General.
+                    Toggle("Smart notch", isOn: $settings.smartNotch).toggleStyle(.switch)
+                    Text("Music and video step aside while you watch them; the notch moves only when something changes.")
+                        .font(Tokens.Text.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

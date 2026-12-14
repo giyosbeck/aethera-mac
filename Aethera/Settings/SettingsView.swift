@@ -133,6 +133,11 @@ struct GeneralTab: View {
             Section("Screen") {
                 ScreenChoiceList(displays: DisplayInfo.current(), placement: placement, onChange: onPlacementChange)
             }
+            Section("Notch") {
+                Toggle("Smart notch", isOn: $settings.smartNotch)
+                Text("Music and video step aside while their app is in front or a video fills the screen, and the notch moves only when something changes — easier on the battery. Off: whatever plays always shows.")
+                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
+            }
             Section {
                 Button("Show welcome tour again", action: onShowOnboarding)
             }

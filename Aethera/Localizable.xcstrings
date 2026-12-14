@@ -3197,6 +3197,38 @@
         }
       }
     },
+    "Music and video step aside while their app is in front or a video fills the screen, and the notch moves only when something changes — easier on the battery. Off: whatever plays always shows.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Музыка и видео уходят из выреза, пока их приложение впереди или видео на весь экран, а вырез двигается, только когда что-то меняется, — так бережнее для батареи. Выкл.: всё, что играет, видно всегда."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musiqa va video ilovasi oldinda turganda yoki video butun ekranni egallaganda notch’dan chetga chiqadi, notch esa faqat nimadir oʻzgarganda harakatlanadi — batareyani tejaydi. Oʻchiq: nima ijro etilsa, doim koʻrinadi."
+          }
+        }
+      }
+    },
+    "Music and video step aside while you watch them; the notch moves only when something changes.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Музыка и видео уходят из выреза, пока вы их смотрите; вырез двигается, только когда что-то меняется."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musiqa va video ularni koʻrayotganingizda notch’dan chetga chiqadi; notch faqat nimadir oʻzgarganda harakatlanadi."
+          }
+        }
+      }
+    },
     "Mute the Mac while you dictate": {
       "localizations": {
         "ru": {
@@ -3593,6 +3625,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yuborilmadi — ulanishni tekshirib, qayta urinib koʻring."
+          }
+        }
+      }
+    },
+    "Notch": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вырез"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch"
           }
         }
       }
@@ -5785,6 +5833,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Imkoniyatlar"
+          }
+        }
+      }
+    },
+    "Smart notch": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Умный вырез"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aqlli notch"
           }
         }
       }

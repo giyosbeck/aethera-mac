@@ -202,6 +202,19 @@ enum Tokens {
         static let hoverClose: Duration = .milliseconds(350)
     }
 
+    /// Smart notch (NotchArbiter): how long live activities move and stay.
+    enum Live {
+        /// Media's bars move this long after a play or a new track, then hold still while it keeps playing.
+        static let mediaMoves: TimeInterval = 6
+        /// Paused media stays in the ear this long (hover to resume), then leaves.
+        static let pausedStays: TimeInterval = 180
+        /// A Space change (entering or leaving full screen) is read again this long after, when its animation is over.
+        static let settleAfterSpaceChange: TimeInterval = 1
+        /// Saving energy (battery, Low Power Mode): the idle character falls asleep after this instead of
+        /// `Avatar.sleepAfter`.
+        static let sleepAfterSaving: TimeInterval = 30
+    }
+
     /// Aethera's character in the notch (AetheraAvatar). It must cost nothing at rest: redraws only at blinks when
     /// idle or recording a call, none at all asleep; frames only while it listens or thinks, and briefly to speak,
     /// hop, shake or change mood.

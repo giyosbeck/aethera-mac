@@ -33,7 +33,7 @@ enum NotchCostSelfTest {
         }
         func playing(_ m: NotchModel) {
             m.track = .init(title: "Midnight City", artist: "M83", app: "Spotify", playing: true, duration: 243,
-                            position: 81, positionAt: .now, id: "cost")
+                            position: 81, positionAt: .now, id: "cost", bundle: "com.spotify.client")
             m.artwork = artwork
         }
         func host(_ m: NotchModel) {
@@ -66,6 +66,24 @@ enum NotchCostSelfTest {
         // Media started 10 s before the phase: past any first moments of motion, the steady state it keeps for an hour.
         host(model(playing))
         await measure("closed notch, media playing in the background", settle: 10)
+        // Smart notch off: what every build did before it — the bars move for as long as anything plays.
+        host(model { playing($0); $0.context = NotchContext(smart: false) })
+        await measure("smart notch off: media playing (as before)", settle: 10)
+        host(model { playing($0); $0.context = NotchContext(frontmost: "com.spotify.client") })
+        await measure("media playing, its app in front")
+        host(model { playing($0); $0.context = NotchContext(fullScreen: true) })
+        await measure("media playing, an app full screen")
+        host(model { playing($0); $0.context = NotchContext(screenOff: true) })
+        await measure("media playing, screen off or locked")
+        host(model { m in
+            m.research = .init(topic: "Bridge II", step: "Reading", progress: 0.42, started: .now)
+        })
+        await measure("research running (the character thinks)")
+        host(model { m in
+            m.research = .init(topic: "Bridge II", step: "Reading", progress: 0.42, started: .now)
+            m.context = NotchContext(saveEnergy: true)
+        })
+        await measure("research running, saving energy")
         host(model { $0.timerEnds = [Date.now.addingTimeInterval(3600)] })
         await measure("closed notch, timer counting down")
         panel.orderOut(nil)

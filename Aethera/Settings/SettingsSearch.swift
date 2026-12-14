@@ -73,6 +73,8 @@ enum SettingsSearch {
               keywords: "vocabulary replace snippet style per app словарь сниппет lugʻat uslub", window: .dictations),
         Entry(title: "Version and acknowledgements", tab: .about, keywords: "licence license credits coucou"),
         Entry(title: "Check for updates", tab: .general, keywords: "update version new обновление yangilash"),
+        Entry(title: "Smart notch", tab: .general,
+              keywords: "music video media full screen battery dynamic island вырез музыка видео aqlli musiqa"),
     ]
 
     /// Entries where every word of the query is found in the title or its other words.

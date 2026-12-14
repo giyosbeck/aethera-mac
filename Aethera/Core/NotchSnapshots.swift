@@ -55,6 +55,42 @@ enum NotchSnapshots {
                     NSColor.systemTeal.setFill(); r.fill(); return true
                 }
             }),
+            // Smart notch (NotchArbiter): the same music in each situation.
+            ("3c3-music-still", { m in
+                m.track = .init(title: "Midnight City", artist: "M83", app: "Spotify", playing: true, duration: 243,
+                                position: 81, positionAt: .now, id: "x", bundle: "com.spotify.client")
+                m.mediaChangedAt = Date.now.addingTimeInterval(-60)  // playing a minute: the bars hold still
+            }),
+            ("3c4-music-app-in-front", { m in
+                m.track = .init(title: "Midnight City", artist: "M83", app: "Spotify", playing: true, duration: 243,
+                                position: 81, positionAt: .now, id: "x", bundle: "com.spotify.client")
+                m.context = NotchContext(frontmost: "com.spotify.client")  // only the mark: you're in the player
+            }),
+            ("3c5-music-paused", { m in
+                let t = NotchModel.Track(title: "Midnight City", artist: "M83", app: "Spotify", playing: true,
+                                         duration: 243, position: 81, positionAt: .now, id: "x", bundle: "com.spotify.client")
+                m.track = t
+                var paused = t
+                paused.playing = false
+                m.track = paused  // paused just now: it stays a few minutes, still
+            }),
+            ("3c6-video-full-screen", { m in
+                m.track = .init(title: "Interview", artist: "Channel", app: "Google Chrome", playing: true, duration: 600,
+                                position: 30, positionAt: .now, id: "v", bundle: "com.google.Chrome")
+                m.context = NotchContext(frontmost: "org.videolan.vlc", fullScreen: true)  // only the mark
+            }),
+            ("3c7-recording-full-screen-over-music", { m in
+                m.track = .init(title: "Midnight City", artist: "M83", app: "Spotify", playing: true, duration: 243,
+                                position: 81, positionAt: .now, id: "x", bundle: "com.spotify.client")
+                m.notes = .init(recording: true, title: "Taking notes", step: "Recording", progress: 0,
+                                started: Date.now.addingTimeInterval(-754))
+                m.context = NotchContext(fullScreen: true)  // the recording stays, still
+            }),
+            ("3c8-music-smart-off-app-in-front", { m in
+                m.track = .init(title: "Midnight City", artist: "M83", app: "Spotify", playing: true, duration: 243,
+                                position: 81, positionAt: .now, id: "x", bundle: "com.spotify.client")
+                m.context = NotchContext(frontmost: "com.spotify.client", smart: false)  // as before: shown
+            }),
             ("3g-live-research", { m in
                 m.research = .init(topic: "Bridge II", step: "Reading source 4: bridgell.uz", progress: 0.42, started: .now)
             }),

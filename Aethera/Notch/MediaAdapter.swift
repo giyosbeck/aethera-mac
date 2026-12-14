@@ -111,14 +111,16 @@ final class MediaAdapter: @unchecked Sendable {
     /// The adapter's state → the notch's track (nil = nothing playing). Times come in microseconds (--micros).
     nonisolated static func track(from s: [String: Any], now: Date = .now) -> NotchModel.Track? {
         guard let title = s["title"] as? String, !title.isEmpty else { return nil }
-        let bundle = s["bundleIdentifier"] as? String ?? ""
+        // A page playing in a browser can be reported by its helper process (WebKit's GPU process for Safari); the app
+        // the owner sees is the parent — the smart notch matches it against the app in front.
+        let bundle = s["parentApplicationBundleIdentifier"] as? String ?? s["bundleIdentifier"] as? String ?? ""
         let micros = { (k: String) -> Double in (s[k] as? NSNumber)?.doubleValue ?? 0 }
         let stamp = micros("timestampEpochMicros")
         let at = stamp > 0 ? Date(timeIntervalSince1970: stamp / 1_000_000) : now
         return NotchModel.Track(title: title, artist: s["artist"] as? String ?? "", app: appName(bundle),
                                 playing: (s["playing"] as? Bool) ?? false, duration: micros("durationMicros") / 1_000_000,
                                 position: micros("elapsedTimeMicros") / 1_000_000, positionAt: at,
-                                id: "\(bundle):\(title)")
+                                id: "\(bundle):\(title)", bundle: bundle)
     }
 
     nonisolated static func appName(_ bundle: String) -> String {
