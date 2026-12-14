@@ -161,7 +161,7 @@ final class DictationController {
     private func typePiece(_ samples: [Float], of press: Press) async {
         guard await Self.worthTranscribing(samples, uzbek: press.uzbek),
               let stt = try? await press.engine.transcribe(samples) else { return }
-        let text = await finished(stt.text, uzbek: stt.uzbek)
+        let text = await finished(stt)
         guard !text.isEmpty else { return }
         let spaced = press.typedText.isEmpty ? text : " " + text
         if press.unpasted || TextInserter.focusTakesText() == false {
@@ -182,10 +182,24 @@ final class DictationController {
         return await Task.detached(priority: .userInitiated) { SpeechEndpointer.containsSpeech(samples) ?? true }.value
     }
 
-    /// The dictation level of the app in front (Raw / Light punctuation / Polished).
-    private func finished(_ heard: String, uzbek: Bool) async -> String {
-        let polish = settings.polish(for: NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
-        return await leveled(heard, polish: polish, uzbek: uzbek)
+    /// The dictation level of the app in front (Raw / Light punctuation / Polished), with tinyasr's paragraph breaks
+    /// where that app takes them (`DictationParagraphs`): each paragraph leveled on its own, all at once, and joined
+    /// back with the same breaks.
+    private func finished(_ stt: Transcriber.Output) async -> String {
+        let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        let polish = settings.polish(for: app)
+        let parts = DictationParagraphs.split(DictationParagraphs.text(stt, in: app))
+        guard parts.count > 1 else { return await leveled(stt.text, polish: polish, uzbek: stt.uzbek) }
+        let done = await withTaskGroup(of: (Int, String).self) { group in
+            for (i, part) in parts.enumerated() {
+                group.addTask { (i, await self.leveled(part.text, polish: polish, uzbek: stt.uzbek)) }
+            }
+            var out: [Int: String] = [:]
+            for await (i, text) in group { out[i] = text }
+            return out
+        }
+        let kept = parts.indices.compactMap { i in done[i].flatMap { $0.isEmpty ? nil : ($0, parts[i].separator) } }
+        return kept.indices.map { kept[$0].0 + ($0 == kept.count - 1 ? "" : kept[$0].1) }.joined()
     }
 
     private func leveled(_ heard: String, polish: AppSettings.DictationPolish, uzbek: Bool) async -> String {
@@ -257,7 +271,7 @@ final class DictationController {
             entry.sttMs = Int(stt.seconds * 1000)
             entry.confidence = Double(stt.confidence)
             if settings.polish(for: app) != .raw, !stt.uzbek { report(.thinking) }
-            let piece = await finished(stt.text, uzbek: stt.uzbek)
+            let piece = await finished(stt)
             let text = typedBefore.isEmpty || piece.isEmpty ? piece : " " + piece
             entry.output = typedBefore + text
             guard !text.isEmpty else {

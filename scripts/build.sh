@@ -6,6 +6,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 xcodegen generate --quiet
 [[ -f "$ROOT/Vendor/tinyasr/lib/libtinyasr.dylib" ]] || { echo "error: no Vendor/tinyasr — run scripts/build-tinyasr.sh first" >&2; exit 1; }
+# tinyasr 25cfa0b or newer (paragraph breaks, tinyasr_set_para): an older Vendor/tinyasr would fail at link time.
+nm -gU "$ROOT/Vendor/tinyasr/lib/libtinyasr.dylib" | grep -q '_tinyasr_set_para$' \
+  || { echo "error: Vendor/tinyasr is older than scripts/build-tinyasr.sh's commit — run scripts/build-tinyasr.sh" >&2; exit 1; }
 [[ -f "$ROOT/Vendor/tinylid/lib/libtinylid.dylib" ]] || { echo "error: no Vendor/tinylid — run scripts/build-tinylid.sh first" >&2; exit 1; }
 DD="$ROOT/build/DD"
 if [[ "${1:-}" == "--test" ]]; then
@@ -17,7 +20,7 @@ fi
 # tinyasr (GPL-3.0) is in every build since 2026-12-04: Aethera Mac is GPL-3.0 (LICENSE). Its models go inside the app
 # (below): nothing else hears speech since Parakeet was removed, so no build leaves without them.
 ASR_MODELS="$HOME/Library/Application Support/Aethera/Models/tinyasr"
-for f in en-ru-uk.tzf uz.tzf silero_vad.onnx LICENSE; do
+for f in en-ru-uk.tzf uz.tzf silero_vad.onnx tinypar.tpar LICENSE; do
   [[ -f "$ASR_MODELS/$f" ]] || { echo "error: no $ASR_MODELS/$f — run scripts/build-tinyasr.sh first" >&2; exit 1; }
 done
 # Talk's voice activity detector, the end-of-turn model and spoken-language ID go inside the app too (2026-12-14):
@@ -27,7 +30,8 @@ for f in silero_vad.onnx smart-turn-v3.2-cpu.onnx tinylid/tinylid.bin; do
   [[ -f "$MODELS/$f" ]] || { echo "error: no $MODELS/$f — run scripts/install-models.sh and scripts/build-tinylid.sh first" >&2; exit 1; }
 done
 # Pinned bytes, checked against upstream on 2026-12-14 (sherpa-onnx asr-models release digest, the Hugging Face file
-# install-models.sh pins, tinylid.bin.gz at 5fea3f0): a file changed in Application Support is never signed into a build.
+# install-models.sh pins, tinylid.bin.gz at 5fea3f0, tinyasr's models at 25cfa0b as scripts/build-tinyasr.sh pins
+# them): a file changed in Application Support is never signed into a build.
 while read -r sum f; do
   echo "$sum  $MODELS/$f" | shasum -a 256 -c - >/dev/null 2>&1 \
     || { echo "error: $MODELS/$f does not match its pinned checksum" >&2; exit 1; }
@@ -35,6 +39,10 @@ done <<'SUMS'
 9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6 silero_vad.onnx
 2bb026316b14a660486a75b1733cd3fbab8c2fd0314dc9af7be49f8cca967e4f smart-turn-v3.2-cpu.onnx
 866dcbc28e0c02df2ef06bed564d0b94ccb7c680baa835fcc3f06ab01e7c123b tinylid/tinylid.bin
+78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69 tinyasr/en-ru-uk.tzf
+1d792a998e99f902e9fb5222efcbf9c0672bcd933f7b547f796dc5e29586058a tinyasr/uz.tzf
+f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31 tinyasr/silero_vad.onnx
+0a1d94dd4580a67ba3a38946ff66681e2640bf02e411604410a12b6103896ac9 tinyasr/tinypar.tpar
 SUMS
 EXTRA=()
 [[ -n "${AETHERA_NO_PIPER:-}" ]] && EXTRA=('SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) AETHERA_NO_PIPER')
@@ -140,7 +148,8 @@ fi
 ASR_OUT="$APP/Contents/Resources/tinyasr"
 rm -rf "$ASR_OUT"
 mkdir -p "$ASR_OUT"
-cp "$ASR_MODELS/en-ru-uk.tzf" "$ASR_MODELS/uz.tzf" "$ASR_MODELS/silero_vad.onnx" "$ASR_MODELS/LICENSE" "$ASR_OUT/"
+cp "$ASR_MODELS/en-ru-uk.tzf" "$ASR_MODELS/uz.tzf" "$ASR_MODELS/silero_vad.onnx" "$ASR_MODELS/tinypar.tpar" \
+  "$ASR_MODELS/LICENSE" "$ASR_OUT/"
 echo "tinyasr models: bundled ($(du -sh "$ASR_OUT" | cut -f1))"
 # Each in its own folder (ModelPaths.vad / .smartTurn / .tinylid prefer these): the Silero VAD as sherpa-onnx ships it
 # (MIT) — not tinyasr's own silero_vad.onnx, a different export —, Smart Turn v3.2 (BSD-2-Clause) and tinylid's model

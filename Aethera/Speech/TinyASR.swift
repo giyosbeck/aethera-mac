@@ -22,8 +22,10 @@ extension ModelPaths {
     }
 }
 
-/// Telegram's on-device speech recognition (github.com/dkaraush/tinyasr @ 074a327, GPL-3.0-or-later — so Aethera Mac
-/// is GPL-3.0 too). Measured before the switch on the owner's own Uzbek (chatgpt-15-daqiqa reference, claude_resolve_editor
+/// Telegram's on-device speech recognition (github.com/dkaraush/tinyasr @ 25cfa0b, GPL-3.0-or-later — so Aethera Mac
+/// is GPL-3.0 too). Since 25cfa0b its tinypar model (tinypar.tpar, optional) writes line and paragraph breaks into a
+/// piece over 300 characters: `Result.paragraphs` has them, `text` and `words` never do.
+/// Measured before the switch on the owner's own Uzbek (chatgpt-15-daqiqa reference, claude_resolve_editor
 /// scripts/stt_eval.py): WER 7.5% against Kotib's 10.4%, 12 minutes of audio in 10.5 s on 4 performance cores.
 ///
 /// Recorded audio, whole: the full-context file pass (beam 0 = tinyasr's default, 4). Each model has its own serial queue — one call at a
@@ -49,6 +51,8 @@ final class TinyASR: @unchecked Sendable {
     struct Result: Sendable {
         let text: String
         let words: [WordTiming]
+        /// `text` with tinypar's line and paragraph breaks ("\n", "\n\n") — only dictation types these.
+        let paragraphs: String
         /// The language the model settled on ("en", "ru", "uz-Latn").
         let language: String
         let seconds: TimeInterval
@@ -134,6 +138,13 @@ final class TinyASR: @unchecked Sendable {
         guard let pointer else { throw Failure.loadFailed(String(cString: err)) }
         // Half the performance cores each: Russian/English and Uzbek run side by side in Mixed mode.
         tinyasr_set_threads(pointer, Self.threads)
+        // Paragraph breaks (tinypar): without its file every piece simply comes back without them.
+        if let para = try? Data(contentsOf: folder.appendingPathComponent("tinypar.tpar")) {
+            let bound = para.withUnsafeBytes {
+                tinyasr_set_para(pointer, $0.bindMemory(to: UInt8.self).baseAddress, $0.count, &err, errCount)
+            }
+            if bound != 1 { Log.app.error("tinypar not loaded: \(String(cString: err), privacy: .public)") }
+        }
         slot.pointer = pointer
         Log.app.notice("tinyasr \(slot.model.rawValue, privacy: .public) loaded")
         watch(slot)
@@ -160,8 +171,25 @@ final class TinyASR: @unchecked Sendable {
         }
         slot.lastUse = .now
         let elapsed = start.duration(to: .now)
-        return Result(text: words.map(\.word).joined(separator: " "), words: words, language: language,
+        let spoken = words.filter { !Self.isBreak($0.word) }
+        return Result(text: spoken.map(\.word).joined(separator: " "), words: spoken,
+                      paragraphs: Self.paragraphs(words), language: language,
                       seconds: Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18)
+    }
+
+    /// tinypar's breaks come as words of their own: "\n" (new line) and "\n\n" (new paragraph).
+    nonisolated static func isBreak(_ word: String) -> Bool { word == "\n" || word == "\n\n" }
+
+    /// Words joined by spaces, with each break in place of the space before the word it starts.
+    nonisolated static func paragraphs(_ words: [WordTiming]) -> String {
+        words.reduce(into: "") { out, w in
+            if isBreak(w.word) {
+                out += out.isEmpty ? "" : w.word
+            } else {
+                if !out.isEmpty, out.last != "\n" { out += " " }
+                out += w.word
+            }
+        }
     }
 
     /// One file pass over `audio` (already padded by `shift` samples in front): its words, timed from the caller's

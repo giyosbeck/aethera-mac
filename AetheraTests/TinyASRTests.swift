@@ -175,3 +175,46 @@ struct TinyASRTests {
         #expect(try await asr.transcribe(silence, model: .russianEnglish).text.isEmpty)
     }
 }
+
+/// tinypar (tinyasr 25cfa0b) writes line and paragraph breaks into a dictated piece over 300 characters. Only dictation
+/// types them, and never into a terminal or code editor, where a line break can run the command.
+@Suite("Paragraph breaks")
+struct ParagraphBreakTests {
+    private func w(_ word: String) -> TinyASR.WordTiming { TinyASR.WordTiming(word: word, startTime: 0, endTime: 0) }
+
+    @Test("Breaks arrive as words; the text with breaks puts each in place of the space before the next word")
+    func joined() {
+        let json = #"[{"text":"One.","start":0.1,"end":0.4},{"text":"\n\n","start":0.5,"end":0.5},"# +
+            #"{"text":"Two.","start":0.5,"end":0.8},{"text":"\n","start":0.9,"end":0.9},{"text":"Three.","start":0.9,"end":1.2}]"#
+        let words = TinyASR.words(json: json, uzbek: false)
+        #expect(words.map(\.word) == ["One.", "\n\n", "Two.", "\n", "Three."])
+        #expect(TinyASR.paragraphs(words) == "One.\n\nTwo.\nThree.")
+        #expect(words.filter { !TinyASR.isBreak($0.word) }.map(\.word) == ["One.", "Two.", "Three."])
+        // A break before any word starts nothing.
+        #expect(TinyASR.paragraphs([w("\n\n"), w("One.")]) == "One.")
+    }
+
+    @Test("Terminals and code editors never get a break, whatever dictation level the user set for them")
+    @MainActor func codeApps() {
+        let stt = Transcriber.Output(text: "ls -la. Then cd home.", confidence: 1, seconds: 0,
+                                     paragraphs: "ls -la.\n\nThen cd home.")
+        for app in ["com.apple.Terminal", "com.googlecode.iterm2", "com.apple.dt.Xcode", "com.microsoft.VSCode",
+                    "com.todesktop.230313mzl4w4u92", "com.jetbrains.intellij", "dev.zed.Zed"] {
+            #expect(DictationParagraphs.text(stt, in: app) == "ls -la. Then cd home.", "\(app)")
+        }
+        // The level table is the user's to edit; the rule does not read it.
+        let settings = AppSettings(defaults: UserDefaults(suiteName: "paragraphs-\(UUID())")!)
+        settings.dictationAppStyles["com.apple.Terminal"] = .polished
+        #expect(DictationParagraphs.text(stt, in: "com.apple.Terminal") == "ls -la. Then cd home.")
+        #expect(DictationParagraphs.text(stt, in: "com.apple.Notes") == "ls -la.\n\nThen cd home.")
+        #expect(DictationParagraphs.text(stt, in: nil) == "ls -la. Then cd home.")
+    }
+
+    @Test("Each paragraph keeps the break after it, so leveled pieces join back the same way")
+    func split() {
+        let parts = DictationParagraphs.split("A.\n\nB.\nC.")
+        #expect(parts.map(\.text) == ["A.", "B.", "C."])
+        #expect(parts.map(\.separator) == ["\n\n", "\n", ""])
+        #expect(DictationParagraphs.split("No breaks.").map(\.text) == ["No breaks."])
+    }
+}

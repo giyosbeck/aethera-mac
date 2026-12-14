@@ -47,6 +47,6 @@ actor UzbekTranscriber: DictationEngine {
     func transcribe(_ samples: [Float]) async throws -> Transcriber.Output {
         guard available else { throw Failure.modelMissing }
         let r = try await TinyASR.shared.transcribe(samples, model: .uzbek)
-        return Transcriber.Output(text: r.text, confidence: 1, seconds: r.seconds, uzbek: true)
+        return Transcriber.Output(text: r.text, confidence: 1, seconds: r.seconds, uzbek: true, paragraphs: r.paragraphs)
     }
 }

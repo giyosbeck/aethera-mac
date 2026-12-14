@@ -68,8 +68,8 @@ Apache License 2.0; text in `tiny-voca/phonemizer/LICENSE.homograph-data`.
 
 ## tinyasr
 
-Speech recognition: tinyasr by dkaraush (https://github.com/dkaraush/tinyasr, commit 074a327), its en-ru-uk and uz
-models and the Silero VAD it uses. GPL-3.0-or-later, models included — which is why Aethera Mac itself is licensed
+Speech recognition: tinyasr by dkaraush (https://github.com/dkaraush/tinyasr, commit 25cfa0b), its en-ru-uk and uz
+models, its tinypar paragraph model and the Silero VAD it uses. GPL-3.0-or-later, models included — which is why Aethera Mac itself is licensed
 under GPL-3.0 (`LICENSE`, since 2026-12-04). Built from source by `scripts/build-tinyasr.sh` into an embedded
 `libtinyasr.dylib` in every build. The models ship inside the app since 2026-12-04 (`tinyasr/` in the app's
 Resources, with tinyasr's `LICENSE`).

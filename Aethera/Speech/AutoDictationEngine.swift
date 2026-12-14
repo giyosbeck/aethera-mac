@@ -58,7 +58,8 @@ actor AutoDictationEngine: DictationEngine {
               let k = try? await uzbek.transcribe(samples) else { return p }
         var chosen = Self.pick(russianEnglish: p, uzbek: k)
         if checkWords, chosen.uzbek, !UzbekText.mostlyUzbek(k.text) {
-            chosen = Transcriber.Output(text: p.text, confidence: p.confidence, seconds: chosen.seconds)
+            chosen = Transcriber.Output(text: p.text, confidence: p.confidence, seconds: chosen.seconds,
+                                        paragraphs: p.paragraphs)
         }
         Log.dictation.notice("auto language: tinylid=\(language.map { "\($0.language.rawValue) \(String(format: "%.2f", $0.sureness))" } ?? "-", privacy: .public) -> \(chosen.uzbek ? "uzbek" : "ru/en")")
         return chosen
@@ -87,8 +88,9 @@ actor AutoDictationEngine: DictationEngine {
         let seconds = p.seconds + k.seconds
         let uzbekWins = UzbekText.mostlyUzbek(k.text) || UzbekText.uzbekWord(k.text)
         guard uzbekWins, !k.text.isEmpty else {
-            return Transcriber.Output(text: p.text, confidence: p.confidence, seconds: seconds)
+            return Transcriber.Output(text: p.text, confidence: p.confidence, seconds: seconds, paragraphs: p.paragraphs)
         }
-        return Transcriber.Output(text: k.text, confidence: k.confidence, seconds: seconds, uzbek: true)
+        return Transcriber.Output(text: k.text, confidence: k.confidence, seconds: seconds, uzbek: true,
+                                  paragraphs: k.paragraphs)
     }
 }

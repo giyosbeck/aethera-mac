@@ -256,7 +256,9 @@ enum SelfTest {
             let row: [String: Any] = ["vad": vad.path, "vad_loads": SpeechEndpointer(model: vad) != nil,
                                       "smart_turn": turn.path, "smart_turn_loads": turnLoads,
                                       "tinylid": ModelPaths.tinylid.path, "tinylid_loads": lidLoads,
-                                      "tinyasr": ModelPaths.tinyasr.path, "tinyasr_installed": SpeechEngine.tinyasr]
+                                      "tinyasr": ModelPaths.tinyasr.path, "tinyasr_installed": SpeechEngine.tinyasr,
+                                      "tinypar_installed": FileManager.default.fileExists(
+                                          atPath: ModelPaths.tinyasr.appendingPathComponent("tinypar.tpar").path)]
             if let data = try? JSONSerialization.data(withJSONObject: row, options: [.sortedKeys]) {
                 print(String(decoding: data, as: UTF8.self))
             }

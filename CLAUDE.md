@@ -143,10 +143,14 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   AETHERA_NO_PIPER=1 + Vendor/sherpa-onnx/lib-notts (`scripts/build-sherpa.sh --no-tts`): no espeak, build.sh fails if
   any `_espeak_`/`espeak-ng` is left; Russian speaks with Apple voices there.
 - Speech recognition (owner 2026-12-03, after trying them on his iPhone: "swap Aethera's STT for these
-  3 models"): Telegram's tinyasr (github.com/dkaraush/tinyasr @ 074a327, Rust, GPL-3.0-or-later incl. models;
+  3 models"): Telegram's tinyasr (github.com/dkaraush/tinyasr @ 25cfa0b since 2026-12-14, was 074a327; Rust, GPL-3.0-or-later incl. models;
   an embedded libtinyasr.dylib — static, its Rust std clashed with FluidAudio's text_processing_rs) — en-ru-uk.tzf for Russian/English (langs "en,ru"), uz.tzf for Uzbek ("uz-Latn"; ö ğ ç ş ʼ → o' g' ch sh ').
   `scripts/build-tinyasr.sh` builds Vendor/tinyasr and puts the models in Models/tinyasr; `SpeechEngine.tinyasr` is on
-  when both are there. No confidence: every old Parakeet/Kotib confidence rule reads the words instead (uz text counts
+  when both are there. Since 25cfa0b its tinypar model (tinypar.tpar, 0.8 MB, bundled, SHA-256-pinned like the others)
+  writes line/paragraph breaks into one piece over 300 characters: `TinyASR.Result.paragraphs`, typed by dictation
+  only and never into a terminal or code editor (`DictationParagraphs`); `text`/`words` stay break-free. 074a327 vs
+  25cfa0b on the same audio (dlopen harness, 2026-12-14): identical words and timings on 132 clips (video 01 whole +
+  111 × 6.5 s pieces, 18 `say` RU/EN); video 01 WER 7.0% both; tinypar +13% time on the 12-min file, nothing on pieces. No confidence: every old Parakeet/Kotib confidence rule reads the words instead (uz text counts
   as Uzbek only when `UzbekText.mostlyUzbek`). Since 2026-12-04 (owner chose option 3) Aethera Mac is **GPL-3.0**
   (`LICENSE`) and every build, release included, carries tinyasr; **Kotib (Whisper via WhisperKit) is removed** —
   code, WhisperKit package, scripts/convert-kotib.sh, model folder — and **Parakeet is removed** the same day (owner:

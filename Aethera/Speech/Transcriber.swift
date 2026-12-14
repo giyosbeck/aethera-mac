@@ -12,6 +12,8 @@ actor Transcriber {
         let seconds: TimeInterval
         /// The text came from the Uzbek model (no 4B punctuation/polish on it).
         var uzbek = false
+        /// `text` with tinypar's line and paragraph breaks, for dictation only (nil: none).
+        var paragraphs: String? = nil
     }
 
     /// Fixed per instance (tests pass false to get a Mac without the models).
@@ -37,6 +39,6 @@ actor Transcriber {
     func transcribe(_ samples: [Float]) async throws -> Output {
         guard available else { throw TinyASR.Failure.modelMissing("en-ru-uk.tzf") }
         let r = try await TinyASR.shared.transcribe(samples, model: .russianEnglish)
-        return Output(text: r.text, confidence: 1, seconds: r.seconds)
+        return Output(text: r.text, confidence: 1, seconds: r.seconds, paragraphs: r.paragraphs)
     }
 }

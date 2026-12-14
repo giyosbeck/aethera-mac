@@ -38,7 +38,7 @@ done
 # the app (build.sh fails without them: since Parakeet was removed on 2026-12-04 nothing else hears speech).
 # The VAD (Talk can't start without it), Smart Turn and tinylid's model (GPL-3.0 since its commit 3aa39d3) ship inside
 # the app since 2026-12-14.
-for f in tinyasr/en-ru-uk.tzf tinyasr/uz.tzf tinyasr/silero_vad.onnx tinyasr/LICENSE vad/silero_vad.onnx \
+for f in tinyasr/en-ru-uk.tzf tinyasr/uz.tzf tinyasr/silero_vad.onnx tinyasr/tinypar.tpar tinyasr/LICENSE vad/silero_vad.onnx \
          smart-turn/smart-turn-v3.2-cpu.onnx tinylid/tinylid.bin tinylid/LICENSE; do
   [[ -f "$APP/Contents/Resources/$f" ]] || { echo "error: $f is not inside the app" >&2; exit 1; }
 done
