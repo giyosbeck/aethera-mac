@@ -148,14 +148,6 @@ extension AssistantController {
                 return true
             }
         }
-        // The message text was asked for: this utterance is it (unless the owner cancels).
-        var textForSend: Intent?
-        if let ps = pendingSend {
-            pendingSend = nil
-            if Date.now < ps.expires, !Conversation.isNo(command), !Conversation.isStop(command), !Conversation.isClosing(command) {
-                textForSend = Intent(tool: ps.tool, args: [ps.who, uzbekSaid ?? command])  // his own words, as said
-            }
-        }
         // "A short summary or a full report?" was asked: this utterance answers it (or narrows the request).
         switch takeResearchReply(command) {
         case .start(let topic, let request, let depth):
@@ -173,30 +165,11 @@ extension AssistantController {
         case .other, nil:
             break  // not an answer: the words go on as a normal request
         }
-        if let send = textForSend {
-            let facts = await sendTurn(send, said: command, trusted: true)
-            let spoken = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: language)
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
-            return true
-        }
         // The agent asked something ("which one?"): a short answer like "the first" must reach it, not be dropped as stray.
         if waitingAgent != nil, !Conversation.isClosing(command), answerAgent(command, language: language) {
             await say(await brain.phrase("Carrying on with that.", userSaid: command, previous: lastSpoken,
                                          language: language), language: language, entry: &entry, from: endpointAt)
             return true
-        }
-        // The missing time for a reminder, said on its own ("at 5", "завтра в 9") — or "no time" for an undated one.
-        var filledSlot: Intent?
-        if let slot = pendingSlot {
-            pendingSlot = nil
-            if Date.now < slot.expires {
-                let task = slot.intent.arg(1) ?? ""
-                if TimeParser.date(command) != nil { filledSlot = Intent(tool: .reminderCreate, args: [command, task]) }
-                else if Conversation.isNo(command) || command.lowercased().range(of: #"(no time|any ?time|без времени|когда угодно)"#,
-                                                                                options: .regularExpression) != nil {
-                    filledSlot = Intent(tool: .reminderCreate, args: ["", task])
-                }
-            }
         }
         if currentResearch != nil, Self.researchTalk(command) == .status, let status = researchStatus() {
             let spoken = await brain.phrase(status, userSaid: command, previous: lastSpoken, language: language)
@@ -211,7 +184,7 @@ extension AssistantController {
             await say(spoken, language: language, entry: &entry, from: endpointAt)
             return true
         }
-        if filledSlot == nil, Conversation.isStop(command) {
+        if Conversation.isStop(command) {
             // Immediate, not queued: silence now, drop answers still coming. Actions already asked for still run —
             // except a web job of the agent, which stops at its next step.
             supersede(through: id)
@@ -222,7 +195,7 @@ extension AssistantController {
             logTurn(&entry, reply: nil, intent: "stop", from: endpointAt)
             return true
         }
-        if filledSlot == nil, Conversation.isDismiss(command) {
+        if Conversation.isDismiss(command) {
             supersede(through: id)
             speaker.stop()
             stopAgent()
@@ -231,7 +204,7 @@ extension AssistantController {
             endSession()
             return true
         }
-        if filledSlot == nil, Conversation.isClosing(command) {
+        if Conversation.isClosing(command) {
             supersede(through: id)
             let bye = await line(.goodbye, language)
             context.remember(command, bye)  // so "why did you say …?" knows it said it (14:29)
@@ -243,13 +216,13 @@ extension AssistantController {
         let ruled = RuleRouter.route(routeText) ?? ContextRouter.route(routeText, context: context)
         // Only in the follow-up window: the first words after Talk or the wake word are meant for Aethera — a lone
         // "Hello?" was dropped, nothing answered, and the session closed 8 s later (owner 2026-11-15 14:42).
-        if filledSlot == nil, !addressed, sessionTurns > 0,
+        if !addressed, sessionTurns > 0,
            Conversation.isStray(command) || Conversation.isFragment(command), ruled == nil {
             Log.assistant.notice("ignored: stray word")
             logTurn(&entry, reply: nil, intent: "dropped:stray", from: endpointAt)
             return false
         }
-        if filledSlot == nil, outside {  // before the rules too: an English "open YouTube" in Russian mode is not run
+        if outside {  // before the rules too: an English "open YouTube" in Russian mode is not run
             // Another language than the mode's: no answer, no action — only "didn't understand" (owner 2026-11-14).
             touchSession()
             await previous?.value
@@ -260,7 +233,7 @@ extension AssistantController {
                       entry: &entry, from: endpointAt)
             return true
         }
-        if filledSlot == nil, ruled == nil, Conversation.isForeign(command) {
+        if ruled == nil, Conversation.isForeign(command) {
             // Words the speech model couldn't place: say so instead of answering a sentence nobody said.
             touchSession()
             await previous?.value
@@ -320,10 +293,9 @@ extension AssistantController {
             await say(lastSpoken, language: language, entry: &entry, from: endpointAt)
             return true
         }
-        // Time, date, location, greetings: facts from the clock and Location Services, never routed (time questions
-        // went to weather) — then said in Aethera's own words like every other result.
-        let location = LocationProvider.shared
-        if let facts = SmallTalk.reply(command, language, place: location.lastCity, locationOn: location.isAllowed) {
+        // Time, date, greetings: facts from the clock, never routed (time questions went to weather) — then said in
+        // Aethera's own words like every other result.
+        if let facts = SmallTalk.reply(command, language) {
             let spoken = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: language)
             rememberExchange(command, spoken)
             await say(spoken, language: language, entry: &entry, from: endpointAt)
@@ -332,11 +304,8 @@ extension AssistantController {
         if !vadSpeaking { model.state = .thinking }
         let routeStart = ContinuousClock.now
         var intent: Intent
-        if filledSlot == nil, RuleRouter.route(routeText) == nil, Conversation.isAboutAethera(routeText) {
+        if RuleRouter.route(routeText) == nil, Conversation.isAboutAethera(routeText) {
             intent = Intent(tool: .answer, args: [command])  // about Aethera itself: an answer, never a computer command
-        } else if let filledSlot {
-            intent = filledSlot
-            hits.append("slot")
         } else if let follow = ContextRouter.route(routeText, context: context) {
             intent = follow
             hits.append("context")
@@ -431,43 +400,7 @@ extension AssistantController {
             await say(facts, language: SpokenLanguage.detect(facts), entry: &entry, from: endpointAt)
             return true
         }
-        if intent.tool == .telegramRead {
-            // Message text is read out word for word — never given to the model (Telegram's API terms on AI use).
-            let who = intent.arg(0) ?? routeText
-            let text: String
-            if !(await TelegramService.shared.ensureConnected()) {
-                text = await brain.phrase("Reading Telegram needs Telegram connected first: Settings, Aethera, Telegram.",
-                                          userSaid: command, previous: lastSpoken, language: language)
-            } else {
-                switch await TelegramService.shared.findContact(who) {
-                case .one(let person): text = await TelegramService.shared.latest(from: person)
-                case .several(let names): text = "Several contacts match: " + names.prefix(4).joined(separator: ", ") + "."
-                case .none: text = await brain.phrase("No Telegram contact called \(who).", userSaid: command,
-                                                      previous: lastSpoken, language: language)
-                }
-            }
-            model.card = .result(for: .telegramRead, spoken: text, facts: text)
-            await say(text, language: SpokenLanguage.detect(text), entry: &entry, from: endpointAt)
-            return true
-        }
-        if intent.tool == .mailSend || intent.tool == .messageSend || intent.tool == .telegramSend {
-            let facts = await sendTurn(intent, said: command)
-            let spoken = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: language)
-            showQuestion(spoken, symbol: NotchCard.symbol(for: intent.tool), detail: intent.arg(1))
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
-            return true
-        }
 
-        // A reminder without a time: ask for it instead of saving an undated one (Leon's missing_params idea).
-        if intent.tool == .reminderCreate, filledSlot == nil, TimeParser.date(intent.arg(0) ?? "") == nil,
-           TimeParser.date(routeText) == nil {
-            let task = intent.arg(1) ?? intent.arg(0) ?? routeText
-            pendingSlot = (Intent(tool: .reminderCreate, args: ["", task]), Date.now.addingTimeInterval(20))
-            let facts = "Reminder about \(task): ask the user when."
-            let spoken = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: language)
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
-            return true
-        }
         if [.memorySave, .memoryForget, .memoryRecall, .offRecord].contains(intent.tool) {
             let facts = await memoryTurn(intent, command: command)
             let spoken = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: language)
@@ -577,12 +510,7 @@ extension AssistantController {
         } else {
             // Actions are never cancelled — even if the user has already said something else. The runner returns
             // plain facts; the model says them in its own words (owner: "give a reference, don't hard-code").
-            var action = intent
-            if intent.tool == .notesCreate, intent.arg(0) == RuleRouter.conversationNote {
-                action = Intent(tool: .notesCreate, args: [await conversationNote() ?? ""])
-            }
-            let facts = action.arg(0)?.isEmpty == true ? "There is nothing in this conversation to write down yet."
-                : await runner.run(action, command: command, language: language)
+            let facts = await runner.run(intent, command: command, language: language)
             if id <= supersededThrough {
                 reply = facts
             } else {
@@ -603,82 +531,6 @@ extension AssistantController {
         return true
     }
 
-    /// Email / iMessage: find the one contact, read back who and what, send only on the next turn's yes (code decides,
-    /// never the model). Nothing is sent when the contact is unclear or the text is empty.
-    private func sendTurn(_ intent: Intent, said: String, trusted: Bool = false) async -> String {
-        let mail = intent.tool == .mailSend
-        let telegram = intent.tool == .telegramSend
-        // The person must come from the owner's words: with none said, the router made up "Сэр" and Aethera found
-        // "Sardor Service" (2026-11-13 18:18). A follow-up ("Telegram") keeps the person of the message before it.
-        var intent = intent
-        var trusted = trusted
-        // "Отправь через телеграм, как я уже сказал" — the request said just before (the router made up "Сержант").
-        if !trusted, !(intent.arg(0).map { Self.isNamed($0, in: said) } ?? false),
-           let earlier = context.history.suffix(3).reversed().lazy.compactMap({ RuleRouter.send($0.user) }).first,
-           earlier.arg(0) != nil {
-            intent = Intent(tool: intent.tool == .telegramSend ? .telegramSend : earlier.tool, args: earlier.args)
-            trusted = true
-        }
-        let named = intent.arg(0).map { trusted || Self.isNamed($0, in: said) || ContextRouter.isTelegramFollowUp(said) } ?? false
-        let who = named ? (intent.arg(0) ?? "").trimmingCharacters(in: .whitespacesAndNewlines) : ""
-        let given = (intent.arg(1) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        // The command itself is not the message ("Sent a message to my daughter" was sent to her, 19:08).
-        let text = !trusted && Self.isCommandEcho(given, who: who) ? "" : given
-        let kind = mail ? "email" : telegram ? "Telegram message" : "message"
-        if telegram, !who.isEmpty, await TelegramService.shared.ensureConnected() {
-            // Full connection: the person comes from Telegram's own contacts (Mac Contacts may not have them).
-            switch await TelegramService.shared.findContact(who) {
-            case .none:
-                return who.isEmpty ? "Ask the user who the Telegram message is for."
-                    : "Found no one named \(who) in Telegram; nothing was sent."
-            case .several(let names):
-                return "Several Telegram contacts match \(who): \(names.prefix(4).joined(separator: ", ")). Nothing was "
-                    + "sent; ask the user which one."
-            case .one(let person):
-                pendingConfirmation = ({ await TelegramService.shared.send(text, to: person) }, Date.now.addingTimeInterval(20))
-                return "About to send a Telegram message to \(person.name) saying: \(text). Ask the user to confirm, yes or no?"
-            }
-        }
-        if telegram, !TelegramActions.installed { return "Telegram isn't installed on this Mac, so nothing was sent." }
-        guard !who.isEmpty else { return "Ask the user who the \(kind) is for." }
-        guard !text.isEmpty else {
-            pendingSend = (intent.tool, who, Date.now.addingTimeInterval(30))
-            return "Ask the user what the \(kind) to \(who) should say."
-        }
-        // Email through Gmail directly: the address comes from the owner's own mail (Mac Contacts are empty).
-        if mail, GmailDirect.isSetUp {
-            let found: (name: String, address: String)? = who.contains("@") ? (who, who) : await GmailDirect.address(of: who)
-            if let found {
-                pendingConfirmation = ({ await GmailDirect.send(to: found.address, text: text) }, Date.now.addingTimeInterval(20))
-                return "About to email \(found.name) (\(found.address)) from Gmail saying: \(text). Ask the user to confirm, yes or no?"
-            }
-        }
-        // Messages go through Telegram first — that is where the owner's people are; Mac Contacts and iMessage only
-        // when Telegram isn't connected or has no such person (owner 2026-11-13: "nobody uses Mac Contacts").
-        if !mail, !telegram, let offer = await telegramOffer(who: who, text: text) { return offer }
-        switch await ContactsLookup.resolve(who, want: mail ? .email : .phone) {
-        case .denied:
-            if !mail, let offer = await telegramOffer(who: who, text: text) { return offer }
-            return "Contacts permission is needed to find \(who); nothing was sent."
-        case .none:
-            // Not in the Mac's Contacts: Telegram is where the owner's people are ("my daughter" = his chat
-            // "Nilufar Qizim", 2026-11-13). Never phrased with "called" — the model turned it into "I called Akmal".
-            if !mail, let offer = await telegramOffer(who: who, text: text) { return offer }
-            return "Found no one named \(who) in Contacts\(mail ? "" : " or Telegram"); nothing was sent."
-        case .ambiguous(let names):
-            return "Several contacts match \(who): \(names.prefix(4).joined(separator: ", ")). Nothing was sent; "
-                + "ask the user which one."
-        case .found(let name, let handle):
-            pendingConfirmation = ({
-                if telegram { return await TelegramActions.send(phone: handle, name: name, text: text) }
-                return mail ? await ScriptActions.sendMail(to: handle, text: text)
-                    : await ScriptActions.sendMessage(to: handle, text: text)
-            }, Date.now.addingTimeInterval(20))
-            return "About to send \(mail ? "an email" : telegram ? "a Telegram message" : "an iMessage") to \(name) "
-                + "saying: \(text). Ask the user to confirm, yes or no?"
-        }
-    }
-
     /// Background speech: a 1–3-word Latin fragment that shares no word with the tool the router picked is not a
     /// command ("Tua energetica" → battery, "Jim tagues" → weather, 2026-11-13 19:23) — it becomes an answer, which
     /// says it didn't catch that. "Quit Chrome" (shares "quit") and Russian commands are untouched.
@@ -689,43 +541,6 @@ extension AssistantController {
         let described = Set(i.tool.promptDescription.lowercased().components(separatedBy: CharacterSet.letters.inverted)
             .filter { $0.count >= 3 }.map { String($0.prefix(4)) })
         return words.contains(where: { described.contains(String($0.prefix(4))) }) ? i : Intent(tool: .answer, args: [command])
-    }
-
-    /// The router's "text" is really the request: it starts with a send word or names the recipient
-    /// ("Send message to my daughter please", "Sent a message to my daughter").
-    nonisolated static func isCommandEcho(_ text: String, who: String) -> Bool {
-        let t = text.lowercased()
-        if t.range(of: #"^(uh |um |so |okay |ok |please )*(send|sent|write|text|message|tell|отправь|напиши|пошли|скинь|сообщение)\b"#,
-                   options: .regularExpression) != nil { return true }
-        if t.range(of: #"\b(message|сообщение) (to|для)\b|\b(through|via|in|в|по|через) (telegram|телеграм)"#,
-                   options: .regularExpression) != nil { return true }
-        let w = who.lowercased().replacingOccurrences(of: #"^(my|мой|моя) "#, with: "", options: .regularExpression)
-        return !w.isEmpty && t.contains(w)
-    }
-
-    /// "my daughter" in "Send my daughter, how is she?"; "Акмал" in "Отправь Акмалу…" (a stem, any case ending).
-    nonisolated static func isNamed(_ who: String, in said: String) -> Bool {
-        let s = said.lowercased(), w = who.lowercased().replacingOccurrences(of: #"^(my|мой|моя|моей|моему) "#, with: "",
-                                                                             options: .regularExpression)
-        guard !w.isEmpty else { return false }
-        if s.contains(w) { return true }
-        let stem = String(w.prefix(max(3, w.count - 2)))
-        let latin = Transliteration.toLatin(s).lowercased(), stemLatin = Transliteration.toLatin(stem).lowercased()
-        return s.contains(stem) || latin.contains(stemLatin) || s.contains(Transliteration.toCyrillic(stem).lowercased())
-    }
-
-    /// The person on Telegram, asked about first (yes/no); nil when Telegram isn't connected or has no such person.
-    private func telegramOffer(who: String, text: String) async -> String? {
-        guard await TelegramService.shared.ensureConnected() else { return nil }
-        switch await TelegramService.shared.findContact(who) {
-        case .none: return nil
-        case .several(let names):
-            return "Several Telegram chats match \(who): \(names.prefix(4).joined(separator: ", ")). Nothing was sent; "
-                + "ask the user which one."
-        case .one(let person):
-            pendingConfirmation = ({ await TelegramService.shared.send(text, to: person) }, Date.now.addingTimeInterval(20))
-            return "About to send a Telegram message to \(person.name) saying: \(text). Ask the user to confirm, yes or no?"
-        }
     }
 
     /// The web is for the world's facts — never for the owner's own things (files, mail, calendar) or Aethera itself.

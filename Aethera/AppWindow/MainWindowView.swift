@@ -21,8 +21,6 @@ struct MainWindowView: View {
         switch state.section {
         case .conversations: ConversationsPage(store: state.conversations)
         case .browser: BrowserPage()
-        case .telegram: TelegramPage()
-        case .mail: MailPage()
         case .dictations: DictationsPage(state: state)
         case .notes: NotesPage(state: state, notes: NotesController.shared)
         case .files: FilesPage(state: state)

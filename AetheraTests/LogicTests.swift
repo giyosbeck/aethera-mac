@@ -536,7 +536,7 @@ struct NotchCardTests {
     func plainAndProblem() {
         #expect(NotchCard.items(fromFacts: "Battery at 84%, charging.").isEmpty)
         #expect(NotchCard.result(for: .uiClick, spoken: "x", facts: "Couldn't find Save in Finder.").kind == .problem)
-        #expect(NotchCard.result(for: .mailReadLatest, spoken: "x", facts: "Mail needs permission first.").kind == .problem)
+        #expect(NotchCard.result(for: .fileQuery, spoken: "x", facts: "Downloads needs permission first.").kind == .problem)
     }
 
     @Test("Questions get buttons room; a long list never grows the notch past its maximum")
@@ -714,13 +714,6 @@ struct NotchFeatureTests {
         t.playing = false
         #expect(t.position(at: at.addingTimeInterval(5)) == 10)
         #expect(NotchProgress.clock(81) == "1:21")
-    }
-
-    @Test("Meeting links are found in an event's notes or location; ordinary links are not")
-    func meetingLinks() {
-        #expect(NotchHome.meetingLink(in: "Agenda: https://us02web.zoom.us/j/123?pwd=x")?.host == "us02web.zoom.us")
-        #expect(NotchHome.meetingLink(in: "Room 4 · https://meet.google.com/abc-defg-hij")?.host == "meet.google.com")
-        #expect(NotchHome.meetingLink(in: "See https://example.com/doc") == nil)
     }
 
     @MainActor @Test("Media playing (music or video) widens the closed notch to the right only, artwork and bars together; a peek adds a line; home wins over both")

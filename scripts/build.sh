@@ -25,44 +25,8 @@ EXTRA=()
 xcodebuild -project Aethera.xcodeproj -scheme Aethera -configuration Release -derivedDataPath "$DD" build \
   ${EXTRA[@]+"${EXTRA[@]}"} 2>&1 | grep -E "error:|warning: .*Aethera/|BUILD (SUCCEEDED|FAILED)" | tail -40
 APP="$DD/Build/Products/Release/Aethera.app"
-# The app's Telegram keys (one pair for every user, registered by the developer at my.telegram.org) come from the
-# gitignored `credentials` file into the built Info.plist — never into the repo, never printed.
 CRED="$ROOT/credentials"
 if [[ -f "$CRED" ]]; then
-  TG_ID=$(grep -E '^TELEGRAM_API_ID=' "$CRED" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
-  TG_HASH=$(grep -E '^TELEGRAM_API_HASH=' "$CRED" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
-  if [[ -n "${TG_ID:-}" && -n "${TG_HASH:-}" ]]; then
-    PL="$APP/Contents/Info.plist"
-    /usr/libexec/PlistBuddy -c "Delete :AetheraTelegramAPIID" "$PL" >/dev/null 2>&1 || true
-    /usr/libexec/PlistBuddy -c "Delete :AetheraTelegramAPIHash" "$PL" >/dev/null 2>&1 || true
-    /usr/libexec/PlistBuddy -c "Add :AetheraTelegramAPIID string $TG_ID" "$PL"
-    /usr/libexec/PlistBuddy -c "Add :AetheraTelegramAPIHash string $TG_HASH" "$PL"
-    echo "telegram app keys: built in"
-  fi
-  # Aethera CRM (crm.aethera.uz): the Mac service token and the AETHERA group id, for "Send group history to the CRM".
-  CRM_URL=$(grep -E '^CRM_URL=' "$CRED" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
-  CRM_TOKEN=$(grep -E '^CRM_MAC_TOKEN=' "$CRED" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
-  CRM_GROUP=$(grep -E '^CRM_GROUP_ID=' "$CRED" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
-  # The token opens the owner's own CRM: never in a copy for others (release.sh sets AETHERA_NO_DEV_KEYS).
-  if [[ -n "${CRM_URL:-}" && -n "${CRM_TOKEN:-}" && -n "${CRM_GROUP:-}" && -z "${AETHERA_NO_DEV_KEYS:-}" ]]; then
-    PL="$APP/Contents/Info.plist"
-    for k in AetheraCRMURL AetheraCRMToken AetheraCRMGroupID; do /usr/libexec/PlistBuddy -c "Delete :$k" "$PL" >/dev/null 2>&1 || true; done
-    /usr/libexec/PlistBuddy -c "Add :AetheraCRMURL string $CRM_URL" "$PL"
-    /usr/libexec/PlistBuddy -c "Add :AetheraCRMToken string $CRM_TOKEN" "$PL"
-    /usr/libexec/PlistBuddy -c "Add :AetheraCRMGroupID string $CRM_GROUP" "$PL"
-    echo "aethera crm: built in"
-  fi
-  # Google sign-in for Gmail: the developer's OAuth client (Desktop type) — users only pick their account.
-  G_ID=$(grep -E '^GOOGLE_CLIENT_ID=' "$CRED" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
-  G_SECRET=$(grep -E '^GOOGLE_CLIENT_SECRET=' "$CRED" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
-  if [[ -n "${G_ID:-}" ]]; then
-    PL="$APP/Contents/Info.plist"
-    /usr/libexec/PlistBuddy -c "Delete :AetheraGoogleClientID" "$PL" >/dev/null 2>&1 || true
-    /usr/libexec/PlistBuddy -c "Delete :AetheraGoogleClientSecret" "$PL" >/dev/null 2>&1 || true
-    /usr/libexec/PlistBuddy -c "Add :AetheraGoogleClientID string $G_ID" "$PL"
-    /usr/libexec/PlistBuddy -c "Add :AetheraGoogleClientSecret string ${G_SECRET:-}" "$PL"
-    echo "google sign-in client: built in"
-  fi
   # Update feed for copies on other Macs (Aethera/App/Updater.swift): the newest GitHub release's update.json of the
   # public releases repo (scripts/release.sh publishes it). Absent = updates stay off.
   RELEASE_REPO=$(grep -E '^AETHERA_RELEASE_REPO=' "$CRED" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
@@ -145,7 +109,10 @@ for item in "$APP"/Contents/Frameworks/*; do
   codesign "${SIGN_FLAGS[@]}" -s "$SIGN" "$item"
 done
 # What's new, for Aethera to know about itself: the latest feat/fix commit subjects, newest first (SelfKnowledge).
-git -C "$ROOT" log --since="14 days ago" --pretty=format:%s 2>/dev/null \
+# Commits whose feature was removed later are skipped by hash, so Aethera never calls a gone feature new
+# (68968f3: the Telegram bridge, removed 2026-12-14).
+RETIRED='^(68968f300146fdfae2de715fca7b16b9b2275ff5) '
+git -C "$ROOT" log --since="14 days ago" --pretty=format:'%H %s' 2>/dev/null | grep -v -E "$RETIRED" | cut -d' ' -f2- \
   | grep -E '^(feat|fix)' | sed -E 's/^(feat|fix)(\([^)]*\))?!?: //' | head -30 > "$APP/Contents/Resources/whatsnew.txt" || true
 # Build number = commits on this branch, so every release is newer than the last (the updater compares it).
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $(git -C "$ROOT" rev-list --count HEAD)" "$APP/Contents/Info.plist"

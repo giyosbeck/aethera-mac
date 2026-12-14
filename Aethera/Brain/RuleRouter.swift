@@ -1,41 +1,17 @@
 import Foundation
 
-/// Deterministic fast path for unambiguous commands (music, timers, "open X", today/tomorrow calendar).
+/// Deterministic fast path for unambiguous commands (music, timers, "open X").
 /// Why: these need no model — < 1 ms instead of ~300 ms — and small models are weakest at exactly this kind of
 /// slot copying (F0: 2B lost points only on argument wording). Anything not matched goes to the LLM router.
 enum RuleRouter {
-    /// notes_create argument meaning "a summary of this conversation" (filled in by AssistantTurns).
-    static let conversationNote = "@conversation"
-
-    /// "What's my day like?", "brief me", "брифинг", "что у меня сегодня" — the whole sentence asks for the day, not one
-    /// app (his Uzbek is read into English first). "What's on my calendar tomorrow?" stays the calendar.
-    static func briefing(_ s: String) -> Bool {
-        s.range(of: #"^(please |hey |so )?(give me |what'?s |what is |tell me )?(my |the |a )?(morning |daily )?(briefing|brief|rundown)( for)?( today)?( please)?$|^(brief me|catch me up)( on (my|the) day)?( please)?$|^(so )?(what'?s|what is|how'?s|how is|how does) my day( look| looking)?( like)?( today)?$|^(брифинг|сводка)( на сегодня| дня| за день)?$|^(какой|как) (у меня )?(мой )?день( сегодня)?$|^что у меня (сегодня|на сегодня)$|^расскажи (про|о) (мой|моем|моём) (день|дне)$"#,
-                options: .regularExpression) != nil
-    }
-
     static func route(_ raw: String) -> Intent? {
         let s = raw.lowercased()
             .replacingOccurrences(of: "ё", with: "е")
             .trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
-        // Weather is live data the local model can't know — open it instead of inventing it (it did: "London, sunny").
-        // Only a question or command about the weather — "Interesting, you are telling me about weather" is not one.
-        let asksWeather = s.split(separator: " ").count <= 4
-            || s.range(of: #"\b(what|how|is it|will it|tell me|check|show|any|какая|какой|как|будет|скажи|покажи|что с)\b"#,
-                       options: .regularExpression) != nil
-        if asksWeather, s.range(of: #"\b(weather|forecast|погод|прогноз)"#, options: .regularExpression) != nil {
-            let day = s.contains("послезавтра") || s.contains("day after") ? "2"
-                : (s.contains("tomorrow") || s.contains("завтра")) ? "1" : "0"
-            return Intent(tool: .weather, args: [day])
-        }
         if let notes = meetingNotes(s) { return Intent(tool: .meetingNotes, args: [notes]) }
-        if let reminder = reminder(raw) { return reminder }
-        if let send = send(raw) { return send }
         if let topic = research(raw) { return Intent(tool: .research, args: [topic]) }
         if let music = music(s) { return Intent(tool: .musicControl, args: [music]) }
         if let timer = timer(s) { return Intent(tool: .timerSet, args: [timer]) }
-        if Self.briefing(s) { return Intent(tool: .briefing, args: []) }
-        if let day = calendarDay(s) { return Intent(tool: .calendarQuery, args: [day]) }
         if let section = appWindow(s) { return Intent(tool: .appWindow, args: [section]) }
         // Aethera's own browser: "close your browser" — and the correction "not my browser, your browser" (it quit
         // the owner's browser and then opened google.com, 2026-11-13 17:31).
@@ -56,74 +32,6 @@ enum RuleRouter {
             return Intent(tool: .musicControl, args: ["play"])
         }
         if let site = openTarget(raw) { return Intent(tool: .browserOpen, args: [site]) }
-        return nil
-    }
-
-    private static let sendRules: [(Tool, NSRegularExpression)] = ([
-
-        (.mailSend, #"^(?:please |can you |could you |пожалуйста,? |можешь )?(?:send |write )?(?:an? )?(?:e-?mail|mail)(?: to)? (.+?)(?:,? (?:saying|that says|that|telling (?:him|her|them))|:)\s*(.+)$"#),
-        (.mailSend, #"^(?:напиши|отправь|пошли) (?:письмо|имейл|e-?mail)(?: для)? (.+?)(?:,? (?:что|с текстом)|:)\s*(.+)$"#),
-        (.messageSend, #"^(?:please |can you |could you |пожалуйста,? |можешь )?(?:send |write )?(?:an? )?(?:i?message|text(?: message)?|sms)(?: to)? (.+?)(?:,? (?:saying|that says|that)|:)\s*(.+)$"#),
-        (.messageSend, #"^(?:напиши|отправь|пошли) (?:сообщение|смс|эсэмэс|в imessage|в аймесседж)(?: для)? (.+?)(?:,? (?:что|с текстом)|:)\s*(.+)$"#),
-        // "Send my daughter, how is she?" (heard as "Sent…", 2026-11-13 18:18), "Отправь Акмалу, как дела".
-        (.messageSend, #"^(?:(?:uh|um|so|okay|ok),? )*(?:please |can you )?(?:send|sent|tell|text|write|ask)(?: (?:a |the )?message)?(?: to)? ((?:my )?[^\s,:.]+(?: [^\s,:.]+)?)(?:,|:|\.| that| saying)\s*(.+)$"#),
-        (.messageSend, #"^(?:напиши|отправь|пошли|скинь|скажи|спроси) ([^\s,:]+(?: [^\s,:]+)?)(?:,|:| что)\s*(.+)$"#),
-    ] as [(Tool, String)]).map { ($0.0, try! NSRegularExpression(pattern: $0.1, options: [.caseInsensitive])) }
-
-    private static let telegramRules: [NSRegularExpression] = [
-        #"^(?:please )?(?:send |write )?(?:an? )?(?:telegram(?: message)?|message on telegram|tg)(?: to)? (.+?)(?:,? (?:saying|that says|that)|:)\s*(.+)$"#,
-        #"^(?:send|write|message|text) (.+?) on telegram(?:,? (?:saying|that says|that)|:)\s*(.+)$"#,
-        #"^(?:напиши|отправь|пошли|скинь) (?:в телеграм(?:е|м)? |в телегу |сообщение в телеграм(?:е|м)? )(.+?)(?:,? (?:что|с текстом)|:)\s*(.+)$"#,
-        #"^(?:напиши|отправь|пошли|скинь) (.+?) в телеграм(?:е|м)?(?:,? (?:что|с текстом)|:)\s*(.+)$"#,
-        // "Через телеграмм Ботир Саиду, что скажи ему спасибо" (2026-11-13 19:22), "via Telegram to Akmal: …".
-        #"^(?:(?:ну|так|давай),? )?(?:через|по|в) телеграм\w*,? (?:напиши |отправь |пошли |скажи )?(.+?)(?:,? (?:что|чтобы)|:)\s*(.+)$"#,
-        #"^(?:(?:so|ok|okay),? )?(?:via|through|on|in) telegram,? (?:send |write |tell )?(?:to )?(.+?)(?:,? (?:that|saying)|:)\s*(.+)$"#,
-    ].map { try! NSRegularExpression(pattern: $0, options: [.caseInsensitive]) }
-
-    private static let telegramReadRules: [NSRegularExpression] = [
-        #"^(?:read|check)(?: my)?(?: new)?(?: telegram)? (?:messages?|chat) (?:from|with) (.+?)(?: on telegram| in telegram)?[?!]*$"#,
-        #"^what did (.+?) (?:write|send|say)(?: me)? (?:on|in) telegram[?!]*$"#,
-        #"^(?:прочитай|проверь)(?: новые)? (?:сообщени\w*|чат) (?:от |с )?(.+?) в телеграм\w*[?!]*$"#,
-        #"^что (?:мне )?(?:написал[аи]?|пишет) (.+?) в телеграм\w*[?!]*$"#,
-    ].map { try! NSRegularExpression(pattern: $0, options: [.caseInsensitive]) }
-
-    /// "Email Lola that I'm late", "напиши сообщение маме, что я еду", "напиши в телеграм Саше: …" → [contact, text]
-    /// with the user's own wording.
-    /// The words to send: "скажи ему спасибо" → "спасибо", "tell him thanks" → "thanks" (the owner speaks TO Aethera).
-    static func messageText(_ s: String) -> String {
-        s.trimmingCharacters(in: .whitespaces)
-            .replacingOccurrences(of: #"^(скажи|передай|напиши)( ему| ей| его| им)? "#, with: "", options: [.regularExpression, .caseInsensitive])
-            .replacingOccurrences(of: #"^(tell|say to|ask) (him|her|them) (that )?"#, with: "", options: [.regularExpression, .caseInsensitive])
-    }
-
-    static func send(_ raw: String) -> Intent? {
-        let t = raw.trimmingCharacters(in: CharacterSet(charactersIn: " ."))
-        let range = NSRange(t.startIndex..., in: t)
-        if t.range(of: #"(telegram|телеграм|телег)"#, options: [.regularExpression, .caseInsensitive]) != nil {
-            for re in telegramReadRules {
-                guard let m = re.firstMatch(in: t, range: range), let a = Range(m.range(at: 1), in: t) else { continue }
-                return Intent(tool: .telegramRead, args: [String(t[a])])
-            }
-            for re in telegramRules {
-                guard let m = re.firstMatch(in: t, range: range), let a = Range(m.range(at: 1), in: t),
-                      let b = Range(m.range(at: 2), in: t) else { continue }
-                let who = t[a].replacingOccurrences(of: #"^(my|моей|моему|моя|мой) "#, with: "",
-                                                    options: [.regularExpression, .caseInsensitive])
-                return Intent(tool: .telegramSend, args: [who, Self.messageText(String(t[b]))])
-            }
-            return nil  // other Telegram phrasings go to the router
-        }
-        for (tool, re) in sendRules {
-            guard let m = re.firstMatch(in: t, range: range), let a = Range(m.range(at: 1), in: t),
-                  let b = Range(m.range(at: 2), in: t) else { continue }
-            let who = t[a].replacingOccurrences(of: #"^(my|моей|моему|моя|мой) "#, with: "",
-                                                options: [.regularExpression, .caseInsensitive])
-            let text = Self.messageText(String(t[b]))
-            guard !who.isEmpty, !text.isEmpty,
-                  who.lowercased().range(of: #"^(it|this|that|me|him|her|them|us|мне|ему|ей|им|нам|это)$"#, options: .regularExpression) == nil
-            else { continue }
-            return Intent(tool: tool, args: [who, text])
-        }
         return nil
     }
 
@@ -197,10 +105,6 @@ enum RuleRouter {
             return Intent(tool: .agentTask, args: [raw.trimmingCharacters(in: .whitespaces)])
         }
         // "Search the web for M1 Pro battery replacement price" is a search, not a battery question.
-        // "Find the App Store email": a mail search, not a web search (before the line below sends searches on).
-        if has(#"^(please )?(find|search( for)?|look for|найди|поищи)\b.*\b(e-?mails?|mails?|letters?|письм\w*)\b"#) {
-            return Intent(tool: .mailReadLatest, args: GmailReader.query(in: s).map { [$0] } ?? [])
-        }
         if has(#"^(search|find|look up|google|найди|поищи|загугли)\b"#) { return nil }
         func rest(after p: String) -> String? {
             guard let r = s.range(of: p, options: .regularExpression) else { return nil }
@@ -229,10 +133,6 @@ enum RuleRouter {
         // Russian"). A plain "translate this" stays a screen question (said aloud).
         if has(#"^(please )?(make (this|it|that|the (selected )?text|the selection) (more |less |a bit |a little )?(formal|informal|polite|friendly|professional|casual|shorter|longer|clearer|simpler|concise|better|warmer|nicer|kinder|softer|stronger|persuasive|positive)\b|shorten (this|it|that)|rewrite (this|it|that)|rephrase (this|it|that)|fix (the )?(grammar|spelling|typos|mistakes)( in (this|it|that))?|(translate|turn) (this|it|that|the (selected )?text) (in)?to \w+|сократи (это|текст)|перепиши (это|текст)|исправь (ошибки|грамматику|текст|это)|сделай (это|текст) (более |менее )?(формальн|официальн|вежлив|дружелюбн|короче|длиннее|понятнее|проще|лучше|мягче)\w*|переведи (это|текст) на \w+)"#) {
             return Intent(tool: .textEdit, args: [raw.trimmingCharacters(in: .whitespaces)])
-        }
-        // Gmail first: "read my last three emails from my Gmail" went to screen reading (owner 14:27).
-        if GmailReader.isAboutGmail(s) && has(#"(read|check|last|latest|new|newest|what|any|show|find|search|look for|прочитай|проверь|последн|нов|что|есть ли|найди|поищи)"#) {
-            return Intent(tool: .mailReadLatest, args: GmailReader.query(in: s).map { [$0] } ?? [])
         }
         // Screen context: questions about what is on the screen or selected.
         if has(#"(what'?s|what is) (on|in) (my |the |this )?(screen|window|page)|what am i looking at|(read|summari[sz]e|translate|explain|proofread) (this|the|my)( selected)? (page|screen|text|selection|email|mail|message|article|document|error|code|paragraph|window)|summari[sz]e this|translate this|explain this|what does (this|it|the screen) say|что (у меня )?на экране|что я (сейчас )?вижу|(прочитай|перескажи|переведи|объясни|проверь) (это|экран|страницу|текст|письмо|сообщение|статью|ошибку|код|выделенное)|о ч[её]м (эта |это |этот )?(страница|статья|текст|письмо)"#) {
@@ -283,10 +183,7 @@ enum RuleRouter {
                                                    options: .regularExpression)
             return Intent(tool: .uiClick, args: [clean])
         }
-        // Layer 2: browser tabs, Notes, Mail, Shortcuts.
-        if let name = rest(after: #"^(run|start)( the| my)? shortcut\s+|^(запусти|выполни) (команду|шорткат|быструю команду)\s+"#) {
-            return Intent(tool: .shortcutRun, args: [name])
-        }
+        // Layer 2: browser tabs.
         if has(#"(close (this |the )?tab|закрой вкладку)"#) { return Intent(tool: .browserTabs, args: ["close", ""]) }
         if let t = rest(after: #"^(switch to|go to) (the )?tab\s+|^(переключись на|открой) вкладку\s+"#) {
             return Intent(tool: .browserTabs, args: ["switch", t])
@@ -296,22 +193,6 @@ enum RuleRouter {
         }
         if has(#"(what page is this|what'?s this page|какая (это )?страница|что за страница)"#) {
             return Intent(tool: .browserTabs, args: ["current", ""])
-        }
-        // "Write our conversation to my notes": the note is a summary of what was really said (marker; AssistantTurns
-        // fills it) — the router wrote its own invented "summary" (owner 2026-11-13 14:57).
-        if has(#"(conversation|chat|talk|discussion|what we (talked|discussed)|разговор|беседу|диалог|о ч[её]м мы говорили).*(note|заметк)|(note|notes|заметк\w*).*(conversation|our chat|what we (talked|discussed)|разговор|беседу|диалог)"#) {
-            return Intent(tool: .notesCreate, args: [Self.conversationNote])
-        }
-        let notePrefix = #"^((make|create|take|write) a note( that| saying)?|note that|запиши в заметки|создай заметку|запиши заметку)\s*:?\s*"#
-        if has(notePrefix) {
-            // The note keeps the user's own capitals ("Call Akmal"), so it is cut from the raw words.
-            let original = raw.trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
-            let text = original.replacingOccurrences(of: notePrefix, with: "",
-                                                     options: [.regularExpression, .caseInsensitive])
-            if !text.isEmpty { return Intent(tool: .notesCreate, args: [text]) }
-        }
-        if has(#"((read|check) (my )?(latest |new )?(mail|e-?mails?)|any new e-?mails?|проверь почту|что нового в почте|последние письма)"#) {
-            return Intent(tool: .mailReadLatest, args: [])
         }
         // "What is in the buffer" is how Uzbek "bufer" / Russian "буфер" come out read into English: the clipboard,
         // never the screen (the 4B tipped to screen_read once a tool line was added, 2026-11-17).
@@ -398,20 +279,6 @@ enum RuleRouter {
         return nil
     }
 
-    static func reminder(_ raw: String) -> Intent? {
-        let t = raw.trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
-        guard let head = t.range(of: #"^(please\s+)?(remind me|напомни( мне)?)\b\s*"#, options: [.regularExpression, .caseInsensitive])
-        else { return nil }
-        let body = String(t[head.upperBound...])
-        guard let sep = body.range(of: #"\s(to|about|that|что|чтобы|про)\s"#, options: [.regularExpression, .caseInsensitive])
-                ?? (body.lowercased().hasPrefix("to ") ? body.range(of: "to ") : nil)
-        else { return nil }
-        let when = String(body[..<sep.lowerBound]).trimmingCharacters(in: .whitespaces)
-        let task = String(body[sep.upperBound...]).trimmingCharacters(in: .whitespaces)
-        guard !task.isEmpty else { return nil }
-        return Intent(tool: .reminderCreate, args: [when, task])
-    }
-
     private static func music(_ s: String) -> String? {
         let table: [(String, String)] = [
             (#"^(pause|stop|turn off)( the)? (music|song)$|^pause$|^(пауза|стоп)$|^(останови|выключи|поставь на паузу) (музыку|песню)$"#, "pause"),
@@ -428,15 +295,6 @@ enum RuleRouter {
         else { return nil }
         let r = s.range(of: #"(for|на)\s+(.+)$"#, options: .regularExpression)
         return r.map { String(s[$0]).replacingOccurrences(of: #"^(for|на)\s+"#, with: "", options: .regularExpression) }
-    }
-
-    private static func calendarDay(_ s: String) -> String? {
-        let asks = s.range(of: #"(what'?s on my calendar|my (schedule|calendar|meetings)|что у меня|какие (у меня )?встречи|мои встречи|по календарю|в календаре)"#,
-                           options: .regularExpression) != nil
-        guard asks else { return nil }
-        if s.contains("tomorrow") || s.contains("завтра") { return s.contains("завтра") ? "завтра" : "tomorrow" }
-        if s.contains("today") || s.contains("сегодня") { return s.contains("сегодня") ? "сегодня" : "today" }
-        return nil
     }
 
     /// "Open YouTube", "открой инстаграм", "open github.com in Chrome" → the target. Files/notes/apps are not sites.

@@ -50,23 +50,6 @@ enum Persona {
         l == .russian ? "Время вышло." : "Time's up."
     }
 
-    static func reminderSet(_ text: String, at when: String?, _ l: SpokenLanguage) -> String {
-        switch (when, l) {
-        case (let w?, .russian): "Напомню \(w)."
-        case (let w?, _): "Reminder set for \(w)."
-        case (nil, .russian): "Записал."
-        case (nil, _): "Noted."
-        }
-    }
-
-    static func calendar(_ events: [(time: String, title: String)], day: String, _ l: SpokenLanguage) -> String {
-        if events.isEmpty { return l == .russian ? "На \(day) встреч нет." : "Nothing \(day)." }
-        let list = events.prefix(4).map { "\($0.time) — \($0.title)" }.joined(separator: "; ")
-        let more = events.count > 4 ? (l == .russian ? " и ещё \(events.count - 4)." : " and \(events.count - 4) more.") : "."
-        return l == .russian ? "На \(day) встреч: \(events.count). \(list)\(more)"
-                             : "\(events.count) on \(day): \(list)\(more)"
-    }
-
     static func found(_ name: String, _ l: SpokenLanguage) -> String {
         l == .russian ? "Нашёл: \(name)." : "Found \(name)."
     }
@@ -97,10 +80,6 @@ enum Persona {
         l == .russian ? "Не нашёл «\(query)»." : "Couldn't find \(query)."
     }
 
-    static func eventCreated(_ title: String, at when: String, _ l: SpokenLanguage) -> String {
-        l == .russian ? "Добавил в календарь: \(title), \(when)." : "Added to your calendar: \(title), \(when)."
-    }
-
     static func notConnected(_ l: SpokenLanguage) -> String {
         l == .russian ? "Пока не умею." : "Can't do that yet."
     }
@@ -122,11 +101,6 @@ enum Persona {
 
     static func didNotCatch(_ l: SpokenLanguage) -> String {
         l == .russian ? "Не расслышал." : "Didn't catch that."
-    }
-
-    static func needsPermission(_ what: String, _ l: SpokenLanguage) -> String {
-        l == .russian ? "Нужен доступ к \(what). Я открыл настройки."
-                      : "I need access to \(what). I've opened the settings."
     }
 
     static func searching(_ query: String, _ l: SpokenLanguage) -> String {

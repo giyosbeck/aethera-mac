@@ -180,38 +180,6 @@
     "+%lld": {
       "shouldTranslate": false
     },
-    "1. Create an app password": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1. Создайте пароль приложения"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1. Ilova parolini yarating"
-          }
-        }
-      }
-    },
-    "2. Connect": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2. Подключите"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2. Ulang"
-          }
-        }
-      }
-    },
     "About": {
       "localizations": {
         "ru": {
@@ -359,22 +327,6 @@
         }
       }
     },
-    "Aethera can't read or send Telegram messages until you connect again.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera не сможет читать и отправлять сообщения Telegram, пока вы снова не подключитесь."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qayta ulanmaguningizcha Aethera Telegram xabarlarini oʻqiy olmaydi va yubora olmaydi."
-          }
-        }
-      }
-    },
     "Aethera forgets these %lld exchanges. This can't be undone; summaries made earlier may still mention them.": {
       "localizations": {
         "en": {
@@ -497,22 +449,6 @@
         }
       }
     },
-    "Aethera sends messages only after your yes, and reads new ones aloud word for word.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera отправляет сообщения только после вашего «да» и зачитывает новые слово в слово."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera xabarlarni faqat “ha” deganingizdan keyin yuboradi va yangilarini soʻzma-soʻz oʻqib beradi."
-          }
-        }
-      }
-    },
     "Aethera speaks": {
       "localizations": {
         "ru": {
@@ -541,22 +477,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aethera shu tilda gapiradi, diktovka qiladi va javob beradi, xabar va sahifalarni esa istalgan tilda oʻqiydi. Istalgan payt ovoz bilan (“ruschaga oʻt”) yoki notch’dagi til tugmasi bilan almashtiring."
-          }
-        }
-      }
-    },
-    "Aethera uses the Telegram API. Your session stays on this Mac.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera использует Telegram API. Ваш сеанс остаётся на этом Mac."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera Telegram API’dan foydalanadi. Seansingiz shu Mac’da qoladi."
           }
         }
       }
@@ -656,22 +576,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aethera’ga Maxsus imkoniyatlar ruxsatini bering"
-          }
-        }
-      }
-    },
-    "Allow location": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Разрешить геолокацию"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Joylashuvga ruxsat berish"
           }
         }
       }
@@ -848,22 +752,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Uchtasidan istalgani — har bir ibora tekshiriladi, biroz sekinroq"
-          }
-        }
-      }
-    },
-    "App password": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пароль приложения"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ilova paroli"
           }
         }
       }
@@ -1060,38 +948,6 @@
         }
       }
     },
-    "Calendar": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Календарь"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taqvim"
-          }
-        }
-      }
-    },
-    "Calendar and contacts": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Календарь и контакты"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taqvim va kontaktlar"
-          }
-        }
-      }
-    },
     "Call notes": {
       "localizations": {
         "ru": {
@@ -1220,22 +1076,6 @@
         }
       }
     },
-    "Check the connection and try again.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверьте подключение и попробуйте снова."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ulanishni tekshirib, qayta urinib koʻring."
-          }
-        }
-      }
-    },
     "Checking…": {
       "localizations": {
         "ru": {
@@ -1248,22 +1088,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tekshirilmoqda…"
-          }
-        }
-      }
-    },
-    "Choose a chat": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выберите чат"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chatni tanlang"
           }
         }
       }
@@ -1316,22 +1140,6 @@
         }
       }
     },
-    "Code from Telegram": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Код из Telegram"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telegram’dan kelgan kod"
-          }
-        }
-      }
-    },
     "Collection": {
       "localizations": {
         "ru": {
@@ -1348,86 +1156,6 @@
         }
       }
     },
-    "Connect": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подключить"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ulash"
-          }
-        }
-      }
-    },
-    "Connect Gmail directly — Aethera reads, searches, summarizes and sends without the browser.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подключите Gmail напрямую — Aethera читает, ищет, кратко пересказывает и отправляет без браузера."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gmail’ni toʻgʻridan-toʻgʻri ulang — Aethera brauzersiz oʻqiydi, qidiradi, qisqartiradi va yuboradi."
-          }
-        }
-      }
-    },
-    "Connect Telegram": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подключить Telegram"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telegram’ni ulash"
-          }
-        }
-      }
-    },
-    "Connect once with a QR code or your phone number — like the Telegram app.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подключитесь один раз по QR-коду или номеру телефона — как в приложении Telegram."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bir marta QR kod yoki telefon raqamingiz bilan ulaning — xuddi Telegram ilovasidagidek."
-          }
-        }
-      }
-    },
-    "Connect your accounts": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подключите аккаунты"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Akkauntlaringizni ulang"
-          }
-        }
-      }
-    },
     "Connected": {
       "localizations": {
         "ru": {
@@ -1440,86 +1168,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ulangan"
-          }
-        }
-      }
-    },
-    "Connected as %@": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подключено как %@"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ sifatida ulangan"
-          }
-        }
-      }
-    },
-    "Connected before — reconnects when used": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подключено ранее — восстановится само"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avval ulangan — ishlatilganda qayta ulanadi"
-          }
-        }
-      }
-    },
-    "Connected — %@": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подключено — %@"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ulangan — %@"
-          }
-        }
-      }
-    },
-    "Connecting…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подключение…"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ulanmoqda…"
-          }
-        }
-      }
-    },
-    "Contacts": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Контакты"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kontaktlar"
           }
         }
       }
@@ -1648,22 +1296,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Matnga oʻgirib boʻlmadi"
-          }
-        }
-      }
-    },
-    "Couldn't reach Gmail": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось связаться с Gmail"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gmail’ga ulanib boʻlmadi"
           }
         }
       }
@@ -1812,22 +1444,6 @@
         }
       }
     },
-    "Developer: app keys from my.telegram.org": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Разработчику: ключи приложения с my.telegram.org"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dasturchi uchun: my.telegram.org dagi ilova kalitlari"
-          }
-        }
-      }
-    },
     "Dictate (hold fn): “Hello Aethera, this is my first dictation.”": {
       "localizations": {
         "ru": {
@@ -1888,22 +1504,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Diktovkalar"
-          }
-        }
-      }
-    },
-    "Disconnect Gmail": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отключить Gmail"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gmail’ni uzish"
           }
         }
       }
@@ -2016,22 +1616,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inglizcha neyron ovozlar: Tiny Voca M2 (standart) va F2, ichiga oʻrnatilgan. Ruscha: shaxsiy ovozlar toʻplami (scripts/install-voices.sh). Yaxshiroq Apple ovozlari: Tizim sozlamalari → Maxsus imkoniyatlar → Ogʻzaki kontent → Tizim ovozi → Ovozlarni boshqarish → Enhanced/Premium."
-          }
-        }
-      }
-    },
-    "Enter your Gmail address and the 16-letter app password.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Введите адрес Gmail и 16-буквенный пароль приложения."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gmail manzilingiz va 16 harfli ilova parolini kiriting."
           }
         }
       }
@@ -2228,121 +1812,6 @@
         }
       }
     },
-    "Gmail": {
-      "shouldTranslate": false
-    },
-    "Gmail address": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Адрес Gmail"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gmail manzili"
-          }
-        }
-      }
-    },
-    "Gmail didn't accept that. Check the address and create a new app password.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gmail не принял данные. Проверьте адрес и создайте новый пароль приложения."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gmail buni qabul qilmadi. Manzilni tekshiring va yangi ilova paroli yarating."
-          }
-        }
-      }
-    },
-    "Google gives a 16-letter password just for Aethera (2-Step Verification must be on). It stays in this Mac's Keychain and can be removed in Google anytime.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google выдаёт 16-буквенный пароль только для Aethera (должна быть включена двухэтапная проверка). Он хранится в Связке ключей этого Mac, и его можно удалить в Google в любой момент."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google faqat Aethera uchun 16 harfli parol beradi (2 bosqichli tekshiruv yoqilgan boʻlishi kerak). U shu Mac’ning Keychain’ida saqlanadi va Google’da istalgan payt oʻchirilishi mumkin."
-          }
-        }
-      }
-    },
-    "Google sign-in didn't finish. Try again.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вход через Google не завершён. Попробуйте снова."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google orqali kirish yakunlanmadi. Qayta urinib koʻring."
-          }
-        }
-      }
-    },
-    "Google sign-in isn't set up in this build yet (the developer's Google client ID is missing).": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вход через Google в этой сборке ещё не настроен (нет Google client ID разработчика)."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu versiyada Google orqali kirish hali sozlanmagan (dasturchining Google client ID’si yoʻq)."
-          }
-        }
-      }
-    },
-    "Google sign-in was cancelled.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вход через Google отменён."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google orqali kirish bekor qilindi."
-          }
-        }
-      }
-    },
-    "Hear new messages and answer by voice. Scan a QR code with Telegram on your phone.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Слушайте новые сообщения и отвечайте голосом. Отсканируйте QR-код в Telegram на телефоне."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yangi xabarlarni eshiting va ovoz bilan javob bering. Telefoningizdagi Telegram bilan QR kodni skanerlang."
-          }
-        }
-      }
-    },
     "Heard (e.g. aetera)": {
       "localizations": {
         "ru": {
@@ -2519,38 +1988,6 @@
         }
       }
     },
-    "In the notch": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В вырезе"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notch’da"
-          }
-        }
-      }
-    },
-    "In the notch, and say it": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В вырезе и вслух"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notch’da va ovoz bilan"
-          }
-        }
-      }
-    },
     "Install %@": {
       "localizations": {
         "ru": {
@@ -2579,22 +2016,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Interfeys tili"
-          }
-        }
-      }
-    },
-    "Join": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Войти"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qoʻshilish"
           }
         }
       }
@@ -2797,134 +2218,6 @@
         }
       }
     },
-    "Loading Gmail…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Загрузка Gmail…"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gmail yuklanmoqda…"
-          }
-        }
-      }
-    },
-    "Location": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Геолокация"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Joylashuv"
-          }
-        }
-      }
-    },
-    "Location (weather, local time)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Геолокация (погода, местное время)"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Joylashuv (ob-havo, mahalliy vaqt)"
-          }
-        }
-      }
-    },
-    "Log in": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Войти"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kirish"
-          }
-        }
-      }
-    },
-    "Log in with a QR code": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Войти по QR-коду"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "QR kod bilan kirish"
-          }
-        }
-      }
-    },
-    "Log out": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выйти"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chiqish"
-          }
-        }
-      }
-    },
-    "Log out of Telegram on this Mac?": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выйти из Telegram на этом Mac?"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shu Mac’da Telegram’dan chiqilsinmi?"
-          }
-        }
-      }
-    },
-    "Log out of Telegram…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выйти из Telegram…"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telegram’dan chiqish…"
-          }
-        }
-      }
-    },
     "MacBook screen": {
       "localizations": {
         "ru": {
@@ -2937,22 +2230,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "MacBook ekrani"
-          }
-        }
-      }
-    },
-    "Mail": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Почта"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pochta"
           }
         }
       }
@@ -3005,22 +2282,6 @@
         }
       }
     },
-    "Message %@": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сообщение для %@"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ uchun xabar"
-          }
-        }
-      }
-    },
     "Message Aethera — the answer comes as text": {
       "localizations": {
         "ru": {
@@ -3033,22 +2294,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aethera’ga xabar — javob matn boʻlib keladi"
-          }
-        }
-      }
-    },
-    "Messages show here. Aethera can also read and send them when you ask by voice.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Здесь появляются сообщения. Aethera может читать и отправлять их по вашей голосовой просьбе."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xabarlar shu yerda chiqadi. Ovoz bilan soʻrasangiz, Aethera ularni oʻqiy va yubora oladi."
           }
         }
       }
@@ -3129,22 +2374,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Koʻproq"
-          }
-        }
-      }
-    },
-    "Morning briefing": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Утренняя сводка"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ertalabki xulosa"
           }
         }
       }
@@ -3357,22 +2586,6 @@
         }
       }
     },
-    "No more events today": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сегодня событий больше нет"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bugun boshqa tadbir yoʻq"
-          }
-        }
-      }
-    },
     "No notes yet": {
       "localizations": {
         "ru": {
@@ -3517,22 +2730,6 @@
         }
       }
     },
-    "Not allowed — Tashkent is used": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не разрешено — используется Ташкент"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ruxsat yoʻq — Toshkent olinadi"
-          }
-        }
-      }
-    },
     "Not asked yet": {
       "localizations": {
         "ru": {
@@ -3565,38 +2762,6 @@
         }
       }
     },
-    "Not in this build yet": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В этой сборке пока нет"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu versiyada hali yoʻq"
-          }
-        }
-      }
-    },
-    "Not in this build yet (developer step).": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В этой сборке пока нет (шаг разработчика)."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu versiyada hali yoʻq (dasturchi bosqichi)."
-          }
-        }
-      }
-    },
     "Not included in this build.": {
       "localizations": {
         "ru": {
@@ -3609,22 +2774,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu versiyaga kiritilmagan."
-          }
-        }
-      }
-    },
-    "Not sent — check the connection and try again.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не отправлено — проверьте подключение и попробуйте снова."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yuborilmadi — ulanishni tekshirib, qayta urinib koʻring."
           }
         }
       }
@@ -3725,22 +2874,6 @@
         }
       }
     },
-    "Nothing found": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ничего не найдено"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hech narsa topilmadi"
-          }
-        }
-      }
-    },
     "Nothing matches “%@”": {
       "localizations": {
         "ru": {
@@ -3805,22 +2938,6 @@
         }
       }
     },
-    "Off": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выкл."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oʻchiq"
-          }
-        }
-      }
-    },
     "Off: the recording is deleted once its note is written.": {
       "localizations": {
         "ru": {
@@ -3849,22 +2966,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Batareyada · %lld%%"
-          }
-        }
-      }
-    },
-    "On your phone: Telegram → Settings → Devices → Link Desktop Device, then scan this code.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "На телефоне: Telegram → Настройки → Устройства → Подключить устройство, затем отсканируйте этот код."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telefoningizda: Telegram → Sozlamalar → Qurilmalar → Qurilmani ulash, soʻng shu kodni skanerlang."
           }
         }
       }
@@ -3961,22 +3062,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tizimga kirganda Aethera’ni ochish"
-          }
-        }
-      }
-    },
-    "Open Google app passwords": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открыть пароли приложений Google"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google ilova parollarini ochish"
           }
         }
       }
@@ -4093,22 +3178,6 @@
         }
       }
     },
-    "Optional. Used only for local weather and time — an approximate position, never shared beyond the weather lookup.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Необязательно. Используется только для местной погоды и времени — примерное положение, передаётся только для запроса погоды."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ixtiyoriy. Faqat mahalliy ob-havo va vaqt uchun — taxminiy joylashuv, ob-havo soʻrovidan boshqa joyga berilmaydi."
-          }
-        }
-      }
-    },
     "Other": {
       "localizations": {
         "ru": {
@@ -4137,22 +3206,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Boshqa ilovalar Sozlamalardagi darajadan foydalanadi — hozir “%@”."
-          }
-        }
-      }
-    },
-    "Other way: an app password": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Другой способ: пароль приложения"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Boshqa yoʻl: ilova paroli"
           }
         }
       }
@@ -4249,22 +3302,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yozuvni tanlang — undan matn va xulosali qayd tayyorlanadi."
-          }
-        }
-      }
-    },
-    "Pick your Google account in the browser and allow Aethera — that's all.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выберите аккаунт Google в браузере и разрешите доступ Aethera — вот и всё."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brauzerda Google akkauntingizni tanlang va Aethera’ga ruxsat bering — tamom."
           }
         }
       }
@@ -4493,22 +3530,6 @@
         }
       }
     },
-    "Read, search, summarize and send mail. Pick your account in Google's own window.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Чтение, поиск, сводки и отправка писем. Аккаунт — в окне Google."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xatlarni oʻqish, qidirish, qisqartirish va yuborish. Akkauntingizni Google’ning oʻz oynasida tanlang."
-          }
-        }
-      }
-    },
     "Reading the file": {
       "localizations": {
         "ru": {
@@ -4521,22 +3542,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faylni oʻqiyapman"
-          }
-        }
-      }
-    },
-    "Ready": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Готово"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tayyor"
           }
         }
       }
@@ -4723,214 +3728,6 @@
         }
       }
     },
-    "To text": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В текст"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Matnga"
-          }
-        }
-      }
-    },
-    "Turning speech into text…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перевожу речь в текст…"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nutq matnga aylantirilmoqda…"
-          }
-        }
-      }
-    },
-    "Couldn't hear it.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не удалось распознать."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eshitib boʻlmadi."
-          }
-        }
-      }
-    },
-    "Try again": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ещё раз"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qayta urinish"
-          }
-        }
-      }
-    },
-    "Load earlier messages": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Загрузить более ранние сообщения"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oldingi xabarlarni yuklash"
-          }
-        }
-      }
-    },
-    "Send a photo or a file": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отправить фото или файл"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rasm yoki fayl yuborish"
-          }
-        }
-      }
-    },
-    "Choose a topic": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выберите тему"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mavzuni tanlang"
-          }
-        }
-      }
-    },
-    "This group keeps its messages in topics.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В этой группе сообщения разделены по темам."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu guruhda xabarlar mavzularga boʻlingan."
-          }
-        }
-      }
-    },
-    "All": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Все"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hammasi"
-          }
-        }
-      }
-    },
-    "Personal": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Личные"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shaxsiy"
-          }
-        }
-      }
-    },
-    "Groups": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Группы"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guruhlar"
-          }
-        }
-      }
-    },
-    "Chats": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Чаты"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chatlar"
-          }
-        }
-      }
-    },
-    "Pause": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пауза"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pauza"
-          }
-        }
-      }
-    },
     "Remembered +%lld": {
       "localizations": {
         "ru": {
@@ -4943,22 +3740,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eslab qolindi +%lld"
-          }
-        }
-      }
-    },
-    "Reminders": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Напоминания"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eslatmalar"
           }
         }
       }
@@ -5101,22 +3882,6 @@
         }
       }
     },
-    "Research and lookups search here. Signed in to Google, you get fewer “are you human” checks — those always come to you.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Здесь идут исследования и поиск. Со входом в Google меньше проверок «вы человек?» — их проходите вы."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tadqiqot va qidiruv shu yerda boʻladi. Google’ga kirsangiz, “siz odammisiz” tekshiruvlari kamayadi — ular doim sizga keladi."
-          }
-        }
-      }
-    },
     "Research stopped": {
       "localizations": {
         "ru": {
@@ -5197,22 +3962,6 @@
         }
       }
     },
-    "Save and connect": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сохранить и подключить"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saqlash va ulash"
-          }
-        }
-      }
-    },
     "Saved": {
       "localizations": {
         "ru": {
@@ -5225,22 +3974,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tejaldi"
-          }
-        }
-      }
-    },
-    "Say a name — Aethera finds the number or address to message or call.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Назовите имя — Aethera найдёт номер или адрес, чтобы написать или позвонить."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ismni ayting — Aethera xabar yoki qoʻngʻiroq uchun raqam yoki manzilni topadi."
           }
         }
       }
@@ -5453,38 +4186,6 @@
         }
       }
     },
-    "Search Gmail (from:anvar, invoice, app store…)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Поиск в Gmail (from:anvar, счёт, app store…)"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gmail’dan qidirish (from:anvar, hisob-faktura, app store…)"
-          }
-        }
-      }
-    },
-    "Search chats": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Поиск по чатам"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chatlardan qidirish"
-          }
-        }
-      }
-    },
     "Search conversations": {
       "localizations": {
         "ru": {
@@ -5533,22 +4234,6 @@
         }
       }
     },
-    "Send code": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отправить код"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kodni yuborish"
-          }
-        }
-      }
-    },
     "Sensitivity": {
       "localizations": {
         "ru": {
@@ -5593,22 +4278,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "“Hech narsa qilmaslik” tanlangan"
-          }
-        }
-      }
-    },
-    "Set up": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Настроить"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sozlash"
           }
         }
       }
@@ -5757,22 +4426,6 @@
         }
       }
     },
-    "Sign in": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Войти"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kirish"
-          }
-        }
-      }
-    },
     "Sign in to Google": {
       "localizations": {
         "ru": {
@@ -5801,22 +4454,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aethera brauzerida Google’ga kirish…"
-          }
-        }
-      }
-    },
-    "Sign in with Google": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Войти через Google"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google orqali kirish"
           }
         }
       }
@@ -6333,41 +4970,6 @@
         }
       }
     },
-    "Telegram": {
-      "shouldTranslate": false
-    },
-    "Telegram didn't accept that phone number.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telegram не принял этот номер телефона."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telegram bu telefon raqamini qabul qilmadi."
-          }
-        }
-      }
-    },
-    "Telegram didn't accept the api_id / api_hash.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telegram не принял api_id / api_hash."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Telegram api_id / api_hash ni qabul qilmadi."
-          }
-        }
-      }
-    },
     "Telling the voices apart": {
       "localizations": {
         "ru": {
@@ -6396,22 +4998,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yoziladigan matn"
-          }
-        }
-      }
-    },
-    "That code was not accepted. Try Connect again.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Код не принят. Нажмите «Подключить» ещё раз."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kod qabul qilinmadi. “Ulash”ni qayta bosing."
           }
         }
       }
@@ -6464,22 +5050,6 @@
         }
       }
     },
-    "That password was not accepted. Try Connect again.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пароль не принят. Нажмите «Подключить» ещё раз."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parol qabul qilinmadi. “Ulash”ni qayta bosing."
-          }
-        }
-      }
-    },
     "The display with the menu bar": {
       "localizations": {
         "ru": {
@@ -6492,22 +5062,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Menyu satri bor displey"
-          }
-        }
-      }
-    },
-    "The first time you use the Mac in the morning: today's events, reminders, unread chats and mail. Ask any time: “What's my day?”": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Когда вы впервые за утро садитесь за Mac: события дня, напоминания, непрочитанные чаты и почта. Спросите в любой момент: «Какие у меня планы?»"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ertalab Mac’ni birinchi marta ishlatganingizda: bugungi tadbirlar, eslatmalar, oʻqilmagan chatlar va pochta. Istalgan payt soʻrang: “Bugun nima rejalarim bor?”"
           }
         }
       }
@@ -6608,22 +5162,6 @@
         }
       }
     },
-    "This build has no Telegram app keys yet.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В этой сборке пока нет ключей приложения Telegram."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu versiyada hali Telegram ilova kalitlari yoʻq."
-          }
-        }
-      }
-    },
     "This cannot be undone. Transcripts and timings stay.": {
       "localizations": {
         "ru": {
@@ -6704,22 +5242,6 @@
         }
       }
     },
-    "Try other words.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Попробуйте другие слова."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Boshqa soʻzlar bilan urinib koʻring."
-          }
-        }
-      }
-    },
     "Turn on “Listen for Aethera” first.": {
       "localizations": {
         "ru": {
@@ -6732,38 +5254,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avval “Aethera’ni tinglash”ni yoqing."
-          }
-        }
-      }
-    },
-    "Two-step password": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пароль двухэтапной проверки"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ikki bosqichli parol"
-          }
-        }
-      }
-    },
-    "Two-step password (hint: %@)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пароль двухэтапной проверки (подсказка: %@)"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ikki bosqichli parol (maslahat: %@)"
           }
         }
       }
@@ -7142,22 +5632,6 @@
         }
       }
     },
-    "Waiting for Google…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ожидание Google…"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google kutilmoqda…"
-          }
-        }
-      }
-    },
     "Web search": {
       "localizations": {
         "ru": {
@@ -7494,22 +5968,6 @@
         }
       }
     },
-    "Your next meeting in the notch; “what's on today?”, “add a call tomorrow at 10”.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Следующая встреча — в вырезе; «что сегодня?», «добавь звонок завтра в 10»."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keyingi uchrashuv notch’da; “bugun nima bor?”, “ertaga soat 10 ga qoʻngʻiroq qoʻsh”."
-          }
-        }
-      }
-    },
     "Your “Aethera”": {
       "localizations": {
         "ru": {
@@ -7522,28 +5980,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sizning “Aethera”ingiz"
-          }
-        }
-      }
-    },
-    "api_hash": {
-      "shouldTranslate": false
-    },
-    "api_id": {
-      "shouldTranslate": false
-    },
-    "api_id must be a number and api_hash the long code from my.telegram.org.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "api_id должен быть числом, а api_hash — длинным кодом с my.telegram.org."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "api_id raqam, api_hash esa my.telegram.org dagi uzun kod boʻlishi kerak."
           }
         }
       }
@@ -7660,22 +6096,6 @@
         }
       }
     },
-    "or phone number, e.g. +998 90 123 45 67": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "или номер телефона, напр. +998 90 123 45 67"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "yoki telefon raqami, mas. +998 90 123 45 67"
-          }
-        }
-      }
-    },
     "unknown": {
       "localizations": {
         "ru": {
@@ -7727,22 +6147,6 @@
         }
       }
     },
-    "“Remind me to call Ali at 5” lands in the Reminders app (and on your iPhone if it syncs).": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Напомни позвонить Али в 5» попадёт в «Напоминания» (и на iPhone, если включена синхронизация)."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Soat 5 da Aliga qoʻngʻiroq qilishni eslat” Eslatmalar ilovasiga tushadi (sinxronlansa, iPhone’ga ham)."
-          }
-        }
-      }
-    },
     "AI": {
       "localizations": {
         "ru": {
@@ -7774,9 +6178,6 @@
           }
         }
       }
-    },
-    "Aethera CRM": {
-      "shouldTranslate": false
     },
     "Aethera understands you and answers with an AI service you choose — Claude, ChatGPT, Gemini, Groq or another. Pick one and paste its API key; the steps are below. You can change it any time in Settings → AI.": {
       "localizations": {
@@ -8050,54 +6451,6 @@
         }
       }
     },
-    "OK": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ОК"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
-          }
-        }
-      }
-    },
-    "Optional — your calendar, reminders and contacts. Aethera reads them only for what you ask, and what a reply needs goes to your AI.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Необязательно — ваш календарь, напоминания и контакты. Aethera читает их только для ваших просьб, а то, что нужно для ответа, уходит вашему ИИ."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ixtiyoriy — taqvimingiz, eslatmalar va kontaktlar. Aethera ularni faqat soʻraganingiz uchun oʻqiydi, javobga kerakli qismi esa AI’ingizga yuboriladi."
-          }
-        }
-      }
-    },
-    "Optional. Once connected, Aethera reads, searches and sends for you — by voice or from its window. You sign in yourself, and the sign-in stays on this Mac; what a request needs goes to your AI.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Необязательно. После подключения Aethera читает, ищет и отправляет за вас — голосом или из своего окна. Вы входите сами, и вход остаётся на этом Mac; то, что нужно для запроса, уходит вашему ИИ."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ixtiyoriy. Ulangach, Aethera siz uchun oʻqiydi, qidiradi va yuboradi — ovoz bilan yoki oʻz oynasidan. Oʻzingiz kirasiz, kirish maʼlumoti shu Mac’da qoladi; soʻrovga kerakli qismi AI’ingizga yuboriladi."
-          }
-        }
-      }
-    },
     "Other (OpenAI-compatible)": {
       "localizations": {
         "ru": {
@@ -8146,22 +6499,6 @@
         }
       }
     },
-    "Read": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Прочитано"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oʻqildi"
-          }
-        }
-      }
-    },
     "Record a call or meeting — the transcript is made on this Mac, the summary and action items by your AI.": {
       "localizations": {
         "ru": {
@@ -8190,38 +6527,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "“Aethera, qayd ol” deng yoki notch’dagi “Aethera’ga ayting” yonidagi qayd tugmasini bosing: mikrofoningiz — siz, Mac ijro etayotgani — boshqalar. Matn (shu Mac’da tayyorlanadi), xulosa va vazifalar (AI’ingiz yozadi) olasiz. Yozuvni ham matnga oʻgirish uchun uni notch’ga tashlang."
-          }
-        }
-      }
-    },
-    "Send AETHERA group history to the CRM": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отправить историю группы AETHERA в CRM"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AETHERA guruhi tarixini CRM’ga yuborish"
-          }
-        }
-      }
-    },
-    "Sent": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отправлено"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yuborildi"
           }
         }
       }
@@ -8386,41 +6691,6 @@
         }
       }
     },
-    "Transcribe the CRM's voice messages": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Расшифровать голосовые сообщения CRM"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "CRM ovozli xabarlarini matnga oʻgirish"
-          }
-        }
-      }
-    },
-    "UZ · RU · EN": {
-      "shouldTranslate": false
-    },
-    "Unread messages": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Непрочитанные сообщения"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oʻqilmagan xabarlar"
-          }
-        }
-      }
-    },
     "Use this service": {
       "localizations": {
         "ru": {
@@ -8449,22 +6719,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aethera’dan soʻraganingiz shu xizmatga yuboriladi: soʻzlaringiz, soʻrov talab qilsa — xabarlar, pochta, qaydlar, xotiradagilar va ekrandagi matn ham. Uning oʻz maxfiylik shartlari amal qiladi. Ovozingizni eshitish, uygʻotish soʻzi, Aethera ovozi va xotiradan qidirish shu Mac’da qoladi."
-          }
-        }
-      }
-    },
-    "You": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вы"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siz"
           }
         }
       }
@@ -8500,9 +6754,6 @@
           }
         }
       }
-    },
-    "· %@": {
-      "shouldTranslate": false
     }
   },
   "version": "1.0"

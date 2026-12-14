@@ -1,28 +1,5 @@
 [
  {
-  "utt": "Remind me at 6 to send the invoice",
-  "tool": "reminder_create",
-  "needles": [
-   "18:00|6",
-   "invoice"
-  ]
- },
- {
-  "utt": "Напомни через час позвонить маме",
-  "tool": "reminder_create",
-  "needles": [
-   "маме"
-  ]
- },
- {
-  "utt": "Напомни в 15:30 про meeting с инвестором",
-  "tool": "reminder_create",
-  "needles": [
-   "15:30",
-   "meeting"
-  ]
- },
- {
   "utt": "Set a timer for 10 minutes",
   "tool": "timer_set",
   "needles": [
@@ -34,112 +11,6 @@
   "tool": "timer_set",
   "needles": [
    "5|пять"
-  ]
- },
- {
-  "utt": "What's on my calendar tomorrow?",
-  "tool": "calendar_query",
-  "needles": [
-   "tomorrow"
-  ]
- },
- {
-  "utt": "Что у меня сегодня по календарю",
-  "tool": "calendar_query",
-  "needles": [
-   "сегодня|today"
-  ]
- },
- {
-  "utt": "Какие встречи в понедельник",
-  "tool": "calendar_query",
-  "needles": [
-   "понедельник|monday"
-  ]
- },
- {
-  "utt": "Add a meeting with Jasur tomorrow at 11",
-  "tool": "calendar_create",
-  "needles": [
-   "11",
-   "Jasur"
-  ]
- },
- {
-  "utt": "Создай встречу в четверг в 14:00 демо для клиента",
-  "tool": "calendar_create",
-  "needles": [
-   "14:00",
-   "демо"
-  ]
- },
- {
-  "utt": "Send a Telegram message to Botir: the deck is ready",
-  "tool": "telegram_send",
-  "needles": [
-   "Botir",
-   "deck is ready"
-  ]
- },
- {
-  "utt": "Напиши Жасуру в телеграм что я опоздаю",
-  "tool": "telegram_send",
-  "needles": [
-   "Жасур",
-   "опоздаю"
-  ]
- },
- {
-  "utt": "Скинь Akmal в телеграм: созвон в 8",
-  "tool": "telegram_send",
-  "needles": [
-   "Akmal",
-   "созвон"
-  ]
- },
- {
-  "utt": "Read my latest messages from Jasur",
-  "tool": "telegram_read",
-  "needles": [
-   "Jasur"
-  ]
- },
- {
-  "utt": "Что мне писал Ботир в телеграме",
-  "tool": "telegram_read",
-  "needles": [
-   "Ботир"
-  ]
- },
- {
-  "utt": "Read my latest email",
-  "tool": "mail_read_latest",
-  "needles": []
- },
- {
-  "utt": "Прочитай последнее письмо",
-  "tool": "mail_read_latest",
-  "needles": []
- },
- {
-  "utt": "Есть новые письма?",
-  "tool": "mail_read_latest",
-  "needles": []
- },
- {
-  "utt": "Email Murod that the contract is signed",
-  "tool": "mail_send",
-  "needles": [
-   "Murod",
-   "contract"
-  ]
- },
- {
-  "utt": "Отправь письмо Ольге: счет оплачен",
-  "tool": "mail_send",
-  "needles": [
-   "Ольг",
-   "счет оплачен"
   ]
  },
  {
@@ -199,20 +70,6 @@
   ]
  },
  {
-  "utt": "Make a note: buy a new microphone stand",
-  "tool": "notes_create",
-  "needles": [
-   "microphone"
-  ]
- },
- {
-  "utt": "Запиши заметку: идея для reels про AI агента",
-  "tool": "notes_create",
-  "needles": [
-   "reels"
-  ]
- },
- {
   "utt": "Find the file with the Aethera price list",
   "tool": "file_find",
   "needles": [
@@ -258,26 +115,6 @@
   "needles": [
    "pause"
   ]
- },
- {
-  "utt": "Remind me tomorrow morning about the dentist",
-  "tool": "reminder_create",
-  "needles": [
-   "dentist"
-  ]
- },
- {
-  "utt": "Напомни мне в 7 вечера про спортзал",
-  "tool": "reminder_create",
-  "needles": [
-   "19:00|7",
-   "спортзал"
-  ]
- },
- {
-  "utt": "Что нового в почте от Google",
-  "tool": "mail_read_latest",
-  "needles": []
  },
  {
   "utt": "How much battery is left?",
@@ -375,25 +212,6 @@
   ]
  },
  {
-  "utt": "Make a note that the demo is on Friday",
-  "tool": "notes_create",
-  "needles": [
-   "demo"
-  ]
- },
- {
-  "utt": "Проверь почту",
-  "tool": "mail_read_latest",
-  "needles": []
- },
- {
-  "utt": "Run shortcut morning routine",
-  "tool": "shortcut_run",
-  "needles": [
-   "morning"
-  ]
- },
- {
   "utt": "Click the Save button",
   "tool": "ui_click",
   "needles": [
@@ -462,30 +280,6 @@
   ]
  },
  {
-  "utt": "Email Lola that I'm running late",
-  "tool": "mail_send",
-  "needles": [
-   "Lola",
-   "late"
-  ]
- },
- {
-  "utt": "Can you text Ali that I'll call him later",
-  "tool": "message_send",
-  "needles": [
-   "Ali",
-   "call"
-  ]
- },
- {
-  "utt": "Отправь сообщение Саше, что встреча в пять",
-  "tool": "message_send",
-  "needles": [
-   "Саш",
-   "встреча"
-  ]
- },
- {
   "utt": "What's on my screen?",
   "tool": "screen_read",
   "needles": []
@@ -549,13 +343,6 @@
   "tool": "meeting_notes",
   "needles": [
    "start"
-  ]
- },
- {
-  "utt": "Take a note that I owe Ali 50 dollars",
-  "tool": "notes_create",
-  "needles": [
-   "Ali"
   ]
  }
 ]

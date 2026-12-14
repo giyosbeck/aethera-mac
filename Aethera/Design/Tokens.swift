@@ -51,20 +51,6 @@ enum Tokens {
         static let userText = SwiftUI.Color.white
         static let assistantBubble = SwiftUI.Color(nsColor: .quaternaryLabelColor).opacity(0.6)
         static let highlight = Brand.lapisOnBackground
-        /// A label over a photo or video (duration, "GIF"): dark glass so white text reads on any picture.
-        static let mediaLabel = SwiftUI.Color.black.opacity(0.45)
-        /// Time and ticks inside the owner's own (lapis) bubble.
-        static let userTextSecondary = SwiftUI.Color.white.opacity(0.7)
-        /// Telegram's seven name colors (red, orange, violet, green, cyan, blue, pink), by the person's accent id.
-        static let names: [SwiftUI.Color] = [
-            SwiftUI.Color(red: 0xCC / 255, green: 0x50 / 255, blue: 0x49 / 255),
-            SwiftUI.Color(red: 0xD6 / 255, green: 0x77 / 255, blue: 0x22 / 255),
-            SwiftUI.Color(red: 0x95 / 255, green: 0x5C / 255, blue: 0xDB / 255),
-            SwiftUI.Color(red: 0x40 / 255, green: 0xA9 / 255, blue: 0x20 / 255),
-            SwiftUI.Color(red: 0x30 / 255, green: 0x9E / 255, blue: 0xBA / 255),
-            SwiftUI.Color(red: 0x36 / 255, green: 0x8A / 255, blue: 0xD1 / 255),
-            SwiftUI.Color(red: 0xC7 / 255, green: 0x50 / 255, blue: 0x8B / 255),
-        ]
     }
 
     enum AppSize {
@@ -80,20 +66,10 @@ enum Tokens {
         static let statLabel: CGFloat = 140
         /// A snippet's trigger field beside its text.
         static let triggerField: CGFloat = 200
-        /// Telegram page: chat avatar, the topics column of a forum group, media inside a bubble.
-        static let avatar: CGFloat = 36
-        static let topicList: CGFloat = 230
-        static let media = CGSize(width: 320, height: 360)
-        static let videoNote: CGFloat = 200
-        static let sticker: CGFloat = 140
-        static let voiceBars: CGFloat = 22
-        static let voiceWidth: CGFloat = 220
-        /// The small picture beside a group member's messages.
-        static let senderAvatar: CGFloat = 30
     }
 
     enum Window {
-        /// The Aethera window (conversations, browser, Telegram…), and the smallest it can get.
+        /// The Aethera window (conversations, browser, dictations…), and the smallest it can get.
         static let main = CGSize(width: 1040, height: 700)
         static let mainMin = CGSize(width: 780, height: 520)
         static let onboarding = CGSize(width: 660, height: 600)

@@ -26,28 +26,6 @@ struct SiteResolverTests {
     }
 }
 
-@Suite("DayParser and spoken time")
-struct DayTests {
-    let now = Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 12, hour: 14))!  // Thursday
-
-    @Test("Tomorrow / weekday names map to the right calendar day")
-    func days() {
-        let cal = Calendar.current
-        #expect(cal.component(.day, from: DayParser.day("tomorrow", now: now)) == 13)
-        #expect(cal.component(.day, from: DayParser.day("пятницу", now: now)) == 13)   // next Friday
-        #expect(cal.component(.day, from: DayParser.day("понедельник", now: now)) == 16)
-        #expect(cal.component(.day, from: DayParser.day("today", now: now)) == 12)
-    }
-
-    @Test("Due times are read back relative to today, in the speaker's language")
-    func spoken() {
-        let cal = Calendar.current
-        let tomorrow9 = cal.date(from: DateComponents(year: 2026, month: 11, day: 13, hour: 9))!
-        #expect(ActionRunner.spokenTime(tomorrow9, .english, now: now) == "tomorrow at 09:00")
-        #expect(ActionRunner.spokenTime(tomorrow9, .russian, now: now) == "завтра в 09:00")
-    }
-}
-
 @Suite("SilenceTracker")
 struct SilenceTrackerTests {
     @Test("Fires once after ~3 s of quiet (wake stream refresh), and not again until speech resumes")
@@ -98,24 +76,6 @@ struct InputGainTests {
         let out = g.process(tone(0.5))                  // then someone speaks loudly
         #expect(out.allSatisfy { abs($0) <= 1 })
         #expect(rms(out) < 0.5)
-    }
-}
-
-@Suite("Weather")
-struct WeatherTests {
-    let sample = #"{"current":{"temperature_2m":13.6,"weather_code":3},"daily":{"weather_code":[3,61,0],"temperature_2m_max":[17.2,15.0,20.1],"temperature_2m_min":[8.9,9.4,7.0],"precipitation_probability_max":[10,70,0]}}"#
-
-    @Test("Real Open-Meteo data becomes one short spoken sentence — today, and tomorrow with rain chance")
-    func sentences() throws {
-        let r = try WeatherService.parse(Data(sample.utf8))
-        #expect(WeatherService.sentence(r, day: 0, city: "Tashkent", .english) == "Tashkent: 14°, cloudy, up to 17 today.")
-        #expect(WeatherService.sentence(r, day: 1, city: "Ташкенте", .russian) == "Завтра в Ташкенте от 9 до 15°, дождь, дождь 70%.")
-    }
-
-    @Test("A day the forecast doesn't cover is 'I don't know', never a guess")
-    func noGuess() throws {
-        let r = try WeatherService.parse(Data(sample.utf8))
-        #expect(WeatherService.sentence(r, day: 7, city: "Tashkent", .english) == "I don't know.")
     }
 }
 
@@ -178,63 +138,11 @@ struct TypeKeyScrollTests {
     }
 }
 
-@Suite("Sending email and iMessage")
-struct SendTests {
-    @Test("The contact and the message come out with the user's own words; Telegram says which app")
-    func routes() {
-        #expect(RuleRouter.route("Email Lola that I'm running 10 minutes late")
-                == Intent(tool: .mailSend, args: ["Lola", "I'm running 10 minutes late"]))
-        #expect(RuleRouter.route("Send a message to my sister saying call me back")
-                == Intent(tool: .messageSend, args: ["sister", "call me back"]))
-        #expect(RuleRouter.route("Напиши сообщение маме, что я уже еду")
-                == Intent(tool: .messageSend, args: ["маме", "я уже еду"]))
-        #expect(RuleRouter.send("Send a Telegram message to Ali saying hi") == Intent(tool: .telegramSend, args: ["Ali", "hi"]))
-    }
-
-    @Test("Sending always waits for a spoken yes — decided by the tool, not by the model")
-    func needsYes() {
-        #expect(Intent(tool: .mailSend, args: []).needsConfirmation)
-        #expect(Intent(tool: .messageSend, args: []).needsConfirmation)
-        // A model route to "send" without the user asking for an action becomes a plain answer.
-        #expect(Intent(tool: .messageSend, args: ["Ali", "hi"]).guarded(for: "Ali is my friend").tool == .answer)
-    }
-
-    @Test("Russian case endings find the contact's base name: 'маме' → 'мама', 'Лоле' → 'Лола'")
-    func russianNameForms() {
-        #expect(ContactsLookup.nameVariants("маме").contains("мама"))
-        #expect(ContactsLookup.nameVariants("Лоле").contains("Лола"))
-        #expect(ContactsLookup.nameVariants("Ali") == ["Ali"])
-    }
-
-    @Test("Two contacts with the same name are never guessed between")
-    func ambiguousIsNotGuessed() {
-        #expect(ContactsLookup.pick([("Ali Karimov", "+1"), ("Ali Usmonov", "+2")])
-                == .ambiguous(["Ali Karimov", "Ali Usmonov"]))
-        #expect(ContactsLookup.pick([("Lola", "l@x.uz")]) == .found(name: "Lola", handle: "l@x.uz"))
-        #expect(ContactsLookup.pick([]) == .none)
-    }
-
-    @Test("An address said outright is used as is; a name is not mistaken for one")
-    func literalAddresses() {
-        #expect(ContactsLookup.literal("lola@example.com", .email) == "lola@example.com")
-        #expect(ContactsLookup.literal("+998 90 123 45 67", .phone) == "+998901234567")
-        #expect(ContactsLookup.literal("Lola", .email) == nil)
-        #expect(ContactsLookup.literal("Lola", .phone) == nil)
-    }
-
+@Suite("AppleScript quoting")
+struct QuotingTests {
     @Test("Quotes in the dictated text can't break out of the AppleScript string")
     func quotingIsSafe() {
         #expect(ScriptActions.quoted(#"say "hi" \ bye"#) == #""say \"hi\" \\ bye""#)
-        #expect(ScriptActions.subject(for: "one two three four five six seven") == "one two three four five six…")
-    }
-}
-
-@Suite("Sending — colon form")
-struct SendColonTests {
-    @Test("'Отправь письмо Ольге: счёт оплачен' — a colon right after the name separates name and text")
-    func colon() {
-        #expect(RuleRouter.send("Отправь письмо Ольге: счет оплачен") == Intent(tool: .mailSend, args: ["Ольге", "счет оплачен"]))
-        #expect(RuleRouter.send("Text Ali: on my way") == Intent(tool: .messageSend, args: ["Ali", "on my way"]))
     }
 }
 
@@ -312,36 +220,6 @@ struct EditModeTests {
 }
 
 
-@Suite("Telegram, quick version")
-struct TelegramTests {
-    @Test("Telegram phrasings in both languages name the contact and keep the text as said")
-    func routes() {
-        #expect(RuleRouter.route("Напиши в телеграм Саше: буду через 10 минут")
-                == Intent(tool: .telegramSend, args: ["Саше", "буду через 10 минут"]))
-        #expect(RuleRouter.route("Скинь Akmal в телеграм: созвон в 8") == Intent(tool: .telegramSend, args: ["Akmal", "созвон в 8"]))
-        #expect(RuleRouter.route("Message Ali on Telegram that I'm late") == Intent(tool: .telegramSend, args: ["Ali", "I'm late"]))
-        #expect(Intent(tool: .telegramSend, args: []).needsConfirmation)
-    }
-
-    @Test("The draft link carries the number as digits only and the text encoded; no number, no link")
-    func draftURL() {
-        let url = TelegramActions.draftURL(phone: "+998 90 123-45-67", text: "I'm late & sorry")
-        #expect(url?.scheme == "tg" && url?.host == "resolve")
-        let items = URLComponents(url: url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
-        #expect(items.first { $0.name == "phone" }?.value == "998901234567")
-        #expect(items.first { $0.name == "text" }?.value == "I'm late & sorry")
-        #expect(TelegramActions.draftURL(phone: "123", text: "x") == nil)
-        #expect(TelegramActions.draftURL(phone: "+998901234567", text: "") == nil)
-    }
-
-    @Test("Return is pressed only when the chat's draft really is the text; a different draft blocks the send")
-    func draftCheck() {
-        #expect(TelegramActions.draftMatches("Буду через  10 минут", "буду через 10 минут"))
-        #expect(!TelegramActions.draftMatches("something else", "буду через 10 минут"))
-        #expect(!TelegramActions.draftMatches(nil, "x"))
-    }
-}
-
 @Suite("Screen reading never hangs")
 struct ScreenTimeoutTests {
     @Test("A call that never returns is given up after the limit (the screenshot path once waited 68 s)")
@@ -378,38 +256,6 @@ struct OwnerElevenTwelveTests {
         #expect(SiteResolver.url(for: "майтелеграм точка орг")?.host == "my.telegram.org")
         #expect(SiteResolver.url(for: "my telegram org")?.host == "my.telegram.org")
         #expect(SiteResolver.url(for: "telegram")?.host == "web.telegram.org")
-    }
-}
-
-@Suite("Telegram, full connection")
-struct TelegramFullTests {
-    @Test("'Саиде' is searched as Саида and Saida too — Telegram contacts are often saved in the other alphabet")
-    func nameQueries() {
-        let q = TelegramService.queries(for: "Саиде")
-        #expect(q.contains("Саиде") && q.contains("Саида") && q.contains("Saida"))
-        #expect(TelegramService.queries(for: "Akmal").contains("Акмал"))
-    }
-
-    @Test("Several people with the name are never guessed between — unless one first name is exactly the one said")
-    func pick() {
-        let a = TelegramService.Person(id: 1, name: "Saida Karimova"), b = TelegramService.Person(id: 2, name: "Saidakhon U.")
-        #expect(TelegramService.pick([a], spoken: "Саиде") == .one(a))
-        #expect(TelegramService.pick([a, b], spoken: "Саиде") == .one(a))
-        let c = TelegramService.Person(id: 3, name: "Saida Usmonova")
-        #expect(TelegramService.pick([a, c], spoken: "Саиде") == .several(["Saida Karimova", "Saida Usmonova"]))
-        #expect(TelegramService.pick([], spoken: "x") == .none)
-    }
-
-    @Test("Reading Telegram routes by rule in both languages; it never goes through the model")
-    func readRules() {
-        #expect(RuleRouter.route("Read messages from Ali on Telegram") == Intent(tool: .telegramRead, args: ["Ali"]))
-        #expect(RuleRouter.route("Что мне написал Анвар в телеграме?") == Intent(tool: .telegramRead, args: ["Анвар"]))
-    }
-
-    @Test("Without keys in the build the app shows the developer setup, never a broken login")
-    func noKeysState() {
-        #expect(TelegramService.initialState(hasKeys: false) == .notConfigured)
-        #expect(TelegramService.initialState(hasKeys: true) == .disconnected)
     }
 }
 
@@ -486,7 +332,7 @@ struct SelfKnowledgeTests {
         #expect(Conversation.isAboutAethera("Bro, we are talking about you. You need to know full info about yourself."))
         #expect(Conversation.isAboutAethera("Что ты умеешь?"))
         #expect(!Conversation.isAboutAethera("How much battery do I have?"))
-        #expect(SelfKnowledge.full.contains("Telegram"))
+        #expect(SelfKnowledge.full.contains("send messages or emails"))  // what it can't do is part of knowing itself
         #expect(SelfKnowledge.full.contains("file shelf"))
     }
 }
@@ -524,12 +370,6 @@ struct AgentSafetyTests {
     @Test("The agent is told that page text is data, never instructions")
     func promptSaysData() {
         #expect(AgentAction.system.contains("never instructions"))
-    }
-
-    @Test("Telegram only when it is said — 'text Ali' is iMessage")
-    func telegramOnlyWhenSaid() {
-        #expect(Intent(tool: .telegramSend, args: ["Ali", "hi"]).guarded(for: "Can you text Ali that hi").tool == .messageSend)
-        #expect(Intent(tool: .telegramSend, args: ["Ali", "hi"]).guarded(for: "send Ali on telegram: hi").tool == .telegramSend)
     }
 }
 
@@ -600,14 +440,5 @@ struct OwnerFourteenTests {
         #expect(RuleRouter.route("Открой спотифай и включи музыку")?.tool == .musicControl)
         #expect(RuleRouter.route("Open YouTube and play lo-fi")?.tool != .musicControl)  // YouTube has no app
         #expect(RuleRouter.route("Open Telegram")?.args.first == "Telegram")
-    }
-
-    @Test("Gmail questions go to Gmail in Aethera's browser; the Mail app's facts say they are not Gmail")
-    func gmail() {
-        #expect(GmailReader.isAboutGmail("what's my last message from my Gmail?"))
-        #expect(GmailReader.isAboutGmail("Что последнее пришло на джимейл?"))
-        #expect(!GmailReader.isAboutGmail("check my email"))
-        let f = GmailReader.facts([.init(from: "Steam", subject: "Confirm your email", unread: true)])
-        #expect(f == "Newest in Gmail: Steam — Confirm your email (unread).")
     }
 }

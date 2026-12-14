@@ -22,12 +22,11 @@ struct OnboardingTests {
         #expect(!AppSettings(defaults: defaults).listeningEnabled)
     }
 
-    @Test("Language, listening and connect are part of the tour; the voice lesson only while listening")
+    @Test("Language, the AI and listening are part of the tour; the voice lesson only while listening")
     func steps() throws {
         let (m, d, suite) = try fresh()
         defer { d.removePersistentDomain(forName: suite) }
-        #expect(m.steps.contains(.language) && m.steps.contains(.listening) && m.steps.contains(.connect))
-        #expect(m.steps.contains(.personal))  // calendar, reminders, contacts asked in the tour (owner 2026-11-14)
+        #expect(m.steps.contains(.language) && m.steps.contains(.cloud) && m.steps.contains(.listening))
         #expect(Set(OnboardingModel.Step.allCases.map(\.rawValue)).count == OnboardingModel.Step.allCases.count)
         #expect(!m.steps.contains(.wakeWord))
         m.listening = true
@@ -45,9 +44,21 @@ struct OnboardingTests {
         let m = OnboardingModel(defaults: d)
         #expect(m.step == .wakeWord && !m.steps.contains(.wakeWord))
         m.next()
-        #expect(m.step == .connect)
+        #expect(m.step == .notes)
         m.back()
         #expect(m.step == .listening)
+    }
+
+    @Test("A tour stored on a step that is gone carries on at the step after it; its number is never reused")
+    func retiredStepsCarryOn() throws {
+        let (_, d, suite) = try fresh()
+        defer { d.removePersistentDomain(forName: suite) }
+        for (old, next) in OnboardingModel.retired {
+            #expect(OnboardingModel.Step(rawValue: old) == nil)
+            d.set(old, forKey: "onboarding.step")
+            #expect(OnboardingModel(defaults: d).step == next)
+        }
+        #expect(Set(OnboardingModel.retired.keys) == [4, 10, 11])
     }
 
     @Test("The step is remembered across launches, in its own defaults")

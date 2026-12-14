@@ -134,12 +134,4 @@ struct Log1730Tests {
     func closeOwn(_ said: String) {
         #expect(RuleRouter.route(said) == Intent(tool: .browserTabs, args: ["close-own", ""]))
     }
-
-    @Test("A Gmail request with something to find becomes a Gmail search for just those words")
-    func gmailSearch() {
-        let i = RuleRouter.route("So check check my Gmail and look from there and find from there app store app store message.")
-        #expect(i == Intent(tool: .mailReadLatest, args: ["app store"]))
-        #expect(RuleRouter.route("read my latest emails in gmail") == Intent(tool: .mailReadLatest, args: []))
-        #expect(GmailReader.query(in: "find emails from anvar in my gmail") == "anvar")
-    }
 }

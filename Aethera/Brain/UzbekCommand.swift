@@ -76,8 +76,7 @@ enum UzbekCommand {
         guard let payload else { return intent }
         let slot: Int
         switch intent.tool {
-        case .telegramSend, .messageSend, .mailSend, .reminderCreate: slot = 1
-        case .notesCreate, .memorySave: slot = 0
+        case .memorySave: slot = 0
         default: return intent
         }
         var args = intent.args

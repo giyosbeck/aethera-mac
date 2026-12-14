@@ -192,12 +192,6 @@ final class AssistantController {
         aetheraPrefs = all.filter { MemoryProfile.topic(of: $0) == .aethera }.prefix(5).map(\.text)
     }
 
-    /// A command waiting for one missing piece ("Remind me to call mom" → "When?"): the next utterance fills it.
-    var pendingSlot: (intent: Intent, expires: Date)?
-    /// "What should I write to your daughter?" — the next utterance is the message (it sent the command itself as the
-    /// text: "Sent a message to my daughter", 2026-11-13 19:08).
-    var pendingSend: (tool: Tool, who: String, expires: Date)?
-
     /// A risky action waiting for the user's yes (Trash, pressing "Send"/"Delete"): runs only on "yes" within 20 s;
     /// "no" or any other utterance cancels it. Decided in code, never by the model.
     var pendingConfirmation: (run: @MainActor () async -> String, expires: Date)?
@@ -301,9 +295,6 @@ final class AssistantController {
         }
         speaker.attach(recorder: recorder)
         startSystemAudio()
-        // Resolve the city once up front, so "where am I?" and the answer context know it (only if already allowed —
-        // the permission prompt belongs to onboarding/settings).
-        if LocationProvider.shared.isAllowed { LocationProvider.shared.requestAccess() }
         phase = .idle
         v.reset()  // in idle the VAD watches for speech so the transcript wake can run
         speaker.warmUp()
@@ -538,9 +529,20 @@ final class AssistantController {
         }
     }
 
-    /// Time, place and the conversation so far — the first line of every question the model answers.
+    /// The clock in words for the model: the 2B read "01:32" as 1:32 PM; the part of day fixes that (and "Good
+    /// morning" at night). The time zone stands in for a place — Aethera doesn't use Location Services.
+    nonisolated static func nowLine(now: Date = .now) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_GB")
+        f.dateFormat = "EEEE, d MMMM yyyy, HH:mm"
+        let hour = Calendar.current.component(.hour, from: now)
+        let part = hour < 5 ? "night" : hour < 12 ? "morning" : hour < 17 ? "afternoon" : hour < 22 ? "evening" : "night"
+        return "Now: \(f.string(from: now)) (\(part)) · Time zone: \(TimeZone.current.identifier)"
+    }
+
+    /// Time and the conversation so far — the first line of every question the model answers.
     func answerContext() -> String {
-        var line = LocationProvider.shared.contextLine() + " · " + Persona.selfFacts(ai: aiName)
+        var line = Self.nowLine() + " · " + Persona.selfFacts(ai: aiName)
         if !coreMemories.isEmpty { line += " · The user asked you to remember: " + coreMemories.joined(separator: "; ") }
         if !aetheraPrefs.isEmpty { line += " · How the user wants you to behave — follow it: " + aetheraPrefs.joined(separator: "; ") }
         if !earlierSummary.isEmpty { line += " · Earlier conversations (summary): \(earlierSummary)" }

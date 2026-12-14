@@ -26,17 +26,13 @@ struct UzbekCommandTests {
         #expect(!UzbekCommand.saidIn("Sardorga yubor: ertaga ofisda bo'laman", "kechqurun kelaman"))
     }
 
-    @Test("His Uzbek words go where the action reads its text — send, reminder, note, memory — nowhere else")
+    @Test("His Uzbek words go where the action reads its text — the fact to remember — nowhere else")
     func payloadSlots() {
-        let send = UzbekCommand.withPayload(Intent(tool: .telegramSend, args: ["Akmal", "we'll call at 8"]), "soat 8 da")
-        #expect(send.args == ["Akmal", "soat 8 da"])
-        let remind = UzbekCommand.withPayload(Intent(tool: .reminderCreate, args: ["tomorrow 09:00", "buy bread"]), "non olish")
-        #expect(remind.args == ["tomorrow 09:00", "non olish"])  // the time the router read stays
-        let note = UzbekCommand.withPayload(Intent(tool: .notesCreate, args: ["demo on Friday"]), "juma kuni demo")
-        #expect(note.args == ["juma kuni demo"])
+        let save = UzbekCommand.withPayload(Intent(tool: .memorySave, args: ["the car is on level 2"]), "mashina 2-qavatda")
+        #expect(save.args == ["mashina 2-qavatda"])
         let music = Intent(tool: .musicControl, args: ["pause"])
         #expect(UzbekCommand.withPayload(music, "musiqani") == music)
-        #expect(UzbekCommand.withPayload(send, nil) == send)
+        #expect(UzbekCommand.withPayload(save, nil) == save)
     }
 
     @Test("Number words become digits in code, endings kept; ordinary words that start like numbers stay")

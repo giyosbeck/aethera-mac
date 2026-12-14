@@ -80,14 +80,6 @@ enum SelfTest {
             fflush(stdout)
             return true
         }
-        if args.contains("--selftest-gmail") {
-            // Counts only — never prints the owner's mail.
-            let facts = await GmailReader.latest()
-            let rows = facts.hasPrefix("Newest in Gmail:") ? facts.components(separatedBy: "; ").count : 0
-            print("{\"signedIn\":\(!facts.contains("sign in")),\"rows\":\(rows),\"loaded\":\(!facts.contains("in time"))}")
-            await MainActor.run { AgentBrowser.shared.close() }
-            return true
-        }
         if args.contains("--selftest-agent-form") {
             await AgentEval.form()
             return true
@@ -236,7 +228,7 @@ enum SelfTest {
                         ("Play some music.", "Playing music."),
                         ("I usually drink green tea in the morning, not coffee.", "Got it, green tea it is."),
                         ("Мой офис находится в Мирабаде.", "Понял, офис в Мирабаде."),
-                        ("What's the weather tomorrow?", "Opening the forecast.")]
+                        ("Set a timer for ten minutes.", "Timer set for 10 minutes.")]
             for (i, t) in talk.enumerated() {
                 await memory.addRound(user: t.0, reply: t.1, at: .now.addingTimeInterval(Double(i - 10) * 30))
             }
@@ -335,34 +327,7 @@ enum SelfTest {
             fflush(stdout)
             return true
         }
-        if args.contains("--selftest-telegram") {
-            // Connect only — up to the login step, no login. Prints the state's kind, never names or links.
-            let t = await Task { @MainActor in
-                TelegramService.shared.connect()
-                for _ in 0..<60 where TelegramService.shared.state == .connecting {
-                    try? await Task.sleep(for: .milliseconds(250))
-                }
-                return switch TelegramService.shared.state {
-                case .chooseLogin: "chooseLogin"
-                case .waitQR: "waitQR"
-                case .waitCode: "waitCode"
-                case .waitPassword: "waitPassword"
-                case .ready: "ready"
-                case .failed: "failed"
-                case .connecting: "still connecting"
-                case .notConfigured: "notConfigured"
-                case .disconnected: "disconnected"
-                }
-            }.value
-            print("{\"telegram\":\"\(t)\"}")
-            fflush(stdout)
-            return true
-        }
         if args.contains("--selftest-notes") { await NotesSelfTest.run(args); return true }
-        if let i = args.firstIndex(of: "--selftest-telegram-page"), args.indices.contains(i + 1) {
-            await TelegramSnapshots.render(to: URL(fileURLWithPath: args[i + 1]))
-            return true
-        }
         if let i = args.firstIndex(of: "--selftest-window"), args.indices.contains(i + 1) {
             await WindowSnapshots.render(to: URL(fileURLWithPath: args[i + 1]))
             return true
@@ -388,14 +353,6 @@ enum SelfTest {
             fflush(stdout)
             return true
         }
-        if args.contains("--selftest-briefing") {
-            // The briefing from his calendar, reminders and weather — counts only (titles and names stay private).
-            let t0 = ContinuousClock.now
-            let b = await Briefing.collect(language: .english, accounts: false)
-            print("{\"ms\":\(ms(t0.duration(to: .now))),\"line\":\(json(b.notchLine)),\"weather\":\(b.weather != nil),"
-                  + "\"reminders\":\(b.reminders.map { String($0.count) } ?? "null"),\"chars\":\(b.spoken(.english).count)}")
-            return true
-        }
         if args.contains("--selftest-memory-eval") {
             await MemoryEval.run()
             return true
@@ -409,8 +366,8 @@ enum SelfTest {
             // an Uzbek command reads into) must come out in Russian — demo lines only.
             let brain = CommandBrain()
             var ok = 0, total = 0
-            for f in ["Opened YouTube.", "Reminder set for tomorrow at 09:00.", "Research on Bridge II started; it takes about 4 minutes.",
-                      "Timer set for 10 minutes.", "Telegram: 3 unread chats."] {
+            for f in ["Opened YouTube.", "Volume set to 40%.", "Found contract.pdf in Downloads.",
+                      "Timer set for 10 minutes.", "Battery at 84%, charging."] {
                 let t = await brain.phrase(f, userSaid: "open youtube", previous: "", language: .russian)
                 total += 1; if !CommandBrain.needsTranslation(t, to: .russian) { ok += 1 }
                 print("{\"facts\":\(json(f)),\"ru\":\(json(t))}")
@@ -505,32 +462,6 @@ enum SelfTest {
         }
         if let i = args.firstIndex(of: "--selftest-dictation-auto"), args.indices.contains(i + 1) {
             await UzbekSelfTest.runAuto(directory: URL(fileURLWithPath: args[i + 1]), voice: args.contains("--voice"))
-            return true
-        }
-        if let i = args.firstIndex(of: "--selftest-voice-embeddings"), args.indices.contains(i + 1) {
-            let out = args.firstIndex(of: "--out").flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
-            await UzbekSelfTest.runVoiceEmbeddings(directory: URL(fileURLWithPath: args[i + 1]), out: out.map { URL(fileURLWithPath: $0) })
-            return true
-        }
-        if let i = args.firstIndex(of: "--selftest-crm-dialogue"), args.indices.contains(i + 1) {
-            let out = args.firstIndex(of: "--out").flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
-            await UzbekSelfTest.runCRMDialogue(directory: URL(fileURLWithPath: args[i + 1]), out: out.map { URL(fileURLWithPath: $0) })
-            return true
-        }
-        if let i = args.firstIndex(of: "--selftest-export-chat"), args.indices.contains(i + 1) {
-            let name = args.firstIndex(of: "--name").flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
-            let days = args.firstIndex(of: "--days").flatMap { args.indices.contains($0 + 1) ? Double(args[$0 + 1]) : nil } ?? 60
-            await ChatExport.run(directory: URL(fileURLWithPath: args[i + 1]), name: name, days: days)
-            return true
-        }
-        if let i = args.firstIndex(of: "--selftest-export-voices"), args.indices.contains(i + 1) {
-            let hours = args.firstIndex(of: "--hours").flatMap { args.indices.contains($0 + 1) ? Double(args[$0 + 1]) : nil } ?? 10
-            await VoiceExport.run(directory: URL(fileURLWithPath: args[i + 1]), hours: hours)
-            return true
-        }
-        if let i = args.firstIndex(of: "--selftest-crm-voice"), args.indices.contains(i + 1) {
-            let out = args.firstIndex(of: "--out").flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
-            await UzbekSelfTest.runCRMVoice(directory: URL(fileURLWithPath: args[i + 1]), out: out.map { URL(fileURLWithPath: $0) })
             return true
         }
         if let i = args.firstIndex(of: "--selftest-uzbek-stt"), args.indices.contains(i + 1) {
@@ -637,7 +568,7 @@ enum SelfTest {
         for q in qs {
             let lang = SpokenLanguage.detect(q)
             let t0 = ContinuousClock.now
-            let a = (try? await brain.answer(q, language: lang, context: LocationProvider.shared.contextLine())) ?? "?"
+            let a = (try? await brain.answer(q, language: lang, context: AssistantController.nowLine())) ?? "?"
             let words = a.split(separator: " ").count
             print("{\"q\":\"\(q)\",\"ms\":\(ms(t0.duration(to: .now))),\"words\":\(words),\"a\":\"\(a.replacingOccurrences(of: "\"", with: "'"))\"}")
         }
@@ -650,10 +581,6 @@ enum SelfTest {
         let cases: [(String, Intent, String, Tool, String)] = [
             ("Set a timer for 10 minutes", Intent(tool: .timerSet, args: ["10 min"]), "Do it again", .timerSet, "10"),
             ("Open YouTube", Intent(tool: .browserOpen, args: ["youtube.com"]), "Open it again please", .browserOpen, "youtube"),
-            ("Remind me at 5 to call mom", Intent(tool: .reminderCreate, args: ["17:00", "call mom"]),
-             "Same thing for tomorrow", .reminderCreate, "mom"),
-            ("Email Lola that I'm late", Intent(tool: .mailSend, args: ["Lola", "I'm late"]),
-             "Can you send the same to Ali too", .mailSend, "Ali"),
             ("Поставь таймер на пять минут", Intent(tool: .timerSet, args: ["5 min"]), "Ещё раз", .timerSet, "5"),
             ("Open YouTube", Intent(tool: .browserOpen, args: ["youtube.com"]), "What is that thing called MCP?", .answer, ""),
         ]
@@ -682,8 +609,7 @@ enum SelfTest {
         let turns = ["Let's continue about the suppliers.", "Which one would you pick?", "And why not the other one?",
                      "So conversation words you are choosing are not good, be more human.", "Summarise what we decided."]
         for q in turns {
-            let place = await LocationProvider.shared.contextLine()
-            let context = [place, SelfKnowledge.brief(ai: "Claude (Anthropic), claude-opus-5-5"),
+            let context = [AssistantController.nowLine(), SelfKnowledge.brief(ai: "Claude (Anthropic), claude-opus-5-5"),
                            "Earlier conversations (summary): " + summary, "Conversation so far: " + ctx.dialogue]
                 .joined(separator: " · ")
             let t0 = ContinuousClock.now
@@ -700,8 +626,8 @@ enum SelfTest {
     /// First-sentence synthesis time per installed neural voice (no playback).
     private static func tts() async {
         let cases: [(SpokenLanguage, String)] = [
-            (.english, "Done. Reminder set for five p.m."),
-            (.russian, "Готово. Напоминание на пять вечера."),
+            (.english, "Done. Timer set for five minutes."),
+            (.russian, "Готово. Таймер на пять минут."),
         ]
         for (lang, text) in cases {
             for v in VoiceCatalog.piperVoices(for: lang) {
@@ -725,12 +651,11 @@ enum SelfTest {
         let brain = CommandBrain()
         do { try await brain.prepare() } catch { print("{\"error\":\"\(error)\"}"); return }
         let cases: [(String, String, SpokenLanguage)] = [
-            ("Tashkent: 4°, cloudy, up to 7 today.", "What's the weather?", .english),
+            ("Battery at 84%, charging.", "How much battery is left?", .english),
             ("Opening youtube.com.", "Open YouTube", .english),
-            ("I need access to your Calendar. I've opened the settings.", "What's on my calendar?", .english),
             ("Couldn't find portrait in Downloads.", "Find my portrait in downloads", .english),
-            ("Reminder set for tomorrow at 09:00.", "Remind me tomorrow at nine to call mom", .english),
-            ("В Ташкенте сейчас 4°, облачно, днём до 7.", "Какая погода?", .russian),
+            ("Timer set for 10 minutes.", "Set a timer for ten minutes", .english),
+            ("Заряд 84%, заряжается.", "Сколько заряда?", .russian),
         ]
         for l in [SpokenLanguage.english, .russian] {
             for kind in [Persona.Line.ack, .goodbye] {

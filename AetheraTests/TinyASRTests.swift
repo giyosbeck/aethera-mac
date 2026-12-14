@@ -77,14 +77,6 @@ struct TinyASRTests {
         #expect(!AssistantController.saidInRussianOrEnglish(heardNothing, uzbek: nil))
     }
 
-    @Test("CRM voices, tinyasr: the en-ru model's Cyrillic replaces the uz text; its Latin does not")
-    func crmCyrillicWins() {
-        let cyrillic = Transcriber.Output(text: " Короче, я хочу ", confidence: 1, seconds: 0.1)
-        #expect(CRMVoice.text(uzbek: "koroche, ya xochu", russian: cyrillic) == "Короче, я хочу")
-        let latin = Transcriber.Output(text: "my lee", confidence: 1, seconds: 0.1)
-        #expect(CRMVoice.text(uzbek: "mayli", russian: latin) == "mayli")
-    }
-
     @Test("Word times count from the caller's first sample: the half-second padding is taken back, never below 0")
     func paddingShift() {
         let json = #"[{"text":"ha","start":0.4,"end":0.9},{"text":"mayli","start":1.0,"end":1.5}]"#
@@ -151,14 +143,11 @@ struct TinyASRTests {
         #expect(two.map(\.word) == ["Ha,", "mayli"])
     }
 
-    @Test("Automatic and CRM, tinyasr: a one-word Uzbek reply keeps its Uzbek text; a one-word Russian one doesn't")
-    func oneWordPickAndCRM() {
+    @Test("Automatic, tinyasr: a one-word Uzbek reply keeps its Uzbek text")
+    func oneWordPick() {
         let ru = Transcriber.Output(text: "Майли", confidence: 1, seconds: 0.1)
         let uz = Transcriber.Output(text: "Mayli", confidence: 1, seconds: 0.1, uzbek: true)
         #expect(AutoDictationEngine.pick(russianEnglish: ru, uzbek: uz).text == "Mayli")
-        #expect(CRMVoice.text(uzbek: "mayli", russian: ru) == "mayli")
-        let koroche = Transcriber.Output(text: "Короче", confidence: 1, seconds: 0.1)
-        #expect(CRMVoice.text(uzbek: "koroche", russian: koroche) == "Короче")
     }
 
     @Test("Without tinyasr's models there is no Uzbek: a loud error, not a quiet switch to the Russian/English model")

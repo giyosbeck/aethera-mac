@@ -38,22 +38,6 @@ extension AssistantController {
         Log.assistant.notice("conversation restored: \(self.context.history.count) exchanges, summary \(self.earlierSummary.isEmpty ? "none" : "yes", privacy: .public)")
     }
 
-    static let noteSystem = """
-    You write a note that summarizes a conversation between the user and their assistant Aethera. Plain text, 3 to 7 \
-    short lines, each starting with "- ": what the user asked, what was answered or decided, open questions. Only what \
-    is in the text — never add anything. In the language the user spoke.
-    """
-
-    /// "Write our conversation to my notes" — what was really said (this session, plus the earlier summary).
-    func conversationNote(now: Date = .now) async -> String? {
-        let lines = context.history.map { "User: \($0.user)\nAethera: \($0.reply)" }
-        guard !lines.isEmpty else { return nil }
-        let text = (earlierSummary.isEmpty ? "" : "Earlier: \(earlierSummary)\n") + lines.joined(separator: "\n")
-        guard let s = await brain.digest(system: Self.noteSystem, key: "digest.note", text: String(text.suffix(3000)),
-                                         maxTokens: 220), !s.isEmpty else { return nil }
-        return "Conversation with Aethera — \(Self.stamp(now))\n\(s)"
-    }
-
     /// The question's meaning vector — only when the embedder is already loaded (it loads at session start), so an
     /// answer never waits for a model load.
     func meaning(of question: String) async -> [Float]? {

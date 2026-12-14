@@ -8,8 +8,6 @@ struct OnboardingView: View {
     let onCalibrate: (@escaping @MainActor (String) -> Void) async -> String
     /// “Listen for Aethera” on/off — the same switch as Settings (it opens or closes the microphone).
     let onListening: (Bool) -> Void
-    /// Opens a page of the Aethera window (Telegram login, Mail, Browser) — the owner signs in there himself.
-    let onOpen: (AppSection) -> Void
     let onFinish: () -> Void
 
     var body: some View {
@@ -83,8 +81,6 @@ struct OnboardingView: View {
                            text: "Aethera talks, dictates and answers in this language, and still reads messages and pages in any language. Change it any time by voice (“switch to Russian”) or with the language button in the notch.") {
                 LanguageChoice(settings: settings)
             }
-        case .personal:
-            OnboardingPersonalStep(granted: model.personalGranted, onAllow: model.allow)
         case .listening:
             OnboardingStep(symbol: "waveform", title: "How you talk to Aethera",
                            text: "Press “Talk to Aethera” in the notch and speak — the microphone closes again when the conversation ends. Hold fn to dictate into any text field.") {
@@ -102,17 +98,6 @@ struct OnboardingView: View {
                     .font(Tokens.Text.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-        case .location:
-            OnboardingStep(symbol: "location.fill", title: "Location",
-                           text: "Optional. Used only for local weather and time — an approximate position, never shared beyond the weather lookup.") {
-                StatusPill(text: model.locationAllowed ? String(localized: "Allowed")
-                               : String(localized: "Not allowed — Tashkent is used"),
-                           kind: model.locationAllowed ? .ok : .info)
-            } actions: {
-                if !model.locationAllowed {
-                    Button("Allow location") { LocationProvider.shared.requestAccess() }.buttonStyle(BrandButtonStyle())
-                }
-            }
         case .wakeWord:
             OnboardingStep(symbol: "waveform.circle.fill", title: "Teach Aethera your voice",
                            text: "Optional. Press the button and read the short phrase shown after each click — 18 of them, in English, Russian and Uzbek, each with “Aethera” in it. Aethera learns how you say its name, with or without “hey”. The recordings stay on this Mac; Settings → Aethera → Forget my voice deletes them.") {
@@ -122,9 +107,6 @@ struct OnboardingView: View {
                 Text("Allow the microphone first (step 2).")
                     .font(Tokens.Text.caption).foregroundStyle(.secondary)
             }
-        case .connect:
-            OnboardingConnectStep(gmailConnected: model.gmailConnected, telegram: TelegramService.shared,
-                                  onOpen: onOpen, onGmailChange: model.refresh)
         case .cloud:
             OnboardingStep(symbol: "sparkles", title: "Connect an AI",
                            text: "Aethera understands you and answers with an AI service you choose — Claude, ChatGPT, Gemini, Groq or another. Pick one and paste its API key; the steps are below. You can change it any time in Settings → AI.") {

@@ -25,20 +25,10 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Aethera controls apps like Notes, Mail and Music when you ask it to.</string>
+	<string>Aethera controls apps like Music and your browser when you ask it to.</string>
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>Aethera listens to what your Mac plays so a video saying “Aethera” doesn't wake it (kept in memory for 15 seconds, never saved) — and, only when you ask it to take notes of a call, records the call for the note.</string>
-	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Aethera reads your calendar when you ask what's on it.</string>
-	<key>NSContactsUsageDescription</key>
-	<string>Aethera looks up a contact's email or phone number when you ask it to send them something. It always reads the message back and waits for your yes.</string>
-	<key>NSLocationUsageDescription</key>
-	<string>Aethera uses your approximate location only to tell you the local weather.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Aethera uses your approximate location only to tell you the local weather.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Aethera listens only while you hold the dictation key, talk to it, or ask it to take notes of a call — or, if you turn it on, for its name.</string>
-	<key>NSRemindersFullAccessUsageDescription</key>
-	<string>Aethera creates reminders when you ask it to remind you.</string>
 </dict>
 </plist>

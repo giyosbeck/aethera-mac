@@ -70,16 +70,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The now-playing perl child outlives _exit otherwise (left running after the 2026-11-17 install).
         MediaAdapter.shared.stop()
         SystemMute.shared.releaseNow()  // never leave the Mac silent after a quit mid-dictation
-        TelegramBridge.stop()  // its port and token die with the app
-        // Quit never waits more than 5 s: a Telegram close that TDLib never answered left Quit (and every install)
-        // hanging (2026-11-14 17:55). Everything is already saved; the clean-up below is a courtesy.
+        // Quit never waits more than 5 s. Everything is already saved; the clean-up below is a courtesy.
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { _exit(0) }
         Task {
             await Embedder.shared.unload()
-            await TelegramService.shared.shutdown()
             UserDefaults.standard.synchronize()
-            // Everything is saved (SQLite commits per write). Skip C++ static teardown: TDLib's receive thread and
-            // llama's Metal device both crashed the app in it at Quit (crash reports 2026-11-13 16:04 and 17:06).
+            // Everything is saved (SQLite commits per write). Skip C++ static teardown: llama's Metal device
+            // crashed the app in it at Quit (crash report 2026-11-13 17:06).
             _exit(0)
         }
         return .terminateLater
@@ -100,8 +97,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// `kill`/`pkill` (installs, logout) quits like ⌘Q: without it the process exited with the model still loaded and
     /// llama's Metal device aborted in its static destructor (crash report 2026-11-13 16:04).
     private var termSignal: DispatchSourceSignal?
-    /// Wake / unlock observers for the morning briefing.
-    private var briefingObservers: [NSObjectProtocol] = []
     /// F5: power source / Low Power Mode observers and the memory-pressure source.
     private var powerObservers: [NSObjectProtocol] = []
     private var memoryPressure: DispatchSourceMemoryPressure?
@@ -149,8 +144,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--selftest") }) {
             Task {
                 _ = await SelfTest.runIfRequested()
-                // _exit like Quit: exit() runs C++ static teardown while TDLib's receive thread is still reading,
-                // and every selftest ended in a crash report (2026-11-17 10:28, 10:30).
+                // _exit like Quit: skips C++ static teardown while engine threads may still run (with TDLib in the
+                // app every selftest ended in a crash report, 2026-11-17 10:28, 10:30).
                 fflush(stdout)
                 _exit(0)
             }
@@ -160,10 +155,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Log.app.error("applicationDidFinishLaunching called again — ignored")
             return
         }
-        // Not in self-tests: a test process started the CRM schedule and reached for Telegram's database (2026-11-26).
-        CRMSync.listenForRemoteTrigger()
-        CRMSync.startSchedule()
-        TelegramBridge.startIfEnabled()  // Claude Code's Telegram MCP; off unless the owner turned it on
         Log.app.notice("launch pid=\(ProcessInfo.processInfo.processIdentifier)")
         LaunchAtLogin.repointToThisCopy()
         DiskWatch.start(model: model)  // a full disk makes macOS empty the Core ML cache (the diarizer then recompiles)
@@ -178,11 +169,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Uzbek dictation (tinyasr uz): loaded only when the dictation language may use it (Automatic, Uzbek) — at launch,
         // or the moment the owner picks it — so the model load never lands on a key press.
         let uzbek = UzbekTranscriber()
-        CRMVoice.engine = uzbek  // Aethera CRM voice messages use the same Uzbek copy
-        CRMVoice.russian = transcriber  // …and the same Russian/English one for Russian ones
-        TelegramSTT.shared.uzbek = uzbek  // the Telegram page's voice-to-text: the same model copies again
-        TelegramSTT.shared.russianEnglish = transcriber
-        TelegramSTT.shared.auto = AutoDictationEngine(russianEnglish: transcriber, uzbek: uzbek)
         if settings.language.usesUzbek { Task.detached(priority: .utility) { try? await uzbek.warmUp() } }
         model.languageCode = settings.language.code
         settings.onLanguage = { [weak model] language in
@@ -219,8 +205,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                                 onPlacementChange: { [weak panel] in panel?.reposition() },
                                                 onCalibrate: { [weak self] progress in
             await self?.calibrateWake(progress: progress) ?? ""
-        }, onListening: { [weak self] on in self?.setListening(enabled: on) },
-           onOpen: { [weak self] section in self?.mainWindow?.present(section) })
+        }, onListening: { [weak self] on in self?.setListening(enabled: on) })
         assistant.onSessionStart = { [weak panel] in panel?.prepareForInteraction() }
         AgentBrowser.shared.model = model  // pages show inside the island
         mainWindow = MainWindowController(state: AppWindowState(log: log, memory: assistant.memory, settings: settings) { [weak assistant] text in
@@ -246,25 +231,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         repasteKey = GlobalHotKey(keyCode: kVK_ANSI_V, modifiers: cmdKey | controlKey) { [weak controller] in
             Task { await controller?.repasteLast() }
         }
-        // F3: the morning briefing the first time the Mac is used in the morning — launch, wake from sleep, unlock.
-        let center = NSWorkspace.shared.notificationCenter
-        for name in [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification,
-                     NSWorkspace.sessionDidBecomeActiveNotification] {
-            briefingObservers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak assistant] _ in
-                Task { @MainActor in
-                    try? await Task.sleep(for: .seconds(3))  // the network and the screen are back
-                    await assistant?.morningBriefing()
-                }
-            })
-        }
-        Task { @MainActor [weak assistant] in
-            try? await Task.sleep(for: .seconds(20))
-            await assistant?.morningBriefing()
-        }
         hotkeys = monitor
         if !settings.onboardingCompleted { showOnboarding() }
-        // Logged in before: reconnect to Telegram quietly (no login UI unless the session is gone).
-        // Telegram connects when it is used (a command, its page) — not here: see TelegramService.ensureConnected.
     }
 
     func showOnboarding() { onboarding?.present() }

@@ -1,25 +1,15 @@
 import AppKit
-import EventKit
 import Observation
 
-/// Live facts for the notch home view (hover the idle notch): what's playing, the next event today, the battery.
+/// Live facts for the notch home view (hover the idle notch): what's playing and the battery.
 /// Read only while the home view is open (every 2 s) — nothing runs while the notch is closed.
 @MainActor
 @Observable
 final class NotchHome {
-    struct Event: Equatable {
-        var time: String
-        var title: String
-        /// A Zoom / Meet / Teams / … link found in the event — the notch shows "Join".
-        var joinURL: URL?
-    }
-
     /// A player is running but Aethera may not ask it yet — the widget offers the macOS prompt instead of firing it
     /// on a mere hover.
     private(set) var playerNeedsPermission: String?
-    private(set) var nextEvent: Event?
     private(set) var battery: (level: Int, charging: Bool)?
-    @ObservationIgnored private let store = EKEventStore()
 
     /// Players that answer AppleScript, most specific first.
     static let players: [(bundle: String, name: String)] = [("com.spotify.client", "Spotify"), ("com.apple.Music", "Music")]
@@ -33,7 +23,6 @@ final class NotchHome {
 
     func refresh() async {
         battery = ComputerActions.batteryStatus().map { ($0.level, $0.charging) }
-        nextEvent = upcomingEvent()
         await refreshTrack()
     }
 
@@ -62,30 +51,6 @@ final class NotchHome {
         guard let player else { playerNeedsPermission = nil; return }
         guard let status = await ScriptPermission.check(player.bundle) else { return }  // no answer yet: keep the last
         playerNeedsPermission = status == .notAsked ? player.name : nil
-    }
-
-    private func upcomingEvent(now: Date = .now) -> Event? {
-        guard EKEventStore.authorizationStatus(for: .event) == .fullAccess,
-              let end = Calendar.current.date(bySettingHour: 23, minute: 59, second: 59, of: now) else { return nil }
-        let events = store.events(matching: store.predicateForEvents(withStart: now, end: end, calendars: nil))
-            .filter { !$0.isAllDay }
-            .sorted { $0.startDate < $1.startDate }
-        guard let e = events.first else { return nil }
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm"
-        let where_ = [e.url?.absoluteString, e.location, e.notes].compactMap { $0 }.joined(separator: " ")
-        return Event(time: f.string(from: e.startDate), title: e.title ?? "", joinURL: Self.meetingLink(in: where_))
-    }
-
-    /// The first video-call link in an event's URL, location or notes.
-    nonisolated static func meetingLink(in text: String) -> URL? {
-        guard let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue) else { return nil }
-        let hosts = ["zoom.us", "meet.google.com", "teams.microsoft.com", "teams.live.com", "whereby.com", "webex.com",
-                     "meet.jit.si", "telemost.yandex.ru", "telemost.360.yandex.ru"]
-        return detector.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap(\.url).first { url in
-            guard let host = url.host?.lowercased() else { return false }
-            return hosts.contains { host == $0 || host.hasSuffix("." + $0) }
-        }
     }
 }
 

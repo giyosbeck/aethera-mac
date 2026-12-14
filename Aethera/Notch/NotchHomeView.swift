@@ -1,7 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Hover (or swipe down on) the idle notch: two tabs in the notch's "ears" — Now (player, next event, timers,
+/// Hover (or swipe down on) the idle notch: two tabs in the notch's "ears" — Now (player, timers,
 /// Talk to Aethera) and Shelf (files kept on the notch). The battery sits in the right ear.
 struct NotchHomeView: View {
     let model: NotchModel
@@ -60,7 +60,6 @@ struct NotchHomeView: View {
             NotchPlayer(model: model, home: home)
                 .frame(width: 310)
             VStack(alignment: .leading, spacing: Tokens.Space.s) {
-                event
                 timers
                 Spacer(minLength: 0)
                 HStack(spacing: Tokens.Space.xs) {
@@ -85,24 +84,6 @@ struct NotchHomeView: View {
         } else {
             NotchButton(symbol: "waveform.badge.mic") { model.onNotes?() }
                 .help("Record this call or meeting into notes — tell the others they are recorded")
-        }
-    }
-
-    private var event: some View {
-        NotchWidget {
-            if let e = home.nextEvent {
-                HStack {
-                    Label(e.time, systemImage: "calendar").font(Tokens.Font.caption).foregroundStyle(Tokens.Color.accent)
-                    Spacer(minLength: 0)
-                    if let join = e.joinURL {
-                        NotchButton(title: String(localized: "Join"), role: .primary) { NSWorkspace.shared.open(join) }
-                    }
-                }
-                Text(e.title).font(Tokens.Font.body).foregroundStyle(Tokens.Color.textPrimary).lineLimit(1)
-            } else {
-                Label("No more events today", systemImage: "calendar")
-                    .font(Tokens.Font.caption).foregroundStyle(Tokens.Color.textSecondary)
-            }
         }
     }
 

@@ -16,13 +16,10 @@ enum LatencySelfTest {
 
     static let cases: [Case] = [
         Case(said: "Who wrote War and Peace?", uzbek: false, language: .english, facts: nil),
-        Case(said: "What's the weather tomorrow?", uzbek: false, language: .english, facts: "Tashkent tomorrow: 6°, sunny, up to 11."),
         Case(said: "Set a timer for five minutes", uzbek: false, language: .english, facts: "Timer set for 5 minutes."),
         Case(said: "Кто написал Войну и мир?", uzbek: false, language: .russian, facts: nil),
-        Case(said: "Какая погода завтра?", uzbek: false, language: .russian, facts: "Tashkent tomorrow: 6°, sunny, up to 11."),
         Case(said: "Поставь таймер на пять минут", uzbek: false, language: .russian, facts: "Timer set for 5 minutes."),
         Case(said: "Urush va tinchlikni kim yozgan?", uzbek: true, language: .russian, facts: nil),
-        Case(said: "Ertaga ob-havo qanday bo'ladi?", uzbek: true, language: .russian, facts: "Tashkent tomorrow: 6°, sunny, up to 11."),
         Case(said: "Besh daqiqaga taymer qo'y", uzbek: true, language: .russian, facts: "Timer set for 5 minutes."),
     ]
 

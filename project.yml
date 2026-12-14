@@ -27,10 +27,6 @@ settings:
 packages:
   FluidAudio:
     path: bench/vendor/FluidAudio
-  # Telegram (TDLib, Boost-1.0; Swift wrapper TDLibKit, MIT). Pinned: its tags carry the TDLib version.
-  TDLibKit:
-    url: https://github.com/Swiftgram/TDLibKit
-    exactVersion: 1.5.2-tdlib-1.8.70-23383aef
 targets:
   Aethera:
     type: application
@@ -44,7 +40,6 @@ targets:
         optional: true
     dependencies:
       - package: FluidAudio
-      - package: TDLibKit
       # Native engines fetched by scripts/fetch-deps.sh (pinned, not committed).
       - framework: Vendor/llama.xcframework
         embed: true
@@ -77,12 +72,7 @@ targets:
         LSMinimumSystemVersion: "14.0"
         NSMicrophoneUsageDescription: "Aethera listens only while you hold the dictation key, talk to it, or ask it to take notes of a call — or, if you turn it on, for its name."
         NSAudioCaptureUsageDescription: "Aethera listens to what your Mac plays so a video saying “Aethera” doesn't wake it (kept in memory for 15 seconds, never saved) — and, only when you ask it to take notes of a call, records the call for the note."
-        NSContactsUsageDescription: "Aethera looks up a contact's email or phone number when you ask it to send them something. It always reads the message back and waits for your yes."
-        NSAppleEventsUsageDescription: "Aethera controls apps like Notes, Mail and Music when you ask it to."
-        NSRemindersFullAccessUsageDescription: "Aethera creates reminders when you ask it to remind you."
-        NSCalendarsFullAccessUsageDescription: "Aethera reads your calendar when you ask what's on it."
-        NSLocationUsageDescription: "Aethera uses your approximate location only to tell you the local weather."
-        NSLocationWhenInUseUsageDescription: "Aethera uses your approximate location only to tell you the local weather."
+        NSAppleEventsUsageDescription: "Aethera controls apps like Music and your browser when you ask it to."
     entitlements:
       path: Aethera/Aethera.entitlements
       properties:
@@ -91,10 +81,6 @@ targets:
         # Personal phase: self-signed local identity has no Team ID, so hardened-runtime library validation would
         # refuse the embedded llama/sherpa libraries. Remove when signing with a real Developer ID (commercial).
         com.apple.security.cs.disable-library-validation: true
-        # Hardened runtime: without this EventKit is denied silently — no prompt (owner: "you need to send a request").
-        com.apple.security.personal-information.calendars: true
-        com.apple.security.personal-information.location: true
-        com.apple.security.personal-information.addressbook: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: uz.aethera.mac

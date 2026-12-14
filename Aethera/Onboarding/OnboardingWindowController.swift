@@ -11,23 +11,21 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     private let onPlacementChange: () -> Void
     private let onCalibrate: (@escaping @MainActor (String) -> Void) async -> String
     private let onListening: (Bool) -> Void
-    private let onOpen: (AppSection) -> Void
 
     init(settings: AppSettings, placement: PlacementStore, onPlacementChange: @escaping () -> Void,
          onCalibrate: @escaping (@escaping @MainActor (String) -> Void) async -> String,
-         onListening: @escaping (Bool) -> Void, onOpen: @escaping (AppSection) -> Void) {
+         onListening: @escaping (Bool) -> Void) {
         self.settings = settings
         self.placement = placement
         self.onPlacementChange = onPlacementChange
         self.onCalibrate = onCalibrate
         self.onListening = onListening
-        self.onOpen = onOpen
     }
 
     func present() {
         let view = OnboardingView(model: model, settings: settings, placement: placement,
                                   onPlacementChange: onPlacementChange, onCalibrate: onCalibrate,
-                                  onListening: onListening, onOpen: onOpen) { [weak self] in
+                                  onListening: onListening) { [weak self] in
             self?.settings.onboardingCompleted = true
             self?.window?.close()
         }

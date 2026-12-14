@@ -1,14 +1,13 @@
 import AppKit
 
-/// Computer use, layer 2: apps that speak AppleScript (Safari/Chrome tabs, Notes, Mail) and the user's own
-/// Shortcuts. Each app asks once for Automation permission (macOS prompt) the first time Aethera uses it.
+/// Computer use, layer 2: apps that speak AppleScript (Safari/Chrome tabs). Each app asks once for Automation
+/// permission (macOS prompt) the first time Aethera uses it.
 /// Returns plain FACTS for the speaking model.
 enum ScriptActions {
-    private static let queue = DispatchQueue(label: "uz.aethera.applescript", qos: .userInitiated)
 
     /// Runs AppleScript in an `osascript` child process with a time limit; returns the result text or an error
     /// message. In-process NSAppleScript on one serial queue could hang forever on a busy Mail (−600 / no reply) and
-    /// every later tab, note and mail command waited behind it (macos-automator-mcp runs osascript with a timeout for
+    /// every later command waited behind it (macos-automator-mcp runs osascript with a timeout for
     /// the same reason). macOS still asks for Automation as Aethera: the child's responsible process is the app.
     static func run(_ source: String, timeout: TimeInterval = 6) async -> (output: String?, error: String?) {
         await withCheckedContinuation { cont in
@@ -134,128 +133,5 @@ enum ScriptActions {
             if titles.isEmpty { return "No tabs open in \(app)." }
             return "\(titles.count) tabs open in \(app): " + titles.prefix(5).joined(separator: "; ") + "."
         }
-    }
-
-    // MARK: - Notes, Mail
-
-    static func createNote(_ text: String) async -> String {
-        let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !body.isEmpty else { return "The note was empty, so nothing was saved." }
-        let r = await run("tell application \"Notes\" to make new note with properties {body:\(quoted(body))}")
-        return r.error == nil ? "Saved a note in Notes: \(body.prefix(60))." : "Couldn't save the note — Notes may need permission."
-    }
-
-    /// Newest 3 messages in the Mail inbox: sender and subject. Read-only.
-    static func latestMail() async -> String {
-        // Mail may have to launch and load the inbox first.
-        let r = await run("""
-            set out to ""
-            tell application "Mail"
-              set n to count of messages of inbox
-              if n is 0 then return ""
-              set k to 3
-              if n < k then set k to n
-              repeat with i from 1 to k
-                set m to message i of inbox
-                set out to out & (extract name from sender of m) & ": " & (subject of m) & linefeed
-              end repeat
-            end tell
-            return out
-            """, timeout: 15)
-        if let e = r.error {
-            if e.contains("Not authorized") || e.contains("-1743") { return "Mail needs permission first." }
-            return e.hasPrefix("timed out") ? "Mail didn't answer in time." : "Couldn't read Mail."
-        }
-        let lines = (r.output ?? "").split(separator: "\n").map(String.init)
-        // Where it came from goes in the facts — without it the model invented "from your PC" (owner 14:18).
-        return lines.isEmpty ? "The inbox of the Mail app on this Mac is empty."
-            : "Latest mail in the Mail app on this Mac (not Gmail): " + lines.joined(separator: "; ") + "."
-    }
-
-    // MARK: - Sending (only ever called after the user's spoken yes — see AssistantTurns)
-
-    /// Subject for a dictated email: its first words.
-    static func subject(for text: String) -> String {
-        let words = text.split(separator: " ").prefix(6).joined(separator: " ")
-        return words.count < text.count ? words + "…" : words
-    }
-
-    static func sendMail(to address: String, text: String) async -> String {
-        let r = await run("""
-            tell application "Mail"
-              set m to make new outgoing message with properties {subject:\(quoted(subject(for: text))), content:\(quoted(text)), visible:false}
-              tell m to make new to recipient at end of to recipients with properties {address:\(quoted(address))}
-              send m
-            end tell
-            return "ok"
-            """, timeout: 20)
-        if let e = r.error {
-            return e.contains("-1743") || e.contains("Not authorized") ? "Mail needs permission first, so nothing was sent."
-                : "The email to \(address) was not sent: Mail reported an error."
-        }
-        return "Sent the email to \(address)."
-    }
-
-    /// iMessage (or SMS through the iPhone) from the Messages app.
-    static func sendMessage(to handle: String, text: String) async -> String {
-        let r = await run("""
-            tell application "Messages"
-              set s to 1st account whose service type = iMessage
-              send \(quoted(text)) to participant \(quoted(handle)) of s
-            end tell
-            return "ok"
-            """, timeout: 15)
-        if let e = r.error {
-            return e.contains("-1743") || e.contains("Not authorized") ? "Messages needs permission first, so nothing was sent."
-                : "The message to \(handle) was not sent: Messages reported an error."
-        }
-        return "Sent the message to \(handle)."
-    }
-
-    // MARK: - Shortcuts
-
-    /// The user's shortcut whose name best matches what was said (exact, then contains).
-    static func shortcutNames() async -> [String] {
-        await withCheckedContinuation { cont in
-            queue.async {
-                let p = Process()
-                p.executableURL = URL(fileURLWithPath: "/usr/bin/shortcuts")
-                p.arguments = ["list"]
-                let pipe = Pipe()
-                p.standardOutput = pipe
-                do { try p.run() } catch { cont.resume(returning: []); return }
-                let data = pipe.fileHandleForReading.readDataToEndOfFile()
-                p.waitUntilExit()
-                cont.resume(returning: String(decoding: data, as: UTF8.self)
-                    .split(separator: "\n").map(String.init).filter { !$0.isEmpty })
-            }
-        }
-    }
-
-    static func bestShortcut(_ spoken: String, among names: [String]) -> String? {
-        let want = spoken.lowercased().trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
-        if let exact = names.first(where: { $0.lowercased() == want }) { return exact }
-        let words = Set(want.split(separator: " ").map(String.init))
-        return names.first { name in
-            let n = Set(name.lowercased().split(separator: " ").map(String.init))
-            return !words.isEmpty && words.isSubset(of: n)
-        }
-    }
-
-    static func runShortcut(_ spoken: String) async -> String {
-        let names = await shortcutNames()
-        guard let name = bestShortcut(spoken, among: names) else {
-            return names.isEmpty ? "No shortcuts found on this Mac." : "No shortcut called \(spoken)."
-        }
-        let ok: Bool = await withCheckedContinuation { cont in
-            queue.async {
-                let p = Process()
-                p.executableURL = URL(fileURLWithPath: "/usr/bin/shortcuts")
-                p.arguments = ["run", name]
-                do { try p.run(); p.waitUntilExit(); cont.resume(returning: p.terminationStatus == 0) }
-                catch { cont.resume(returning: false) }
-            }
-        }
-        return ok ? "Ran the shortcut \(name)." : "The shortcut \(name) failed."
     }
 }

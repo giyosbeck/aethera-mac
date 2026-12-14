@@ -30,60 +30,16 @@ struct RuleRouterTests {
         #expect(RuleRouter.route("Open the note about pricing") == nil)
     }
 
-    @Test("Today/tomorrow calendar questions are answered without the model")
-    func calendar() {
-        #expect(RuleRouter.route("What's on my calendar tomorrow?") == Intent(tool: .calendarQuery, args: ["tomorrow"]))
-        #expect(RuleRouter.route("Что у меня сегодня по календарю") == Intent(tool: .calendarQuery, args: ["сегодня"]))
-    }
-
     @Test("Anything ambiguous (reminders, messages, questions) is left to the model")
     func defersToModel() {
         #expect(RuleRouter.route("Напомни через час позвонить маме") == nil)
-        // A Telegram message with an explicit "contact: text" is not ambiguous — a rule copies both exactly (since
-        // 2026-11-13); a vaguer phrasing still goes to the model.
-        #expect(RuleRouter.route("Send a Telegram message to Botir: the deck is ready")
-                == Intent(tool: .telegramSend, args: ["Botir", "the deck is ready"]))
-        #expect(RuleRouter.route("Tell Botir on Telegram the deck might be ready soon") == nil)
+        #expect(RuleRouter.route("Send a Telegram message to Botir: the deck is ready") == nil)
         #expect(RuleRouter.route("How far is the Moon?") == nil)
     }
 }
 
 @Suite("TimeParser")
 struct TimeParserTests {
-    // Thursday 12 Nov 2026, 14:00 local — fixed so the tests don't depend on when they run.
-    let now = Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 12, hour: 14))!
-    let cal = Calendar.current
-
-    func hm(_ d: Date?) -> String {
-        guard let d else { return "nil" }
-        let c = cal.dateComponents([.day, .hour, .minute], from: d)
-        return "\(c.day!) \(c.hour!):\(c.minute!)"
-    }
-
-    @Test("Absolute times later today stay today; times already past roll to tomorrow")
-    func clockTimes() {
-        #expect(hm(TimeParser.date("17:00", now: now)) == "12 17:0")
-        #expect(hm(TimeParser.date("09:30", now: now)) == "13 9:30")
-    }
-
-    @Test("Tomorrow / завтра with a time, in both languages")
-    func tomorrow() {
-        #expect(hm(TimeParser.date("tomorrow 09:00", now: now)) == "13 9:0")
-        #expect(hm(TimeParser.date("завтра в 9", now: now)) == "13 9:0")
-    }
-
-    @Test("Evening/pm words move the hour into the afternoon (7 вечера = 19:00, 5 pm = 17:00)")
-    func ampm() {
-        #expect(hm(TimeParser.date("в 7 вечера", now: now)) == "12 19:0")
-        #expect(hm(TimeParser.date("5 pm", now: now)) == "12 17:0")
-    }
-
-    @Test("Relative times count from now")
-    func relative() {
-        #expect(hm(TimeParser.date("через час", now: now)) == "12 15:0")
-        #expect(hm(TimeParser.date("in 30 minutes", now: now)) == "12 14:30")
-    }
-
     @Test("Durations understand digits and number words in both languages")
     func durations() {
         #expect(TimeParser.duration("10 min") == 600)
@@ -92,19 +48,15 @@ struct TimeParserTests {
         #expect(TimeParser.duration("полчаса") == 1800)
         #expect(TimeParser.duration("a while") == nil)
     }
-
-    @Test("Text with no time at all yields nil (reminder saved without a due date, and Aethera says so)")
-    func noTime() {
-        #expect(TimeParser.date("call mom", now: now) == nil)
-    }
 }
 
 @Suite("Intent and prompt")
 struct IntentTests {
     @Test("Router JSON parses into a typed intent; unknown tools are rejected, not guessed")
     func parse() {
-        #expect(Intent.parse(json: #"{"t":"reminder_create","a":["17:00","call Akmal"]}"#)
-                == Intent(tool: .reminderCreate, args: ["17:00", "call Akmal"]))
+        #expect(Intent.parse(json: #"{"t":"timer_set","a":["10 minutes"]}"#)
+                == Intent(tool: .timerSet, args: ["10 minutes"]))
+        #expect(Intent.parse(json: #"{"t":"reminder_create","a":["17:00","call Akmal"]}"#) == nil)  // removed 2026-12-14
         #expect(Intent.parse(json: #"{"t":"launch_rocket","a":[]}"#) == nil)
         #expect(Intent.parse(json: "not json") == nil)
     }
@@ -195,10 +147,8 @@ struct ConversationTests {
         #expect(!Conversation.isStray("open YouTube"))
     }
 
-    @Test("Weather never goes to the model (it invented 'sunny in London'); 'YouTube from my Google' opens YouTube")
+    @Test("'YouTube from my Google' opens YouTube; 'weather' as a site is a search, never a guessed domain")
     func weatherAndSites() {
-        #expect(RuleRouter.route("weather for tomorrow") == Intent(tool: .weather, args: ["1"]))
-        #expect(RuleRouter.route("Какая погода сейчас") == Intent(tool: .weather, args: ["0"]))
         #expect(SiteResolver.url(for: "youtube from my google")?.absoluteString == "https://youtube.com")
         #expect(SiteResolver.searchQuery(SiteResolver.url(for: "weather")!) == "weather Tashkent")
     }
@@ -297,20 +247,12 @@ struct OwnerSessionTests {
         #expect(SmallTalk.reply("What's the day today?", .english) != nil)
     }
 
-    @Test("Mentioning the weather is not asking for it; asking is")
-    func weatherOnlyWhenAsked() {
-        #expect(RuleRouter.route("Interesting, you are telling me about weather.")?.tool != .weather)
-        #expect(RuleRouter.route("What so weather?")?.tool == .weather)
-        #expect(RuleRouter.route("Какая погода завтра?")?.tool == .weather)
-    }
-
     @Test("A model route that would create something needs the user to ask for an action")
     func sideEffectGuard() {
-        let junk = Intent(tool: .calendarCreate, args: ["17:00", "Open the requested file"])
+        let junk = Intent(tool: .timerSet, args: ["5 min"])
         #expect(junk.guarded(for: "So you open it but not request it to my calendar").tool == .answer)
-        let real = Intent(tool: .calendarCreate, args: ["17:00", "Call mom"])
-        #expect(real.guarded(for: "Add call mom to my calendar at 5 pm").tool == .calendarCreate)
-        #expect(Intent(tool: .weather, args: ["0"]).guarded(for: "anything").tool == .weather)
+        #expect(junk.guarded(for: "Set a timer for 5 minutes").tool == .timerSet)
+        #expect(Intent(tool: .systemInfo, args: ["battery"]).guarded(for: "anything").tool == .systemInfo)
     }
 
     @Test("Reusing Aethera's words in a question is not echo; Aethera's sentence coming back in order is")
@@ -457,19 +399,12 @@ struct OwnerSessionTests {
         #expect(hits.count <= 2 && !hits.contains { $0.lastPathComponent == "photo.jpg" })
     }
 
-    @Test("Computer use, layer 2: tabs, notes, mail and Shortcuts route by rule; AppleScript text is escaped")
+    @Test("Computer use, layer 2: tabs route by rule; AppleScript text is escaped")
     func layerTwo() {
         #expect(RuleRouter.route("Close this tab")?.args == ["close", ""])
         #expect(RuleRouter.route("Which tabs are open?")?.tool == .browserTabs)
         #expect(RuleRouter.route("Switch to the tab github")?.args == ["switch", "github"])
-        #expect(RuleRouter.route("Make a note that the demo is on Friday")?.args == ["the demo is on Friday"])
-        #expect(RuleRouter.route("Запиши в заметки купить молоко")?.tool == .notesCreate)
-        #expect(RuleRouter.route("Check my email")?.tool == .mailReadLatest)
-        #expect(RuleRouter.route("Run shortcut morning routine")?.args == ["morning routine"])
         #expect(ScriptActions.quoted("say \"hi\" \\ ok") == "\"say \\\"hi\\\" \\\\ ok\"")
-        #expect(ScriptActions.bestShortcut("morning routine", among: ["Evening", "Morning Routine"]) == "Morning Routine")
-        #expect(ScriptActions.bestShortcut("routine", among: ["Morning Routine"]) == "Morning Routine")
-        #expect(ScriptActions.bestShortcut("delete everything", among: ["Morning Routine"]) == nil)
     }
 
     @Test("Computer use, layer 3: 'click X' / menus route by rule; risky labels need a yes")
@@ -489,18 +424,6 @@ struct OwnerSessionTests {
         #expect(UIControl.bestIndex(scores: [1, 3, 3])! == (1, true))
         #expect(UIControl.bestIndex(scores: [2, 3, 1])! == (1, false))
         #expect(UIControl.bestIndex(scores: [0, 0]) == nil)
-    }
-
-    @Test("Reminders: the time goes to TimeParser, the task keeps the user's words (the 2B made 'at 6' 17:00)")
-    func reminderRule() {
-        #expect(RuleRouter.route("Remind me at 6 to send the invoice")?.args == ["at 6", "send the invoice"])
-        #expect(RuleRouter.route("Remind me tomorrow morning about the dentist")?.args == ["tomorrow morning", "the dentist"])
-        #expect(RuleRouter.route("Напомни завтра в 9 что нужно позвонить маме")?.args == ["завтра в 9", "нужно позвонить маме"])
-        let cal = Calendar.current
-        let threeAM = cal.date(bySettingHour: 3, minute: 0, second: 0, of: .now)!
-        #expect(cal.component(.hour, from: TimeParser.date("at 6", now: threeAM)!) == 6)
-        // No separator: the model handles it (rules don't guess).
-        #expect(RuleRouter.route("Напомни через час позвонить маме") == nil)
     }
 
     @Test("'What did you say?' repeats the last reply")
@@ -783,17 +706,6 @@ struct RepeatLastTests {
         }
     }
 
-    @Test("'And tomorrow?' moves weather, calendar and reminders to that day, keeping the rest")
-    func otherDay() {
-        #expect(ContextRouter.route("And tomorrow?", context: ctx("weather", Intent(tool: .weather, args: ["0"])))
-                == Intent(tool: .weather, args: ["1"]))
-        #expect(ContextRouter.route("а послезавтра?", context: ctx("погода", Intent(tool: .weather, args: ["0"])))
-                == Intent(tool: .weather, args: ["2"]))
-        #expect(ContextRouter.route("Same thing for tomorrow",
-                                    context: ctx("Remind me at 5 to call mom", Intent(tool: .reminderCreate, args: ["17:00", "call mom"])))
-                == Intent(tool: .reminderCreate, args: ["tomorrow 17:00", "call mom"]))
-    }
-
     @Test("A new command is never mistaken for a repeat; an answer is never 'repeated' as an action")
     func notRepeats() {
         let c = ctx("Open YouTube", Intent(tool: .browserOpen, args: ["youtube.com"]))
@@ -819,9 +731,9 @@ struct OwnerElevenTests {
 
 @Suite("Each kind of action needs its own words")
 struct GuardKindsTests {
-    @Test("'open' lets a site open but never creates a calendar event; 'play' plays music but opens nothing")
+    @Test("'open' lets a site open but never sets a timer; 'play' plays music but opens nothing")
     func kinds() {
-        #expect(Intent(tool: .calendarCreate, args: ["17:00", "x"]).guarded(for: "you open it on my calendar").tool == .answer)
+        #expect(Intent(tool: .timerSet, args: ["5 min"]).guarded(for: "you open it on my calendar").tool == .answer)
         #expect(Intent(tool: .browserOpen, args: ["youtube.com"]).guarded(for: "open youtube").tool == .browserOpen)
         #expect(Intent(tool: .musicControl, args: ["play"]).guarded(for: "play some music").tool == .musicControl)
         #expect(Intent(tool: .browserOpen, args: ["x.com"]).guarded(for: "play some music").tool == .answer)
@@ -884,11 +796,6 @@ struct WebLookupTests {
         #expect(SiteResolver.browser(in: "открой ютуб в своём браузере") == .own)
         #expect(SiteResolver.browser(in: "open it in my browser") == .mine)
     }
-
-    @Test("Anything about Gmail goes to Gmail — 'read my last emails from Gmail' went to the screen (14:27)")
-    func gmailFirst() {
-        #expect(RuleRouter.route("So please read my email like last three emails from my Gmail.")?.tool == .mailReadLatest)
-    }
 }
 
 @Suite("Owner's 2026-11-13 14:28 'safe journey' session")
@@ -924,7 +831,7 @@ struct OwnerMusicTests {
         #expect(ContextRouter.route("One more, one more time.", context: prev) == Intent(tool: .musicControl, args: ["previous"]))
         #expect(ContextRouter.route("Now pr previous, previous.", context: prev) == Intent(tool: .musicControl, args: ["previous"]))
         #expect(ContextRouter.route("next one", context: prev) == Intent(tool: .musicControl, args: ["next"]))
-        #expect(ContextRouter.route("previous", context: ctx(Intent(tool: .weather, args: ["0"]))) == nil)
+        #expect(ContextRouter.route("previous", context: ctx(Intent(tool: .timerSet, args: ["10 min"]))) == nil)
         #expect(ContextRouter.collapseRepeats("One more, one more time.") == "one more time")
     }
 

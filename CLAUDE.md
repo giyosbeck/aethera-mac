@@ -102,7 +102,7 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
 - No Python / Node / Electron / sidecar servers in the shipped app. Python is allowed only in `bench/` (F0 measurements).
 - Engines (Swift packages, in-process): tinyasr + tinylid (Telegram's STT and spoken-language ID, Rust, embedded
   dylibs), FluidAudio (speaker diarization and its `WordTiming` type only — its Parakeet STT was removed 2026-12-04),
-  mlx-swift OR llama.cpp (decided in F0), sherpa-onnx (wake word, Silero VAD, Piper TTS), TDLibKit (Telegram), MCP Swift SDK.
+  mlx-swift OR llama.cpp (decided in F0), sherpa-onnx (wake word, Silero VAD, Piper TTS), MCP Swift SDK.
 
 ### Commands
 - Bench env: `uv venv bench/.venv --python 3.13 && uv pip install -p bench/.venv mlx-lm`
@@ -113,11 +113,6 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   certificate in this Keychain and `xcrun notarytool store-credentials aethera-notary`. The account EXISTS; only the
   certificate was missing (EAS keeps the App Store certs in the cloud). Mac App Store is not an option (sandbox).
 - Install on this Mac only after the owner says "install": quit the app, replace /Applications/Aethera.app with the build.
-- Claude Code ↔ the owner's Telegram (owner 2026-12-09): `scripts/mcp/aethera-telegram.mjs` (stdio MCP, no deps) →
-  `TelegramBridge` in the running app (127.0.0.1, fresh token per launch in Application Support/Aethera/telegram-bridge.json,
-  mode 0600). Off by default: `defaults write uz.aethera.mac telegram.bridge.enabled -bool YES` + restart. Register at
-  user scope: `claude mcp add --scope user aethera-telegram -- node <repo>/scripts/mcp/aethera-telegram.mjs`.
-  Test: `node --test scripts/mcp/`. Message texts reach Claude by the owner's choice; sends only after his yes to Claude.
 
 ### Domain rules
 - Latency target: ≤1 s from end of speech to reply start (1.5 s max). Every feature is measured against it.

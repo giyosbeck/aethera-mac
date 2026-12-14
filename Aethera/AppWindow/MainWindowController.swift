@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The Aethera window: conversations, Aethera's browser, Telegram, dictations, files, memory and skills (owner
+/// The Aethera window: conversations, Aethera's browser, dictations, files, memory and skills (owner
 /// 2026-11-13: "the app needs a UI"). Aethera stays a menu-bar app — the Dock icon shows only while this is open.
 @MainActor
 final class MainWindowController: NSObject, NSWindowDelegate {

@@ -168,14 +168,7 @@ struct LogFixTests {
         #expect(Conversation.asksForSkillList("что ты умеешь"))
         #expect(!Conversation.asksForSkillList("can you open youtube"))
         let said = SelfKnowledge.spokenSkills(.english)
-        #expect(said.contains("Excel") && said.contains("Telegram") && said.contains("reminders"))
+        #expect(said.contains("Excel") && said.contains("timers") && said.contains("music"))
         #expect(SelfKnowledge.full.count < 1500)  // fits the 2,600-char answer context with room for the rest
-    }
-
-    @Test("'Write our conversation to my notes' summarizes the real talk, not router-invented text")
-    func conversationNote() {
-        #expect(RuleRouter.route("So write about our this conversation to my notes, like write your summary.")
-            == Intent(tool: .notesCreate, args: [RuleRouter.conversationNote]))
-        #expect(RuleRouter.route("запиши наш разговор в заметки")?.args == [RuleRouter.conversationNote])
     }
 }

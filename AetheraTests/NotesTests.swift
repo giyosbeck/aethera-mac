@@ -285,10 +285,8 @@ struct NotesFlowTests {
         #expect(RuleRouter.route(said) == Intent(tool: .meetingNotes, args: [arg]))
     }
 
-    @Test("Notes in Apple Notes and the window's Notes page are not a recording")
+    @Test("The window's Notes page and questions about notes are not a recording")
     func notARecording() {
-        #expect(RuleRouter.route("take a note that I owe Ali 50")?.tool == .notesCreate)
-        #expect(RuleRouter.route("запиши наш разговор в заметки")?.args == [RuleRouter.conversationNote])
         #expect(RuleRouter.route("open my call notes") == Intent(tool: .appWindow, args: ["notes"]))
         #expect(RuleRouter.route("what notes do I have")?.tool != .meetingNotes)
         // The model's guess never starts a recording without the words for it.

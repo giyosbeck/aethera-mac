@@ -17,18 +17,6 @@ enum SystemLinks {
         open("x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture")
     }
 
-    static func openLocation() {
-        open("x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices")
-    }
-
-    static func open(_ p: Permissions.Personal) {
-        switch p {
-        case .calendar: open("x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars")
-        case .reminders: open("x-apple.systempreferences:com.apple.preference.security?Privacy_Reminders")
-        case .contacts: open("x-apple.systempreferences:com.apple.preference.security?Privacy_Contacts")
-        }
-    }
-
     static func openKeyboard() {
         open("x-apple.systempreferences:com.apple.Keyboard-Settings.extension")
     }

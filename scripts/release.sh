@@ -26,8 +26,7 @@ fi
 AETHERA_NO_PIPER=1 AETHERA_NO_DEV_KEYS=1 AETHERA_SIGN_IDENTITY="$SIGN" "$ROOT/scripts/build.sh"
 
 # Paid / per-account developer keys (AI keys: users bring their own) must not travel inside a copy given to others (anyone can read Info.plist): a proxy comes first.
-# Telegram's app keys and Google's installed-app client are meant to ship with the app (that's how those clients work).
-for key in AetheraBraveSearchKey AetheraTavilyKey AetheraGroqKey AetheraAnthropicKey AetheraCRMToken; do
+for key in AetheraBraveSearchKey AetheraTavilyKey AetheraGroqKey AetheraAnthropicKey; do
   if /usr/libexec/PlistBuddy -c "Print :$key" "$APP/Contents/Info.plist" >/dev/null 2>&1; then
     echo "error: $key is built into Info.plist — remove it from credentials (or add a proxy) before releasing." >&2
     exit 1

@@ -210,23 +210,6 @@ final class AppSettings {
     }
     /// The reply language when the owner speaks Uzbek (owner 2026-11-14: "I talk Uzbek; answer in Russian or English,
     /// whichever is chosen") — the voices and the reply models speak Russian and English only.
-    /// F3 (owner-approved plan 2026-11-12): the day's line in the notch the first time the Mac is used in the morning.
-    enum MorningBriefing: String, CaseIterable, Identifiable {
-        case off, notch, spoken
-        var id: Self { self }
-        var title: String {
-            switch self {
-            case .off: String(localized: "Off")
-            case .notch: String(localized: "In the notch")
-            case .spoken: String(localized: "In the notch, and say it")
-            }
-        }
-    }
-
-    var morningBriefing: MorningBriefing {
-        didSet { defaults.set(morningBriefing.rawValue, forKey: "briefing.morning") }
-    }
-
     enum UzbekReply: String, CaseIterable, Identifiable {
         case russian, english
         var id: String { rawValue }
@@ -343,7 +326,6 @@ final class AppSettings {
             ?? (defaults.string(forKey: "dictation.language") == "uzbek" ? .uzbek : .automatic)
         researchSearch = ResearchSearch(rawValue: defaults.string(forKey: "research.search") ?? "") ?? .automatic
         uzbekReply = UzbekReply(rawValue: defaults.string(forKey: "uzbek.reply") ?? "") ?? .russian
-        morningBriefing = MorningBriefing(rawValue: defaults.string(forKey: "briefing.morning") ?? "") ?? .notch
         powerMode = PowerMode(rawValue: defaults.string(forKey: "power.mode") ?? "") ?? .auto
         ownBrowser = defaults.object(forKey: "jarvis.openInOwnBrowser") as? Bool ?? false
         // "voice.pace" (2026-11-13): 1.0 = the chosen voice's own pace. The old "voice.rate" (0.88) meant something

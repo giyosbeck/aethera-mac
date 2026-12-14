@@ -21,7 +21,6 @@ colours, sizes or fonts. New token → add it here and in `Tokens.swift` first, 
 | Size | `virtualNotch` | 180×30 | Collapsed pill on screens without a notch |
 | Size | `panelMax` | 800×570 | Fixed panel window; the shape animates inside it |
 | AppSize | `statLabel` / `triggerField` | 140 / 200 | Dictations page: app names beside bars; snippet trigger field |
-| AppSize | `avatar` / `topicList` / `media` / `videoNote` / `sticker` / `voiceBars` / `voiceWidth` | 36 / 230 / 320×360 / 200 / 140 / 22 / 220 | Telegram page: chat picture, forum topics column, media in a bubble, round video, sticker, voice bars |
 | Size | `home` / `cardWidth` / `cardMaxHeight` | 580×236 / 460 / 300 | Hover home view; cards |
 | Font | `body` / `caption` | 13 medium / 11 regular | Notch text |
 | Motion | `expand` | spring 0.32 / 0.82 | Small in-island changes (research progress) |
@@ -60,8 +59,6 @@ colours, sizes or fonts. New token → add it here and in `Tokens.swift` first, 
 | 2 | `AppCard` (`fill:`) | `Components/AppCard.swift` | Rounded panel on a page of the Aethera window |
 | 2 | `PageHeader` | `Components/AppCard.swift` | Page title + subtitle + trailing buttons |
 | 2 | `EmptyState` | `Components/AppCard.swift` | Symbol + title + how to fill an empty page |
-| 1 | `ChatAvatar` | `Components/ChatAvatar.swift` | Round chat picture, or two initials on lapis (Telegram page) |
-| 3 | `TelegramMessageRow` | `AppWindow/TelegramMessageViews.swift` | One Telegram message: sender, photo/video/round video/sticker/GIF, voice player, file row, caption, time, voice-to-text button (UZ/RU/EN) |
 | 2 | `StatTile` | `Components/StatTile.swift` | Big number + label + quiet detail (Dictations statistics) |
 | 4 | `MainWindowView` | `AppWindow/MainWindowView.swift` | Sidebar of `AppSection`s + the chosen page |
 | 3 | `NotesPage` | `AppWindow/NotesPage.swift` | Notes: recording status (start/stop/progress), keep-audio switch, notes list (Open, Finder, Trash after asking), Transcribe a file… |

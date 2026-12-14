@@ -150,23 +150,12 @@ private struct PermissionsTab: View {
     @State private var mic = Permissions.microphoneGranted
     @State private var ax = Permissions.accessibilityGranted
     @State private var fn = FnKeyUsage.current
-    @State private var location = LocationProvider.shared.isAllowed
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         Form {
             row("Microphone", ok: mic, action: SystemLinks.openMicrophone)
             row("Accessibility", ok: ax, action: SystemLinks.openAccessibility)
-            LabeledContent("Location (weather, local time)") {
-                HStack {
-                    StatusPill(text: location ? String(localized: "Allowed") : String(localized: "Not allowed"),
-                               kind: location ? .ok : .needed)
-                    if !location {
-                        Button("Allow") { LocationProvider.shared.requestAccess() }
-                        Button("Open settings", action: SystemLinks.openLocation)
-                    }
-                }
-            }
             LabeledContent("fn key action") {
                 HStack {
                     StatusPill(text: fn?.label ?? String(localized: "Unknown"), kind: fn == .doNothing ? .ok : .needed)
@@ -179,7 +168,6 @@ private struct PermissionsTab: View {
             mic = Permissions.microphoneGranted
             ax = Permissions.accessibilityGranted
             fn = FnKeyUsage.current
-            location = LocationProvider.shared.isAllowed
         }
     }
 

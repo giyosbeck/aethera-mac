@@ -3,16 +3,12 @@ import Foundation
 /// Greetings, "how are you", time and date — answered from the clock, never by the model.
 /// Why: the 2B model said "Good morning" at 23:04 and read the time back wrong; facts about now must be exact.
 enum SmallTalk {
-    /// `place`: the user's city when known — "where am I?" is answered from it (it said "I don't know" before).
-    static func reply(_ raw: String, _ l: SpokenLanguage, now: Date = .now, calendar: Calendar = .current,
-                      place: String? = nil, locationOn: Bool = false) -> String? {
+    /// "Where am I?" is answered plainly: Aethera doesn't use Location Services.
+    static func reply(_ raw: String, _ l: SpokenLanguage, now: Date = .now, calendar: Calendar = .current) -> String? {
         let s = raw.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
         if s.range(of: #"(where am i|my (current )?location|where are we|где я|где мы|мо[её] местоположение|где я нахожусь)"#,
                    options: .regularExpression) != nil {
-            if let place { return l == .russian ? "Вы в городе \(place)." : "You're in \(place)." }
-            return locationOn
-                ? (l == .russian ? "Геолокация включена, но город ещё не определён." : "Location is on, but I don't have a fix yet.")
-                : (l == .russian ? "Не знаю: доступ к геолокации выключен." : "I can't tell — location access is off.")
+            return l == .russian ? "Не знаю: Aethera не использует геолокацию." : "I can't tell — Aethera doesn't use your location."
         }
         let hour = calendar.component(.hour, from: now)
         let clock = time(now, l)

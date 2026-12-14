@@ -1,12 +1,9 @@
 import AppKit
 
-/// Executes a routed intent and returns what Aethera should say. Telegram, Mail and Notes arrive in F3/F4; until
-/// then Aethera says so honestly instead of pretending.
+/// Executes a routed intent and returns what Aethera should say.
 @MainActor
 final class ActionRunner {
     private let brain: CommandBrain
-    private let pim = PIMActions()
-    let location = LocationProvider.shared
     let timers = TimerCenter()
 
     init(brain: CommandBrain) {
@@ -59,46 +56,9 @@ final class ActionRunner {
             timers.start(seconds: seconds, language: l)
             return Persona.timerSet(spoken, l)
 
-        case .reminderCreate:
-            let when = intent.arg(0).flatMap { TimeParser.date($0) }
-            let text = intent.arg(1) ?? intent.arg(0) ?? command
-            do {
-                try await pim.createReminder(title: text, due: when)
-                return Persona.reminderSet(text, at: when.map { Self.spokenTime($0, l) }, l)
-            } catch {
-                PIMActions.openPrivacy("Privacy_Reminders")
-                return Persona.needsPermission(l == .russian ? "напоминаниям" : "Reminders", l)
-            }
-
-        case .calendarQuery:
-            let dayText = intent.arg(0) ?? "today"
-            let day = DayParser.day(dayText)
-            do {
-                let events = try await pim.events(on: day)
-                return Persona.calendar(events, day: dayText, l)
-            } catch {
-                PIMActions.openPrivacy("Privacy_Calendars")
-                return Persona.needsPermission(l == .russian ? "календарю" : "your Calendar", l)
-            }
-
-        case .weather:
-            let day = Int(intent.arg(0) ?? "0") ?? 0
-            let loc = await location.location() ?? LocationProvider.tashkent
-            let city = await location.cityName(for: loc, language: l) ?? (l == .russian ? "Ташкенте" : "Tashkent")
-            do {
-                let report = try await WeatherService.fetch(loc)
-                return WeatherService.sentence(report, day: day, city: city, l)
-            } catch {
-                WeatherService.openWeatherApp()
-                return l == .russian ? "Сервис погоды недоступен, открыл Погоду." : "Weather service unreachable — opened Weather."
-            }
-
-        case .briefing:
-            return await Briefing.collect(language: l).spoken(l)
-
         case .answer:
             if let exact = SmallTalk.reply(command, l) { return exact }
-            return await answered(command, l, context: answerContext ?? location.contextLine())
+            return await answered(command, l, context: answerContext ?? AssistantController.nowLine())
 
         case .agentTask:
             return "The web job runs in the background."  // started by the turn (AssistantAgent)
@@ -139,7 +99,7 @@ final class ActionRunner {
                 || SiteResolver.browser(in: command) == .own,
                let page = await AgentPage.observe() {
                 let text = (page.els.map(\.label).joined(separator: " · ") + " " + page.text).prefix(ScreenContext.budget)
-                let context = [answerContext ?? location.contextLine(), "On Aethera's own browser page \"\(page.title)\" "
+                let context = [answerContext ?? AssistantController.nowLine(), "On Aethera's own browser page \"\(page.title)\" "
                     + "(\(page.url)) — answer from this, don't invent what isn't there: \(text)"].joined(separator: " · ")
                 return await answered(intent.arg(0) ?? command, l, context: context)
             }
@@ -149,7 +109,7 @@ final class ActionRunner {
             case .failure:
                 return "Couldn't read anything in \(UIControl.frontAppName)."
             case .success(let screen):
-                let context = [answerContext ?? location.contextLine(), ScreenContext.contextLine(screen)]
+                let context = [answerContext ?? AssistantController.nowLine(), ScreenContext.contextLine(screen)]
                     .joined(separator: " · ")
                 return await answered(intent.arg(0) ?? command, l, context: context)
             }
@@ -169,7 +129,7 @@ final class ActionRunner {
             guard !DocumentReader.facts(doc).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 return "\(doc.name) has no text to read (maybe a scanned PDF)."
             }
-            let context = [answerContext ?? location.contextLine(), DocumentReader.context(doc)].joined(separator: " · ")
+            let context = [answerContext ?? AssistantController.nowLine(), DocumentReader.context(doc)].joined(separator: " · ")
             return await answered(spoken, l, context: context)
 
         case .dashboardMake:
@@ -202,17 +162,6 @@ final class ActionRunner {
             }
             NSWorkspace.shared.activateFileViewerSelecting([found])
             return Persona.found(found.lastPathComponent, l)
-
-        case .calendarCreate:
-            guard let start = intent.arg(0).flatMap({ TimeParser.date($0) }) else { return Persona.didNotCatch(l) }
-            let title = intent.arg(1) ?? command
-            do {
-                try await pim.createEvent(title: title, start: start)
-                return Persona.eventCreated(title, at: Self.spokenTime(start, l), l)
-            } catch {
-                PIMActions.openPrivacy("Privacy_Calendars")
-                return Persona.needsPermission(l == .russian ? "календарю" : "your Calendar", l)
-            }
 
         case .systemInfo:
             switch (intent.arg(0) ?? "").lowercased() {
@@ -257,39 +206,6 @@ final class ActionRunner {
                 return "Closed my browser."
             }
             return await ScriptActions.tabs(intent.arg(0) ?? "list", intent.arg(1) ?? command)
-        case .shortcutRun: return await ScriptActions.runShortcut(intent.arg(0) ?? command)
-        case .notesCreate: return await ScriptActions.createNote(intent.arg(0) ?? command)
-        case .mailReadLatest:
-            // Gmail connected directly (IMAP) answers every mail question; the Gmail page is only the fallback.
-            if GmailDirect.isSetUp {
-                if let q = intent.arg(0), !q.isEmpty { return await GmailDirect.search(q) }
-                return await GmailDirect.latest()
-            }
-            if GmailReader.isAboutGmail(command) {
-                if let q = intent.arg(0), !q.isEmpty { return await GmailReader.search(q) }
-                return await GmailReader.latest()
-            }
-            return await ScriptActions.latestMail()
-
-        case .mailSend, .messageSend, .telegramSend:
-            return "Sending needs your yes first."  // the turn resolves the contact and asks; see AssistantTurns
-        case .telegramRead:
-            return "Reading Telegram messages needs the full Telegram connection, which isn't set up yet."
         }
-    }
-
-    /// "tomorrow at 9:00" / "завтра в 09:00" — how a due time is read back.
-    nonisolated static func spokenTime(_ date: Date, _ l: SpokenLanguage, now: Date = .now) -> String {
-        let cal = Calendar.current
-        let fmt = DateFormatter()
-        fmt.locale = Locale(identifier: l == .russian ? "ru_RU" : "en_GB")
-        fmt.dateFormat = "HH:mm"
-        let time = fmt.string(from: date)
-        if cal.isDate(date, inSameDayAs: now) { return l == .russian ? "сегодня в \(time)" : "today at \(time)" }
-        if let t = cal.date(byAdding: .day, value: 1, to: now), cal.isDate(date, inSameDayAs: t) {
-            return l == .russian ? "завтра в \(time)" : "tomorrow at \(time)"
-        }
-        fmt.dateFormat = l == .russian ? "d MMMM 'в' HH:mm" : "d MMMM 'at' HH:mm"
-        return fmt.string(from: date)
     }
 }

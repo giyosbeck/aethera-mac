@@ -1,8 +1,8 @@
 import Foundation
 import Security
 
-/// Small secrets the owner gives the app (Telegram api_hash, the TDLib database key) — in the login Keychain, never in
-/// files, logs or UserDefaults.
+/// Small secrets the owner gives the app (the one `SecretStore` item) — in the login Keychain, never in files, logs or
+/// UserDefaults.
 enum Keychain {
     static let service = "uz.aethera.mac"
 

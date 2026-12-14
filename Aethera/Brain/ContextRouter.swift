@@ -128,13 +128,9 @@ enum ContextRouter {
     private static let againRE = try! NSRegularExpression(
         pattern: #"^(and |please )?(do (it|that|this|the same)( one more time| again)?|(do it |same )?again|one more time|same again|the same( again)?|(open|run|play|start) (it|that|this) again|ещ[её] (раз|разок)|снова|опять|сделай (это |так |то же )?(ещ[её] раз|снова|опять)|то же самое|давай ещ[её])( please| пожалуйста)?[.!?]*$"#,
         options: [.caseInsensitive])
-    private static let dayRE = try! NSRegularExpression(
-        pattern: #"^(and |а |и )?(what about |how about |same (thing )?for |the same for |то же самое на |а на |на )?(today|tomorrow|the day after tomorrow|сегодня|завтра|послезавтра)( then| тогда)?[.!?]*$"#,
-        options: [.caseInsensitive])
 
     /// "Do it again", "ещё раз": the last command once more (its confirmations still apply — they are in the tools).
-    /// "And tomorrow?", "а завтра?": the last weather/calendar/reminder command for another day. Deterministic: the
-    /// 2B router got 2 of 6 such follow-ups right even when shown the previous command (2026-11-13).
+    /// Deterministic: the 2B router got 2 of 6 such follow-ups right even when shown the previous command (2026-11-13).
     /// Words that only steer the last music command: "previous, previous", "next one", "ещё раз".
     private static let musicStepRE = try! NSRegularExpression(
         pattern: #"\b(previous|back|prev|next|skip|предыдущ\w*|назад|следующ\w*|дальше|вперёд|вперед|пропусти)\b"#,
@@ -153,20 +149,7 @@ enum ContextRouter {
             return Intent(tool: .musicControl, args: [back ? "previous" : "next"])
         }
         let range = NSRange(t.startIndex..., in: t)
-        if againRE.firstMatch(in: t, range: range) != nil { return last }
-        guard let m = dayRE.firstMatch(in: t, range: range), let r = Range(m.range(at: 4), in: t) else { return nil }
-        let day = t[r].lowercased()
-        let offset = day.contains("after") || day == "послезавтра" ? 2 : (day == "tomorrow" || day == "завтра") ? 1 : 0
-        switch last.tool {
-        case .weather: return Intent(tool: .weather, args: [String(offset)])
-        case .calendarQuery: return Intent(tool: .calendarQuery, args: [String(day)])
-        case .reminderCreate:
-            let time = (last.arg(0) ?? "").range(of: #"\d{1,2}:\d{2}"#, options: .regularExpression)
-                .map { String((last.arg(0) ?? "")[$0]) } ?? ""
-            return Intent(tool: .reminderCreate, args: [[String(day), time].filter { !$0.isEmpty }.joined(separator: " "),
-                                                       last.arg(1) ?? ""])
-        default: return nil
-        }
+        return againRE.firstMatch(in: t, range: range) != nil ? last : nil
     }
 
     /// "One more, one more time." → "one more time"; "previous, previous." → "previous".
@@ -181,22 +164,7 @@ enum ContextRouter {
         return words.joined(separator: " ")
     }
 
-    /// "Telegram" / "в телеграм" right after a message: the same message, through Telegram ("Телеграм." was dropped as a
-    /// stray word, 2026-11-13 18:01).
-    static func viaTelegram(_ command: String, context: SessionContext) -> Intent? {
-        guard let last = context.lastAction?.intent, last.tool == .messageSend || last.tool == .telegramSend else { return nil }
-        guard isTelegramFollowUp(command) else { return nil }
-        return Intent(tool: .telegramSend, args: last.args)
-    }
-
-    /// "Telegram", "в телеграм", "не звони, пиши ему" — said right after a message about the same person.
-    static func isTelegramFollowUp(_ command: String) -> Bool {
-        let t = command.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
-        return t.range(of: #"^((send it |do it |write )?(in|on|via|through|by|в|по|через) )?(telegram|телеграм)\w*( then| please| пожалуйста)?$|^(не звони|don'?t call)[, ]+(просто |прям |just )?(пиши|напиши|write|text)\w*( ему| ей| его| её| ее| him| her)?( в телеграм\w*| on telegram)?$"#, options: .regularExpression) != nil
-    }
-
     static func route(_ command: String, context: SessionContext) -> Intent? {
-        if let tg = viaTelegram(command, context: context) { return tg }
         if let again = repeatLast(command, context: context) { return again }
         if let fix = correction(command, context: context) { return fix }
         if let narrowed = refineFiles(command, context: context) { return narrowed }

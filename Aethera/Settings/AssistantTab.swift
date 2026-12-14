@@ -26,14 +26,6 @@ struct AssistantTab: View {
                 Toggle("Ignore “Aethera” and speech from videos and calls on this Mac", isOn: $settings.ignoreComputerAudio)
                 Toggle("Open sites I ask for in Aethera's browser instead of mine (lookups always use Aethera's)",
                        isOn: $settings.ownBrowser)
-                Picker("Morning briefing", selection: $settings.morningBriefing) {
-                    ForEach(AppSettings.MorningBriefing.allCases) { Text($0.title).tag($0) }
-                }
-                Text("""
-                    The first time you use the Mac in the morning: today's events, reminders, unread chats and mail. \
-                    Ask any time: “What's my day?”
-                    """)
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
                 LabeledContent("Sensitivity") {
                     Slider(value: $settings.wakeThreshold, in: 0.05...0.35, step: 0.05) {
                         EmptyView()
@@ -69,7 +61,6 @@ struct AssistantTab: View {
                     .font(Tokens.Text.caption)
                 }
             }
-            TelegramSection(telegram: TelegramService.shared)
             Section("Uzbek") {
                 Picker("In Oʻzbekcha (and Mixed), reply in", selection: $settings.uzbekReply) {
                     ForEach(AppSettings.UzbekReply.allCases) { Text($0.title).tag($0) }
