@@ -1,5 +1,29 @@
 import Foundation
 
+/// Text → the model's phoneme ids and stress, per language: tiny-voca's English and Russian graphs take the same
+/// inputs, their phonemes differ. Used from the synth's queue only.
+protocol TinyVocaFront: AnyObject {
+    /// The pieces read with one model call each (a piece over the token limit is cut further by `shorter`).
+    func pieces(_ text: String) -> [String]
+    /// Phonemes of one piece; nil when there is nothing in it to pronounce (another script, only signs).
+    func phonemize(_ piece: String) throws -> Phonemized?
+    /// A piece over the token limit in smaller parts; empty when it can't be cut.
+    func shorter(_ piece: String) -> [String]
+}
+
+/// English: the Swift dizione port, one piece per sentence with its final mark ensured (tiny_voca/infer.py).
+final class TinyVocaEnglishFront: TinyVocaFront {
+    let phonemizer: DizionePhonemizer
+    init(directory: URL) throws {
+        phonemizer = try DizionePhonemizer(directory: directory.appendingPathComponent("phonemizer", isDirectory: true))
+    }
+    func pieces(_ text: String) -> [String] { [TinyVocaSynth.finished(text)] }
+    func phonemize(_ piece: String) throws -> Phonemized? {
+        do { return try phonemizer.phonemize(piece) } catch DizioneError.nothingToPronounce { return nil }
+    }
+    func shorter(_ piece: String) -> [String] { TinyVocaSynth.shorter(piece) }
+}
+
 /// English neural voice: tiny-voca (n4ze3m/tiny-voca, Apache-2.0, 4.5 M params, 24 kHz mono, voices F2 and M2).
 /// Text → phoneme ids + stress with the Swift dizione port → one ONNX Runtime call (CPU) per sentence → PCM.
 /// Files: Aethera.app/Contents/Resources/tiny-voca (scripts/install-tiny-voca.sh → models/tiny-voca, copied by
@@ -20,8 +44,8 @@ final class TinyVocaSynth: @unchecked Sendable {
     private var env: OpaquePointer?
     private var session: OpaquePointer?
     private var memoryInfo: OpaquePointer?
-    private let phonemizer: DizionePhonemizer
-    /// Phonemizer and ONNX session are used from this queue only (the phonemizer keeps per-text state).
+    private let front: TinyVocaFront
+    /// Front and ONNX session are used from this queue only (the phonemizers keep per-text state).
     private let queue = DispatchQueue(label: "uz.aethera.tinyvoca", qos: .userInitiated)
 
     enum Failure: Error { case ort(String) }
@@ -38,12 +62,18 @@ final class TinyVocaSynth: @unchecked Sendable {
             .allSatisfy { FileManager.default.fileExists(atPath: dir.appendingPathComponent($0).path) }
     }
 
-    init(directory: URL, threads: Int32 = 4) throws {
+    /// The English voice from its folder (model.onnx + phonemizer/).
+    convenience init(directory: URL, threads: Int32 = 4) throws {
+        try self.init(model: directory.appendingPathComponent("model.onnx"),
+                      front: TinyVocaEnglishFront(directory: directory), threads: threads)
+    }
+
+    init(model modelURL: URL, front: TinyVocaFront, threads: Int32 = 4) throws {
         guard let base = OrtGetApiBase(), let api = base.pointee.GetApi(UInt32(ORT_API_VERSION)) else {
             throw Failure.ort("onnxruntime API \(ORT_API_VERSION) unavailable")
         }
         self.api = api
-        phonemizer = try DizionePhonemizer(directory: directory.appendingPathComponent("phonemizer", isDirectory: true))
+        self.front = front
         try check(api.pointee.CreateEnv(ORT_LOGGING_LEVEL_WARNING, "aethera-tinyvoca", &env))
         var opts: OpaquePointer?
         try check(api.pointee.CreateSessionOptions(&opts))
@@ -52,7 +82,7 @@ final class TinyVocaSynth: @unchecked Sendable {
         try check(api.pointee.SetInterOpNumThreads(opts, 1))
         try check(api.pointee.SetSessionExecutionMode(opts, ORT_SEQUENTIAL))
         try check(api.pointee.SetSessionGraphOptimizationLevel(opts, ORT_ENABLE_ALL))
-        let model = directory.appendingPathComponent("model.onnx").path
+        let model = modelURL.path
         try model.withCString { try check(api.pointee.CreateSession(env, $0, opts, &session)) }
         try check(api.pointee.CreateCpuMemoryInfo(OrtArenaAllocator, OrtMemTypeDefault, &memoryInfo))
     }
@@ -81,27 +111,19 @@ final class TinyVocaSynth: @unchecked Sendable {
     /// Synchronous rendering (call on `queue` or from a self-test thread that owns this instance).
     func render(_ text: String, voice: Voice, speed: Float = 1.0) throws -> [Float] {
         var out: [Float] = []
-        try read(Self.finished(text), voice: voice, speed: speed, into: &out)
+        for piece in front.pieces(text) { try read(piece, voice: voice, speed: speed, into: &out) }
         let loudest = out.reduce(Float(0)) { max($0, abs($1)) }
         if loudest > Self.peak { out = out.map { $0 * (Self.peak / loudest) } }
         return out
     }
 
-    /// Phonemes of a sentence (for the self-tests).
-    func phonemize(_ text: String) throws -> Phonemized { try phonemizer.phonemize(text) }
-
     private func read(_ piece: String, voice: Voice, speed: Float, into out: inout [Float]) throws {
-        let phones: Phonemized
-        do {
-            phones = try phonemizer.phonemize(piece)
-        } catch DizioneError.nothingToPronounce {
-            return
-        }
+        guard let phones = try front.phonemize(piece) else { return }
         if phones.ids.count <= Self.tokenLimit {
             out += try run(phones, voice: voice, speed: speed)
             return
         }
-        let parts = Self.shorter(piece)
+        let parts = front.shorter(piece)
         if parts.isEmpty { return }   // one "word" longer than the model takes: skipped, not spoken in half
         for part in parts { try read(part, voice: voice, speed: speed, into: &out) }
     }
