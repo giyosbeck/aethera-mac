@@ -23,7 +23,7 @@ enum SelfKnowledge {
     static let limits = "You cannot: make phone calls or record them; see what is in photos or videos; type passwords or card "
         + "details (the user does that part); send messages or emails, read mail, or use the calendar, reminders "
         + "and contacts; tell the weather; buy or pay anything "
-        + "yourself; know live facts (news, prices) without opening a web page; run when the Mac is asleep; read "
+        + "yourself; know live facts (news, prices, scores) or browse the web for an answer; run when the Mac is asleep; read "
         + "old .doc/.xls/.ppt files, scanned PDFs or Excel sheets after the first; edit or save Word/Excel files; "
         + "read more than the first part of a long document."
 
@@ -45,8 +45,7 @@ enum SelfKnowledge {
             switch self {
             case .time: return ru ? "таймеры" : "timers"
             case .media: return ru ? "музыка и видео, громкость" : "music and videos, and the volume"
-            case .web: return ru ? "приложения и сайты, поиск, задачи в моём браузере и исследования с отчётом"
-                : "opening apps and sites, searching, web tasks in my own browser, and research with a report"
+            case .web: return ru ? "приложения, сайты и поиск в вашем браузере" : "opening apps and sites, and searching in your browser"
             case .files: return ru ? "поиск файлов, чтение Word, Excel и PDF и дашборды из таблиц"
                 : "finding files, reading Word, Excel and PDF files, and dashboards from tables"
             case .screen: return ru ? "чтение экрана, правка выделенного текста, печать и клики за вас"
@@ -62,7 +61,7 @@ enum SelfKnowledge {
         switch g {
         case .time: ["Set a timer for 10 minutes", "Set a timer for half an hour", "Start a 5-minute timer"]
         case .media: ["Play music", "Next song", "Pause the video"]
-        case .web: ["Open YouTube", "Research the company Bridge II", "Find the cheapest flight to Istanbul and tell me"]
+        case .web: ["Open YouTube", "Search the web for flights to Istanbul", "Open Spotify"]
         case .files: ["What's the total in the sales Excel?", "Summarize contract.pdf", "Make a dashboard from sales"]
         case .screen: ["What's on my screen?", "Make this more formal", "Type it again"]
         case .memory: ["Remember that my car is parked on level 2", "What do you know about me?", "Where did I park?"]
@@ -98,7 +97,7 @@ enum SelfKnowledge {
         switch t {
         case .timerSet: .time
         case .musicControl, .volumeSet: .media
-        case .browserOpen, .webSearch, .agentTask, .research, .browserTabs, .appControl: .web
+        case .browserOpen, .webSearch, .browserTabs, .appControl: .web
         case .fileFind, .fileQuery, .fileTrash, .documentRead, .dashboardMake: .files
         case .screenRead, .textEdit, .uiClick, .uiType, .uiKey, .uiScroll, .screenshot, .windowControl, .clipboardRead,
              .dictationRecall, .dictationRetype: .screen

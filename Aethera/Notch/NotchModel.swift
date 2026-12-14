@@ -120,18 +120,6 @@ final class NotchModel {
         }
     }
 
-    /// A web research running in the background — shown in the closed notch until it ends (owner 2026-11-14:
-    /// "while research runs, keep showing it, even when the notch shrinks").
-    struct Research: Equatable {
-        var topic: String
-        var step: String
-        /// 0…1, from the job's stage (plan, search, read, write).
-        var progress: Double
-        var started: Date
-    }
-
-    var research: Research?
-
     /// What around the notch decides what is worth showing (NotchContextWatcher).
     var context = NotchContext() {
         didSet { rescheduleArbiter() }
@@ -144,12 +132,11 @@ final class NotchModel {
     /// Every live activity as its feature declares it (LiveActivity). A new kind of activity is one more line here.
     var activities: [LiveActivity] {
         [timerEnds.filter { $0 > clock }.min().map(LiveActivity.timer(ending:)),
-         research.map(LiveActivity.research),
          track.flatMap { LiveActivity.media($0, changedAt: mediaChangedAt, smart: context.smart) }].compactMap { $0 }
     }
 
     var arbiterInput: NotchArbiter.Input {
-        .init(state: state, home: home, browserOpen: browserOpen, peek: peek, activities: activities, context: context)
+        .init(state: state, home: home, peek: peek, activities: activities, context: context)
     }
 
     /// What the closed notch shows — decided by NotchArbiter alone; every size, the hit area and the view follow it.
@@ -173,7 +160,7 @@ final class NotchModel {
     }
 
     /// The home view's tabs.
-    enum Tab: Equatable { case now, shelf, research }
+    enum Tab: Equatable { case now, shelf }
     var tab: Tab = .now
     /// Files kept on the notch (drag in, drag out, AirDrop).
     var shelf: [URL] = ShelfStore.load() {
@@ -181,13 +168,6 @@ final class NotchModel {
     }
     /// A file is being dragged anywhere on screen — the notch opens on the shelf when it comes near.
     var dragging = false
-    /// Aethera's browser is showing inside the island.
-    var browserOpen = false {
-        didSet { if browserOpen { home = false } }
-    }
-
-    /// Dictation keeps its small states even while the browser is open.
-    private var dictating: Bool { state == .preparing || state == .transcribing }
 
     /// Wired by the app: the card's Yes/No buttons, the home view's Aethera button and timer cancel.
     @ObservationIgnored var onConfirm: ((Bool) -> Void)?
@@ -208,15 +188,13 @@ final class NotchModel {
     @ObservationIgnored var onOpenApp: (() -> Void)?
     @ObservationIgnored var onCancelTimer: ((Date) -> Void)?
     @ObservationIgnored var onSeek: ((Double) -> Void)?
-    /// The Research tab's Stop button.
-    @ObservationIgnored var onStopResearch: (() -> Void)?
 
     /// Nothing else going on: the closed notch shows only Aethera's mark — in an ear right of the hardware notch
     /// (which would hide anything drawn inside it), or in the floating pill on screens without one.
     var showsMarkOnly: Bool { presentation == .mark }
 
     /// On a notched Mac the closed notch only ever grows to the right of the camera — the mark alone, or a live
-    /// activity (media artwork and bars — music or video —, a countdown, a research's progress) — so the left side never covers the app's
+    /// activity (media artwork and bars — music or video —, a countdown) — so the left side never covers the app's
     /// menus (owner 2026-11-14). 0 = nothing beside the notch (expanded, or no hardware notch).
     var rightEar: CGFloat {
         guard hasNotch else { return 0 }
@@ -232,7 +210,6 @@ final class NotchModel {
     var shapeOffsetX: CGFloat { rightEar / 2 }
 
     var visibleSize: CGSize {
-        if browserOpen, !dictating { return Tokens.Size.browserIsland }
         switch state {
         case .idle:
             if home { return Tokens.Size.home }
@@ -257,11 +234,11 @@ final class NotchModel {
         }
     }
 
-    var isExpanded: Bool { state != .idle || home || peek != nil || browserOpen }
+    var isExpanded: Bool { state != .idle || home || peek != nil }
 
     /// The pointer may click inside: the home view, a card waiting for yes/no, or a copy card.
     var isInteractive: Bool {
-        browserOpen || (state == .idle && (home || hasLiveActivity)) || card?.kind == .confirm || card?.kind == .copy
+        (state == .idle && (home || hasLiveActivity)) || card?.kind == .confirm || card?.kind == .copy
     }
 
     func push(level: Float) {

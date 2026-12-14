@@ -2,14 +2,13 @@ import AppKit
 
 /// The sections of the Aethera window, in sidebar order.
 enum AppSection: String, CaseIterable, Identifiable, Sendable {
-    case conversations, browser, dictations, files, memory, skills
+    case conversations, dictations, files, memory, skills
 
     var id: Self { self }
 
     var title: String {
         switch self {
         case .conversations: String(localized: "Conversations")
-        case .browser: String(localized: "Browser")
         case .dictations: String(localized: "Dictations")
         case .files: String(localized: "Files")
         case .memory: String(localized: "Memory")
@@ -20,7 +19,6 @@ enum AppSection: String, CaseIterable, Identifiable, Sendable {
     var symbol: String {
         switch self {
         case .conversations: "bubble.left.and.bubble.right"
-        case .browser: "globe"
         case .dictations: "mic"
         case .files: "chart.bar.doc.horizontal"
         case .memory: "brain"
@@ -42,7 +40,6 @@ final class AppWindowState {
     var dictationTab: DictationTab = .history
     private(set) var memories: [MemoryStore.Memory] = []
     private(set) var dashboards: [URL] = []
-    private(set) var reports: [URL] = []
 
     @ObservationIgnored private let log: EventLog?
     @ObservationIgnored private let memory: MemoryStore?
@@ -61,7 +58,6 @@ final class AppWindowState {
         await loadDictations()
         memories = await memory?.recent(limit: 300) ?? []
         dashboards = Self.files(in: DashboardMaker.folder)
-        reports = Self.files(in: ResearchReport.folder)
     }
 
     func forget(_ m: MemoryStore.Memory) async {
@@ -77,11 +73,6 @@ final class AppWindowState {
     private func loadDictations() async {
         dictations = await log?.dictations(limit: 1000) ?? []
         dictationStats = DictationStats.compute(await log?.dictationRows() ?? [])
-    }
-
-    /// The window closed: the browser page is gone, the page goes back to the island next time.
-    func windowClosed() {
-        AgentBrowser.shared.leaveAppWindow()
     }
 
     /// Newest first.

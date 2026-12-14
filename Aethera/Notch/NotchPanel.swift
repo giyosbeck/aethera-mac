@@ -30,7 +30,7 @@ final class NotchPanelController {
         self.onNeedsChoice = onNeedsChoice
         nowPlaying = NowPlaying(model: model)
         power = PowerWatcher(model: model)
-        panel = KeyablePanel(
+        panel = NSPanel(
             contentRect: CGRect(origin: .zero, size: Tokens.Size.panelMax),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
@@ -47,7 +47,6 @@ final class NotchPanelController {
         panel.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 3)
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]
         panel.acceptsMouseMovedEvents = true
-        (panel as? KeyablePanel)?.canKey = { [weak model] in model?.browserOpen == true }
         panel.contentView = FirstClickHostingView(rootView: NotchView(model: model, home: home))
         NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
@@ -158,7 +157,7 @@ final class NotchPanelController {
         hoverTask?.cancel()
         if inside, model.dragging, model.state == .idle {
             openHome(tab: .shelf)
-        } else if inside, model.state == .idle, !model.home, !model.browserOpen {
+        } else if inside, model.state == .idle, !model.home {
             hoverTask = Task { [weak self] in
                 try? await Task.sleep(for: Tokens.Motion.hoverOpen)
                 guard let self, !Task.isCancelled, self.model.state == .idle else { return }
@@ -203,11 +202,4 @@ final class NotchPanelController {
 /// Buttons in the notch work on the first click: the panel never becomes key (that would steal the text cursor).
 private final class FirstClickHostingView<Content: View>: NSHostingView<Content> {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
-}
-
-/// The notch panel takes keyboard focus only while the browser is open in it (to sign in, to type an address) — never
-/// otherwise, so dictation keeps pasting into the owner's app.
-final class KeyablePanel: NSPanel {
-    var canKey: (@MainActor () -> Bool)?
-    override var canBecomeKey: Bool { MainActor.assumeIsolated { canKey?() ?? false } }
 }

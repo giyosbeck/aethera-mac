@@ -1,19 +1,17 @@
 import CoreGraphics
 import Foundation
 
-/// One live thing that wants the closed notch's ear: a timer, a research, music or video. Each feature declares its activity here — what it draws and when it is worth a place — and
+/// One live thing that wants the closed notch's ear: a timer, music or video. Each feature declares its activity here — what it draws and when it is worth a place — and
 /// `NotchArbiter` decides, for all of them at once, what the ear shows (iPhone's Live Activities, own code).
 ///
 /// A new feature plugs in by declaring an activity and listing it in `NotchModel.activities`; the views draw any
 /// activity from its glyph and value, so they change only for a new kind of glyph or value.
 struct LiveActivity: Equatable, Sendable, Identifiable {
-    enum Kind: String, Sendable { case timer, research, media }
+    enum Kind: String, Sendable { case timer, media }
 
     /// The ear's left side.
     enum Glyph: Equatable, Sendable {
         case symbol(String)
-        /// Aethera's own character (its mood comes from the notch state: thinking…).
-        case character
         /// The media's artwork (a note until it arrives).
         case artwork
     }
@@ -21,7 +19,6 @@ struct LiveActivity: Equatable, Sendable, Identifiable {
     /// The ear's right side.
     enum Value: Equatable, Sendable {
         case countdown(to: Date)
-        case percent(Double)
         /// Moving bars while media plays (still when it may not move).
         case bars
         /// Media paused: a quiet pause sign.
@@ -39,7 +36,7 @@ struct LiveActivity: Equatable, Sendable, Identifiable {
 
     // When it is worth a place — declared here, applied by NotchArbiter against the context.
 
-    /// Stays while an app fills the screen (a timer, a research); otherwise it steps aside over a movie.
+    /// Stays while an app fills the screen (a timer); otherwise it steps aside over a movie.
     var staysInFullScreen = true
     /// Steps aside while this app is in front: music in its own player — you are looking at it already.
     var hiddenWhileFrontmost: String?
@@ -50,22 +47,15 @@ struct LiveActivity: Equatable, Sendable, Identifiable {
 }
 
 extension LiveActivity {
-    /// Priorities, highest first — the order the ear has always used: a timer, a research, media.
+    /// Priorities, highest first — the order the ear has always used: a timer, media.
     enum Rank {
         static let timer = 80
-        static let research = 50
         static let media = 10
     }
 
     static func timer(ending end: Date) -> LiveActivity {
         LiveActivity(kind: .timer, priority: Rank.timer, glyph: .symbol("timer"), value: .countdown(to: end),
                      ear: Tokens.Size.liveEar, until: end)
-    }
-
-    /// Owner 2026-11-14: "while research runs, keep showing it" — so it stays over a full-screen app too.
-    static func research(_ r: NotchModel.Research) -> LiveActivity {
-        LiveActivity(kind: .research, priority: Rank.research, glyph: .character, value: .percent(r.progress),
-                     ear: Tokens.Size.liveEar)
     }
 
     /// Music or video from any app. `changedAt`: its last play, pause or new track.

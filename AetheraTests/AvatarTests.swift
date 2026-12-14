@@ -34,10 +34,9 @@ struct AvatarMoodTests {
         #expect(AvatarMood.resolve(I(state: .listening, card: .confirm)) == .listening)
     }
 
-    @Test("In the closed notch its own background work is thinking, ahead of its own news, which is happy")
+    @Test("In the closed notch its own news is happy; nothing going on is idle")
     func idle() {
         #expect(AvatarMood.resolve(I()) == .idle)
-        #expect(AvatarMood.resolve(I(peekMark: true, researching: true)) == .thinking)
         #expect(AvatarMood.resolve(I(peekMark: true)) == .happy)
     }
 
@@ -52,12 +51,10 @@ struct AvatarMoodTests {
         }
     }
 
-    @MainActor @Test("The notch model feeds the rule: a research, then Aethera's own work")
+    @MainActor @Test("The notch model feeds the rule: Aethera's own work")
     func fromModel() {
         let m = NotchModel()
         #expect(m.avatarMood == .idle)
-        m.research = .init(topic: "t", step: "s", progress: 0.1, started: .now)
-        #expect(m.avatarMood == .thinking)
         m.state = .thinking
         #expect(m.avatarMood == .thinking)
     }

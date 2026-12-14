@@ -14,7 +14,6 @@ struct NotchHomeView: View {
                 switch model.tab {
                 case .now: nowTab
                 case .shelf: NotchShelfView(model: model)
-                case .research: NotchResearchView(model: model)
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
@@ -33,8 +32,6 @@ struct NotchHomeView: View {
             HStack(spacing: Tokens.Space.xs) {
                 NotchButton(symbol: "music.note.house", role: model.tab == .now ? .primary : .plain) { model.tab = .now }
                 NotchButton(symbol: "tray.full", role: model.tab == .shelf ? .primary : .plain) { model.tab = .shelf }
-                NotchButton(symbol: model.research == nil ? "doc.text.magnifyingglass" : "magnifyingglass.circle.fill",
-                            role: model.tab == .research ? .primary : .plain) { model.tab = .research }
                 NotchButton(title: model.languageCode) { model.onLanguage?() }
                     .fixedSize()  // "MIX" on one line
             }

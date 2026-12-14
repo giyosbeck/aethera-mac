@@ -128,10 +128,11 @@ struct Log1730Tests {
         #expect(WakePhrase.startsWithWake("Okej, Isera."))
     }
 
-    @Test("Closing Aethera's own browser — and the correction 'not my browser' — never opens or quits anything", arguments: [
+    @Test("'Open / close your browser' — and the correction 'not my browser' — is a reply: Aethera has no browser of its own, and his is never searched for or quit", arguments: [
         "Close browser, close your browser.", "Not my browser, I mean your browser.", "close your browser", "закрой свой браузер",
+        "Open your browser", "открой свой браузер",
     ])
     func closeOwn(_ said: String) {
-        #expect(RuleRouter.route(said) == Intent(tool: .browserTabs, args: ["close-own", ""]))
+        #expect(RuleRouter.route(said)?.tool == .answer)
     }
 }

@@ -166,7 +166,7 @@ extension AssistantController {
 
     /// A moment on the closed notch: what Aethera just learned (owner 2026-11-14: auto memory, and he sees it).
     func showRemembered(_ facts: [String]) {
-        guard let first = facts.first, model.state == .idle, !model.home, !model.browserOpen else { return }
+        guard let first = facts.first, model.state == .idle, !model.home else { return }
         let text = facts.count > 1 ? String(localized: "Remembered +\(facts.count - 1)") : String(localized: "Remembered")
         model.showPeek(.init(symbol: "brain", text: text, detail: first, mark: true, urgency: 2), for: 5)
     }

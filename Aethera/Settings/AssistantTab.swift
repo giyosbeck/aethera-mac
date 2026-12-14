@@ -24,8 +24,6 @@ struct AssistantTab: View {
                 Toggle("Conversation mode — keep listening after “Aethera” until you go quiet", isOn: $settings.followUp)
                 Toggle("Let me talk over Aethera (echo cancellation)", isOn: $settings.echoCancellation)
                 Toggle("Ignore “Aethera” and speech from videos and calls on this Mac", isOn: $settings.ignoreComputerAudio)
-                Toggle("Open sites I ask for in Aethera's browser instead of mine (lookups always use Aethera's)",
-                       isOn: $settings.ownBrowser)
                 LabeledContent("Sensitivity") {
                     Slider(value: $settings.wakeThreshold, in: 0.05...0.35, step: 0.05) {
                         EmptyView()

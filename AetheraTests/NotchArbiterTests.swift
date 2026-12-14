@@ -22,9 +22,6 @@ struct NotchArbiterTests {
         LiveActivity.media(track(playing: playing), changedAt: now.addingTimeInterval(-ago), smart: smart)
     }
 
-    var research: LiveActivity {
-        .research(.init(topic: "Bridge II", step: "Reading", progress: 0.4, started: now))
-    }
     var timer: LiveActivity { .timer(ending: now.addingTimeInterval(300)) }
 
     func shown(_ activities: [LiveActivity?], _ context: NotchContext = .init()) -> LiveActivity.Kind? {
@@ -90,17 +87,10 @@ struct NotchArbiterTests {
 
     // MARK: Priorities
 
-    @Test("Higher priority wins the ear: a timer, a research, then media")
+    @Test("Higher priority wins the ear: a timer, then media")
     func order() {
-        #expect(shown([media(), research, timer]) == .timer)
-        #expect(shown([media(), research]) == .research)
-    }
-
-    /// Owner 2026-11-14: "while research runs, keep showing it, even when the notch shrinks".
-    @Test("A research stays while it runs, over a full-screen app too")
-    func researchStays() {
-        #expect(shown([research], .init(fullScreen: true)) == .research)
-        #expect(shown([research], .init(frontmost: spotify)) == .research)
+        #expect(shown([media(), timer]) == .timer)
+        #expect(shown([timer, media()]) == .timer)
     }
 
     @Test("A timer leaves the ear when it runs out, and the arbiter wakes right then")
@@ -116,8 +106,8 @@ struct NotchArbiterTests {
     func energy() {
         #expect(moving([media(ago: 1)], .init(screenOff: true)) == false)
         #expect(moving([media(ago: 1)], .init(saveEnergy: true)) == false)
-        #expect(moving([research], .init(saveEnergy: true)) == false)
-        #expect(moving([research]) == true)
+        #expect(moving([timer], .init(saveEnergy: true)) == false)
+        #expect(moving([timer]) == true)
     }
 
     // MARK: Song peeks
@@ -155,7 +145,6 @@ struct NotchArbiterTests {
         let acts = [media(ago: 1)!]
         let peek = NotchModel.Peek(symbol: "battery.100.bolt", text: "Charging")
         #expect(A.presentation(.init(state: .listening, activities: acts), now: now) == .busy)
-        #expect(A.presentation(.init(browserOpen: true, activities: acts), now: now) == .busy)
         #expect(A.presentation(.init(home: true, activities: acts), now: now) == .home)
         #expect(A.presentation(.init(peek: peek, activities: acts), now: now) == .peek(peek))
         #expect(A.presentation(.init(activities: acts, context: .init(frontmost: spotify)), now: now) == .mark)

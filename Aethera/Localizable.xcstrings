@@ -276,22 +276,6 @@
         }
       }
     },
-    "Address or search": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Адрес или поиск"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Manzil yoki qidiruv"
-          }
-        }
-      }
-    },
     "Aethera": {
       "shouldTranslate": false
     },
@@ -307,22 +291,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aethera %@ tayyor"
-          }
-        }
-      }
-    },
-    "Aethera Browser": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Браузер Aethera"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera brauzeri"
           }
         }
       }
@@ -493,22 +461,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aethera oynasi"
-          }
-        }
-      }
-    },
-    "Aethera's browser": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Браузер Aethera"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera brauzeri"
           }
         }
       }
@@ -788,22 +740,6 @@
         }
       }
     },
-    "Automatic — best available": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Автоматически — лучший доступный"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avtomatik — eng yaxshisi"
-          }
-        }
-      }
-    },
     "Back": {
       "localizations": {
         "ru": {
@@ -852,22 +788,6 @@
         }
       }
     },
-    "Browser": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Браузер"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brauzer"
-          }
-        }
-      }
-    },
     "Calmer": {
       "localizations": {
         "ru": {
@@ -880,22 +800,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sokinroq"
-          }
-        }
-      }
-    },
-    "Carrying on with your answer": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Продолжаю с вашим ответом"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Javobingiz bilan davom etyapman"
           }
         }
       }
@@ -1632,22 +1536,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Buni unutaymi?"
-          }
-        }
-      }
-    },
-    "Full screen": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Во весь экран"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toʻliq ekran"
           }
         }
       }
@@ -2394,34 +2282,18 @@
         }
       }
     },
-    "No reports or dashboards yet": {
+    "No dashboards yet": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отчётов и дашбордов пока нет"
+            "value": "Дашбордов пока нет"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hali hisobot va dashbordlar yoʻq"
-          }
-        }
-      }
-    },
-    "No research running": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Исследований не идёт"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tadqiqot ketmayapti"
+            "value": "Hali dashbordlar yoʻq"
           }
         }
       }
@@ -2454,22 +2326,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu yerda matn maydoni yoʻq — matnni nusxalang"
-          }
-        }
-      }
-    },
-    "None yet": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пока нет"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hali yoʻq"
           }
         }
       }
@@ -2778,22 +2634,6 @@
         }
       }
     },
-    "Open in its own window": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открыть в отдельном окне"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alohida oynada ochish"
-          }
-        }
-      }
-    },
     "Open settings": {
       "localizations": {
         "ru": {
@@ -2806,22 +2646,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sozlamalarni ochish"
-          }
-        }
-      }
-    },
-    "Open sites I ask for in Aethera's browser instead of mine (lookups always use Aethera's)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открывать сайты в браузере Aethera, а не в моём (поиск всегда идёт в браузере Aethera)"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Soʻragan saytlarimni oʻz brauzerim emas, Aethera brauzerida ochish (qidiruv doim Aethera’nikida)"
           }
         }
       }
@@ -3194,28 +3018,6 @@
         }
       }
     },
-    "Ready: %@. Research uses %@.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Ready: %1$@. Research uses %2$@."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Готовы: %1$@. Исследование использует %2$@."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tayyor: %1$@. Tadqiqot uchun: %2$@."
-          }
-        }
-      }
-    },
     "Real notch; uses the main display when the lid is closed": {
       "localizations": {
         "ru": {
@@ -3376,80 +3178,6 @@
         }
       }
     },
-    "Report: %lld sources": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Report: %lld source"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Report: %lld sources"
-                }
-              }
-            }
-          }
-        },
-        "ru": {
-          "variations": {
-            "plural": {
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Отчёт: %lld источника"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Отчёт: %lld источников"
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Отчёт: %lld источник"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Отчёт: %lld источника"
-                }
-              }
-            }
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hisobot: %lld ta manba"
-          }
-        }
-      }
-    },
-    "Reports": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отчёты"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hisobotlar"
-          }
-        }
-      }
-    },
     "Research": {
       "localizations": {
         "ru": {
@@ -3462,22 +3190,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tadqiqot"
-          }
-        }
-      }
-    },
-    "Research stopped": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Исследование остановлено"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tadqiqot toʻxtatildi"
           }
         }
       }
@@ -3594,34 +3306,18 @@
         }
       }
     },
-    "Say “Aethera, research the company Bridge II” or “make a dashboard from sales”.": {
+    "Say “Aethera, make a dashboard from sales”.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скажите «Aethera, исследуй компанию Bridge II» или «сделай дашборд по продажам»."
+            "value": "Скажите «Aethera, сделай дашборд по продажам»."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Aethera, Bridge II kompaniyasini oʻrgan” yoki “savdodan dashbord yasa” deng."
-          }
-        }
-      }
-    },
-    "Say “Aethera, research …” — a short summary, or a full report with sources.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скажите «Aethera, исследуй …» — краткая сводка или полный отчёт с источниками."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Aethera, oʻrganib chiq …” deng — qisqa xulosa yoki manbali toʻliq hisobot."
+            "value": "“Aethera, savdodan dashbord yasa” deng."
           }
         }
       }
@@ -3718,38 +3414,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ekran…"
-          }
-        }
-      }
-    },
-    "SearXNG (on this Mac)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SearXNG (на этом Mac)"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SearXNG (shu Mac’da)"
-          }
-        }
-      }
-    },
-    "SearXNG: run scripts/install-searxng.sh — honest mode, no browser disguise.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SearXNG: запустите scripts/install-searxng.sh — честный режим, без маскировки под браузер."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SearXNG: scripts/install-searxng.sh ni ishga tushiring — halol rejim, brauzer niqobisiz."
           }
         }
       }
@@ -3978,38 +3642,6 @@
         }
       }
     },
-    "Sign in to Google": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Войти в Google"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Google’ga kirish"
-          }
-        }
-      }
-    },
-    "Sign in to Google in Aethera Browser…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Войти в Google в браузере Aethera…"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera brauzerida Google’ga kirish…"
-          }
-        }
-      }
-    },
     "Skills": {
       "localizations": {
         "ru": {
@@ -4202,44 +3834,6 @@
         }
       }
     },
-    "Step %lld: %@": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Step %1$lld: %2$@"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Шаг %1$lld: %2$@"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld-qadam: %2$@"
-          }
-        }
-      }
-    },
-    "Stop": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Стоп"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toʻxtat"
-          }
-        }
-      }
-    },
     "Storage on this Mac": {
       "localizations": {
         "ru": {
@@ -4252,64 +3846,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shu Mac’dagi xotira"
-          }
-        }
-      }
-    },
-    "Summary from %lld sources": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Summary from %lld source"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Summary from %lld sources"
-                }
-              }
-            }
-          }
-        },
-        "ru": {
-          "variations": {
-            "plural": {
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Сводка по %lld источникам"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Сводка по %lld источникам"
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Сводка по %lld источнику"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Сводка по %lld источникам"
-                }
-              }
-            }
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld ta manba boʻyicha xulosa"
           }
         }
       }
@@ -4390,22 +3926,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Qoʻllarsiz diktovka uchun fn ni ikki marta bosing"
-          }
-        }
-      }
-    },
-    "Tavily: add TAVILY_API_KEY to credentials and rebuild — free 1,000 searches a month, no card.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tavily: добавьте TAVILY_API_KEY в credentials и пересоберите — бесплатно 1000 запросов в месяц, без карты."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tavily: TAVILY_API_KEY ni credentials’ga qoʻshib, qayta yigʻing — oyiga 1000 ta bepul qidiruv, kartasiz."
           }
         }
       }
@@ -4924,38 +4444,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ovoz moslash: yoqiq"
-          }
-        }
-      }
-    },
-    "Web search": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Веб-поиск"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Veb-qidiruv"
-          }
-        }
-      }
-    },
-    "Web search for research": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Веб-поиск для исследований"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tadqiqot uchun veb-qidiruv"
           }
         }
       }

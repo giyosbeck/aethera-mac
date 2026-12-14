@@ -48,7 +48,6 @@ final class MainWindowController: NSObject, NSWindowDelegate {
     private static let frameName = "AetheraMainWindow"
 
     func windowWillClose(_ notification: Notification) {
-        state.windowClosed()
         NSApp.setActivationPolicy(.accessory)
     }
 }

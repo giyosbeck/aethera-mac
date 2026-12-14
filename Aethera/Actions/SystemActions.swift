@@ -29,20 +29,11 @@ enum MediaKeys {
 /// Opens URLs in the requested browser.
 @MainActor
 enum BrowserOpener {
-    /// Settings → where sites the user asks to OPEN go (default: his own browser — owner 2026-11-13: "open YouTube
-    /// for me = in my browser"). Lookups, the agent and Gmail reading always use Aethera's browser (AgentBrowser).
-    @MainActor static var useOwnBrowser = false
-
     @MainActor static func open(_ url: URL, in browser: SiteResolver.Browser) {
-        let web = url.scheme == "https" || url.scheme == "http"
-        if web, browser == .own || (browser == .systemDefault && useOwnBrowser) {
-            AgentBrowser.shared.open(url)
-            return
-        }
         let bundle: String? = switch browser {
         case .chrome: "com.google.Chrome"
         case .safari: "com.apple.Safari"
-        case .systemDefault, .own, .mine: nil
+        case .systemDefault, .mine: nil
         }
         if let bundle, let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundle) {
             NSWorkspace.shared.open([url], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())

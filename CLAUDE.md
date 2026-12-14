@@ -189,7 +189,8 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   hears ru/en, so Mixed dictation loses them (words alone kept them; voice never took one word as Uzbek).
 
 - AI over the API (owner 2026-12-14, replaces the 2026-11-15 local-first cloud tier): every model call — routing,
-  answers, phrasing, Uzbek reading, memory digests, Notes summaries, research, the web agent — goes to the provider
+  answers, phrasing, Uzbek reading, memory digests — goes to the provider (Notes summaries, research and the web agent
+  were removed on 2026-12-14)
   chosen in Settings → AI (`LLMClient`: Anthropic Messages or OpenAI-compatible chat/completions; Groq, Gemini,
   OpenRouter, LM Studio, Ollama via base URL). Owner chose "everything to the API", incl. messages/mail/memory/screen
   text — Settings and onboarding say so plainly. No local LLM fallback: no AI → Aethera says "connect an AI"

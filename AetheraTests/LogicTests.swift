@@ -771,28 +771,26 @@ struct MediaAdapterTests {
 }
 
 @MainActor
-@Suite("Browser inside the island")
-struct BrowserIslandTests {
-    @Test("An open browser makes the island its size and clickable; dictation still shows its small state")
+@Suite("Island sizes")
+struct IslandSizeTests {
+    @Test("The home view makes the island its size and clickable; dictation shows its small state; then the mark alone")
     func sizes() {
         let m = NotchModel()
         m.home = true
-        m.browserOpen = true
-        #expect(!m.home)
-        #expect(m.visibleSize == Tokens.Size.browserIsland)
+        #expect(m.visibleSize == Tokens.Size.home)
         #expect(m.isInteractive && m.isExpanded)
+        m.home = false
         m.state = .transcribing
         #expect(m.visibleSize == Tokens.Size.listening)
         m.state = .idle
-        m.browserOpen = false
         #expect(m.showsMarkOnly)  // back to the closed notch: just Aethera's mark beside the camera
         #expect(m.visibleSize.height == m.collapsedSize.height)
     }
 
     @Test("The island fits on the panel; the closed live island is exactly as tall as the notch (owner 2026-11-14)")
     func fits() {
-        #expect(Tokens.Size.browserIsland.width <= Tokens.Size.panelMax.width)
-        #expect(Tokens.Size.browserIsland.height <= Tokens.Size.panelMax.height)
+        #expect(Tokens.Size.home.width <= Tokens.Size.panelMax.width)
+        #expect(Tokens.Size.home.height <= Tokens.Size.panelMax.height)
         let m = NotchModel()
         m.collapsedSize = CGSize(width: 185, height: 32)
         m.timerEnds = [Date.now.addingTimeInterval(60)]

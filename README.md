@@ -1,8 +1,8 @@
 # Aethera Mac
 
 A voice assistant for macOS. Say "Aethera" (or hold the dictation key) and talk in Uzbek,
-Russian or English: it opens apps, dictates text, sends Telegram messages, reads mail, sets reminders, takes meeting
-notes and researches a topic. Its UI lives in the MacBook notch.
+Russian or English: it opens apps and sites, dictates text, plays music, sets timers and makes
+dashboards from your files. Its UI lives in the MacBook notch.
 
 Your voice is heard on the Mac: speech recognition and spoken-language identification use Telegram's open on-device
 models. Understanding and answers come from the AI service you connect in Settings → AI (Claude, ChatGPT, Gemini,

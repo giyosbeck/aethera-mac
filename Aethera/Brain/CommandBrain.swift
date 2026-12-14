@@ -339,15 +339,6 @@ actor CommandBrain {
         return !polished.isEmpty && numbers(polished) == numbers(original) && ratio > 0.6 && ratio < 1.3
     }
 
-    /// Agent mode: the next browser step, chosen by the AI. nil if no AI answers or the user started talking (cancelled).
-    func agentStep(_ user: String) async -> AgentAction? {
-        let step: @Sendable (String) -> AgentAction? = { LLMWire.jsonObject(in: $0).flatMap { AgentAction.parse($0) } }
-        guard let r = try? await ask(AgentAction.system, user, key: "agent", maxTokens: 300, timeout: .seconds(30),
-                                     stop: { step($0) != nil }),
-              !Task.isCancelled else { return nil }
-        return step(r)
-    }
-
     /// One pass of the AI over `text` with its own system prompt (memory digests, translation, clean-up, Uzbek reading).
     /// nil if no AI answers or the task was cancelled (the user started talking).
     func digest(system: String, key: String, text: String, maxTokens: Int,

@@ -21,14 +21,13 @@ enum NotchArbiter {
     struct Input: Equatable, Sendable {
         var state: NotchState = .idle
         var home = false
-        var browserOpen = false
         var peek: NotchModel.Peek?
         var activities: [LiveActivity] = []
         var context = NotchContext()
     }
 
     static func presentation(_ i: Input, now: Date) -> NotchPresentation {
-        if i.state != .idle || i.browserOpen { return .busy }
+        if i.state != .idle { return .busy }
         if i.home { return .home }
         if let peek = i.peek { return .peek(peek) }
         guard let shown = live(i.activities, context: i.context, now: now) else { return .mark }

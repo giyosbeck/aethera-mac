@@ -60,10 +60,6 @@ final class ActionRunner {
             if let exact = SmallTalk.reply(command, l) { return exact }
             return await answered(command, l, context: answerContext ?? AssistantController.nowLine())
 
-        case .agentTask:
-            return "The web job runs in the background."  // started by the turn (AssistantAgent)
-        case .research:
-            return "The research runs in the background."  // started by the turn (AssistantResearch)
         case .dictationRecall:
             guard let d = DictationHistory.shared.last else { return "Nothing has been dictated since Aethera started." }
             return "You dictated into \(d.app): \(d.text)"
@@ -92,15 +88,6 @@ final class ActionRunner {
             return "That text can't be edited here, so the rewritten version is on the clipboard."
 
         case .screenRead:
-            // Aethera's own browser is in view (the island) or named: read its page, not the app behind it.
-            if AgentBrowser.shared.isOpen, AgentBrowser.shared.model?.browserOpen == true
-                || SiteResolver.browser(in: command) == .own,
-               let page = await AgentPage.observe() {
-                let text = (page.els.map(\.label).joined(separator: " · ") + " " + page.text).prefix(ScreenContext.budget)
-                let context = [answerContext ?? AssistantController.nowLine(), "On Aethera's own browser page \"\(page.title)\" "
-                    + "(\(page.url)) — answer from this, don't invent what isn't there: \(text)"].joined(separator: " · ")
-                return await answered(intent.arg(0) ?? command, l, context: context)
-            }
             switch await ScreenContext.read() {
             case .failure(.needsScreenRecording):
                 return "This app shows no text to read; Screen Recording permission is needed (the request is open)."
@@ -196,13 +183,6 @@ final class ActionRunner {
             return UIControl.pressKey(intent.arg(0) ?? "")
         case .uiScroll: return UIControl.scroll(intent.arg(0) ?? "down")
         case .browserTabs:
-            if intent.arg(0) == "close-own" {
-                guard AgentBrowser.shared.isOpen else {
-                    return "My browser isn't open. To quit your own browser, say which one: quit Chrome or quit Safari."
-                }
-                AgentBrowser.shared.close()
-                return "Closed my browser."
-            }
             return await ScriptActions.tabs(intent.arg(0) ?? "list", intent.arg(1) ?? command)
         }
     }

@@ -1,8 +1,7 @@
 import SwiftUI
 
 /// The closed notch with something going on — whatever live activity `NotchArbiter` chose, drawn from its glyph and
-/// value: a recording or a note being written (the character, elapsed time or percent), a timer (icon, countdown), a
-/// research (character, percent) or media — music or video, any app (artwork, bars or a pause sign). On a notched Mac it
+/// value: a timer (icon, countdown) or media — music or video, any app (artwork, bars or a pause sign). On a notched Mac it
 /// sits in one ear right of the camera (owner 2026-11-14) — the camera housing hides the middle and a left ear would
 /// cover the menus; on other screens it spreads across the pill. `moving` false: everything in it holds still.
 struct NotchLiveActivity: View {
@@ -28,15 +27,6 @@ struct NotchLiveActivity: View {
     @ViewBuilder
     private var symbol: some View {
         switch activity.glyph {
-        case .character:
-            // A research: it thinks.
-            // Holding still, it is drawn once at a fixed moment instead of on a schedule.
-            if moving {
-                AetheraAvatar(mood: model.avatarMood, height: Tokens.Avatar.ear)
-            } else {
-                AetheraAvatar(mood: model.avatarMood, height: Tokens.Avatar.ear)
-                    .environment(\.avatarClock, .still(near: model.clock))
-            }
         case .symbol(let name):
             Image(systemName: name).font(Tokens.Font.body).foregroundStyle(Tokens.Color.accent)
         case .artwork:
@@ -51,8 +41,6 @@ struct NotchLiveActivity: View {
             // The arbiter's clock may trail the wall clock by a moment: never a range that runs backwards.
             Text(timerInterval: Date.now...max(end, .now), countsDown: true)
                 .font(Tokens.Font.mono).foregroundStyle(Tokens.Color.textPrimary).lineLimit(1).fixedSize()
-        case .percent(let p):
-            Text("\(Int(p * 100))%").font(Tokens.Font.mono).foregroundStyle(Tokens.Color.textPrimary)
         case .bars:
             MusicBars(moving: moving)
         case .paused:

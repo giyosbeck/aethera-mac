@@ -24,8 +24,6 @@ enum Tool: String, CaseIterable, Codable, Sendable {
     case screenRead = "screen_read"
     case textEdit = "text_edit"
     case dictationRecall = "dictation_recall"
-    case agentTask = "agent_task"
-    case research
     case dictationRetype = "dictation_retype"
     case documentRead = "document_read"
     case dashboardMake = "dashboard_make"
@@ -58,8 +56,6 @@ enum Tool: String, CaseIterable, Codable, Sendable {
         case .uiKey: "Press a keyboard key in the app in front. args: [enter|tab|escape|space|backspace|up|down|left|right]"
         case .uiScroll: "Scroll the window in front. args: [up|down|top|bottom]"
         case .screenRead: "Answer about what is on the screen or selected (read, summarise, translate, explain). args: [question]"
-        case .agentTask: "Do a multi-step job on the web in Aethera's own browser (find and compare, check a site, look something up and report back). args: [task]"
-        case .research: "Research a company, person, product or market on the web and report back with sources (a short summary or a full report). args: [topic]"
         case .dictationRecall: "Say what the user last dictated (typed by voice with the fn key). args: []"
         case .dictationRetype: "Type the user's last dictation again at the cursor. args: []"
         case .documentRead: "Answer about a Word, Excel, PowerPoint, PDF or CSV file (what is in it, totals, summary). args: [question with the file name]"
@@ -80,7 +76,7 @@ extension Intent {
     /// requested file" for a complaint about permissions (2026-11-13) — such routes need an explicit action verb.
     var hasSideEffects: Bool {
         [.timerSet, .fileTrash, .appControl,
-         .windowControl, .volumeSet, .screenshot, .uiClick, .uiType, .uiKey, .uiScroll, .textEdit, .dictationRetype, .agentTask, .dashboardMake,
+         .windowControl, .volumeSet, .screenshot, .uiClick, .uiType, .uiKey, .uiScroll, .textEdit, .dictationRetype, .dashboardMake,
          // Opening a site or searching acts on the screen too: talking ABOUT my.telegram.org opened Telegram Web
          // (owner 2026-11-13 11:12, "it does things immediately, I was only asking").
          .browserOpen, .webSearch, .musicControl].contains(tool)
@@ -110,7 +106,7 @@ extension Intent {
     /// question.
     func guarded(for command: String) -> Intent {
         guard hasSideEffects else { return self }
-        let verbs = [.browserOpen, .webSearch, .agentTask].contains(tool) ? Self.browseVerb
+        let verbs = [.browserOpen, .webSearch].contains(tool) ? Self.browseVerb
             : tool == .musicControl ? Self.musicVerb : tool == .dashboardMake ? Self.dashboardVerb : Self.actionVerb
         let asked = verbs.firstMatch(in: command, range: NSRange(command.startIndex..., in: command)) != nil
         return asked ? self : Intent(tool: .answer, args: [command])

@@ -11,7 +11,6 @@ enum AvatarMood: Equatable, Sendable, CaseIterable {
         var card: NotchCard.Kind?
         /// A peek with Aethera's own news (something it remembered).
         var peekMark = false
-        var researching = false
     }
 
     /// The rules, most important first:
@@ -19,7 +18,7 @@ enum AvatarMood: Equatable, Sendable, CaseIterable {
     /// - Aethera listens (with or without a question card) → listening;
     /// - it loads, transcribes or works out a command → thinking;
     /// - it says something: a finished action → happy, a spoken answer or a question → speaking;
-    /// - idle: its own background work (a research) → thinking, then its own news → happy, else idle.
+    /// - idle: its own news → happy, else idle.
     static func resolve(_ i: Input) -> AvatarMood {
         if case .error = i.state { return .error }
         if i.card == .problem, i.state != .idle { return .error }
@@ -34,7 +33,6 @@ enum AvatarMood: Equatable, Sendable, CaseIterable {
             case .answer, .confirm, .problem, nil: return .speaking
             }
         case .error, .idle:
-            if i.researching { return .thinking }
             if i.peekMark { return .happy }
             return .idle
         }
@@ -57,7 +55,7 @@ enum AvatarMood: Equatable, Sendable, CaseIterable {
 
 extension NotchModel {
     var avatarInput: AvatarMood.Input {
-        AvatarMood.Input(state: state, card: card?.kind, peekMark: peek?.mark == true, researching: research != nil)
+        AvatarMood.Input(state: state, card: card?.kind, peekMark: peek?.mark == true)
     }
 
     var avatarMood: AvatarMood { AvatarMood.resolve(avatarInput) }

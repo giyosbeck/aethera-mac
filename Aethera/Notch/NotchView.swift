@@ -37,7 +37,6 @@ struct NotchView: View {
             .animation(morph, value: model.peek)
             .animation(morph, value: model.tab)
             .animation(morph, value: model.presentation)
-            .animation(morph, value: model.browserOpen)
             Spacer(minLength: 0)
         }
         .frame(width: Tokens.Size.panelMax.width, height: Tokens.Size.panelMax.height, alignment: .top)
@@ -46,11 +45,7 @@ struct NotchView: View {
 
     @ViewBuilder
     private var content: some View {
-        if model.browserOpen, model.state != .preparing, model.state != .transcribing {
-            BrowserIslandView(model: model)
-        } else {
-            stateContent
-        }
+        stateContent
     }
 
     @ViewBuilder
@@ -115,7 +110,7 @@ struct NotchView: View {
     /// card's own icon still says which tool ran.
     @ViewBuilder
     private var cardAvatar: some View {
-        if model.state != .idle, model.card != nil, showsCard, !model.browserOpen {
+        if model.state != .idle, model.card != nil, showsCard {
             AetheraAvatar(mood: model.avatarMood, level: model.levels.last ?? 0, height: Tokens.Avatar.ear)
                 .frame(width: Tokens.Size.markWing, height: model.collapsedSize.height)
                 .offset(x: model.hasNotch ? (model.collapsedSize.width + Tokens.Size.markWing) / 2 : 0)

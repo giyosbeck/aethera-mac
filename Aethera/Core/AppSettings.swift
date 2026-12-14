@@ -216,27 +216,6 @@ final class AppSettings {
     }
 
 
-    /// Where research mode searches the web (owner 2026-11-14: "Tavily and SearXNG — both — as options in Settings").
-    /// Automatic = the first that can run: Tavily, Brave, SearXNG, DuckDuckGo.
-    enum ResearchSearch: String, CaseIterable, Identifiable {
-        case automatic, tavily, browser, searxng, brave, duckDuckGo
-        var id: String { rawValue }
-        var engine: WebSearch.Engine? {
-            switch self {
-            case .automatic: nil
-            case .tavily: .tavily
-            case .browser: .browser
-            case .searxng: .searxng
-            case .brave: .brave
-            case .duckDuckGo: .duckDuckGo
-            }
-        }
-        var title: String { engine?.displayTitle ?? String(localized: "Automatic — best available") }
-    }
-
-    var researchSearch: ResearchSearch {
-        didSet { defaults.set(researchSearch.rawValue, forKey: "research.search") }
-    }
 
     /// F5 (plan 2026-11-12): how long Aethera keeps its models in memory. Auto: Aethera on power, Battery on battery or
     /// in Low Power Mode.
@@ -265,15 +244,6 @@ final class AppSettings {
     /// Lets the app load the Uzbek model as soon as it is picked: its first load on a Mac takes minutes (Core ML
     /// compiles it once), which must not land on the first press.
     @ObservationIgnored var onLanguage: ((AssistantLanguage) -> Void)?
-
-    /// Sites the owner asks to OPEN go to Aethera's browser instead of his (off by default: "open YouTube" = his own
-    /// browser). Lookups and the agent always use Aethera's browser.
-    var ownBrowser: Bool {
-        didSet {
-            defaults.set(ownBrowser, forKey: "jarvis.openInOwnBrowser")
-            BrowserOpener.useOwnBrowser = ownBrowser
-        }
-    }
 
     /// Wake-word sensitivity (sherpa keywords_threshold): lower = catches more, more false wakes. F0 default 0.15.
     var wakeThreshold: Double {
@@ -317,10 +287,8 @@ final class AppSettings {
         // The old dictation-only choice carries over: Uzbek stays Uzbek; anything else starts Mixed (as it was).
         language = AssistantLanguage(rawValue: defaults.string(forKey: "assistant.language") ?? "")
             ?? (defaults.string(forKey: "dictation.language") == "uzbek" ? .uzbek : .automatic)
-        researchSearch = ResearchSearch(rawValue: defaults.string(forKey: "research.search") ?? "") ?? .automatic
         uzbekReply = UzbekReply(rawValue: defaults.string(forKey: "uzbek.reply") ?? "") ?? .russian
         powerMode = PowerMode(rawValue: defaults.string(forKey: "power.mode") ?? "") ?? .auto
-        ownBrowser = defaults.object(forKey: "jarvis.openInOwnBrowser") as? Bool ?? false
         // "voice.pace" (2026-11-13): 1.0 = the chosen voice's own pace. The old "voice.rate" (0.88) meant something
         // else — sherpa ignored the voice's pace whenever it wasn't 1.0 — so it is not carried over.
         speechRate = defaults.object(forKey: "voice.pace") as? Double ?? 1.0

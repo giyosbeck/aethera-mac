@@ -125,7 +125,7 @@ struct DictationsPage: View {
     }
 }
 
-/// Research reports and dashboards Aethera made, newest first.
+/// Dashboards Aethera made, newest first.
 struct FilesPage: View {
     let state: AppWindowState
 
@@ -151,11 +151,10 @@ struct FilesPage: View {
                            subtitle: "Ask about any Word, Excel, PDF or CSV file — “what's the total in the sales Excel?”") {
                     Button("Show folder") { NSWorkspace.shared.open(DashboardMaker.folder) }
                 }
-                ForEach(state.reports, id: \.self) { row($0, symbol: "doc.text.magnifyingglass") }
-                if state.dashboards.isEmpty && state.reports.isEmpty {
+                if state.dashboards.isEmpty {
                     AppCard {
-                        Text("No reports or dashboards yet").font(Tokens.Text.headline).foregroundStyle(Tokens.AppColor.textPrimary)
-                        Text("Say “Aethera, research the company Bridge II” or “make a dashboard from sales”.")
+                        Text("No dashboards yet").font(Tokens.Text.headline).foregroundStyle(Tokens.AppColor.textPrimary)
+                        Text("Say “Aethera, make a dashboard from sales”.")
                             .font(Tokens.Text.body).foregroundStyle(Tokens.AppColor.textSecondary)
                     }
                 }

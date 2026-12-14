@@ -13,7 +13,7 @@ enum SiteResolver {
         "netflix": "netflix.com", "spotify": "open.spotify.com", "yandex": "ya.ru", "яндекс": "ya.ru",
     ]
 
-    enum Browser: Equatable { case chrome, safari, systemDefault, own, mine }
+    enum Browser: Equatable { case chrome, safari, systemDefault, mine }
 
     /// Where "weather" opens — the owner lives in Tashkent.
     static let homeCity = "Tashkent"
@@ -43,12 +43,6 @@ enum SiteResolver {
         return search(spoken)
     }
 
-    /// Hosts of the known sites named in `text` ("open YouTube and…" → youtube.com) — exact words only.
-    static func knownHosts(in text: String) -> [String] {
-        let words = Set(text.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty })
-        return words.compactMap { known[$0] }
-    }
-
     /// A site from the list ("YouTube", "github.com", "ютуб") — those stay websites even if an app has the same name.
     static func isKnownSite(_ spoken: String) -> Bool {
         let s = spoken.lowercased().trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
@@ -74,11 +68,9 @@ enum SiteResolver {
         return items.first { ["q", "search_query", "text"].contains($0.name) }?.value
     }
 
-    /// Which browser the user named: Chrome / Safari / "your browser" (Aethera's) / "my browser" — else the default.
+    /// Which browser the user named: Chrome / Safari / "my browser" — else the default.
     static func browser(in command: String) -> Browser {
         let s = command.lowercased()
-        if s.range(of: #"(your (own )?browser|(aethera|ethera|jarvis)'?s? browser|in the island|в (сво[её]м|тво[её]м) браузере|в браузере (джарвиса|этеры|aethera))"#,
-                   options: .regularExpression) != nil { return .own }
         if s.range(of: #"(my browser|в мо[её]м браузере)"#, options: .regularExpression) != nil { return .mine }
         if s.contains("chrome") || s.contains("хром") { return .chrome }
         if s.contains("safari") || s.contains("сафари") { return .safari }

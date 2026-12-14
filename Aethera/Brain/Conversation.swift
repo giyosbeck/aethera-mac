@@ -122,25 +122,6 @@ enum Conversation {
     /// model, handed the whole list, cut it and said "I know my limits…" (owner 2026-11-13 14:56).
     static func asksForSkillList(_ text: String) -> Bool { matches(skillListRE, text) && text.count < 90 }
 
-    private static let liveRE = try! NSRegularExpression(
-        pattern: #"(\bnews\b|latest|current(ly)?|right now|today'?s|\bprice|cost|how much (is|does|are|do)|exchange rate|stock|score|who won|results? of|release date|when (is|does|will) .{0,30}(release|come out|open|start)|новост|последн|сейчас|сегодняшн|курс|цен[аыу]|сколько стоит|кто выиграл|сч[её]т матча|когда выйдет|когда начн)"#,
-        options: [.caseInsensitive])
-    private static let questionRE = try! NSRegularExpression(
-        pattern: #"(\?|^(what|who|when|where|which|how|is|are|does|do|tell me|find out|что|кто|когда|где|какой|какая|какие|сколько|как|скажи|узнай)\b)"#,
-        options: [.caseInsensitive])
-    private static let unknownRE = try! NSRegularExpression(
-        pattern: #"(don'?t know|do not know|not sure|no (internet|access|way to know|live data)|can'?t (access|check|browse|look up|know)|cannot (access|check|browse|know)|unable to (check|access|browse)|не знаю|не уверен|нет доступа|не могу (узнать|проверить|посмотреть))"#,
-        options: [.caseInsensitive])
-
-    /// A question about something that changes (prices, news, results, "latest") — the model can't know it; Aethera
-    /// looks it up in its browser and answers from the page (owner 2026-11-13: "if needed, search, then answer").
-    static func needsLiveFacts(_ text: String) -> Bool { matches(questionRE, text) && matches(liveRE, text) }
-
-    /// The model's answer admits it doesn't know — the cue to look it up instead of stopping there.
-    static func saysUnknown(_ answer: String) -> Bool { matches(unknownRE, answer) }
-
-    static func isQuestion(_ text: String) -> Bool { matches(questionRE, text) }
-
     static func isStray(_ text: String) -> Bool {
         text.split(whereSeparator: { $0 == " " }).count <= 1
     }

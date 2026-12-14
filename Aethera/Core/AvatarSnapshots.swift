@@ -13,9 +13,6 @@ enum AvatarSnapshots {
         let cases: [(String, TimeInterval, (NotchModel) -> Void)] = [
             ("a1-closed-idle", 1.0, { _ in }),
             ("a2-closed-sleeping", Tokens.Avatar.sleepAfter + 5, { _ in }),
-            ("a4-closed-thinking-research", 0.4, { m in
-                m.research = .init(topic: "Bridge II", step: "Reading", progress: 0.42, started: .now)
-            }),
             ("a5-closed-happy-peek", 0.22, { m in
                 m.showPeek(.init(symbol: "brain", text: "I'll remember: Lola prefers calls after 10", mark: true,
                                  urgency: 2), for: 60)

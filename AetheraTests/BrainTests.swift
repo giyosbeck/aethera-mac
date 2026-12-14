@@ -771,30 +771,14 @@ struct OwnerElevenThirtyTests {
     }
 }
 
-@Suite("Look it up when it isn't known")
-struct WebLookupTests {
-    @Test("Questions about things that change go to the web; general knowledge and commands don't")
-    func live() {
-        #expect(Conversation.needsLiveFacts("What's the price of iPhone 17 in Tashkent?"))
-        #expect(Conversation.needsLiveFacts("Who won the match yesterday?"))
-        #expect(Conversation.needsLiveFacts("Какой сейчас курс доллара?"))
-        #expect(!Conversation.needsLiveFacts("How far is the Moon?"))
-        #expect(!Conversation.needsLiveFacts("Open YouTube"))
-    }
-
-    @Test("'I don't know' / 'I can't check' in an answer is the cue to look it up")
-    func unknown() {
-        #expect(Conversation.saysUnknown("I don't know the current score, sir."))
-        #expect(Conversation.saysUnknown("Не знаю, у меня нет доступа к интернету."))
-        #expect(!Conversation.saysUnknown("The Moon is about 384,000 km away."))
-    }
-
-    @Test("Opening for the owner goes to his browser; 'your browser' to Aethera's; lookups use Aethera's")
+@Suite("Sites open in the owner's browser")
+struct WhichBrowserTests {
+    @Test("Opening goes to his browser — Aethera has no browser of its own since 2026-12-14; a named one is kept")
     func whichBrowser() {
         #expect(SiteResolver.browser(in: "open youtube") == .systemDefault)
-        #expect(SiteResolver.browser(in: "open youtube in your browser") == .own)
-        #expect(SiteResolver.browser(in: "открой ютуб в своём браузере") == .own)
+        #expect(SiteResolver.browser(in: "open youtube in your browser") == .systemDefault)
         #expect(SiteResolver.browser(in: "open it in my browser") == .mine)
+        #expect(SiteResolver.browser(in: "open youtube in chrome") == .chrome)
     }
 }
 

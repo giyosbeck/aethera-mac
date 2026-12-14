@@ -38,8 +38,6 @@ private struct MenuContent: View {
         SettingsLink { Text("Settings…") }
             .keyboardShortcut(",")
         Button("Screen…") { delegate.chooseScreen() }
-        Button("Aethera Browser") { AgentBrowser.shared.open(URL(string: "https://www.google.com")!) }
-        Button("Sign in to Google in Aethera Browser…") { AgentBrowser.shared.open(AgentBrowser.googleSignIn) }
         Divider()
         Button("Quit Aethera") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
@@ -163,7 +161,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let recorder = AudioRecorder()
         // Load the Russian/English model once in the background at launch (~0.1 s); it unloads after 5 idle minutes.
         Task.detached(priority: .utility) { try? await transcriber.warmUp() }
-        BrowserOpener.useOwnBrowser = settings.ownBrowser
         let brain = CommandBrain()  // one copy of the models for Aethera and polished dictation
         // Uzbek dictation (tinyasr uz): loaded only when the dictation language may use it (Automatic, Uzbek) — at launch,
         // or the moment the owner picks it — so the model load never lands on a key press.
@@ -204,7 +201,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             await self?.calibrateWake(progress: progress) ?? ""
         }, onListening: { [weak self] on in self?.setListening(enabled: on) })
         assistant.onSessionStart = { [weak panel] in panel?.prepareForInteraction() }
-        AgentBrowser.shared.model = model  // pages show inside the island
         mainWindow = MainWindowController(state: AppWindowState(log: log, memory: assistant.memory, settings: settings) { [weak assistant] text in
             await assistant?.typed(text)
         })

@@ -101,8 +101,6 @@ struct NotchCard: Equatable, Sendable {
         case .screenRead: "text.viewfinder"
         case .textEdit: "pencil.and.outline"
         case .dictationRecall, .dictationRetype: "mic.fill"
-        case .agentTask: "globe"
-        case .research: "doc.text.magnifyingglass"
         case .documentRead: "doc.text.magnifyingglass"
         case .appWindow: "macwindow"
         case .dashboardMake: "chart.bar.doc.horizontal"

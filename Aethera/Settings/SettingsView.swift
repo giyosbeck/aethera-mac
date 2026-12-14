@@ -123,13 +123,6 @@ struct GeneralTab: View {
             Section("AI") {
                 AIProviderForm()
             }
-            Section("Research") {
-                Picker("Web search", selection: $settings.researchSearch) {
-                    ForEach(AppSettings.ResearchSearch.allCases) { Text($0.title).tag($0) }
-                }
-                Text(WebSearch.status(settings.researchSearch, WebSearch.availability))
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
-            }
             Section("Screen") {
                 ScreenChoiceList(displays: DisplayInfo.current(), placement: placement, onChange: onPlacementChange)
             }

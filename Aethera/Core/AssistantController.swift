@@ -175,13 +175,6 @@ final class AssistantController {
 
     /// A session started (voice wake, notch button) — the notch moves to the screen the owner is working on.
     var onSessionStart: (() -> Void)?
-    /// The agent task running in Aethera's browser, and one waiting for the owner's answer to its question.
-    var currentAgent: AgentRun?
-    var waitingAgent: (run: AgentRun, expires: Date)?
-    /// Research mode: the running job, and a request waiting for "summary or full report?".
-    var currentResearch: ResearchRun?
-    var researchTask: Task<Void, Never>?
-    var pendingResearch: (topic: String, request: String, expires: Date)?
     /// The AI that words replies now (for "what model are you?").
     var aiName = "no AI connected yet"
 
@@ -233,19 +226,6 @@ final class AssistantController {
             self.prewarm()
         }
         model.onCancelTimer = { [weak self] end in self?.runner.timers.cancel(end: end) }
-        // A search engine asks "are you human?": the owner answers it himself in the notch browser (code never does).
-        BrowserSearch.onCaptcha = { [weak self] url in
-            guard let self else { return }
-            AgentBrowser.shared.open(url)
-            let ru = self.context.language == .russian
-            await self.announce(ru ? "Поисковик просит подтвердить, что вы человек — это в браузере в вырезе, после этого исследование продолжится."
-                                : "The search engine wants to check you're human — it's in the notch browser; the research carries on after.",
-                                language: ru ? .russian : .english)
-        }
-        model.onStopResearch = { [weak self] in
-            guard let self, self.stopResearch() else { return }
-            self.model.card = NotchCard(kind: .result, symbol: "magnifyingglass", title: String(localized: "Research stopped"))
-        }
     }
 
     // MARK: - On / off
@@ -549,7 +529,6 @@ final class AssistantController {
         let dictated = DictationHistory.shared.contextLine()
         if !dictated.isEmpty { line += " · \(dictated)" }
         if !context.history.isEmpty { line += " · Conversation so far: \(context.dialogue)" }
-        if let research = researchStatus() { line += " · \(research)" }
         return line
     }
 

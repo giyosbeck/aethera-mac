@@ -23,7 +23,6 @@ colours, sizes or fonts. New token → add it here and in `Tokens.swift` first, 
 | AppSize | `statLabel` / `triggerField` | 140 / 200 | Dictations page: app names beside bars; snippet trigger field |
 | Size | `home` / `cardWidth` / `cardMaxHeight` | 580×236 / 460 / 300 | Hover home view; cards |
 | Font | `body` / `caption` | 13 medium / 11 regular | Notch text |
-| Motion | `expand` | spring 0.32 / 0.82 | Small in-island changes (research progress) |
 | Motion | `open` / `close` | spring 0.5 / 0.72 · ease (0.45,0,0.2,1) 0.34 s | Island growing / shrinking (NotchView picks by area) |
 | Motion | `resultHold` | 1.4 s | How long a result stays before collapsing |
 | Brand | `ink` / `paper` | #101828 / #F2F4F6 | Brand ink and paper — the character's open mouth and its eyes, rim and sheen |
@@ -74,8 +73,8 @@ translucent material doesn't show in those snapshots — check the real window f
 2026-11-17 Notes (`Size.recordDot`, the Notes / Stop notes button, the recording mood) — removed with call notes on
 2026-12-14.
 2026-11-17 Aethera's character (`AetheraAvatar`, `Tokens.Avatar.*`, `Brand.ink/paper`) replaces the AE glyph in the
-notch: closed-notch ear (idle → asleep after `sleepAfter`), research
-(thinking) ear, Aethera's own peeks (happy), beside the island's words (listening / thinking / speaking / error), in
+notch: closed-notch ear (idle → asleep after `sleepAfter`; the research (thinking) ear went with research on
+2026-12-14), Aethera's own peeks (happy), beside the island's words (listening / thinking / speaking / error), in
 the strip right of the camera over cards (happy, error on a problem card), and in the home view's ear.
 `NotchButton(avatar:)` draws it as a button's icon. Rules: one pure mood function, no `repeatForever`, frames only
 while it listens/thinks; a finished schedule parks on `.distantFuture`

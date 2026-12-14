@@ -37,14 +37,6 @@ if [[ -f "$CRED" ]]; then
     /usr/libexec/PlistBuddy -c "Add :AetheraUpdateFeed string $FEED" "$PL"
     echo "update feed: built in"
   fi
-  # Research mode's web search: Brave Search API (developer key). Without it research uses DuckDuckGo's HTML page.
-  BRAVE=$(grep -E '^BRAVE_SEARCH_KEY=' "$CRED" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
-  if [[ -n "${BRAVE:-}" ]]; then
-    PL="$APP/Contents/Info.plist"
-    /usr/libexec/PlistBuddy -c "Delete :AetheraBraveSearchKey" "$PL" >/dev/null 2>&1 || true
-    /usr/libexec/PlistBuddy -c "Add :AetheraBraveSearchKey string $BRAVE" "$PL"
-    echo "brave search key: built in"
-  fi
   # Groq: the developer's own key for this personal build (Settings → AI can switch to it; users paste their own).
   GROQ=$(grep -E '^GROQ_API_KEY=' "$CRED" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
   if [[ -n "${GROQ:-}" && -z "${AETHERA_NO_DEV_KEYS:-}" ]]; then  # release.sh sets AETHERA_NO_DEV_KEYS
@@ -61,14 +53,6 @@ if [[ -f "$CRED" ]]; then
     /usr/libexec/PlistBuddy -c "Delete :AetheraAnthropicKey" "$PL" >/dev/null 2>&1 || true
     /usr/libexec/PlistBuddy -c "Add :AetheraAnthropicKey string $ANTHROPIC" "$PL"
     echo "anthropic key: built in"
-  fi
-  # Research search: Tavily API (free 1,000 credits/month, no card — the owner registers at app.tavily.com himself).
-  TAVILY=$(grep -E '^TAVILY_API_KEY=' "$CRED" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
-  if [[ -n "${TAVILY:-}" ]]; then
-    PL="$APP/Contents/Info.plist"
-    /usr/libexec/PlistBuddy -c "Delete :AetheraTavilyKey" "$PL" >/dev/null 2>&1 || true
-    /usr/libexec/PlistBuddy -c "Add :AetheraTavilyKey string $TAVILY" "$PL"
-    echo "tavily key: built in"
   fi
 fi
 # Signing identity: a "Developer ID Application" certificate when this Mac has one (team MW3X22MVGV — needed for

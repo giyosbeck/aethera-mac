@@ -30,5 +30,6 @@
  {"utt": "Ikki soatdan keyin dori ichishni eslat", "tool": "answer", "needles": []},
  {"utt": "Muhammad telegramda menga nima yozgan", "tool": "answer", "needles": []},
  {"utt": "Oxirgi xatimni o'qib ber", "tool": "answer", "needles": []},
- {"utt": "Juma kuni demo bo'lishini qaydnomaga yozib qo'y", "tool": "answer", "needles": []}
+ {"utt": "Juma kuni demo bo'lishini qaydnomaga yozib qo'y", "tool": "answer", "needles": []},
+ {"utt": "Bridge II kompaniyasini o'rgan", "tool": "answer", "needles": []}
 ]

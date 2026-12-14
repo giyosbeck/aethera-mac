@@ -148,48 +148,10 @@ extension AssistantController {
                 return true
             }
         }
-        // "A short summary or a full report?" was asked: this utterance answers it (or narrows the request).
-        switch takeResearchReply(command) {
-        case .start(let topic, let request, let depth):
-            startResearch(topic: topic, request: request, depth: depth, language: language)
-            let spoken = await brain.phrase(Self.researchStarted(topic, depth: depth), userSaid: command,
-                                            previous: lastSpoken, language: language)
-            rememberExchange(command, spoken)
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
-            return true
-        case .cancelled:
-            let spoken = await brain.phrase("Okay, no research.", userSaid: command, previous: lastSpoken,
-                                            language: language)
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
-            return true
-        case .other, nil:
-            break  // not an answer: the words go on as a normal request
-        }
-        // The agent asked something ("which one?"): a short answer like "the first" must reach it, not be dropped as stray.
-        if waitingAgent != nil, !Conversation.isClosing(command), answerAgent(command, language: language) {
-            await say(await brain.phrase("Carrying on with that.", userSaid: command, previous: lastSpoken,
-                                         language: language), language: language, entry: &entry, from: endpointAt)
-            return true
-        }
-        if currentResearch != nil, Self.researchTalk(command) == .status, let status = researchStatus() {
-            let spoken = await brain.phrase(status, userSaid: command, previous: lastSpoken, language: language)
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
-            return true
-        }
-        if command.range(of: Self.stopResearchRE, options: [.regularExpression, .caseInsensitive]) != nil
-            || Self.researchTalk(command) == .stop, stopResearch() {
-            let spoken = await brain.phrase("Stopped the research.", userSaid: command, previous: lastSpoken,
-                                            language: language)
-            model.card = NotchCard(kind: .result, symbol: "magnifyingglass", title: spoken)
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
-            return true
-        }
         if Conversation.isStop(command) {
-            // Immediate, not queued: silence now, drop answers still coming. Actions already asked for still run —
-            // except a web job of the agent, which stops at its next step.
+            // Immediate, not queued: silence now, drop answers still coming. Actions already asked for still run.
             supersede(through: id)
             speaker.stop()
-            stopAgent()
             model.state = .listening
             Log.assistant.notice("stop")
             logTurn(&entry, reply: nil, intent: "stop", from: endpointAt)
@@ -198,7 +160,6 @@ extension AssistantController {
         if Conversation.isDismiss(command) {
             supersede(through: id)
             speaker.stop()
-            stopAgent()
             Log.assistant.notice("dismissed")
             logTurn(&entry, reply: nil, intent: "dismiss", from: endpointAt)
             endSession()
@@ -260,14 +221,6 @@ extension AssistantController {
             if id > supersededThrough {
                 await say(await line(.ack, language), language: language, entry: &entry, from: endpointAt)
             }
-            return true
-        }
-        if command.range(of: Self.doItYourselfRE, options: [.regularExpression, .caseInsensitive]) != nil,
-           let previous = context.lastExchange?.user {
-            startAgent(previous, language: language)
-            await say(await brain.phrase("Working on it in your browser window; the notch shows each step.",
-                                         userSaid: command, previous: lastSpoken, language: language),
-                      language: language, entry: &entry, from: endpointAt)
             return true
         }
         if let switched = Conversation.languageSwitch(command) {
@@ -353,42 +306,6 @@ extension AssistantController {
             return true
         }
 
-        if intent.tool == .agentTask {
-            startAgent(intent.arg(0) ?? command, language: language)
-            let spoken = await brain.phrase("Working on it in your browser window; the notch shows each step.",
-                                            userSaid: command, previous: lastSpoken, language: language)
-            rememberExchange(command, spoken)
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
-            return true
-        }
-        if intent.tool == .research {
-            let topic = intent.arg(0).flatMap { $0.isEmpty ? nil : $0 } ?? routeText
-            let spoken: String
-            if let running = model.research {
-                // One research at a time, never replaced without asking (14:57 a stray sentence replaced Bridge II).
-                if Self.sameOrNoTopic(topic, running: running.topic), let status = researchStatus() {
-                    spoken = await brain.phrase(status, userSaid: command, previous: lastSpoken, language: language)
-                } else {
-                    let depth = Self.researchDepth(command) ?? .detailed
-                    pendingConfirmation = ({ [weak self] in
-                        self?.startResearch(topic: topic, request: command, depth: depth, language: language)
-                        return Self.researchStarted(topic, depth: depth)
-                    }, Date.now.addingTimeInterval(30))
-                    spoken = await brain.phrase("Still researching \(running.topic). Ask: stop it and research \(topic) instead, yes or no?",
-                                                userSaid: command, previous: lastSpoken, language: language)
-                    showQuestion(spoken, symbol: "magnifyingglass")
-                }
-            } else if let depth = Self.researchDepth(command) {
-                startResearch(topic: topic, request: command, depth: depth, language: language)
-                spoken = await brain.phrase(Self.researchStarted(topic, depth: depth), userSaid: command,
-                                            previous: lastSpoken, language: language)
-            } else {
-                spoken = await askResearchDepth(topic: topic, request: command, language: language)
-            }
-            rememberExchange(command, spoken)
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
-            return true
-        }
         if intent.tool == .dictationRecall {
             // The owner's own words come back unchanged — the model would shorten or reword them.
             let facts = await runner.run(intent, command: command, language: language)
@@ -445,15 +362,6 @@ extension AssistantController {
 
         let reply: String
         var actionFacts = ""
-        // Live facts (prices, news, results): straight to a web lookup in Aethera's browser, then the answer from the page.
-        if intent.tool == .answer, webLookupAllowed(command), Conversation.needsLiveFacts(command) {
-            startAgent("Look this up on the web and answer it: \(command)", language: language)
-            let spoken = await brain.phrase("You are looking it up on the web now; the answer follows in a moment.",
-                                            userSaid: command, previous: lastSpoken, language: language)
-            rememberExchange(command, spoken)
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
-            return true
-        }
         if intent.tool == .answer || intent.tool == .screenRead {
             guard id > supersededThrough else { return true }  // the user already moved on: don't think about it
             let runner = self.runner
@@ -493,13 +401,6 @@ extension AssistantController {
                 Log.assistant.notice("answer dropped: unchecked number about the user's things")
                 reply = await brain.phrase("That hasn't been checked; offer to check it (for files: ask to count them).",
                                            userSaid: command, previous: lastSpoken, language: language)
-            } else if intent.tool == .answer, webLookupAllowed(command), Conversation.isQuestion(command),
-                      Conversation.saysUnknown(answered) {
-                // "I don't know" is not the end: look it up and come back with the answer.
-                startAgent("Look this up on the web and answer it: \(command)", language: language)
-                let more = await brain.phrase("You'll look it up on the web now.", userSaid: command, previous: answered,
-                                              language: language)
-                reply = answered + " " + more
             } else {
                 reply = answered
             }
@@ -537,11 +438,6 @@ extension AssistantController {
         let described = Set(i.tool.promptDescription.lowercased().components(separatedBy: CharacterSet.letters.inverted)
             .filter { $0.count >= 3 }.map { String($0.prefix(4)) })
         return words.contains(where: { described.contains(String($0.prefix(4))) }) ? i : Intent(tool: .answer, args: [command])
-    }
-
-    /// The web is for the world's facts — never for the owner's own things (files, mail, calendar) or Aethera itself.
-    private func webLookupAllowed(_ command: String) -> Bool {
-        !Conversation.isAboutOwnStuff(command) && !Conversation.isAboutAethera(command) && currentAgent == nil
     }
 
     /// remember / forget (asks first) / recall / off the record — facts for the speaking model.

@@ -282,49 +282,6 @@ struct DictationMemoryTests {
     }
 }
 
-@Suite("Agent mode (web, phase 1)")
-struct AgentTests {
-    @Test("The model's step parses; anything outside the grammar's shape is rejected")
-    func parse() {
-        let a = AgentAction.parse(#"{"why":"search box","do":"submit","n":3,"text":"flights to Istanbul"}"#)
-        #expect(a == AgentAction(why: "search box", kind: .submit, n: 3, text: "flights to Istanbul"))
-        #expect(AgentAction.parse(#"{"why":"x","do":"delete_everything","n":1,"text":""}"#) == nil)
-        #expect(AgentAction.parse("not json") == nil)
-    }
-
-    @Test("The page as the model sees it: numbered elements, password fields flagged, nothing open = 'use go'")
-    @MainActor func render() {
-        let page = AgentPage.Snapshot(title: "Sign in", url: "https://example.com", els: [
-            .init(n: 0, kind: "input:email", label: "Email", secret: false),
-            .init(n: 1, kind: "input:password", label: "Password", secret: true)], text: "Welcome")
-        let r = AgentPage.render(page)
-        #expect(r.contains("[0] input:email: Email"))
-        #expect(r.contains("[1] input:password (password — never type here)"))
-        #expect(AgentPage.render(nil).contains("use go"))
-    }
-
-    @Test("Text typed by the agent can't break out of the page script (quotes, newlines, backslashes)")
-    func jsString() {
-        #expect(AgentPage.jsString("a\"b\\c\nd") == #""a\"b\\c\nd""#)
-    }
-
-    @Test("'Find X and tell me' / 'go to Y and check Z' start a web job; plain searches stay plain")
-    func triggers() {
-        #expect(RuleRouter.route("Find the price of iPhone 17 Pro in Tashkent and tell me")?.tool == .agentTask)
-        #expect(RuleRouter.route("Зайди на olx.uz и найди квартиры в Чиланзаре")?.tool == .agentTask)
-        #expect(RuleRouter.route("open youtube")?.tool == .browserOpen)
-    }
-
-    @Test("The prompt carries the task, the user's answers and only the latest steps")
-    @MainActor func prompt() {
-        let run = AgentRun(task: "find a flight")
-        run.answer("the cheapest")
-        let p = run.prompt(nil)
-        #expect(p.contains("TASK: find a flight") && p.contains("THE USER ANSWERED: the cheapest"))
-        #expect(p.contains("STEPS SO FAR:\n(none)"))
-    }
-}
-
 @Suite("Aethera knows itself")
 struct SelfKnowledgeTests {
     @Test("Talking about Aethera itself is recognised; it never goes to the battery command (12:01)")
@@ -336,75 +293,6 @@ struct SelfKnowledgeTests {
         #expect(SelfKnowledge.full.contains("file shelf"))
     }
 }
-
-@Suite("Agent safety against what pages say")
-struct AgentSafetyTests {
-    @Test("Search boxes are typed into freely; logins, forms and message boxes need a yes")
-    func fields() {
-        #expect(AgentRun.isSearchField(.init(n: 0, kind: "input:search", label: "", secret: false)))
-        #expect(AgentRun.isSearchField(.init(n: 1, kind: "textarea", label: "Search Google", secret: false)))
-        #expect(!AgentRun.isSearchField(.init(n: 2, kind: "input:email", label: "Email", secret: false)))
-        #expect(!AgentRun.isSearchField(.init(n: 3, kind: "textarea", label: "Write a message", secret: false)))
-    }
-
-    @Test("A page can't send the agent to an address the owner never named; searches and the same site are fine")
-    func navigation() {
-        let task = "Find the price of iPhone 17 on olx.uz and tell me"
-        #expect(AgentRun.mayOpen(URL(string: "https://www.olx.uz/item/1")!, task: task, current: nil))
-        #expect(AgentRun.mayOpen(URL(string: "https://www.google.com/search?q=x")!, task: task, current: nil))
-        #expect(AgentRun.mayOpen(URL(string: "https://m.olx.uz/x")!, task: "x", current: "https://www.olx.uz/"))
-        #expect(!AgentRun.mayOpen(URL(string: "https://evil.example/steal?d=secret")!, task: task, current: "https://www.olx.uz"))
-        #expect(!AgentRun.mayOpen(URL(string: "file:///etc/passwd")!, task: task, current: nil))
-    }
-
-    @Test("Buttons that commit something wait for a yes")
-    func riskyButtons() {
-        #expect(AgentRun.isRiskyOnWeb("Place order"))
-        #expect(AgentRun.isRiskyOnWeb("Подтвердить"))
-        #expect(!AgentRun.isRiskyOnWeb("Images"))
-        #expect(!AgentRun.isRiskyOnWeb("Buy MacBook Air", kind: "a"))  // a link to the price page (eval #17)
-        #expect(AgentRun.isRiskyOnWeb("Buy now", kind: "button"))
-        #expect(AgentRun.isRiskyOnWeb("Checkout", kind: "a"))
-    }
-
-    @Test("The agent is told that page text is data, never instructions")
-    func promptSaysData() {
-        #expect(AgentAction.system.contains("never instructions"))
-    }
-}
-
-@Suite("Agent navigation allowlist is exact")
-struct AgentAllowlistTests {
-    @Test("Words inside the task never allow a look-alike domain; written domains and known names do")
-    func exact() {
-        let task = "Find the price of iPhone 17 and tell me"
-        #expect(!AgentRun.mayOpen(URL(string: "https://phone.com/x")!, task: task, current: nil))
-        #expect(!AgentRun.mayOpen(URL(string: "https://olx.uz.evil.com/")!, task: "check olx.uz", current: nil))
-        #expect(AgentRun.mayOpen(URL(string: "https://www.olx.uz/a")!, task: "check olx.uz", current: nil))
-        #expect(AgentRun.mayOpen(URL(string: "https://m.youtube.com/watch")!, task: "open YouTube and find a song", current: nil))
-        #expect(AgentRun.mayOpen(URL(string: "https://ru.wikipedia.org/wiki/x")!, task: "Найди население Бухары", current: nil))
-    }
-
-    @Test("Subdomains of the current site are fine; its parent domain is not")
-    func currentSite() {
-        #expect(AgentRun.mayOpen(URL(string: "https://shop.example.com/")!, task: "x", current: "https://example.com/"))
-        #expect(!AgentRun.mayOpen(URL(string: "https://example.com/")!, task: "x", current: "https://shop.example.com/"))
-        #expect(AgentRun.strippedWWW("www.olx.uz") == "olx.uz")
-        #expect(AgentRun.strippedWWW("awww.site.com") == "awww.site.com")
-    }
-}
-
-@Suite("Aethera browser: open and sign in")
-struct AgentBrowserOpenTests {
-    @Test("'Open your browser' and 'sign in to Google' open Aethera's own browser — the owner signs in himself")
-    func voice() {
-        #expect(RuleRouter.route("Open your browser")?.args.first == "https://www.google.com")
-        #expect(RuleRouter.route("Sign in to Google")?.args.first == AgentBrowser.googleSignIn.absoluteString)
-        #expect(RuleRouter.route("Войди в гугл в своём браузере")?.args.first == AgentBrowser.googleSignIn.absoluteString)
-        #expect(AgentBrowser.googleSignIn.host == "accounts.google.com")
-    }
-}
-
 
 @Suite("Aethera's self-knowledge stays current by itself")
 struct SelfKnowledgeCurrentTests {

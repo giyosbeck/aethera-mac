@@ -84,15 +84,6 @@ enum NotchSnapshots {
                                 position: 81, positionAt: .now, id: "x", bundle: "com.spotify.client")
                 m.context = NotchContext(frontmost: "com.spotify.client", smart: false)  // as before: shown
             }),
-            ("3g-live-research", { m in
-                m.research = .init(topic: "Bridge II", step: "Reading source 4: bridgell.uz", progress: 0.42, started: .now)
-            }),
-            ("3h-home-research", { m in
-                m.home = true
-                m.tab = .research
-                m.research = .init(topic: "Bridge II company in Uzbekistan", step: "Reading source 4: bridgell.uz",
-                                   progress: 0.42, started: Date.now.addingTimeInterval(-95))
-            }),
             ("4-listening", { $0.state = .listening; $0.levels = (0..<24).map { Float(abs(sin(Double($0) / 3))) } }),
             ("4b-thinking", { $0.state = .thinking }),
             ("4c-said", { $0.state = .result("Timer set for 10 minutes.") }),

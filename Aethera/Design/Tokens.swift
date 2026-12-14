@@ -127,7 +127,6 @@ enum Tokens {
         static let cardMaxHeight: CGFloat = 300
         static let home = CGSize(width: 580, height: 236)
         /// The browser inside the island (owner: "the browser must work inside the island, not in its own window").
-        static let browserIsland = CGSize(width: 760, height: 520)
         /// A peek: one line of text under the closed notch.
         static let peekWidth: CGFloat = 340
         static let peekLine: CGFloat = 26
@@ -164,7 +163,6 @@ enum Tokens {
     }
 
     enum Motion {
-        static let expand = Animation.spring(response: 0.32, dampingFraction: 0.82)
         /// The island growing (opening, a card coming in): a soft spring. Shrinking: a quick ease with no bounce, so
         /// it never overshoots past the hardware notch. Curves from Coucou's island (MIT).
         static let open = Animation.spring(response: 0.5, dampingFraction: 0.72)

@@ -80,32 +80,6 @@ enum SelfTest {
             fflush(stdout)
             return true
         }
-        if args.contains("--selftest-agent-form") {
-            await AgentEval.form()
-            return true
-        }
-        if let i = args.firstIndex(of: "--selftest-agent-eval"), args.indices.contains(i + 1) {
-            await AgentEval.run(tasksFile: URL(fileURLWithPath: args[i + 1]))
-            return true
-        }
-        if let i = args.firstIndex(of: "--selftest-agent"), args.indices.contains(i + 1) {
-            // A real web job in Aethera's own browser window (read-only tasks only): prints every step and the outcome.
-            let task = args[i + 1]
-            await MainActor.run { BrowserOpener.useOwnBrowser = true }
-            let brain = CommandBrain()
-            try? await brain.prepare()
-            let t0 = ContinuousClock.now
-            let (steps, outcome) = await Task { @MainActor in
-                let run = AgentRun(task: task)
-                run.onStep = { n, what in print("step \(n): \(what)") }
-                let o = await run.run(brain: brain)
-                return (run.steps, o)
-            }.value
-            print(steps.joined(separator: "\n"))
-            print("outcome: \(outcome) — \(ms(t0.duration(to: .now))) ms")
-            await MainActor.run { AgentBrowser.shared.close() }
-            return true
-        }
         if args.contains("--selftest-edit") {
             let brain = CommandBrain()
             let dictated = ["um so I think we should uh meet on friday at 3 to discuss the the budget for the new warehouse",
@@ -169,45 +143,6 @@ enum SelfTest {
             let made = DocumentReader.read(URL(fileURLWithPath: args[i + 1]))
                 .flatMap { DashboardMaker.make($0, in: URL(fileURLWithPath: args[i + 2])) }
             print("{\"dashboard\":\(json(made?.url.path ?? "none")),\"facts\":\(json(made?.facts ?? ""))}")
-            return true
-        }
-        if let i = args.firstIndex(of: "--selftest-research"), args.indices.contains(i + 2) {
-            // Topic + summary|detailed [+ ru] [--out dir]: the whole research job headless (live web, connected AI);
-            // prints each step and the counts, writes the report. Searches the web — nothing is sent anywhere else.
-            setvbuf(stdout, nil, _IOLBF, 0)  // steps show as they happen when piped to a file
-            let topic = args[i + 1]
-            let depth = ResearchPrompts.Depth(rawValue: args[i + 2]) ?? .summary
-            let language: SpokenLanguage = args.indices.contains(i + 3) && args[i + 3] == "ru" ? .russian : .english
-            let out = args.firstIndex(of: "--out").flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
-                .map { URL(fileURLWithPath: $0) } ?? ResearchReport.folder
-            // --urls FILE: pages (one per line) instead of the web search.
-            let urls = args.firstIndex(of: "--urls").flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
-                .flatMap { try? String(contentsOfFile: $0, encoding: .utf8) }
-                .map { $0.split(separator: "\n").compactMap { URL(string: String($0).trimmingCharacters(in: .whitespaces)) } }
-            let t0 = ContinuousClock.now
-            let outcome = await Task { @MainActor in
-                // --search automatic|tavily|searxng|brave|duckDuckGo (default: automatic)
-                let search = args.firstIndex(of: "--search").flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
-                    .flatMap(AppSettings.ResearchSearch.init(rawValue:)) ?? .automatic
-                let run = ResearchRun(topic: topic, request: "Research \(topic)", depth: depth, language: language,
-                                      search: search)
-                run.onStep = { what, _ in print("{\"step\":\(json(what))}") }
-                run.presetPages = urls
-                if args.contains("--facts") {
-                    run.onFact = { text, kept, host in print("{\"fact\":\(json(text)),\"kept\":\(kept),\"host\":\(json(host))}") }
-                }
-                return await run.run()
-            }.value
-            switch outcome {
-            case .failed(let why):
-                print("{\"failed\":\(json(why)),\"ms\":\(ms(t0.duration(to: .now)))}")
-            case .done(let r):
-                let url = ResearchReport.save(r, in: out)
-                let factCount = r.sections.reduce(0) { $0 + $1.facts.count }
-                print("{\"ms\":\(ms(t0.duration(to: .now))),\"sources\":\(r.sources.count),\"sections\":\(r.sections.count),"
-                      + "\"facts\":\(r.facts.count),\"proposed\":\(r.factsProposed),\"inSections\":\(factCount),\"missing\":\(r.missing.count),\"skipped\":\(r.pagesSkipped),"
-                      + "\"report\":\(json(url?.path ?? "none")),\"summary\":\(json(r.summary))}")
-            }
             return true
         }
         if args.contains("--selftest-screen") {

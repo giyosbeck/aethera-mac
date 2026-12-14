@@ -75,15 +75,6 @@ enum NotchCostSelfTest {
         await measure("media playing, an app full screen")
         host(model { playing($0); $0.context = NotchContext(screenOff: true) })
         await measure("media playing, screen off or locked")
-        host(model { m in
-            m.research = .init(topic: "Bridge II", step: "Reading", progress: 0.42, started: .now)
-        })
-        await measure("research running (the character thinks)")
-        host(model { m in
-            m.research = .init(topic: "Bridge II", step: "Reading", progress: 0.42, started: .now)
-            m.context = NotchContext(saveEnergy: true)
-        })
-        await measure("research running, saving energy")
         host(model { $0.timerEnds = [Date.now.addingTimeInterval(3600)] })
         await measure("closed notch, timer counting down")
         panel.orderOut(nil)

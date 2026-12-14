@@ -16,7 +16,7 @@ enum WindowSnapshots {
         let state = AppWindowState(log: log, memory: memory, settings: settings) { _ in "Demo reply." }
         await state.refresh()
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
-            for section in AppSection.allCases where section != .browser {
+            for section in AppSection.allCases {
                 state.section = section
                 let name = "\(section.rawValue)-\(appearance == .aqua ? "light" : "dark").png"
                 await snapshot(MainWindowView(state: state), appearance: appearance,

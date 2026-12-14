@@ -8,15 +8,15 @@ enum RuleRouter {
         let s = raw.lowercased()
             .replacingOccurrences(of: "ё", with: "е")
             .trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
-        if let topic = research(raw) { return Intent(tool: .research, args: [topic]) }
         if let music = music(s) { return Intent(tool: .musicControl, args: [music]) }
         if let timer = timer(s) { return Intent(tool: .timerSet, args: [timer]) }
         if let section = appWindow(s) { return Intent(tool: .appWindow, args: [section]) }
-        // Aethera's own browser: "close your browser" — and the correction "not my browser, your browser" (it quit
-        // the owner's browser and then opened google.com, 2026-11-13 17:31).
-        if s.range(of: #"^(please )?(close|hide|shut)( down)? (your|(aethera|ethera|jarvis)'?s?|the (aethera|jarvis)|own|that|the|this)? ?browser|not my browser|(закрой|скрой) (свой|твой|этот)? ?браузер|не мой браузер"#,
+        // "Open / close your browser", "not my browser": Aethera has no browser of its own (since 2026-12-14) — a reply,
+        // never a search for "your browser" or a quit of the owner's browser (it quit his and then opened google.com,
+        // 2026-11-13 17:31).
+        if s.range(of: #"^(please )?(close|hide|shut)( down)? (your|(aethera|ethera|jarvis)'?s?|the (aethera|jarvis)|own|that|the|this)? ?browser|^(please )?(open|show) (your|(aethera|ethera|jarvis)'?s?|the (aethera|jarvis)|your own) browser|not my browser|(закрой|скрой) (свой|твой|этот)? ?браузер|^(открой|покажи) (свой|твой) браузер|не мой браузер"#,
                    options: .regularExpression) != nil {
-            return Intent(tool: .browserTabs, args: ["close-own", ""])
+            return Intent(tool: .answer, args: [raw.trimmingCharacters(in: .whitespaces)])
         }
         // Small talk is a reply, not a screen read ("what are u doing?" read the screen, typed 2026-11-13 17:08).
         if s.range(of: #"^(so |and |hey )?(what (are|r) (you|u) doing|what'?s up|how are (you|u)( doing)?|how'?s it going|чем (ты )?занят|что делаешь|как дела|как ты)$"#,
@@ -34,64 +34,9 @@ enum RuleRouter {
         return nil
     }
 
-    /// Research mode: "research the company Bridge II", "give me detailed information about Bridge II", "найди всю
-    /// информацию о компании Bridge II". Returns the topic; nil for the owner's own things ("info about my battery").
-    static func research(_ raw: String) -> String? {
-        let s = raw.trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
-        let patterns = [
-            #"^(?:please |can you |could you |(?:aethera|ethera|jarvis),? )?(?:do |make |run |start |prepare )?(?:me )?(?:a |an |some |the )?(?:full |deep |detailed |quick |short |small |big )?(?:research|investigation|report)(?: on| about| into| for| of)\s+(.+)$"#,
-            #"^(?:please |can you |could you )?(?:research|investigate|look into|dig into)\s+(.+)$"#,
-            #"^(?:please |can you |could you )?(?:give|get|find|collect|gather|bring|show) (?:me )?(?:all |full |detailed |more |some |the |any )?(?:the )?(?:info|information|details|data|everything|facts)(?: you can find)? (?:about|on)\s+(.+)$"#,
-            #"^(?:please |can you |could you )?tell me (?:everything |all )?about (?:the )?(?:company|firm|business|startup|organi[sz]ation)\s+(.+)$"#,
-            #"^(?:what can you find|what do you find|what can you dig up) (?:about|on)\s+(.+)$"#,
-            #"^(?:what do you know|what is known|what's known) about (?:the )?(?:company|firm|business|startup)\s+(.+)$"#,
-            #"^(?:пожалуйста,? |можешь )?(?:исследуй|изучи|проведи исследование(?: про| о| об| по)?|сделай (?:мне )?(?:полное |подробное |краткое |небольшое )?(?:исследование|отч[её]т)(?: про| о| об| по))\s+(.+)$"#,
-            #"^(?:пожалуйста,? |можешь )?(?:найди|собери|дай|расскажи|покажи)(?: мне)? (?:всю |полную |подробную |какую-нибудь |какую-то )?(?:информацию|инфо|данные|сведения|вс[её])(?: что (?:сможешь|найдешь|найдёшь))? (?:о|об|про|по)\s+(.+)$"#,
-            #"^(?:расскажи|что ты знаешь|что известно)(?: мне)? (?:вс[её] )?(?:о|об|про) компани[июи]\s+(.+)$"#,
-        ]
-        for p in patterns {
-            guard let re = try? NSRegularExpression(pattern: p, options: [.caseInsensitive]),
-                  let m = re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)),
-                  let r = Range(m.range(at: 1), in: s) else { continue }
-            let topic = researchTopic(String(s[r]))
-            guard topic.count >= 2, !isOwnThing(topic) else { return nil }
-            return topic
-        }
-        return nil
-    }
-
-    /// Things on the owner's Mac or about Aethera/the owner, not the web: "my battery", "моей компании", "you",
-    /// "budget.xlsx", "the screen" — they belong to other tools (code review 2026-11-14).
-    static func isOwnThing(_ topic: String) -> Bool {
-        let t = topic.lowercased()
-        if t.range(of: #"\.[a-z0-9]{2,5}$"#, options: .regularExpression) != nil { return true }  // a file name
-        if t.range(of: #"\b(file|files|folder|screen|tab|tabs|window|document|clipboard)\b|файл|папк|экран|вкладк|окн[оае]|буфер"#,
-                   options: .regularExpression) != nil { return true }
-        return t.range(of: #"^(my|me|mine|your|yours|you|yourself|us|our|ours|this|that|it|him|her|them|the weather|weather|the time|time)\b"#,
-                       options: .regularExpression) != nil
-            || t.range(of: #"^(мо[йеёияю]\w*|тво\w*|эт\w+|наш\w*|ваш\w*|сво\w*|себ\w*|теб\w*|мен\w*|нас|вас|него|неё|нее|них|ему|ей|им|погод\w*|врем\w*)(\s|$)"#,
-                       options: .regularExpression) != nil
-    }
-
-    /// The topic without the wrapper words around it: "the company Bridge II in detail for me" → "Bridge II".
-    static func researchTopic(_ raw: String) -> String {
-        var t = raw.trimmingCharacters(in: CharacterSet(charactersIn: " .!?,\"«»"))
-        let lead = #"^(?:the |a |an )?(?:company|firm|business|startup|organi[sz]ation|компани[июи]|фирм[аеуы]|организаци[июи]) "#
-        t = t.replacingOccurrences(of: lead, with: "", options: [.regularExpression, .caseInsensitive])
-        let tail = #"(?:,? (?:and|и) (?:tell|give|send|show|make|write|расскажи|дай|сделай|пришли|покажи)\b.*|,? (?:in detail|in depth|detailed|briefly|in short|quickly|for me|please|instead|подробно|кратко|коротко|вкратце|пожалуйста|для меня|мне|вместо этого))+$"#
-        t = t.replacingOccurrences(of: tail, with: "", options: [.regularExpression, .caseInsensitive])
-        t = t.replacingOccurrences(of: #" (?:company|компани[июи])$"#, with: "", options: [.regularExpression, .caseInsensitive])
-        return t.trimmingCharacters(in: CharacterSet(charactersIn: " .!?,\"«»"))
-    }
-
     /// Computer use, layer 1 — the phrasings people actually use, EN + RU, so the 2B router isn't needed for them.
     private static func computer(_ s: String, raw: String) -> Intent? {
         func has(_ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
-        // Agent mode: a job on the web with a result to bring back ("find X and tell me", "go to Y and check Z").
-        if has(#"^(please |can you |could you |можешь |пожалуйста,? )?(find|look up|search for|check|compare|найди|поищи|узнай|проверь|сравни) .{3,} (and|и) (tell|say|show|read|let me know|скажи|расскажи|покажи|прочитай|сообщи)"#)
-            || has(#"^(please |can you |можешь )?(go to|open|зайди на|открой) \S+ (and|и) (find|check|look|search|see|read|найди|проверь|посмотри|прочитай|узнай)"#) {
-            return Intent(tool: .agentTask, args: [raw.trimmingCharacters(in: .whitespaces)])
-        }
         // "Search the web for M1 Pro battery replacement price" is a search, not a battery question.
         if has(#"^(search|find|look up|google|найди|поищи|загугли)\b"#) { return nil }
         func rest(after p: String) -> String? {
@@ -104,11 +49,6 @@ enum RuleRouter {
         if has(#"^(go to the )?(next|следующ\w*) (slide|слайд)|^(слайд )?вперед$"#) { return Intent(tool: .uiKey, args: ["right"]) }
         if has(#"^(go to the |go back to the )?(previous|last|предыдущ\w*|прошл\w*) (slide|слайд)|^(слайд )?назад$"#) {
             return Intent(tool: .uiKey, args: ["left"])
-        }
-        // Aethera's own browser: "open your browser", "sign in to Google" (the owner signs in himself).
-        if has(#"^(open|show) (your|(aethera|ethera|jarvis)'?s?|the (aethera|jarvis)) browser|^(открой|покажи) (свой|твой) браузер|^(sign|log) in(to)? (to )?(google|gmail)( in your browser)?|^(войди|зайди) в (гугл|google|gmail|почту) в (своём|своем|твоём|твоем) браузере"#) {
-            let signIn = has(#"(sign|log) in|войди|зайди в"#)
-            return Intent(tool: .browserOpen, args: [signIn ? AgentBrowser.googleSignIn.absoluteString : "https://www.google.com"])
         }
         // The last dictation: say it, or type it again.
         if has(#"^(what did i (just )?(dictate|write|type|say in (the )?dictation)|read (back )?(my|the) (last )?dictation|что я (только что )?(надиктовал|продиктовал|написал голосом)|прочитай (мою )?(последнюю )?диктовку)"#) {

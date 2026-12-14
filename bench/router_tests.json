@@ -381,5 +381,25 @@
   "utt": "Что нового в почте от Google",
   "tool": "answer",
   "needles": []
+ },
+ {
+  "utt": "Research the company Bridge II",
+  "tool": "answer",
+  "needles": []
+ },
+ {
+  "utt": "What's the dollar exchange rate right now?",
+  "tool": "answer",
+  "needles": []
+ },
+ {
+  "utt": "Open your browser",
+  "tool": "answer",
+  "needles": []
+ },
+ {
+  "utt": "Исследуй компанию Bridge II",
+  "tool": "answer",
+  "needles": []
  }
 ]
