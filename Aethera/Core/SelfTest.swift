@@ -110,7 +110,7 @@ enum SelfTest {
             return true
         }
         if args.contains("--selftest-punct") {
-            // Demo dictations with no punctuation (like Parakeet's output): time and result from the connected AI.
+            // Demo dictations with no punctuation (like Parakeet's output was): time and result from the connected AI.
             let brain = CommandBrain()
             let texts = ["so I think we should meet on friday at three and discuss the budget for the new warehouse then we can decide who will call the supplier do you agree or should we wait until next week",
                          "ну короче надо заказать двести мешков муки до среды потом позвонить Анвару и спросить когда он сможет привезти товар как думаешь успеем"]
@@ -326,7 +326,7 @@ enum SelfTest {
         }
     }
 
-    /// Same pass/fail rule as bench/router_spec.py `check()`.
+    /// A case passes when the tool matches and every needle (`a|b` = either) is in the arguments — the F0 bench's rule.
     static func passes(_ intent: Intent, tool: String, needles: [String]) -> Bool {
         guard intent.tool.rawValue == tool else { return false }
         let blob = intent.args.joined(separator: " ").lowercased()

@@ -18,7 +18,7 @@ enum SpokenLanguage: String, Sendable, Codable {
     }
 
     /// Reply language inside a conversation. Short utterances keep the conversation's language: Parakeet sometimes
-    /// writes the owner's English "Okay, bye" as "Окей, бай", which flipped the reply to Russian (2026-11-12).
+    /// wrote the owner's English "Okay, bye" as "Окей, бай", which flipped the reply to Russian (2026-11-12).
     static func resolve(_ text: String, session: SpokenLanguage?) -> SpokenLanguage {
         let words = text.split(whereSeparator: { $0 == " " }).count
         if let session, words <= 3 { return session }
@@ -28,7 +28,7 @@ enum SpokenLanguage: String, Sendable, Codable {
     var bcp47: String { self == .russian ? "ru-RU" : "en-GB" }
 }
 
-/// The wake phrase as Parakeet hears it: "Aethera" since 2026-11-14 (owner: "not Aethera — call it by the project's
+/// The wake phrase as Parakeet heard it: "Aethera" since 2026-11-14 (owner: "not Aethera — call it by the project's
 /// name"). Spellings measured: English-style "Ethera" comes out clean (12 of 12 synthetic takes); the owner's own
 /// "Ay-se-ra" (Kotib wrote "aysira") comes out as "Айсера", "Айтира", "Isera", even split in two ("A Syrah",
 /// "И Сера", "I se…") — so two-word forms count at the very start. Since the wake word went (2026-12-14) it only
@@ -49,7 +49,7 @@ enum WakePhrase {
     private static let headRE = try! NSRegularExpression(pattern: "^\\s*" + lead + anyName + #"\b"#,
                                                          options: [.caseInsensitive])
 
-    /// Parakeet sometimes writes his name with accents ("Aísérá", voice lesson 2026-11-14): Latin accents go,
+    /// Parakeet sometimes wrote his name with accents ("Aísérá", voice lesson 2026-11-14): Latin accents go,
     /// Cyrillic stays exactly as it is (ё, й, ҳ untouched).
     static func folded(_ text: String) -> String {
         text.applyingTransform(StringTransform(rawValue: "Latin-ASCII"), reverse: false) ?? text
@@ -65,8 +65,8 @@ enum WakePhrase {
         return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// True when the utterance STARTS with the wake phrase (optionally after "hey/hello/эй/привет").
-    /// Only the start counts — "I watched Iron Man, Aethera was great" must not wake Aethera.
+    /// True when the utterance STARTS with Aethera's name (optionally after "hey/hello/эй/привет").
+    /// Only the start counts — "I watched Iron Man, Aethera was great" is not said to Aethera.
     static func startsWithWake(_ text: String) -> Bool {
         let t = folded(text)
         return headRE.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)) != nil

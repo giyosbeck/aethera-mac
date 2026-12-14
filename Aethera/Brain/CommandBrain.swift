@@ -262,7 +262,7 @@ actor CommandBrain {
 
     /// "You're right, Jarvis;" — the 4B kept calling the owner by its own name despite the prompt (2026-11-13), so the
     /// vocative goes in code. "I'm Aethera" (talking about itself) stays. "Sir" / "сэр" go the same way: the owner
-    /// dropped the butler persona on 2026-11-17, and the model still adds it out of habit.
+    /// dropped the butler persona on 2026-11-17, and the model kept adding it out of habit.
     nonisolated static func notCallingUserByName(_ text: String) -> String {
         let t = text.replacingOccurrences(of: #"(?i),\s*(aethera|ethera|этера|jarvis|джарвис|sir|сэр)(?=\s*[,.;!?—-]|\s*$)"#, with: "",
                                           options: .regularExpression)
@@ -339,7 +339,7 @@ actor CommandBrain {
     }
 }
 
-/// Where Aethera's own on-device models live (installed by scripts/install-models.sh): wake word, voice activity, end of
+/// Where Aethera's own on-device models live (installed by scripts/install-models.sh): voice activity, end of
 /// turn and memory recall. Understanding and replies come from the connected AI (LLMClient).
 enum ModelPaths {
     static var root: URL {

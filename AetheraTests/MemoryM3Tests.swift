@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Aethera
 
-/// Memory M3: facts stay current (a changed fact replaces the old one) and the 4B's output variants are not lost.
+/// Memory M3: facts stay current (a changed fact replaces the old one) and the local 4B's output variants are not lost.
 struct MemoryM3Tests {
     @Test("FACT and QUOTE on one line or on two lines are both read (two lines silently lost the office move)")
     func parsesBothForms() {

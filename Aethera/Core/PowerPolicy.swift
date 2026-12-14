@@ -12,8 +12,8 @@ struct PowerPolicy: Equatable, Sendable {
     static func resolve(_ chosen: AppSettings.PowerMode, onBattery: Bool, lowPower: Bool) -> PowerPolicy {
         let mode: AppSettings.PowerMode = chosen == .auto ? (onBattery || lowPower ? .battery : .fast) : chosen
         switch mode {
-        // 60 min (was 15): a reply after a release waited ~10 s for the models (2026-11-15). macOS memory pressure
-        // still frees them at once (AssistantController.memoryPressure).
+        // 60 min (was 15): a reply after a release waited ~10 s for the local 2B + 4B (2026-11-15, gone 2026-12-14).
+        // macOS memory pressure still frees the models at once (AssistantController.memoryPressure).
         case .auto, .fast: return .init(mode: .fast, releaseModelsAfter: .seconds(3600), keepWarm: true)
         case .economy: return .init(mode: .economy, releaseModelsAfter: .seconds(120), keepWarm: false)
         case .battery: return .init(mode: .battery, releaseModelsAfter: .seconds(60), keepWarm: false)

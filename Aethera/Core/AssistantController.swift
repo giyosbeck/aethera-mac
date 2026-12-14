@@ -158,7 +158,7 @@ final class AssistantController {
         return cut.question + " " + next
     }
 
-    /// A session started (voice wake, notch button) — the notch moves to the screen the owner is working on.
+    /// A session started (the notch's Talk button) — the notch moves to the screen the owner is working on.
     var onSessionStart: (() -> Void)?
     /// The AI that words replies now (for "what model are you?").
     var aiName = "no AI connected yet"

@@ -142,8 +142,9 @@ extension AssistantController {
         }
         let routeText = Conversation.core(command)
         let ruled = RuleRouter.route(routeText) ?? ContextRouter.route(routeText, context: context)
-        // Only in the follow-up window: the first words after Talk or the wake word are meant for Aethera — a lone
-        // "Hello?" was dropped, nothing answered, and the session closed 8 s later (owner 2026-11-15 14:42).
+        // Only in the follow-up window: the first words after Talk, and words that start with Aethera's name, are
+        // meant for Aethera — a lone "Hello?" was dropped, nothing answered, and the session closed 8 s later (owner
+        // 2026-11-15 14:42).
         if !addressed, sessionTurns > 0,
            Conversation.isStray(command) || Conversation.isFragment(command), ruled == nil {
             Log.assistant.notice("ignored: stray word")

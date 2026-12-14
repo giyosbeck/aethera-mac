@@ -57,7 +57,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var assistant: AssistantController?
     private var mainWindow: MainWindowController?
 
-    /// Free the language model before exit: llama.cpp's Metal device aborts in its static destructor while a model
+    /// Free the embedding model before exit: llama.cpp's Metal device aborts in its static destructor while a model
     /// is still loaded — every Quit showed up as a crash report (2026-11-12 23:28).
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         assistant?.disable()

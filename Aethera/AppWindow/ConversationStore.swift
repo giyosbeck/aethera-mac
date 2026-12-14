@@ -25,7 +25,7 @@ final class ConversationStore {
     }
 
     /// A pause longer than this starts a new session (Aethera's own session ends after a short silence, but one topic
-    /// often spans a few wake-ups).
+    /// often spans a few of them).
     nonisolated static let gap: TimeInterval = 10 * 60
     nonisolated static let window: TimeInterval = 60 * 24 * 3600
 

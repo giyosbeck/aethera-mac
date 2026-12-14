@@ -84,8 +84,8 @@ enum Consolidation {
         return out
     }
 
-    /// One prompt must fit the 2048-token context next to its system prompt and the output; Cyrillic is ~2.5 chars per
-    /// token, so ~2000 characters per chunk is the safe size.
+    /// One prompt had to fit the local 4B's 2048-token context (removed 2026-12-14) next to its system prompt and the
+    /// output; Cyrillic is ~2.5 chars per token, so ~2000 characters per chunk was the safe size.
     static let chunkCharacters = 2000
 
     static func dayLog(_ rounds: [MemoryStore.Round]) -> [String] {
@@ -111,7 +111,7 @@ enum Consolidation {
         return out
     }
 
-    /// "FACT: … | QUOTE: …" on one line — or FACT and QUOTE on two lines, which the 4B also writes (the office move
+    /// "FACT: … | QUOTE: …" on one line — or FACT and QUOTE on two lines, which the 4B also wrote (the office move
     /// was dropped that way, self-test 2026-11-13).
     static func parseFacts(_ raw: String) -> [Fact] {
         let joined = raw.replacingOccurrences(of: #"\n\s*(\|\s*)?QUOTE:"#, with: " | QUOTE:", options: .regularExpression)

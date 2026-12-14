@@ -1,8 +1,9 @@
 import Foundation
 
 /// Deterministic fast path for unambiguous commands (music, timers, "open X").
-/// Why: these need no model — < 1 ms instead of ~300 ms — and small models are weakest at exactly this kind of
-/// slot copying (F0: 2B lost points only on argument wording). Anything not matched goes to the LLM router.
+/// Why: these need no model — < 1 ms instead of ~300 ms with the local router model (removed 2026-12-14) — and small
+/// models were weakest at exactly this kind of slot copying (F0: 2B lost points only on argument wording). Anything
+/// not matched goes to the LLM router.
 enum RuleRouter {
     static func route(_ raw: String) -> Intent? {
         let s = raw.lowercased()
@@ -35,7 +36,7 @@ enum RuleRouter {
         return nil
     }
 
-    /// Computer use, layer 1 — the phrasings people actually use, EN + RU, so the 2B router isn't needed for them.
+    /// Computer use, layer 1 — the phrasings people actually use, EN + RU, so the AI router isn't needed for them.
     private static func computer(_ s: String, raw: String) -> Intent? {
         func has(_ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
         // "Search the web for M1 Pro battery replacement price" is a search, not a battery question.
@@ -97,9 +98,6 @@ enum RuleRouter {
         return nil
     }
 
-    /// "Remind me at 6 to send the invoice", "напомни завтра в 9 что нужно позвонить": the time goes to TimeParser,
-    /// the task keeps the user's words. The 2B turned "at 6" into 17:00 and translated English tasks into Russian.
-    /// Without a separator ("to/about/что/чтобы/про") the model decides; without a time the turn asks "when?".
     /// "Open the Aethera app", "show my conversations", "открой окно Aethera" → which section of the window.
     static func appWindow(_ s: String) -> String? {
         guard s.range(of: #"^(please )?(open|show)( me)? (the |my |your )?(aethera|jarvis'?s?)( app| window| application)?$|^(open|show)( me)? (the |my )?(conversations|conversation history|chat history|dictations|memories|skills|dashboards)( window| page)?$|^(открой|покажи) (окно |приложение )?(aethera|аэтера|джарвиса?)$|^(открой|покажи) (мои |наши )?(разговоры|переписку|диктовки|историю разговоров|дашборды)"#,

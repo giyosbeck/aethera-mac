@@ -1,14 +1,14 @@
 import AVFoundation
 import os
 
-/// Microphone → 16 kHz mono Float32 (what tinyasr, the wake word and the VAD expect).
+/// Microphone → 16 kHz mono Float32 (what tinyasr and the VAD expect).
 ///
 /// Two modes:
 /// - Dictation only (Aethera off): the engine runs only between `start()` and `stop()` — no mic indicator and no
 ///   CPU at idle.
-/// - Always listening (Aethera on, `keepRunning = true`): the engine stays up, every chunk goes to `onChunk`
-///   (wake word), and the last few seconds are kept in a ring buffer so a capture started *after* "Aethera" can
-///   include the words said right after it.
+/// - Conversation (Aethera on, `keepRunning = true`): the engine stays up while it lasts, every chunk goes to
+///   `onChunk` (VAD, levels), and the last few seconds are kept in a ring buffer so a capture started *after* the
+///   VAD hears speech can include its first words.
 final class AudioRecorder: @unchecked Sendable {
     static let sampleRate: Double = 16_000
     /// How much recent audio the ring buffer keeps (pre-roll source).
@@ -41,7 +41,7 @@ final class AudioRecorder: @unchecked Sendable {
 
     /// Called on the audio thread with the raw RMS of each chunk while capturing.
     var onLevel: (@Sendable (Float) -> Void)?
-    /// Called on the audio thread with every converted chunk while the engine runs (wake word, VAD).
+    /// Called on the audio thread with every converted chunk while the engine runs (VAD, levels).
     var onChunk: (@Sendable ([Float]) -> Void)?
     /// Aethera mode: keep the engine running after a capture ends.
     var keepRunning = false
@@ -123,7 +123,7 @@ final class AudioRecorder: @unchecked Sendable {
     }
 
     /// A new microphone (or a changed default input) stops AVAudioEngine and invalidates our converter.
-    /// Rebuild the tap with the new device's format so the wake word keeps hearing (owner plugged in a mic).
+    /// Rebuild the tap with the new device's format so Aethera keeps hearing (owner plugged in a mic).
     private func observeDeviceChanges() {
         guard configObserver == nil else { return }
         configObserver = NotificationCenter.default.addObserver(

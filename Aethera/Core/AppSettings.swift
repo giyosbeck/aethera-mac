@@ -197,8 +197,8 @@ final class AppSettings {
 
     @ObservationIgnored var onPowerMode: (() -> Void)?
 
-    /// Lets the app load the Uzbek model as soon as it is picked: its first load on a Mac takes minutes (Core ML
-    /// compiles it once), which must not land on the first press.
+    /// Lets the app load the Uzbek model as soon as it is picked: Kotib's first load on a Mac took minutes (Core ML
+    /// compiled it once; Kotib was removed 2026-12-04), which must not land on the first press.
     @ObservationIgnored var onLanguage: ((AssistantLanguage) -> Void)?
 
     init(defaults: UserDefaults = .standard) {

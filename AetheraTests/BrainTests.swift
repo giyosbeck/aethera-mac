@@ -281,7 +281,7 @@ struct OwnerSessionTests {
     func guardKeepsMeaning() {
         // Same number written differently is fine.
         #expect(CommandBrain.keepsFacts("Done — I'll remind you tomorrow at 9:00.", of: "Reminder set for tomorrow at 09:00."))
-        // The 2B's real meaning changes are rejected.
+        // The local 2B's real meaning changes are rejected.
         #expect(!CommandBrain.keepsFacts("You can start YouTube by typing the URL in your browser.", of: "Opening youtube.com."))
         #expect(!CommandBrain.keepsFacts("I've now opened your calendar.",
                                          of: "I need access to your Calendar. I've opened the settings."))

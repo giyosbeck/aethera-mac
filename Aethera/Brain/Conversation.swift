@@ -5,7 +5,7 @@ import Foundation
 enum Conversation {
     private static let closingWords = #"thanks|thank you( very much)?|thx|bye|goodbye|good bye|see you( later)?|good ?night|that'?s all|that is all|that'?s it|nothing( else)?|never ?mind|stop|stop it|enough|no thanks|no thank you|no|nope|gone|cancel|спасибо|пока|до свидания|до встречи|спокойной ночи|ничего( не надо)?|не надо|хватит|всё|все|стоп|отбой|отмена|нет|бай|бай-бай|байбай|paka|poka|poka-poka|xayr|hayr|ko'rishguncha|rahmat|katta rahmat|tashakkur|xayr|ko['ʻ’]rishguncha|bo['ʻ’]ldi|hech narsa|kerak emas|hammasi shu"#
     /// Words that may surround a closing without changing it: "Okay, stop it, bye", "Ладно, спасибо, сэр".
-    /// "окей"/"ок" are here because Parakeet sometimes writes the owner's English "okay, bye" in Cyrillic.
+    /// "окей"/"ок" are here because Parakeet sometimes wrote the owner's English "okay, bye" in Cyrillic.
     private static let fillerWords = #"ok|okay|okej|okey|alright|all right|so|well|then|now|for now|it|sir|please|aethera|ethera|jarvis|um+|uh+|er+|hmm+|bro|dude|buddy|aka|окей|ок|ладно|хорошо|ну|тогда|сэр|пожалуйста|этера|айсера|джарвис|эм+|э+|ммм*|бро|братан|ака|ha|xo['ʻ’]p|mayli|yaxshi|bo['ʻ’]pti|endi|iltimos"#
     private static func wholeUtterance(of words: String) -> NSRegularExpression {
         let sep = #"[\s,.!?-]+"#
@@ -46,8 +46,9 @@ enum Conversation {
 
     /// In the follow-up window, a single stray word ("Nooo", "Джурман") is far more likely noise or talk to
     /// someone else than a command — ignore it unless a rule recognises it as a command.
-    /// Parakeet knows 25 European languages: speech it can't place (Uzbek, mumbling, a TV) comes out as Polish or Czech
-    /// ("Ale go protaję się volarma?" — owner 2026-11-13 09:06, answered with an invented "You are doing well").
+    /// Parakeet (until 2026-12-04) knew 25 European languages: speech it couldn't place (Uzbek, mumbling, a TV) came
+    /// out as Polish or Czech ("Ale go protaję się volarma?" — owner 2026-11-13 09:06, answered with an invented
+    /// "You are doing well").
     /// Aethera speaks English and Russian, so Latin letters with diacritics mean "not understood".
     static func isForeign(_ text: String) -> Bool {
         var foreign = 0, letters = 0

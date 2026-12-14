@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import Aethera
 
-/// F5 (plan 2026-11-12): after one Talk the 2B + 4B kept ~4 GB of his 16 GB Mac for the rest of the day. The modes
-/// decide how soon they leave.
+/// F5 (plan 2026-11-12): after one Talk the local 2B + 4B (removed 2026-12-14) kept ~4 GB of his 16 GB Mac for the
+/// rest of the day. The modes decide how soon the speech models leave.
 @Suite("Power modes")
 struct PowerPolicyTests {
     @Test("Auto is Aethera on power and Battery on battery or in Low Power Mode")
@@ -24,8 +24,9 @@ struct PowerPolicyTests {
         #expect(assistant.keepWarm && !economy.keepWarm && !battery.keepWarm)
     }
 
-    /// A reply right after a release waited ~10 s for the 2B + 4B to load (measured 2026-11-15); he talks every
-    /// 20–70 minutes, so on power the models stay an hour. Shorter brings the cold 10 s back into his normal use.
+    /// A reply right after a release waited ~10 s for the local 2B + 4B to load (measured 2026-11-15, before they
+    /// went on 2026-12-14); he talks every 20–70 minutes, so on power the models stay an hour. Shorter would have
+    /// brought the cold 10 s back into his normal use.
     @Test("Plugged in, the models stay at least an hour after the last use")
     func fastKeepsModelsAnHour() {
         let plugged = PowerPolicy.resolve(.auto, onBattery: false, lowPower: false)

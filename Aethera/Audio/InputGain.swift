@@ -1,8 +1,9 @@
 import Foundation
 
-/// Automatic gain for the wake word and VAD path (not for STT — it hears the raw level).
+/// Automatic gain for the VAD path (not for STT — it hears the raw level).
 /// Why: the owner's microphone delivers speech at about −40 dBFS (measured 2026-11-12), ~24 dB below the
-/// level the wake-word model was trained on; it never fired on his voice while it fired on loud test audio.
+/// level the wake-word model (removed 2026-12-14) was trained on; it never fired on his voice while it fired on
+/// loud test audio.
 /// The gain follows the recent speech level and lifts it toward ~−20 dBFS, capped at +32 dB, with a soft limit.
 final class InputGain: @unchecked Sendable {
     private let lock = NSLock()

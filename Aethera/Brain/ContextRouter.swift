@@ -12,7 +12,8 @@ struct SessionContext: Sendable {
     /// The last eight exchanges word for word. Nothing is wiped: older ones live on in the rolling summary and in the
     /// searchable archive (owner 2026-11-13: "Jarvis shouldn't forget — I talk now and continue hours later").
     static let historyLimit = 8
-    /// What the model gets of the dialogue at most (the speaking model has a 2048-token window).
+    /// What the model gets of the dialogue at most (set for the local speaking model's 2048-token window, removed
+    /// 2026-12-14).
     static let dialogueBudget = 900  // 1400 made one answer take 8 s (11:07); every char is re-read per answer
 
     var lastExchange: (user: String, reply: String, at: Date)? { history.last }

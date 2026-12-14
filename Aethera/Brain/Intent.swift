@@ -1,6 +1,6 @@
 import Foundation
 
-/// Every action Aethera can route a spoken command to. The F0 benchmark (bench/router_spec.py, kept as measured) had
+/// Every action Aethera can route a spoken command to. The F0 benchmark (its bench/router_spec.py went 2026-12-15) had
 /// a longer list: reminders, calendar, mail, messages, notes, weather, Shortcuts, call notes, research and the web
 /// agent, and the screen, window, tab, clipboard, Trash, memory and dictation-recall commands were removed on 2026-12-14.
 enum Tool: String, CaseIterable, Codable, Sendable {

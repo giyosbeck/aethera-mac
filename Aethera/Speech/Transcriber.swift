@@ -10,7 +10,7 @@ actor Transcriber {
         /// tinyasr reports no confidence: always 1 (the event log still has the column).
         let confidence: Float
         let seconds: TimeInterval
-        /// The text came from the Uzbek model (no 4B punctuation/polish on it).
+        /// The text came from the Uzbek model (no AI punctuation/polish on it).
         var uzbek = false
         /// `text` with tinypar's line and paragraph breaks, for dictation only (nil: none).
         var paragraphs: String? = nil
