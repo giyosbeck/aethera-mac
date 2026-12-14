@@ -41,8 +41,8 @@ enum SettingsSearch {
 
     static let entries: [Entry] = [
         Entry(title: "Open Aethera at login", tab: .general, keywords: "startup launch автозапуск"),
-        Entry(title: "Dictation key (hold fn)", tab: .general, keywords: "dictate fn globe диктовка diktovka"),
-        Entry(title: "Tap fn twice for hands-free", tab: .general, keywords: "hands free double tap диктовка"),
+        Entry(title: "Dictation key", tab: .general,
+              keywords: "dictate fn globe hands free double tap own key shortcut right option command диктовка клавиша diktovka tugma"),
         Entry(title: "Mute the Mac while you dictate", tab: .general, keywords: "sound audio volume звук ovoz"),
         Entry(title: "Clean-up level", tab: .general, keywords: "polish punctuation raw light grammar пунктуация"),
         Entry(title: "Interface language", tab: .general,

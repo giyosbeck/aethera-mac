@@ -97,10 +97,7 @@ struct GeneralTab: View {
                 Toggle("Check for updates when Aethera opens", isOn: $settings.checkForUpdates)
                     .disabled(!UpdateCenter.shared.isConfigured)
                     .onChange(of: launchAtLogin) { _, on in LaunchAtLogin.set(on) }
-                LabeledContent("Dictation key") { Text("Hold fn (🌐)") }
-                Toggle("Tap fn twice for hands-free", isOn: $settings.dictationHandsFree)
-                Text("fn again finishes, Esc cancels, ⌃⌘V types the last dictation again.")
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
+                DictationKeyPicker(settings: settings)
                 Toggle("Mute the Mac while you dictate", isOn: $settings.dictationMutesMac)
                 Picker("Clean-up", selection: $settings.dictationPolish) {
                     ForEach(AppSettings.DictationPolish.allCases) { Text($0.title).tag($0) }

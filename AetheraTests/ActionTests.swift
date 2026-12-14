@@ -151,13 +151,16 @@ struct DictationPolishTests {
         #expect(!CommandBrain.faithful("", to: said))
     }
 
-    @Test("Polish level persists; light is the default (nothing changes for existing users)")
+    @Test("Polish level persists; Raw is the default — dictated words stay on this Mac until the user picks an AI level")
     @MainActor func polishSetting() throws {
         let suite = "aethera.tests.\(UUID())"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let a = AppSettings(defaults: defaults)
-        #expect(a.dictationPolish == .light)
+        #expect(a.dictationPolish == .raw)
+        // No app is preset to a level that sends text to the AI (Mail's Polished went on 2026-12-14).
+        #expect(AppSettings.defaultAppStyles.values.allSatisfy { $0 == .raw })
+        #expect(a.polish(for: "com.apple.mail") == .raw)
         a.dictationPolish = .polished
         #expect(AppSettings(defaults: defaults).dictationPolish == .polished)
     }

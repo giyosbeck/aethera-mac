@@ -984,18 +984,130 @@
         }
       }
     },
-    "Dictation key (hold fn)": {
+    "Hold fn, speak, let go. ⌃⌘V types the last dictation again.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Клавиша диктовки (удерживайте fn)"
+            "value": "Удерживайте fn, говорите, отпустите. ⌃⌘V — ввести последнюю диктовку снова."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diktovka tugmasi (fn ni bosib turing)"
+            "value": "fn ni bosib turing, gapiring, qoʻyib yuboring. ⌃⌘V — oxirgi diktovkani qayta yozish."
+          }
+        }
+      }
+    },
+    "Your own key": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Своя клавиша"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oʻz tugmangiz"
+          }
+        }
+      }
+    },
+    "Your key": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваша клавиша"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugmangiz"
+          }
+        }
+      }
+    },
+    "Works like fn: hold it, or tap it twice for hands-free. Right ⌥, ⌘ or ⌃ alone, or a shortcut with ⌃, ⌥ or ⌘ (F-keys alone too). Esc and ⌃⌘V are taken. Until you record one, fn dictates.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Работает как fn: удерживайте или нажмите дважды — без рук. Правый ⌥, ⌘ или ⌃ отдельно или сочетание с ⌃, ⌥ или ⌘ (F-клавиши можно и без них). Esc и ⌃⌘V заняты. Пока клавиша не записана, диктует fn."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fn kabi ishlaydi: bosib turing yoki qoʻllarsiz uchun ikki marta bosing. Oʻng ⌥, ⌘ yoki ⌃ yolgʻiz, yoki ⌃, ⌥ yoki ⌘ bilan birikma (F-tugmalar yolgʻiz ham boʻladi). Esc va ⌃⌘V band. Tugma yozilmaguncha fn diktovka qiladi."
+          }
+        }
+      }
+    },
+    "Press a key…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите клавишу…"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugmani bosing…"
+          }
+        }
+      }
+    },
+    "Record a key": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записать клавишу"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugmani yozish"
+          }
+        }
+      }
+    },
+    "Right %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Правый %@"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oʻng %@"
+          }
+        }
+      }
+    },
+    "That key can't dictate": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта клавиша не подходит для диктовки"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu tugma diktovka uchun boʻlmaydi"
           }
         }
       }
@@ -1240,18 +1352,18 @@
         }
       }
     },
-    "Hold fn (🌐)": {
+    "Hold fn": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удерживать fn (🌐)"
+            "value": "Удерживать fn"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "fn ni bosib turish (🌐)"
+            "value": "fn ni bosib turish"
           }
         }
       }
@@ -1448,18 +1560,18 @@
         }
       }
     },
-    "Light — fillers removed, punctuation added (≈1–2 s)": {
+    "Light — your AI adds punctuation and drops fillers (≈1–2 s)": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Лёгкая — без слов-паразитов, с пунктуацией (≈1–2 с)"
+            "value": "Лёгкая — ваш ИИ ставит знаки препинания и убирает слова-паразиты (≈1–2 с)"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yengil — ortiqcha soʻzlarsiz, tinish belgilari bilan (≈1–2 s)"
+            "value": "Yengil — AI tinish belgilarini qoʻyadi va ortiqcha soʻzlarni olib tashlaydi (≈1–2 s)"
           }
         }
       }
@@ -2216,18 +2328,18 @@
         }
       }
     },
-    "Polished — also grammar and wording fixed": {
+    "Polished — your AI also fixes grammar and wording": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Полная — ещё и грамматика, и формулировки"
+            "value": "Полная — ваш ИИ ещё исправляет грамматику и формулировки"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toʻliq — grammatika va ifodalar ham tuzatiladi"
+            "value": "Toʻliq — AI grammatika va ifodalarni ham tuzatadi"
           }
         }
       }
@@ -2344,18 +2456,18 @@
         }
       }
     },
-    "Raw — exactly what was heard": {
+    "Raw — exactly what was heard, nothing leaves this Mac": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Как есть — ровно то, что услышано"
+            "value": "Как есть — ровно то, что услышано, ничего не уходит с этого Mac"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xom — eshitilganining oʻzi"
+            "value": "Xom — eshitilganining oʻzi, hech narsa bu Mac’dan chiqmaydi"
           }
         }
       }
@@ -3144,18 +3256,18 @@
         }
       }
     },
-    "Tap fn twice for hands-free": {
+    "Hold fn, or tap it twice for hands-free": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дважды нажмите fn — диктовка без рук"
+            "value": "Удерживать fn или нажать дважды — без рук"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qoʻllarsiz diktovka uchun fn ni ikki marta bosing"
+            "value": "fn ni bosib turish yoki qoʻllarsiz uchun ikki marta bosish"
           }
         }
       }
@@ -3736,18 +3848,18 @@
         }
       }
     },
-    "fn again finishes, Esc cancels, ⌃⌘V types the last dictation again.": {
+    "Tap fn twice to keep talking hands-free: fn again finishes, Esc cancels. ⌃⌘V types the last dictation again.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "fn ещё раз — закончить, Esc — отменить, ⌃⌘V — ввести последнюю диктовку снова."
+            "value": "Нажмите fn дважды, чтобы говорить без рук: fn ещё раз — закончить, Esc — отменить. ⌃⌘V — ввести последнюю диктовку снова."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yana fn — tugatish, Esc — bekor qilish, ⌃⌘V — oxirgi diktovkani qayta yozish."
+            "value": "Qoʻllarsiz gapirish uchun fn ni ikki marta bosing: yana fn — tugatish, Esc — bekor qilish. ⌃⌘V — oxirgi diktovkani qayta yozish."
           }
         }
       }

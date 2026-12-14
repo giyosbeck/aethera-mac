@@ -64,8 +64,7 @@ struct OnboardingView: View {
                 StatusPill(text: ok ? String(localized: "Set to Do Nothing")
                            : String(localized: "Now: \(model.fnUsage?.label ?? String(localized: "unknown"))"),
                            kind: ok ? .ok : .needed)
-                Toggle("Tap fn twice for hands-free", isOn: $settings.dictationHandsFree)
-                    .toggleStyle(.switch)
+                DictationKeyPicker(settings: settings)
                 Toggle("Mute the Mac while you dictate", isOn: $settings.dictationMutesMac)
                     .toggleStyle(.switch)
             } actions: {

@@ -822,12 +822,12 @@ struct DictationStatsTests {
 
 @Suite("Per-app dictation levels")
 struct AppLevelTests {
-    @Test("Mail is polished and terminals typed as said out of the box; other apps follow the default level")
+    @Test("Terminals are typed as said out of the box, even with an AI level as the default; Mail and other apps follow the default (no AI preset since 2026-12-14)")
     @MainActor
     func appLevels() {
         let settings = AppSettings(defaults: UserDefaults(suiteName: "aethera-tests-\(UUID().uuidString)")!)
         settings.dictationPolish = .light
-        #expect(settings.polish(for: "com.apple.mail") == .polished)
+        #expect(settings.polish(for: "com.apple.mail") == .light)
         #expect(settings.polish(for: "com.apple.Terminal") == .raw)
         #expect(settings.polish(for: "com.apple.Notes") == .light)
         #expect(settings.polish(for: nil) == .light)

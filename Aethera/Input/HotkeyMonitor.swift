@@ -12,9 +12,11 @@ enum DictationKeyEvent: Equatable, Sendable {
     case cancel
 }
 
-/// Watches the fn (Globe) key system-wide for dictation (rules in DictationKeyLogic). Needs Accessibility permission
-/// for the global monitors. Tip for the owner: System Settings → Keyboard → "Press 🌐 key to" = "Do Nothing",
-/// otherwise macOS also opens the emoji picker / its own dictation on fn.
+/// Watches the dictation key system-wide (rules in DictationKeyLogic): fn (Globe), or the user's own key since
+/// 2026-12-14 — a right-hand modifier alone (seen like fn, in flagsChanged) or a shortcut (a Carbon hot key, which
+/// reports its press and release). Needs Accessibility permission for the global monitors. Tip for the owner:
+/// System Settings → Keyboard → "Press 🌐 key to" = "Do Nothing", otherwise macOS also opens the emoji picker / its
+/// own dictation on fn.
 /// Idle cost: one flagsChanged monitor; the keyDown monitor (Esc / other keys) exists only while dictating.
 @MainActor
 final class HotkeyMonitor {
@@ -23,17 +25,20 @@ final class HotkeyMonitor {
     static let handsFreeLimit: Duration = .seconds(600)
 
     private var logic = DictationKeyLogic()
-    private var fnDown = false
+    private var keyDown = false
+    /// The user's own key while `DictationKeyMode.custom` has one; nil = fn.
+    private var shortcut: DictationShortcut?
+    private var shortcutHotKey: GlobalHotKey?
     private var monitors: [Any] = []
     private var keyMonitors: [Any] = []
     private var tickTask: Task<Void, Never>?
     private var limitTask: Task<Void, Never>?
-    private let handsFree: @MainActor () -> Bool
+    private let key: @MainActor () -> (mode: DictationKeyMode, shortcut: DictationShortcut?)
     private let onEvent: @MainActor (DictationKeyEvent) -> Void
 
-    init(handsFree: @escaping @MainActor () -> Bool = { true },
+    init(key: @escaping @MainActor () -> (mode: DictationKeyMode, shortcut: DictationShortcut?) = { (.fnDoubleTap, nil) },
          onEvent: @escaping @MainActor (DictationKeyEvent) -> Void) {
-        self.handsFree = handsFree
+        self.key = key
         self.onEvent = onEvent
     }
 
@@ -42,11 +47,20 @@ final class HotkeyMonitor {
         func handler(_ source: String) -> (NSEvent) -> Void {
             { [weak self] event in
                 let isFnDown = event.modifierFlags.contains(.function)
+                let flags = event.modifierFlags.rawValue
                 let time = event.timestamp
                 let code = event.keyCode
                 MainActor.assumeIsolated {
                     Log.input.notice("flags \(source, privacy: .public) key=\(code) fn=\(isFnDown) t=\(time)")
-                    self?.feed(isDown: isFnDown, at: time)
+                    guard let self else { return }
+                    if let shortcut = self.shortcut {
+                        // The user's own key: only its own modifier's edges (a shortcut key comes as a hot key).
+                        if let down = shortcut.isDown(eventKeyCode: Int(code), flags: UInt(flags)) {
+                            self.feed(isDown: down, at: time)
+                        }
+                    } else {
+                        self.feed(isDown: isFnDown, at: time)
+                    }
                 }
             }
         }
@@ -58,20 +72,45 @@ final class HotkeyMonitor {
             monitors.append(local)
         }
         Log.input.notice("hotkey monitor started (\(self.monitors.count) monitors)")
+        reload()
+    }
+
+    /// The dictation key changed in Settings: a dictation under way is dropped, and the new key takes over.
+    func reload() {
+        let k = key()
+        let next = k.mode == .custom ? k.shortcut : nil
+        guard next != shortcut else { return }
+        if logic.isActive { apply(logic.escape()) }
+        keyDown = false
+        shortcutHotKey?.invalidate()
+        shortcutHotKey = nil
+        shortcut = next
+        if let s = next, !s.modifierOnly {
+            shortcutHotKey = GlobalHotKey(keyCode: s.keyCode, modifiers: s.modifiers, action: { [weak self] in
+                self?.feed(isDown: true, at: ProcessInfo.processInfo.systemUptime)
+            }, release: { [weak self] in
+                self?.feed(isDown: false, at: ProcessInfo.processInfo.systemUptime)
+            })
+            // Another app holds that shortcut: fn keeps dictating rather than nothing.
+            if shortcutHotKey == nil { shortcut = nil }
+        }
+        Log.input.notice("dictation key: \(next?.label ?? "fn", privacy: .public)")
     }
 
     func stop() {
         monitors.forEach(NSEvent.removeMonitor)
         monitors = []
         removeKeyMonitors()
+        shortcutHotKey?.invalidate()
+        shortcutHotKey = nil
         tickTask?.cancel()
         limitTask?.cancel()
     }
 
     private func feed(isDown: Bool, at time: TimeInterval) {
-        guard isDown != fnDown else { return }  // other modifiers while fn is held: not an fn edge
-        fnDown = isDown
-        if isDown, !logic.isActive { logic.handsFree = handsFree() }
+        guard isDown != keyDown else { return }  // other modifiers while the key is held: not its edge
+        keyDown = isDown
+        if isDown, !logic.isActive { logic.handsFree = key().mode.handsFree }
         let action = isDown ? logic.keyDown(at: time) : logic.keyUp(at: time)
         apply(action)
         if !isDown, case .tapWait(let until) = logic.phase { scheduleTick(after: until - time) }
@@ -125,6 +164,7 @@ final class HotkeyMonitor {
             let code = event.keyCode
             MainActor.assumeIsolated {
                 guard let self else { return }
+                if let s = self.shortcut, !s.modifierOnly, Int(code) == s.keyCode { return }  // the dictation key itself
                 self.apply(code == 53 ? self.logic.escape() : self.logic.otherKey())
             }
         }

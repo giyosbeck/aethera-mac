@@ -199,12 +199,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                       detail: String(localized: "Settings → About → Install"), mark: true, urgency: 1), for: 8)
             }
         }
-        let monitor = HotkeyMonitor(handsFree: { [settings] in settings.dictationHandsFree }) {
+        let monitor = HotkeyMonitor(key: { [settings] in (settings.dictationKey, settings.dictationShortcut) }) {
             [weak controller, weak panel] event in
             if event == .begin { panel?.prepareForInteraction() }
             controller?.handle(event)
         }
         monitor.start()
+        settings.onDictationKey = { [weak monitor] in monitor?.reload() }
         repasteKey = GlobalHotKey(keyCode: kVK_ANSI_V, modifiers: cmdKey | controlKey) { [weak controller] in
             Task { await controller?.repasteLast() }
         }

@@ -42,9 +42,9 @@ final class AppSettings {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .raw: String(localized: "Raw — exactly what was heard")
-            case .light: String(localized: "Light — fillers removed, punctuation added (≈1–2 s)")
-            case .polished: String(localized: "Polished — also grammar and wording fixed")
+            case .raw: String(localized: "Raw — exactly what was heard, nothing leaves this Mac")
+            case .light: String(localized: "Light — your AI adds punctuation and drops fillers (≈1–2 s)")
+            case .polished: String(localized: "Polished — your AI also fixes grammar and wording")
             }
         }
         /// The level's name alone (per-app pickers).
@@ -61,11 +61,24 @@ final class AppSettings {
         didSet { defaults.set(dictationPolish.rawValue, forKey: "dictation.polish") }
     }
 
-    /// Two quick fn taps keep dictation listening until the next fn press (owner approved the Coucou-style
-    /// dictation keys 2026-11-16). Off: a short fn tap is simply ignored, as before.
-    var dictationHandsFree: Bool {
-        didSet { defaults.set(dictationHandsFree, forKey: "dictation.handsFree") }
+    /// The dictation key (owner 2026-12-14): hold fn (default), fn with a double tap for hands-free, or the user's
+    /// own key. Replaces the 2026-11-16 hands-free switch ("dictation.handsFree": on → fnDoubleTap).
+    var dictationKey: DictationKeyMode {
+        didSet {
+            defaults.set(dictationKey.rawValue, forKey: "dictation.key")
+            onDictationKey?()
+        }
     }
+
+    /// The user's own key for `DictationKeyMode.custom` (nil until one is recorded: fn stays in charge).
+    var dictationShortcut: DictationShortcut? {
+        didSet {
+            defaults.set(dictationShortcut.flatMap { try? JSONEncoder().encode($0) }, forKey: "dictation.shortcut")
+            onDictationKey?()
+        }
+    }
+
+    @ObservationIgnored var onDictationKey: (() -> Void)?
 
     /// Everything the Mac plays is silenced while dictating, so the microphone hears only the voice (Coucou idea,
     /// SystemMute). The key is read by SystemMute itself.
@@ -84,8 +97,8 @@ final class AppSettings {
         didSet { defaults.set(dictationAppStyles.mapValues(\.rawValue), forKey: "dictation.appStyles") }
     }
 
+    /// Nothing here sends text to the AI (owner 2026-12-14: Mail's Polished preset went).
     static let defaultAppStyles: [String: DictationPolish] = [
-        "com.apple.mail": .polished,
         "com.apple.Terminal": .raw, "com.googlecode.iterm2": .raw, "dev.warp.Warp-Stable": .raw,
         "com.microsoft.VSCode": .raw, "com.todesktop.230313mzl4w4u92": .raw, "com.apple.dt.Xcode": .raw,
         "com.anthropic.claudefordesktop": .raw,
@@ -198,8 +211,15 @@ final class AppSettings {
         onboardingCompleted = defaults.bool(forKey: "onboarding.completed")
         followUp = defaults.object(forKey: "jarvis.followUp") as? Bool ?? true
         echoCancellation = defaults.object(forKey: "jarvis.echoCancellation") as? Bool ?? true
-        dictationPolish = DictationPolish(rawValue: defaults.string(forKey: "dictation.polish") ?? "") ?? .light
-        dictationHandsFree = defaults.object(forKey: "dictation.handsFree") as? Bool ?? true
+        // Raw by default since 2026-12-14: the words stay on this Mac unless the user picks a level that uses the AI.
+        dictationPolish = DictationPolish(rawValue: defaults.string(forKey: "dictation.polish") ?? "") ?? .raw
+        let key = DictationKeyMode(rawValue: defaults.string(forKey: "dictation.key") ?? "")
+            ?? (defaults.object(forKey: "dictation.handsFree") as? Bool == true ? .fnDoubleTap : .fnHold)
+        // Kept, so the old switch can be cleaned away (LegacyCleanup) without losing the choice it made.
+        defaults.set(key.rawValue, forKey: "dictation.key")
+        dictationKey = key
+        dictationShortcut = defaults.data(forKey: "dictation.shortcut")
+            .flatMap { try? JSONDecoder().decode(DictationShortcut.self, from: $0) }
         dictationMutesMac = defaults.object(forKey: SystemMute.enabledKey) as? Bool ?? true
         checkForUpdates = defaults.bool(forKey: "updates.check")
         dictationAppStyles = (defaults.dictionary(forKey: "dictation.appStyles") as? [String: String])
