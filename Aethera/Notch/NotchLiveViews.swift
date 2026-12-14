@@ -105,10 +105,13 @@ struct MusicBars: View {
     /// 12 frames a second is enough for bars this small; a repeatForever animation redrew the whole notch panel at the
     /// display's rate and kept ~16 % of a core busy for as long as music played (measured 2026-11-17).
     static let fps = 12.0
+    /// Frames drawn since launch — the notch-cost self-test counts redraws with it.
+    nonisolated(unsafe) static var frames = 0
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / Self.fps)) { context in
             let t = context.date.timeIntervalSinceReferenceDate
+            let _ = Self.frames &+= 1
             HStack(spacing: 2) {
                 ForEach(0..<4, id: \.self) { i in
                     Capsule().fill(Tokens.Color.good)
