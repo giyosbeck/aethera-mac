@@ -344,5 +344,50 @@
   "needles": [
    "start"
   ]
+ },
+ {
+  "utt": "Remind me at 6 to send the invoice",
+  "tool": "answer",
+  "needles": []
+ },
+ {
+  "utt": "Напомни через час позвонить маме",
+  "tool": "answer",
+  "needles": []
+ },
+ {
+  "utt": "Read my latest messages from Jasur",
+  "tool": "answer",
+  "needles": []
+ },
+ {
+  "utt": "Прочитай последнее письмо",
+  "tool": "answer",
+  "needles": []
+ },
+ {
+  "utt": "Make a note: buy a new microphone stand",
+  "tool": "answer",
+  "needles": []
+ },
+ {
+  "utt": "Take a note that I owe Ali 50 dollars",
+  "tool": "answer",
+  "needles": []
+ },
+ {
+  "utt": "Can you text Ali that I'll call him later",
+  "tool": "answer",
+  "needles": []
+ },
+ {
+  "utt": "What's on my calendar tomorrow?",
+  "tool": "answer",
+  "needles": []
+ },
+ {
+  "utt": "Что нового в почте от Google",
+  "tool": "answer",
+  "needles": []
  }
 ]

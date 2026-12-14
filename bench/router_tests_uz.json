@@ -25,5 +25,10 @@
  {"utt": "Ekranimda nima bor", "tool": "screen_read", "needles": []},
  {"utt": "Pastga aylantir", "tool": "ui_scroll", "needles": ["down"]},
  {"utt": "Avstraliyaning poytaxti qaysi shahar", "tool": "answer", "needles": []},
- {"utt": "O'n yettini yigirma uchga ko'paytirsa qancha bo'ladi", "tool": "answer", "needles": ["17"]}
+ {"utt": "O'n yettini yigirma uchga ko'paytirsa qancha bo'ladi", "tool": "answer", "needles": ["17"]},
+ {"utt": "Soat oltida hisob-fakturani yuborishni eslat", "tool": "answer", "needles": []},
+ {"utt": "Ikki soatdan keyin dori ichishni eslat", "tool": "answer", "needles": []},
+ {"utt": "Muhammad telegramda menga nima yozgan", "tool": "answer", "needles": []},
+ {"utt": "Oxirgi xatimni o'qib ber", "tool": "answer", "needles": []},
+ {"utt": "Juma kuni demo bo'lishini qaydnomaga yozib qo'y", "tool": "answer", "needles": []}
 ]
