@@ -60,14 +60,11 @@ extension AssistantController {
         startSession(continuing: false)
     }
 
-    /// Starts loading the LLMs before the first words arrive (Talk pressed, the notch home opened, listening turned
-    /// on): the router first, then the speaking model. Loaded models return at once and only restart the release clock.
-    /// A cold load took ~10 s inside the first reply (2026-11-15).
+    /// Opens the AI's connection before the first words arrive (Talk pressed, the notch home opened, listening turned
+    /// on), so the first reply doesn't pay the TLS handshake (~0.3 s from Tashkent).
     func prewarm() {
         let brain = self.brain
         Task.detached(priority: .userInitiated) { try? await brain.prepare() }
-        // The cloud's TLS connection too (~0.3 s handshake from Tashkent), when the cloud is on.
-        if settings.cloudEnabled { Task.detached(priority: .userInitiated) { await CloudModel.shared.warm() } }
     }
 }
 

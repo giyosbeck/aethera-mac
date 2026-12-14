@@ -115,7 +115,6 @@ enum AudioSelfTest {
                 "speculative": speculate, "hits": hits.joined(separator: "+"),
             ]))
         }
-        await brain.unload()
     }
 
     private final class Box<T>: @unchecked Sendable {

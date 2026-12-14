@@ -109,17 +109,17 @@ struct IntentTests {
         #expect(Intent.parse(json: "not json") == nil)
     }
 
-    @Test("Grammar lists every tool, so the model can only pick a tool the app can execute")
-    func grammarCoversTools() {
-        for tool in Tool.allCases {
-            #expect(RouterPrompt.grammar.contains("\\\"\(tool.rawValue)\\\""))
-        }
+    @Test("The router prompt names every tool, so the AI can pick any tool the app can execute")
+    func promptCoversTools() {
+        for tool in Tool.allCases { #expect(RouterPrompt.system.contains("- \(tool.rawValue):")) }
     }
 
-    @Test("Prompt = prefix + suffix in Qwen's chat format with thinking off (verified against the tokenizer)")
-    func template() {
-        let full = RouterPrompt.prefix(system: "SYS") + RouterPrompt.suffix(user: "USR")
-        #expect(full == "<|im_start|>system\nSYS<|im_end|>\n<|im_start|>user\nUSR<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n")
+    @Test("A routing reply wrapped in a code fence or a sentence still routes (no grammar on an API)")
+    func lenientRouting() {
+        let fenced = "```json\n{\"t\":\"timer_set\",\"a\":[\"10 min\"]}\n```"
+        #expect(LLMWire.jsonObject(in: fenced).flatMap { Intent.parse(json: $0) } == Intent(tool: .timerSet, args: ["10 min"]))
+        let prose = "Sure: {\"t\":\"browser_open\",\"a\":[\"youtube.com\"]} done"
+        #expect(LLMWire.jsonObject(in: prose).flatMap { Intent.parse(json: $0) } == Intent(tool: .browserOpen, args: ["youtube.com"]))
     }
 }
 
@@ -592,9 +592,10 @@ struct ForeignTranscriptTests {
 
     @Test("Asked what it runs on, Aethera gets the real models as facts instead of guessing")
     func selfFactsNameTheModels() {
-        let f = Persona.selfFacts(talkModel: "Qwen3.5 4B")
-        #expect(f.contains("Qwen3.5 4B") && f.contains("tinyasr") && f.contains("tinylid") && f.contains("2B"))
-        #expect(!f.contains("Parakeet"))  // removed 2026-12-04: it must not claim a model it no longer runs
+        let f = Persona.selfFacts(ai: "Claude (Anthropic), claude-opus-5-5")
+        #expect(f.contains("claude-opus-5-5") && f.contains("tinyasr") && f.contains("tinylid"))
+        // Removed models must not be claimed: Parakeet (2026-12-04), the local Qwen 2B/4B (2026-12-14).
+        #expect(!f.contains("Parakeet") && !f.contains("Qwen") && !f.contains("entirely on this Mac"))
     }
 }
 
@@ -712,7 +713,7 @@ struct OwnerLongTalkTests {
 
     @Test("The model is told plainly that it is Aethera and the user is not (it called the owner 'Aethera')")
     func nameNotConfused() {
-        #expect(Persona.selfFacts(talkModel: "Qwen3.5 4B").contains("the user is not Aethera"))
+        #expect(Persona.selfFacts(ai: "Claude (Anthropic), claude-opus-5-5").contains("the user is not Aethera"))
         #expect(RouterPrompt.answerSystem(language: .english).contains("never call the user Aethera"))
     }
 

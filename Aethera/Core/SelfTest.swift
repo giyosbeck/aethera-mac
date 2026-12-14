@@ -15,7 +15,7 @@ enum SelfTest {
     static func runIfRequested() async -> Bool {
         let args = CommandLine.arguments
         if let i = args.firstIndex(of: "--selftest-router"), args.indices.contains(i + 1) {
-            // --uzbek ru|en: each utterance is Uzbek — read by the 4B into that language first, as a voice turn does.
+            // --uzbek ru|en: each utterance is Uzbek — read by the AI into that language first, as a voice turn does.
             let uzbek = args.firstIndex(of: "--uzbek").flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
                 .map { $0 == "en" ? SpokenLanguage.english : .russian }
             await router(file: URL(fileURLWithPath: args[i + 1]), uzbekInto: uzbek ?? (args.contains("--uzbek") ? .english : nil))
@@ -101,7 +101,6 @@ enum SelfTest {
             let task = args[i + 1]
             await MainActor.run { BrowserOpener.useOwnBrowser = true }
             let brain = CommandBrain()
-            await brain.setTalkModel(path: ModelPaths.talkLLM4B.path)
             try? await brain.prepare()
             let t0 = ContinuousClock.now
             let (steps, outcome) = await Task { @MainActor in
@@ -113,12 +112,10 @@ enum SelfTest {
             print(steps.joined(separator: "\n"))
             print("outcome: \(outcome) — \(ms(t0.duration(to: .now))) ms")
             await MainActor.run { AgentBrowser.shared.close() }
-            await brain.unload()
             return true
         }
         if args.contains("--selftest-edit") {
             let brain = CommandBrain()
-            await brain.setTalkModel(path: ModelPaths.talkLLM4B.path)
             let dictated = ["um so I think we should uh meet on friday at 3 to discuss the the budget for the new warehouse",
                             "ну короче надо э заказать 200 мешков муки до среды и это позвонить Анвару"]
             for d in dictated {
@@ -132,7 +129,6 @@ enum SelfTest {
                 let r = await brain.rewrite(text, instruction: instruction) ?? "?"
                 print("{\"rewrite_ms\":\(ms(t0.duration(to: .now))),\"how\":\"\(instruction)\",\"out\":\"\(r)\"}")
             }
-            await brain.unload()
             return true
         }
         if args.contains("--selftest-followups") {
@@ -168,7 +164,6 @@ enum SelfTest {
                 return true
             }
             let brain = CommandBrain()
-            await brain.setTalkModel(path: ModelPaths.talkLLM4B.path)
             print("{\"facts\":\(json(String(DocumentReader.facts(doc).prefix(600))))}")
             for q in args[i + 2].split(separator: "|").map(String.init) {
                 let t0 = ContinuousClock.now
@@ -185,7 +180,7 @@ enum SelfTest {
             return true
         }
         if let i = args.firstIndex(of: "--selftest-research"), args.indices.contains(i + 2) {
-            // Topic + summary|detailed [+ ru] [--out dir]: the whole research job headless (live web, local 4B);
+            // Topic + summary|detailed [+ ru] [--out dir]: the whole research job headless (live web, connected AI);
             // prints each step and the counts, writes the report. Searches the web — nothing is sent anywhere else.
             setvbuf(stdout, nil, _IOLBF, 0)  // steps show as they happen when piped to a file
             let topic = args[i + 1]
@@ -233,7 +228,7 @@ enum SelfTest {
             return true
         }
         if args.contains("--selftest-facts") {
-            // Automatic memory on demo talk (a temp store, never the owner's): which facts the 4B keeps.
+            // Automatic memory on demo talk (a temp store, never the owner's): which facts the AI keeps.
             let dir = FileManager.default.temporaryDirectory.appendingPathComponent("aethera-facts-\(UUID().uuidString)")
             defer { try? FileManager.default.removeItem(at: dir) }
             guard let memory = try? MemoryStore(url: dir.appendingPathComponent("m.sqlite")) else { return true }
@@ -246,7 +241,6 @@ enum SelfTest {
                 await memory.addRound(user: t.0, reply: t.1, at: .now.addingTimeInterval(Double(i - 10) * 30))
             }
             let brain = CommandBrain()
-            await brain.setTalkModel(path: ModelPaths.talkLLM4B.path)
             let rounds = await memory.rounds(from: .distantPast, to: .distantFuture)
             let t0 = ContinuousClock.now
             let saved = await AssistantController.extractFacts(from: rounds, memory: memory, brain: brain).count
@@ -273,19 +267,15 @@ enum SelfTest {
             return true
         }
         if args.contains("--selftest-punct") {
-            // Demo dictations with no punctuation (like Parakeet's output): time and result on the 2B and the 4B.
+            // Demo dictations with no punctuation (like Parakeet's output): time and result from the connected AI.
             let brain = CommandBrain()
-            await brain.setTalkModel(path: ModelPaths.talkLLM4B.path)
             let texts = ["so I think we should meet on friday at three and discuss the budget for the new warehouse then we can decide who will call the supplier do you agree or should we wait until next week",
                          "ну короче надо заказать двести мешков муки до среды потом позвонить Анвару и спросить когда он сможет привезти товар как думаешь успеем"]
-            _ = await brain.punctuate("warm up the models now please", fast: true)
-            _ = await brain.punctuate("warm up the models now please", fast: false)
+            try? await brain.prepare()
             for t in texts {
-                for fast in [true, false] {
-                    let t0 = ContinuousClock.now
-                    let out = await brain.punctuate(t, fast: fast) ?? "(nil — words changed or failed)"
-                    print("{\"model\":\"\(fast ? "2B" : "4B")\",\"ms\":\(ms(t0.duration(to: .now))),\"out\":\(json(out))}")
-                }
+                let t0 = ContinuousClock.now
+                let out = await brain.punctuate(t) ?? "(nil — words changed or failed)"
+                print("{\"ms\":\(ms(t0.duration(to: .now))),\"out\":\(json(out))}")
             }
             fflush(stdout)
             return true
@@ -393,13 +383,6 @@ enum SelfTest {
                 try? await uzbek.warmUp()
                 rows.append("{\"state\":\"+ tinyasr uz (Uzbek)\",\"mb\":\(footprintMB())}")
             }
-            let brain = CommandBrain(talkPath: ModelPaths.talkLLM4B.path)
-            try? await brain.prepare()
-            rows.append("{\"state\":\"+ 2B + 4B\",\"mb\":\(footprintMB())}")
-            // The idle timer itself does the release (2 s here instead of the mode's minutes).
-            await brain.setIdleRelease(.seconds(2))
-            try? await Task.sleep(for: .seconds(4))
-            rows.append("{\"state\":\"after idle release\",\"mb\":\(footprintMB()),\"loaded\":\(await brain.isReady)}")
             rows.forEach { print($0) }
             fflush(stdout)
             return true
@@ -424,7 +407,6 @@ enum SelfTest {
             // Owner 2026-11-14: Uzbek mode spoke English text in the Russian voice. English facts and questions (what
             // an Uzbek command reads into) must come out in Russian — demo lines only.
             let brain = CommandBrain()
-            await brain.setTalkModel(path: ModelPaths.talkLLM4B.path)
             var ok = 0, total = 0
             for f in ["Opened YouTube.", "Reminder set for tomorrow at 09:00.", "Research on Bridge II started; it takes about 4 minutes.",
                       "Timer set for 10 minutes.", "Telegram: 3 unread chats."] {
@@ -446,8 +428,7 @@ enum SelfTest {
             return true
         }
         if args.contains("--selftest-latency") {
-            await LatencySelfTest.run(contention: !args.contains("--no-contention"), coldOnly: args.contains("--cold-only"),
-                                      cloudOnly: args.contains("--cloud"))
+            await LatencySelfTest.run()
             return true
         }
         if args.contains("--selftest-tts") {
@@ -642,7 +623,6 @@ enum SelfTest {
         let p50 = sorted.isEmpty ? 0 : sorted[sorted.count / 2]
         let p90 = sorted.isEmpty ? 0 : sorted[min(sorted.count - 1, Int(Double(sorted.count) * 0.9))]
         print("{\"summary\":\"\(ok)/\(cases.count) correct, \(rules) via rules, p50 \(p50) ms, p90 \(p90) ms\"}")
-        await brain.unload()
     }
 
     /// Real questions from the owner's first session — answers must be one short sentence and never invent live data.
@@ -660,7 +640,6 @@ enum SelfTest {
             let words = a.split(separator: " ").count
             print("{\"q\":\"\(q)\",\"ms\":\(ms(t0.duration(to: .now))),\"words\":\(words),\"a\":\"\(a.replacingOccurrences(of: "\"", with: "'"))\"}")
         }
-        await brain.unload()
     }
 
     /// Follow-ups that need the previous command ("do it again") — and plain commands that must ignore it.
@@ -688,14 +667,12 @@ enum SelfTest {
             print("{\"now\":\"\(now)\",\"got\":\"\(got.map(AssistantController.json) ?? "-")\",\"ok\":\(pass)}")
         }
         print("{\"summary\":\"\(ok)/\(cases.count)\"}")
-        await brain.unload()
     }
 
-    /// A conversation on one topic with the 4B, the way the app builds context (dialogue with ages + summary): does it
+    /// A conversation on one topic with the connected AI, the way the app builds context (dialogue with ages + summary): does it
     /// follow the thread, stay at one or two sentences, and never call the user "Aethera"?
     private static func chat() async {
         let brain = CommandBrain()
-        await brain.setTalkModel(path: ModelPaths.talkLLM4B.path)
         do { try await brain.prepare() } catch { print("{\"error\":\"\(error)\"}"); return }
         var ctx = SessionContext()
         ctx.remember("I'm choosing between two flour suppliers, Anvar and Bekzod.", "Tell me what matters most to you: price or delivery?",
@@ -705,7 +682,7 @@ enum SelfTest {
                      "So conversation words you are choosing are not good, be more human.", "Summarise what we decided."]
         for q in turns {
             let place = await LocationProvider.shared.contextLine()
-            let context = [place, SelfKnowledge.brief(talkModel: "Qwen3.5 4B"),
+            let context = [place, SelfKnowledge.brief(ai: "Claude (Anthropic), claude-opus-5-5"),
                            "Earlier conversations (summary): " + summary, "Conversation so far: " + ctx.dialogue]
                 .joined(separator: " · ")
             let t0 = ContinuousClock.now
@@ -717,7 +694,6 @@ enum SelfTest {
             ctx.remember(q, a)
             print("{\"q\":\"\(q)\",\"first_ms\":\(firstAt.value),\"ms\":\(ms(t0.duration(to: .now))),\"a\":\"\(a.replacingOccurrences(of: "\"", with: "'"))\"}")
         }
-        await brain.unload()
     }
 
     /// First-sentence synthesis time per installed neural voice (no playback).
@@ -745,9 +721,7 @@ enum SelfTest {
 
     /// Action results phrased by the model: 3 runs per fact to see variety, latency, and whether facts survive.
     static func phrases() async {
-        // AETHERA_PHRASE_MODEL=/path/to/other.gguf compares a bigger model for phrasing.
-        let brain = ProcessInfo.processInfo.environment["AETHERA_PHRASE_MODEL"].map { CommandBrain(modelPath: $0) }
-            ?? CommandBrain()
+        let brain = CommandBrain()
         do { try await brain.prepare() } catch { print("{\"error\":\"\(error)\"}"); return }
         let cases: [(String, String, SpokenLanguage)] = [
             ("Tashkent: 4°, cloudy, up to 7 today.", "What's the weather?", .english),

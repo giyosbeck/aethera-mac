@@ -81,13 +81,22 @@ if [[ -f "$CRED" ]]; then
     /usr/libexec/PlistBuddy -c "Add :AetheraBraveSearchKey string $BRAVE" "$PL"
     echo "brave search key: built in"
   fi
-  # Cloud tier: the developer's own Groq key for this personal build (users paste theirs in onboarding/Settings).
+  # Groq: the developer's own key for this personal build (Settings → AI can switch to it; users paste their own).
   GROQ=$(grep -E '^GROQ_API_KEY=' "$CRED" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
   if [[ -n "${GROQ:-}" && -z "${AETHERA_NO_DEV_KEYS:-}" ]]; then  # release.sh sets AETHERA_NO_DEV_KEYS
     PL="$APP/Contents/Info.plist"
     /usr/libexec/PlistBuddy -c "Delete :AetheraGroqKey" "$PL" >/dev/null 2>&1 || true
     /usr/libexec/PlistBuddy -c "Add :AetheraGroqKey string $GROQ" "$PL"
     echo "groq key: built in"
+  fi
+  # The AI (Settings → AI): the developer's own Anthropic key for this personal build, so it works before anyone pastes
+  # a key. Users bring their own; release.sh refuses a build that carries one.
+  ANTHROPIC=$(grep -E '^ANTHROPIC_API_KEY=' "$CRED" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)
+  if [[ -n "${ANTHROPIC:-}" && -z "${AETHERA_NO_DEV_KEYS:-}" ]]; then
+    PL="$APP/Contents/Info.plist"
+    /usr/libexec/PlistBuddy -c "Delete :AetheraAnthropicKey" "$PL" >/dev/null 2>&1 || true
+    /usr/libexec/PlistBuddy -c "Add :AetheraAnthropicKey string $ANTHROPIC" "$PL"
+    echo "anthropic key: built in"
   fi
   # Research search: Tavily API (free 1,000 credits/month, no card — the owner registers at app.tavily.com himself).
   TAVILY=$(grep -E '^TAVILY_API_KEY=' "$CRED" | head -1 | cut -d= -f2- | tr -d '[:space:]' || true)

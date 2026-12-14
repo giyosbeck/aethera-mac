@@ -106,7 +106,19 @@ enum Persona {
     }
 
     /// Who Aethera is — see SelfKnowledge (built from the tool list and the build's changes).
-    static func selfFacts(talkModel: String) -> String { SelfKnowledge.brief(talkModel: talkModel) }
+    static func selfFacts(ai: String) -> String { SelfKnowledge.brief(ai: ai) }
+
+    /// Said instead of a reply when the AI can't give one (Settings → AI): which problem, never a guess.
+    static func aiTrouble(_ error: Error, _ l: SpokenLanguage) -> String {
+        let ru = l == .russian
+        switch error as? LLMError {
+        case .notConnected: return ru ? "Сначала подключите ИИ в настройках Aethera." : "Connect an AI in Settings first."
+        case .unauthorized: return ru ? "ИИ не принимает ключ — проверьте его в настройках." : "The AI isn't accepting the key — check it in Settings."
+        case .noCredit: return ru ? "На счёте ИИ закончились деньги." : "The AI account is out of credit."
+        case .refused: return ru ? "На это я не отвечу." : "I can't help with that one."
+        default: return ru ? "Не могу связаться с ИИ, попробуйте ещё раз." : "I can't reach the AI right now — try again."
+        }
+    }
 
     static func didNotCatch(_ l: SpokenLanguage) -> String {
         l == .russian ? "Не расслышал." : "Didn't catch that."

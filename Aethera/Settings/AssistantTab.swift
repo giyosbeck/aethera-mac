@@ -82,25 +82,15 @@ struct AssistantTab: View {
                     .font(Tokens.Text.caption).foregroundStyle(.secondary)
             }
             Section("Brain") {
-                Picker("Speaking model", selection: $settings.talkModel) {
-                    ForEach(AppSettings.TalkModel.allCases) { m in
-                        Text(m.title).tag(m)
-                            .disabled(!FileManager.default.fileExists(atPath: m.path.path))
-                    }
-                }
-                Text("""
-                    Understanding commands always uses the fast 2B. The speaking model words every reply from the \
-                    facts. 4B sounds more natural but is slower; after switching it loads in a few seconds.
-                    """)
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
                 Picker("Power mode", selection: $settings.powerMode) {
                     ForEach(AppSettings.PowerMode.allCases) { Text($0.title).tag($0) }
                 }
                 Text("""
-                    Fast keeps the models ready for an hour after you talk; Economy frees their memory after 2 \
-                    minutes; Battery after 1 minute and also pauses listening for “Aethera” (the Talk button still \
-                    works). Auto: Fast when plugged in, Battery on battery or in Low Power Mode. When macOS runs \
-                    short of memory, idle models are freed at once.
+                    Fast keeps the speech models ready for an hour after you talk; Economy frees their memory \
+                    after 2 minutes; Battery after 1 minute and also pauses listening for “Aethera” (the Talk button \
+                    still works). Auto: Fast when plugged in, Battery on battery or in Low Power Mode. When macOS \
+                    runs short of memory, idle models are freed at once. The AI itself (Settings → AI) runs at its \
+                    provider.
                     """)
                     .font(Tokens.Text.caption).foregroundStyle(.secondary)
             }

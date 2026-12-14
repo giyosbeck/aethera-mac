@@ -4,7 +4,7 @@ import Foundation
 struct PowerPolicy: Equatable, Sendable {
     /// The mode in effect (Auto resolved to Aethera or Battery).
     var mode: AppSettings.PowerMode
-    /// The models leave RAM after this long unused.
+    /// The speech models leave RAM after this long unused.
     var releaseModelsAfter: Duration
     /// Once a minute a silent run keeps the speech model in RAM, so the next reply doesn't wait on the disk.
     var keepWarm: Bool
@@ -28,7 +28,6 @@ extension AssistantController {
     /// always-listening (never a conversation in progress) and resumes it on power.
     func applyPower(_ policy: PowerPolicy) async {
         power = policy
-        await brain.setIdleRelease(policy.releaseModelsAfter)
         if !policy.listening, phase == .idle, !talkOnly, settings.listeningEnabled {
             pausedForPower = true
             disable()
@@ -43,10 +42,9 @@ extension AssistantController {
     func memoryPressure(critical: Bool) {
         Log.assistant.notice("memory pressure: \(critical ? "critical" : "warning", privacy: .public)")
         guard phase != .session else { return }
-        let brain = self.brain, transcriber = self.transcriber, uzbek = self.uzbekEngine
+        let transcriber = self.transcriber, uzbek = self.uzbekEngine
         speaker.releaseVoices()
         Task {
-            await brain.unload()
             await Embedder.shared.unload()
             await uzbek?.keepUzbekLoaded(false)
             await transcriber.setKeepLoaded(false)

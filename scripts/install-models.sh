@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Puts the models Aethera needs into ~/Library/Application Support/Aethera/Models (one copy on disk).
-#   router LLM : Qwen3.5-2B Q4_K_M GGUF (Apache-2.0)        ~1.2 GB
+# Puts the on-device models Aethera needs into ~/Library/Application Support/Aethera/Models (one copy on disk).
 #   wake word  : sherpa-onnx KWS zipformer gigaspeech 3.3M   ~19 MB
 #   VAD        : Silero VAD (MIT)                            ~2 MB
 #   end of turn: Smart Turn v3.2 CPU (pipecat-ai, BSD-2)    ~9 MB
@@ -11,11 +10,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$HOME/Library/Application Support/Aethera/Models"; mkdir -p "$DEST"
 "$ROOT/scripts/disk-report.sh" >/dev/null
-LLM="$DEST/qwen3.5-2b-q4_k_m.gguf"
-if [ ! -f "$LLM" ]; then
-  if [ -f "$ROOT/models/gguf/Qwen3.5-2B-Q4_K_M.gguf" ]; then mv "$ROOT/models/gguf/Qwen3.5-2B-Q4_K_M.gguf" "$LLM"
-  else curl -fL "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf" -o "$LLM"; fi
-fi
 KWS="$DEST/kws"
 if [ ! -d "$KWS" ]; then
   SRC="$ROOT/models/kws/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01"

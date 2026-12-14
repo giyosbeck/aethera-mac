@@ -17,8 +17,8 @@ enum SelfKnowledge {
     static let alsoCan = "Besides commands: the user holds fn to dictate into any app (clean-up Raw, Light or "
         + "Polished; double-tap fn = hands-free); the notch shows a player for any media (YouTube too), a file shelf, timers, the next meeting with "
         + "Join, and every action as a card with Yes/No; you remember conversations for two days and facts the user "
-        + "asks you to remember; you ignore 'Aethera' said by videos; you speak English and Russian; with Settings → Cloud "
-        + "(own Groq key) simple answers come faster; private things stay on the Mac."
+        + "asks you to remember; you ignore 'Aethera' said by videos; you speak English and Russian; your thinking is the AI "
+        + "connected in Settings → AI."
 
     static let limits = "You cannot: make phone calls; see what is in photos or videos; type passwords or card "
         + "details (the user does that part); read Telegram until it is connected in Settings; buy or pay anything "
@@ -129,12 +129,13 @@ enum SelfKnowledge {
             : "I can help with \(list). Hold fn and I'll type what you say into any app. Just ask in your own words."
     }
 
-    static func brief(talkModel: String) -> String {
+    /// `ai`: the connected service and model ("Claude (Anthropic), claude-opus-5-5"), or that none is connected.
+    static func brief(ai: String) -> String {
         let news = whatsNew.prefix(4).joined(separator: "; ")
-        return "Facts about yourself (you are Aethera, the assistant; the user is not Aethera): you run entirely on this "
-            + "Mac, nothing goes to the cloud except the weather lookup and web pages you open. Commands are understood "
-            + "by Qwen3.5 2B, replies are worded by \(talkModel), speech is recognised by Telegram's tinyasr models, "
-            + "and Telegram's tinylid tells Uzbek, Russian and English apart. "
+        return "Facts about yourself (you are Aethera, the assistant; the user is not Aethera): commands are understood "
+            + "and replies worded by the AI the user connected in Settings (now: \(ai)), so what the user asks goes to "
+            + "that service. Speech is recognised on this Mac by Telegram's tinyasr models, Telegram's tinylid tells "
+            + "Uzbek, Russian and English apart, and the wake word, the voice and memory search also run on this Mac. "
             + "The app is Aethera, made by the owner's company." + (news.isEmpty ? "" : " Changed lately: \(news).")
     }
 

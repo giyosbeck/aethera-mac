@@ -191,8 +191,8 @@ enum NotePage {
             body += "<section class='card act'><h2>\(esc(t("Action items", "Задачи")))</h2>\(actions)</section>"
         } else if !d.lines.isEmpty {
             body += "<section class='card warn'><h2>\(esc(t("No summary", "Без сводки")))</h2><p>"
-                + esc(t("The local model was not available, so only the transcript is here.",
-                        "Локальная модель была недоступна — здесь только расшифровка.")) + "</p></section>"
+                + esc(t("No AI answered (Settings → AI), so only the transcript is here.",
+                        "ИИ не ответил (Настройки → ИИ) — здесь только расшифровка.")) + "</p></section>"
         }
         let names = Dictionary(uniqueKeysWithValues: d.speakers.enumerated().map { ($1.id, ($1.name, $0)) })
         let rows = d.lines.map { line -> String in
@@ -202,8 +202,8 @@ enum NotePage {
         }.joined()
         let empty = "<p class=muted>\(esc(t("No speech was heard.", "Речи не было слышно.")))</p>"
         body += "<section class=card><h2>\(esc(t("Transcript", "Расшифровка")))</h2>\(d.lines.isEmpty ? empty : rows)</section>"
-        var notes = [t("Made on this Mac: speech by tinyasr and tinylid (Telegram's models), speakers by pyannote (FluidAudio), summary by the local model. Nothing left this Mac.",
-                       "Сделано на этом Mac: речь — tinyasr и tinylid (модели Telegram), говорящие — pyannote (FluidAudio), сводка — локальная модель. Ничего не ушло с Mac.")]
+        var notes = [t("Speech by tinyasr and tinylid (Telegram's models) and speakers by pyannote (FluidAudio), on this Mac; the summary by the AI connected in Settings, which received the transcript.",
+                       "Речь — tinyasr и tinylid (модели Telegram), говорящие — pyannote (FluidAudio), на этом Mac; сводка — ИИ из настроек, ему была отправлена расшифровка.")]
         notes.append(t("The summary keeps only names and numbers found in the transcript — still check what matters.",
                        "В сводке оставлены только имена и числа из расшифровки — важное всё же проверьте."))
         notes += d.remarks

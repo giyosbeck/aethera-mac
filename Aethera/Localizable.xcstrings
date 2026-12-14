@@ -545,22 +545,6 @@
         }
       }
     },
-    "Aethera thinks on this Mac. With your own free Groq key, general questions and simple results are answered in the cloud about 3–6 times faster — nothing private leaves the Mac.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera думает на этом Mac. С вашим бесплатным ключом Groq общие вопросы и простые результаты обрабатываются в облаке примерно в 3–6 раз быстрее — ничего личного не покидает Mac."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera shu Mac’da oʻylaydi. Oʻzingizning bepul Groq kalitingiz bilan umumiy savol va oddiy natijalarga bulutda taxminan 3–6 baravar tezroq javob beriladi — shaxsiy hech narsa Mac’dan chiqmaydi."
-          }
-        }
-      }
-    },
     "Aethera uses the Telegram API. Your session stays on this Mac.": {
       "localizations": {
         "ru": {
@@ -1332,22 +1316,6 @@
         }
       }
     },
-    "Cloud (Groq)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Облако (Groq)"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bulut (Groq)"
-          }
-        }
-      }
-    },
     "Code from Telegram": {
       "localizations": {
         "ru": {
@@ -2084,38 +2052,6 @@
         }
       }
     },
-    "Fast keeps the models ready for an hour after you talk; Economy frees their memory after 2 minutes; Battery after 1 minute and also pauses listening for “Aethera” (the Talk button still works). Auto: Fast when plugged in, Battery on battery or in Low Power Mode. When macOS runs short of memory, idle models are freed at once.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Быстрый» держит модели готовыми час после разговора; «Эконом» освобождает память через 2 минуты; «Батарея» — через 1 минуту и ещё приостанавливает ожидание «Aethera» (кнопка разговора работает). «Авто»: «Быстрый» от сети, «Батарея» от батареи или в режиме энергосбережения. Если macOS не хватает памяти, простаивающие модели освобождаются сразу."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Tezkor” modellarni suhbatdan keyin bir soat tayyor tutadi; “Tejamkor” xotirani 2 daqiqadan keyin boʻshatadi; “Batareya” — 1 daqiqadan keyin va “Aethera”ni kutishni ham toʻxtatadi (gaplashish tugmasi ishlayveradi). “Avto”: tokda “Tezkor”, batareyada yoki quvvat tejash rejimida “Batareya”. macOS’da xotira yetishmasa, boʻsh turgan modellar darhol boʻshatiladi."
-          }
-        }
-      }
-    },
-    "Fast — Qwen 2B (~0.15–0.45 s)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Быстрая — Qwen 2B (~0,15–0,45 с)"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tezkor — Qwen 2B (~0,15–0,45 s)"
-          }
-        }
-      }
-    },
     "Fast — quickest replies": {
       "localizations": {
         "ru": {
@@ -2144,22 +2080,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tezroq"
-          }
-        }
-      }
-    },
-    "Faster answers (optional)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Быстрые ответы (необязательно)"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tezroq javoblar (ixtiyoriy)"
           }
         }
       }
@@ -2276,22 +2196,6 @@
         }
       }
     },
-    "Free, no card: sign in at Groq, create an API key, paste it here. Replies then come in about 0.3 s instead of 1–2 s. Only general questions (with the time and city) and simple results — timers, weather, volume, apps, music, sites — go to Groq. Messages, mail, memory, files and the screen never leave this Mac. No internet or no answer within 1.2 s → the local model answers.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Бесплатно, без карты: войдите в Groq, создайте API-ключ и вставьте его сюда. Ответы будут приходить примерно за 0,3 с вместо 1–2 с. В Groq уходят только общие вопросы (с временем и городом) и простые результаты — таймеры, погода, громкость, приложения, музыка, сайты. Сообщения, почта, память, файлы и экран никогда не покидают этот Mac. Нет интернета или ответа за 1,2 с → отвечает локальная модель."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bepul, kartasiz: Groq’ga kiring, API kalit yarating va shu yerga qoʻying. Javoblar 1–2 s oʻrniga taxminan 0,3 s da keladi. Groq’ga faqat umumiy savollar (vaqt va shahar bilan) va oddiy natijalar — taymer, ob-havo, ovoz balandligi, ilovalar, musiqa, saytlar — yuboriladi. Xabarlar, pochta, xotira, fayllar va ekran bu Mac’dan hech qachon chiqmaydi. Internet boʻlmasa yoki 1,2 s ichida javob kelmasa → mahalliy model javob beradi."
-          }
-        }
-      }
-    },
     "Full screen": {
       "localizations": {
         "ru": {
@@ -2320,22 +2224,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Umumiy"
-          }
-        }
-      }
-    },
-    "Get a free key at console.groq.com": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Бесплатный ключ — на console.groq.com"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bepul kalit — console.groq.com da"
           }
         }
       }
@@ -2435,22 +2323,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Google orqali kirish bekor qilindi."
-          }
-        }
-      }
-    },
-    "Groq didn't accept this key — copy it again from console.groq.com/keys.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Groq не принял ключ — скопируйте его заново на console.groq.com/keys."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Groq bu kalitni qabul qilmadi — uni console.groq.com/keys dan qayta nusxalang."
           }
         }
       }
@@ -3341,22 +3213,6 @@
         }
       }
     },
-    "Natural — Qwen 4B (~0.3–0.9 s, +2.7 GB RAM)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Естественная — Qwen 4B (~0,3–0,9 с, +2,7 ГБ ОЗУ)"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tabiiy — Qwen 4B (~0,3–0,9 s, +2,7 GB RAM)"
-          }
-        }
-      }
-    },
     "Needed to notice the fn key and to type your words into any app. Turn Aethera on in the list that opens.": {
       "localizations": {
         "ru": {
@@ -3465,22 +3321,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hali diktovkalar yoʻq"
-          }
-        }
-      }
-    },
-    "No key yet": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ключа пока нет"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hali kalit yoʻq"
           }
         }
       }
@@ -3933,38 +3773,6 @@
         }
       }
     },
-    "Off — developer key available": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выкл. — есть ключ разработчика"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oʻchiq — dasturchi kaliti bor"
-          }
-        }
-      }
-    },
-    "Off — your key is saved": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выкл. — ваш ключ сохранён"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oʻchiq — kalitingiz saqlangan"
-          }
-        }
-      }
-    },
     "Off: the recording is deleted once its note is written.": {
       "localizations": {
         "ru": {
@@ -4009,38 +3817,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Telefoningizda: Telegram → Sozlamalar → Qurilmalar → Qurilmani ulash, soʻng shu kodni skanerlang."
-          }
-        }
-      }
-    },
-    "On — developer key of this build": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вкл. — ключ разработчика этой сборки"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yoqiq — shu versiyaning dasturchi kaliti"
-          }
-        }
-      }
-    },
-    "On — your key": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вкл. — ваш ключ"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yoqiq — sizning kalitingiz"
           }
         }
       }
@@ -4237,38 +4013,6 @@
         }
       }
     },
-    "Optional — your calendar, reminders and contacts. Aethera reads them on this Mac only, for what you ask, nothing more.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Необязательно — календарь, напоминания и контакты. Aethera читает их только на этом Mac и только для ваших просьб."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ixtiyoriy — taqvim, eslatmalar va kontaktlar. Aethera ularni faqat shu Mac’da va faqat soʻraganingiz uchun oʻqiydi."
-          }
-        }
-      }
-    },
-    "Optional. Once connected, Aethera reads, searches and sends for you — by voice or from its window. You sign in yourself; the data stays on this Mac.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Необязательно. Aethera читает, ищет и отправляет за вас — голосом или из окна. Входите вы сами; данные остаются на этом Mac."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ixtiyoriy. Ulangach, Aethera siz uchun oʻqiydi, qidiradi va yuboradi — ovoz bilan yoki oʻz oynasidan. Siz oʻzingiz kirasiz; maʼlumotlar shu Mac’da qoladi."
-          }
-        }
-      }
-    },
     "Optional. Press the button and read the short phrase shown after each click — 18 of them, in English, Russian and Uzbek, each with “Aethera” in it. Aethera learns how you say its name, with or without “hey”. The recordings stay on this Mac; Settings → Aethera → Forget my voice deletes them.": {
       "localizations": {
         "ru": {
@@ -4393,22 +4137,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Parol maydoni — yozilmaydi"
-          }
-        }
-      }
-    },
-    "Paste your Groq key (gsk_…)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вставьте ключ Groq (gsk_…)"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Groq kalitini qoʻying (gsk_…)"
           }
         }
       }
@@ -4835,22 +4563,6 @@
         }
       }
     },
-    "Record a call or meeting — transcript, summary and action items, all on this Mac.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запишите звонок или встречу — расшифровка, сводка и задачи, всё на этом Mac."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qoʻngʻiroq yoki uchrashuvni yozib oling — matn, xulosa va vazifalar, hammasi shu Mac’da."
-          }
-        }
-      }
-    },
     "Record this call or meeting into notes — tell the others they are recorded": {
       "localizations": {
         "ru": {
@@ -4942,7 +4654,7 @@
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld GB bo'sh — o'zbekcha diktovka sekinlashishi mumkin"
+            "value": "%lld GB boʻsh — oʻzbekcha diktovka sekinlashishi mumkin"
           }
         }
       }
@@ -4958,7 +4670,7 @@
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disk deyarli to'ldi"
+            "value": "Disk deyarli toʻldi"
           }
         }
       }
@@ -5006,7 +4718,7 @@
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eshitib bo'lmadi."
+            "value": "Eshitib boʻlmadi."
           }
         }
       }
@@ -5086,7 +4798,7 @@
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu guruhda xabarlar mavzularga bo'lingan."
+            "value": "Bu guruhda xabarlar mavzularga boʻlingan."
           }
         }
       }
@@ -5135,22 +4847,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Guruhlar"
-          }
-        }
-      }
-    },
-    "Channels": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Каналы"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kanallar"
           }
         }
       }
@@ -5561,22 +5257,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "“Aethera, oʻrganib chiq …” deng — qisqa xulosa yoki manbali toʻliq hisobot."
-          }
-        }
-      }
-    },
-    "Say “Aethera, take notes” or press the notes button beside “Talk to Aethera” in the notch: your microphone is you, what the Mac plays is the others. You get a transcript, a summary and action items — written on this Mac. Drop a recording on the notch to transcribe it too.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скажите «Aethera, веди заметки» или нажмите кнопку заметок рядом с «Спросить Aethera» в вырезе: ваш микрофон — это вы, звук Mac — собеседники. Вы получите расшифровку, сводку и задачи — всё создаётся на этом Mac. Перетащите запись на вырез, чтобы расшифровать и её."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Aethera, qayd ol” deng yoki notch’dagi “Aethera’ga ayting” yonidagi qayd tugmasini bosing: mikrofoningiz — siz, Mac ijro etayotgani — boshqalar. Matn, xulosa va vazifalar shu Mac’da tayyorlanadi. Yozuvni ham matnga oʻgirish uchun uni notch’ga tashlang."
           }
         }
       }
@@ -6185,22 +5865,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ruscha gapiring, diktovka qiling va javob eshiting"
-          }
-        }
-      }
-    },
-    "Speaking model": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Модель речи"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nutq modeli"
           }
         }
       }
@@ -7040,22 +6704,6 @@
         }
       }
     },
-    "Understanding commands always uses the fast 2B. The speaking model words every reply from the facts. 4B sounds more natural but is slower; after switching it loads in a few seconds.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Для понимания команд всегда используется быстрая 2B. Модель речи формулирует каждый ответ по фактам. 4B звучит естественнее, но медленнее; после переключения загружается за несколько секунд."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buyruqlarni tushunish uchun doim tezkor 2B ishlatiladi. Nutq modeli har bir javobni faktlardan tuzadi. 4B tabiiyroq eshitiladi, lekin sekinroq; almashtirgandan keyin bir necha soniyada yuklanadi."
-          }
-        }
-      }
-    },
     "Unfinished recording": {
       "localizations": {
         "ru": {
@@ -7180,22 +6828,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu nusxa uchun yangilanishlar sozlanmagan."
-          }
-        }
-      }
-    },
-    "Use the cloud for general questions and simple actions": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Облако для общих вопросов и простых действий"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Umumiy savol va oddiy amallar uchun bulut"
           }
         }
       }
@@ -7766,22 +7398,6 @@
         }
       }
     },
-    "Your assistant lives in the notch. Press “Talk to Aethera” there and say what you need, or hold fn to dictate into any app. Everything runs on this Mac.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ваш ассистент живёт в вырезе экрана. Нажмите там «Спросить Aethera» и скажите, что нужно, или удерживайте fn, чтобы диктовать в любое приложение. Всё работает на этом Mac."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yordamchingiz notch’da yashaydi. U yerdagi “Aethera’ga ayting” tugmasini bosing va kerakli narsani ayting yoki istalgan ilovaga diktovka uchun fn ni bosib turing. Hammasi shu Mac’da ishlaydi."
-          }
-        }
-      }
-    },
     "Your language": {
       "localizations": {
         "ru": {
@@ -8062,6 +7678,767 @@
           }
         }
       }
+    },
+    "AI": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ИИ"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI"
+          }
+        }
+      }
+    },
+    "Address, e.g. https://openrouter.ai/api/v1": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Адрес, например https://openrouter.ai/api/v1"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manzil, masalan https://openrouter.ai/api/v1"
+          }
+        }
+      }
+    },
+    "Aethera CRM": {
+      "shouldTranslate": false
+    },
+    "Aethera understands you and answers with an AI service you choose — Claude, ChatGPT, Gemini, Groq or another. Pick one and paste its API key; the steps are below. You can change it any time in Settings → AI.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera понимает вас и отвечает с помощью выбранного вами ИИ-сервиса — Claude, ChatGPT, Gemini, Groq или другого. Выберите его и вставьте API-ключ; шаги ниже. Поменять можно в любой момент: Настройки → ИИ."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera sizni siz tanlagan AI xizmati orqali tushunadi va javob beradi — Claude, ChatGPT, Gemini, Groq yoki boshqasi. Birini tanlang va API kalitini qoʻying; qadamlar pastda. Istalgan vaqtda Sozlamalar → AI boʻlimida almashtirish mumkin."
+          }
+        }
+      }
+    },
+    "Any service that speaks the OpenAI API: OpenRouter (https://openrouter.ai/api/v1), LM Studio (http://localhost:1234/v1), Ollama (http://localhost:11434/v1)… Enter the address, the key if it needs one, Save, then pick a model.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Любой сервис с OpenAI API: OpenRouter (https://openrouter.ai/api/v1), LM Studio (http://localhost:1234/v1), Ollama (http://localhost:11434/v1)… Введите адрес, ключ, если он нужен, нажмите «Сохранить», затем выберите модель."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenAI API bilan ishlaydigan istalgan xizmat: OpenRouter (https://openrouter.ai/api/v1), LM Studio (http://localhost:1234/v1), Ollama (http://localhost:11434/v1)… Manzilni, kerak boʻlsa kalitni kiriting, “Saqlash”ni bosing, soʻng modelni tanlang."
+          }
+        }
+      }
+    },
+    "Can't reach the service — check the internet or the address.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервис недоступен — проверьте интернет или адрес."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xizmatga ulanib boʻlmadi — internetni yoki manzilni tekshiring."
+          }
+        }
+      }
+    },
+    "Check": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekshirish"
+          }
+        }
+      }
+    },
+    "Connect an AI": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключите ИИ"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI ulang"
+          }
+        }
+      }
+    },
+    "Connected — developer key of this build": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключено — ключ разработчика этой сборки"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ulangan — bu yigʻmaning dasturchi kaliti"
+          }
+        }
+      }
+    },
+    "Disconnect": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключить"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzish"
+          }
+        }
+      }
+    },
+    "Fast keeps the speech models ready for an hour after you talk; Economy frees their memory after 2 minutes; Battery after 1 minute and also pauses listening for “Aethera” (the Talk button still works). Auto: Fast when plugged in, Battery on battery or in Low Power Mode. When macOS runs short of memory, idle models are freed at once. The AI itself (Settings → AI) runs at its provider.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Быстрый» держит речевые модели готовыми час после разговора; «Эконом» освобождает их память через 2 минуты; «Батарея» — через 1 минуту и ещё приостанавливает ожидание «Aethera» (кнопка разговора работает). «Авто»: «Быстрый» от сети, «Батарея» от батареи или в режиме энергосбережения. Если macOS не хватает памяти, простаивающие модели сразу освобождаются. Сам ИИ (Настройки → ИИ) работает у своего провайдера."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Tezkor” nutq modellarini suhbatdan keyin bir soat tayyor tutadi; “Tejamkor” ularning xotirasini 2 daqiqadan keyin boʻshatadi; “Batareya” — 1 daqiqadan keyin va “Aethera”ni kutishni ham toʻxtatadi (gaplashish tugmasi ishlayveradi). “Avto”: tokda “Tezkor”, batareyada yoki quvvat tejash rejimida “Batareya”. macOS’da xotira yetmay qolsa, ishlamay turgan modellar darhol boʻshatiladi. AI’ning oʻzi (Sozlamalar → AI) oʻz provayderida ishlaydi."
+          }
+        }
+      }
+    },
+    "Get a key": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Получить ключ"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalit olish"
+          }
+        }
+      }
+    },
+    "How: open aistudio.google.com → Get API key → Create → copy it, paste it here, Save. There is a free tier; on it Google may use what you send to improve its products.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как: откройте aistudio.google.com → Get API key → Create → скопируйте ключ, вставьте сюда, «Сохранить». Есть бесплатный тариф; на нём Google может использовать отправленное вами для улучшения своих продуктов."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qanday: aistudio.google.com ni oching → Get API key → Create → kalitni nusxalang, shu yerga qoʻying, “Saqlash”. Bepul tarif bor; unda Google siz yuborgan narsalardan oʻz mahsulotlarini yaxshilash uchun foydalanishi mumkin."
+          }
+        }
+      }
+    },
+    "How: open console.anthropic.com and sign in → Billing: add credit (a Claude Pro subscription doesn't include the API) → API keys → Create key → copy it, paste it here, Save, then pick a model. Haiku is the fastest and cheapest, Opus the smartest.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как: откройте console.anthropic.com и войдите → Billing: пополните баланс (подписка Claude Pro не включает API) → API keys → Create key → скопируйте ключ, вставьте сюда, «Сохранить», затем выберите модель. Haiku — самая быстрая и дешёвая, Opus — самая умная."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qanday: console.anthropic.com ni oching va kiring → Billing: hisobni toʻldiring (Claude Pro obunasiga API kirmaydi) → API keys → Create key → kalitni nusxalang, shu yerga qoʻying, “Saqlash”, soʻng modelni tanlang. Haiku — eng tez va arzon, Opus — eng aqlli."
+          }
+        }
+      }
+    },
+    "How: open console.groq.com and sign in → API Keys → Create → copy it (starts with gsk_), paste it here, Save. Free to start, no card; very fast.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как: откройте console.groq.com и войдите → API Keys → Create → скопируйте ключ (начинается с gsk_), вставьте сюда, «Сохранить». Начать можно бесплатно, без карты; очень быстро."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qanday: console.groq.com ni oching va kiring → API Keys → Create → kalitni nusxalang (gsk_ bilan boshlanadi), shu yerga qoʻying, “Saqlash”. Boshlash bepul, kartasiz; juda tez."
+          }
+        }
+      }
+    },
+    "How: open platform.openai.com and sign in → Billing: add credit (ChatGPT Plus doesn't include the API) → API keys → Create new secret key → copy it, paste it here, Save, then pick a model.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как: откройте platform.openai.com и войдите → Billing: пополните баланс (ChatGPT Plus не включает API) → API keys → Create new secret key → скопируйте ключ, вставьте сюда, «Сохранить», затем выберите модель."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qanday: platform.openai.com ni oching va kiring → Billing: hisobni toʻldiring (ChatGPT Plus’ga API kirmaydi) → API keys → Create new secret key → kalitni nusxalang, shu yerga qoʻying, “Saqlash”, soʻng modelni tanlang."
+          }
+        }
+      }
+    },
+    "Key accepted — pick a model, then Save.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ принят — выберите модель и нажмите «Сохранить»."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalit qabul qilindi — modelni tanlang va “Saqlash”ni bosing."
+          }
+        }
+      }
+    },
+    "Key saved — not in use": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ сохранён — не используется"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalit saqlangan — ishlatilmayapti"
+          }
+        }
+      }
+    },
+    "Model": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Модель"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model"
+          }
+        }
+      }
+    },
+    "No AI connected yet.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ИИ ещё не подключён."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI hali ulanmagan."
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ОК"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Optional — your calendar, reminders and contacts. Aethera reads them only for what you ask, and what a reply needs goes to your AI.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Необязательно — ваш календарь, напоминания и контакты. Aethera читает их только для ваших просьб, а то, что нужно для ответа, уходит вашему ИИ."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ixtiyoriy — taqvimingiz, eslatmalar va kontaktlar. Aethera ularni faqat soʻraganingiz uchun oʻqiydi, javobga kerakli qismi esa AI’ingizga yuboriladi."
+          }
+        }
+      }
+    },
+    "Optional. Once connected, Aethera reads, searches and sends for you — by voice or from its window. You sign in yourself, and the sign-in stays on this Mac; what a request needs goes to your AI.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Необязательно. После подключения Aethera читает, ищет и отправляет за вас — голосом или из своего окна. Вы входите сами, и вход остаётся на этом Mac; то, что нужно для запроса, уходит вашему ИИ."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ixtiyoriy. Ulangach, Aethera siz uchun oʻqiydi, qidiradi va yuboradi — ovoz bilan yoki oʻz oynasidan. Oʻzingiz kirasiz, kirish maʼlumoti shu Mac’da qoladi; soʻrovga kerakli qismi AI’ingizga yuboriladi."
+          }
+        }
+      }
+    },
+    "Other (OpenAI-compatible)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другой (совместимый с OpenAI)"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boshqa (OpenAI bilan mos)"
+          }
+        }
+      }
+    },
+    "Paste your API key": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставьте API-ключ"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API kalitini qoʻying"
+          }
+        }
+      }
+    },
+    "Paste your API key (%@…)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставьте API-ключ (%@…)"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API kalitini qoʻying (%@…)"
+          }
+        }
+      }
+    },
+    "Read": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прочитано"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oʻqildi"
+          }
+        }
+      }
+    },
+    "Record a call or meeting — the transcript is made on this Mac, the summary and action items by your AI.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запишите звонок или встречу — расшифровка делается на этом Mac, сводка и задачи — вашим ИИ."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qoʻngʻiroq yoki uchrashuvni yozib oling — matn shu Mac’da tayyorlanadi, xulosa va vazifalarni AI’ingiz yozadi."
+          }
+        }
+      }
+    },
+    "Say “Aethera, take notes” or press the notes button beside “Talk to Aethera” in the notch: your microphone is you, what the Mac plays is the others. You get a transcript (made on this Mac), a summary and action items (by your AI). Drop a recording on the notch to transcribe it too.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скажите «Aethera, веди заметки» или нажмите кнопку заметок рядом с «Спросить Aethera» в вырезе: ваш микрофон — это вы, звук Mac — собеседники. Вы получите расшифровку (делается на этом Mac), сводку и задачи (пишет ваш ИИ). Перетащите запись на вырез, чтобы расшифровать и её."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Aethera, qayd ol” deng yoki notch’dagi “Aethera’ga ayting” yonidagi qayd tugmasini bosing: mikrofoningiz — siz, Mac ijro etayotgani — boshqalar. Matn (shu Mac’da tayyorlanadi), xulosa va vazifalar (AI’ingiz yozadi) olasiz. Yozuvni ham matnga oʻgirish uchun uni notch’ga tashlang."
+          }
+        }
+      }
+    },
+    "Send AETHERA group history to the CRM": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить историю группы AETHERA в CRM"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AETHERA guruhi tarixini CRM’ga yuborish"
+          }
+        }
+      }
+    },
+    "Sent": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправлено"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yuborildi"
+          }
+        }
+      }
+    },
+    "Service": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервис"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xizmat"
+          }
+        }
+      }
+    },
+    "The AI declined this request.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ИИ отказался выполнять этот запрос."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI bu soʻrovni rad etdi."
+          }
+        }
+      }
+    },
+    "The AI sent an empty reply.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ИИ прислал пустой ответ."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI boʻsh javob yubordi."
+          }
+        }
+      }
+    },
+    "The AI took too long to answer.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ИИ слишком долго не отвечал."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI juda uzoq javob bermadi."
+          }
+        }
+      }
+    },
+    "The account has no credit left — add some in the provider's billing page.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На счёте закончились деньги — пополните его на странице оплаты провайдера."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hisobda mablagʻ qolmadi — provayderning toʻlov sahifasida toʻldiring."
+          }
+        }
+      }
+    },
+    "The service didn't accept this key — copy it again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервис не принял этот ключ — скопируйте его ещё раз."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xizmat bu kalitni qabul qilmadi — uni qayta nusxalang."
+          }
+        }
+      }
+    },
+    "The service has a problem right now (%lld).": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У сервиса сейчас проблема (%lld)."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xizmatda hozir muammo bor (%lld)."
+          }
+        }
+      }
+    },
+    "The service rejected the request.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервис отклонил запрос."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xizmat soʻrovni rad etdi."
+          }
+        }
+      }
+    },
+    "This model isn't available for your key — pick another.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта модель недоступна для вашего ключа — выберите другую."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu model kalitingiz uchun mavjud emas — boshqasini tanlang."
+          }
+        }
+      }
+    },
+    "Too many requests right now — try again in a minute.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас слишком много запросов — попробуйте через минуту."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hozir soʻrovlar juda koʻp — bir daqiqadan keyin urinib koʻring."
+          }
+        }
+      }
+    },
+    "Transcribe the CRM's voice messages": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расшифровать голосовые сообщения CRM"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CRM ovozli xabarlarini matnga oʻgirish"
+          }
+        }
+      }
+    },
+    "UZ · RU · EN": {
+      "shouldTranslate": false
+    },
+    "Unread messages": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Непрочитанные сообщения"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oʻqilmagan xabarlar"
+          }
+        }
+      }
+    },
+    "Use this service": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать этот сервис"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shu xizmatdan foydalanish"
+          }
+        }
+      }
+    },
+    "What you ask Aethera goes to this service: your words, and — when a request needs them — messages, mail, notes, memories and text on your screen. Its own privacy terms apply. Hearing your voice, the wake word, Aethera's voice and memory search stay on this Mac.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "То, о чём вы просите Aethera, уходит этому сервису: ваши слова, а если запрос того требует — сообщения, почта, заметки, воспоминания и текст на экране. Действуют его правила конфиденциальности. Распознавание голоса, слово пробуждения, голос Aethera и поиск по памяти остаются на этом Mac."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera’dan soʻraganingiz shu xizmatga yuboriladi: soʻzlaringiz, soʻrov talab qilsa — xabarlar, pochta, qaydlar, xotiradagilar va ekrandagi matn ham. Uning oʻz maxfiylik shartlari amal qiladi. Ovozingizni eshitish, uygʻotish soʻzi, Aethera ovozi va xotiradan qidirish shu Mac’da qoladi."
+          }
+        }
+      }
+    },
+    "You": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siz"
+          }
+        }
+      }
+    },
+    "Your assistant lives in the notch. Press “Talk to Aethera” there and say what you need, or hold fn to dictate into any app. Your voice is heard on this Mac; the AI you connect next understands it and answers.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш ассистент живёт в вырезе экрана. Нажмите там «Спросить Aethera» и скажите, что нужно, или удерживайте fn, чтобы диктовать в любое приложение. Голос распознаётся на этом Mac; понимает и отвечает ИИ, который вы подключите дальше."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yordamchingiz notch’da yashaydi. U yerdagi “Aethera’ga ayting” tugmasini bosing va kerakli narsani ayting yoki istalgan ilovaga diktovka uchun fn ni bosib turing. Ovozingiz shu Mac’da eshitiladi; keyingi qadamda ulaydigan AI’ingiz uni tushunib, javob beradi."
+          }
+        }
+      }
+    },
+    "replied in %@ s": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ответил за %@ с"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ s da javob berdi"
+          }
+        }
+      }
+    },
+    "· %@": {
+      "shouldTranslate": false
     }
   },
   "version": "1.0"

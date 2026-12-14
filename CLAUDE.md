@@ -84,7 +84,9 @@ instruction in-conversation, follow the user — but surface the conflict.
 ---
 ## Project-specific rules
 
-Aethera — local VoiceOS-style voice assistant for macOS (wake word "Aethera"), fully local AI. Personal tool first, commercial product later.
+Aethera — VoiceOS-style voice assistant for macOS (wake word "Aethera"). Speech, wake word, voice and memory search run
+on the Mac; understanding and replies come from the AI the user connects in Settings → AI (owner 2026-12-14: the local
+Qwen 2B/4B were removed — "any API: Claude, OpenAI…"). Personal tool first, commercial product later.
 Research + decisions: the private Aethera HQ repo, `company/research/2026-11-12-voiceos-tahlil.html` (v3).
 Product name: Aethera (owner decision 2026-11-12). Nothing Jarvis-related in the product (owner 2026-11-17): no Jarvis
 voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Internal types are named Assistant* (renamed from Jarvis* on 2026-11-17; UserDefaults keys like `jarvis.enabled` and stored raw values stay for compatibility).
@@ -192,9 +194,15 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   Uzbek, the cost Uzbek recall (−5 of 75 logged in both modes). One-word Uzbek ("Salom", 2 logged clips): tinylid
   hears ru/en, so Mixed dictation loses them (words alone kept them; voice never took one word as Uzbek).
 
-- Cloud tier (owner allowed 2026-11-15): optional, off by default, local fallback; never messages/email/memory/screen text.
-  Candidates: Groq first, Cloudflare Workers AI second, Gemini free tier only for non-private turns (it trains on prompts).
-  No developer key in the shipped app (proxy). Research: HQ research/aethera-mac/bulut-modellar.html.
+- AI over the API (owner 2026-12-14, replaces the 2026-11-15 local-first cloud tier): every model call — routing,
+  answers, phrasing, Uzbek reading, memory digests, Notes summaries, research, the web agent — goes to the provider
+  chosen in Settings → AI (`LLMClient`: Anthropic Messages or OpenAI-compatible chat/completions; Groq, Gemini,
+  OpenRouter, LM Studio, Ollama via base URL). Owner chose "everything to the API", incl. messages/mail/memory/screen
+  text — Settings and onboarding say so plainly. No local LLM fallback: no AI → Aethera says "connect an AI"
+  (`Persona.aiTrouble`); rule-routed commands still work. Each user brings their own key (Keychain); a personal build
+  may carry the developer's key from `credentials` (ANTHROPIC_API_KEY / GROQ_API_KEY), release.sh refuses one.
+  Request "shapes" (thinking off / effort low / bare) are tried in order on 400 and remembered per model.
+  Stays on the Mac: tinyasr/tinylid, KWS/VAD, Smart Turn, TTS, Qwen3-Embedding 0.6B (memory recall, llama.cpp).
 
 ### Known traps
 - sherpa-onnx is PATCHED: `scripts/build-sherpa.sh` rebuilds v1.13.8 with upstream PR #3994 (KWS encoder reset after

@@ -34,11 +34,10 @@ extension AssistantController {
         let computer = typed ? nil : computerAudio(seconds: Double(samples.count) / 16_000 + 0.5)
         if !typed, phase == .session { conversationAudio(true) }  // he has finished the sentence: safe to restart
         turnChain = Task { [weak self] in
-            let accepted = await self?.runTurn(id: id, samples: samples, knownText: knownText, harvest: harvest,
+            let accepted = await self?.runTurn(id: id, samples: samples, knownText: knownText,
                                                after: previous, endpointAt: endpointAt, afterWake: afterWake,
                                                computer: computer, typed: typed,
                                                knownConfidence: harvest?.confidence ?? knownConfidence) ?? false
-            harvest?.discard()
             guard let self else { return }
             self.turnsInFlight -= 1
             if typed, let waiter = self.typedWaiter {  // ended without a reply (stop, dropped)
@@ -50,7 +49,7 @@ extension AssistantController {
     }
 
     /// Returns whether the utterance was taken as meant for Aethera.
-    private func runTurn(id: Int, samples: [Float], knownText: String?, harvest: Speculator.Harvest?,
+    private func runTurn(id: Int, samples: [Float], knownText: String?,
                          after previous: Task<Void, Never>?, endpointAt: ContinuousClock.Instant,
                          afterWake: Bool = false, computer: [Float]? = nil, typed: Bool = false,
                          knownConfidence: Float? = nil) async -> Bool {
@@ -96,7 +95,7 @@ extension AssistantController {
                                           said: command.isEmpty ? rawText : command, session: context.language)
         if !typed, Self.outsideMode(settings.language, said: command) { outside = true }
         entry.transcript = rawText
-        // Uzbek (owner 2026-11-14): the 4B reads it into English for everything below — yes/no, routing, answers —
+        // Uzbek (owner 2026-11-14): the AI reads it into English for everything below — yes/no, routing, answers —
         // the reply comes in the language he chose, and the words to send or note stay in his Uzbek.
         var uzbekSaid: String?
         var uzbekPayload: String?
@@ -341,18 +340,16 @@ extension AssistantController {
         } else if let follow = ContextRouter.route(routeText, context: context) {
             intent = follow
             hits.append("context")
-        } else if !Conversation.isFollowUp(routeText), let speculative = harvest?.routed(for: command),
-                  let r = try? await speculative.value {
-            intent = Self.unlessNoise(r.intent, said: routeText, command: command)
-            hits.append("route")
-        } else if let r = try? await brain.route(routeText, previous: Conversation.isFollowUp(routeText)
-                    ? context.lastAction.map { ($0.said, $0.intent) } : nil) {
-            intent = Self.unlessNoise(r.intent, said: routeText, command: command)
         } else {
-            let missed = await brain.phrase(Persona.didNotCatch(language), userSaid: command, previous: lastSpoken,
-                                            language: language)
-            await say(missed, language: language, entry: &entry, from: endpointAt)
-            return true
+            do {
+                let r = try await brain.route(routeText, previous: Conversation.isFollowUp(routeText)
+                                              ? context.lastAction.map { ($0.said, $0.intent) } : nil)
+                intent = Self.unlessNoise(r.intent, said: routeText, command: command)
+            } catch {
+                // No AI connected, or it can't be reached: say which, never a guess.
+                await say(Persona.aiTrouble(error, language), language: language, entry: &entry, from: endpointAt)
+                return true
+            }
         }
         intent = UzbekCommand.withPayload(intent, uzbekPayload)  // an Uzbek message goes out in Uzbek
         entry.routeMs = SelfTest.ms(routeStart.duration(to: .now))
@@ -530,10 +527,6 @@ extension AssistantController {
         }
         if intent.tool == .answer || intent.tool == .screenRead {
             guard id > supersededThrough else { return true }  // the user already moved on: don't think about it
-            // A prepared answer was written in the detected language; skip it if the conversation's language won.
-            let prepared = intent.tool == .answer && SpokenLanguage.detect(command) == language
-                ? harvest?.answer(for: command) : nil
-            if prepared != nil { hits.append("answer") }
             let runner = self.runner
             // Memories that match the question join the context (FTS, ~1 ms); a draft written without them is dropped.
             var context = answerContext()
@@ -548,32 +541,19 @@ extension AssistantController {
             context = CommandBrain.fit(context)
             // Plain questions are spoken as they are written: the first sentence starts while the second is
             // generated. Not for questions about the user's own things — those are checked whole first (below).
-            let streams = !typed && intent.tool == .answer && prepared == nil && !Conversation.isAboutOwnStuff(command)
-            // Cloud (when on): the question goes out alone with the time and city — never memories, earlier talks
-            // or the conversation; anything that needs them stays local. Slow or failed → the local model below.
-            let cloudAsk = streams && settings.cloudEnabled && CloudPolicy.mayAnswer(
-                relevantMemories: relevant.count, followUp: Conversation.isFollowUp(command) || !earlier.isEmpty,
-                aboutAethera: Conversation.isAboutAethera(command) || Conversation.isAbilityQuestion(command),
-                aboutOwnStuff: Conversation.isAboutOwnStuff(command))
-            let place = LocationProvider.shared.contextLine()
+            let streams = !typed && intent.tool == .answer && !Conversation.isAboutOwnStuff(command)
             let brain = self.brain
             let task = Task {
-                if cloudAsk, let a = await brain.cloudAnswer(command, language: language, place: place) {
-                    Log.assistant.notice("answered by the cloud")
-                    return a
-                }
                 if streams {
-                    let a = try? await brain.answer(command, language: language, context: context, firstSentence: { s in
-                        Task { @MainActor [weak self] in self?.speakEarly(s, turn: id, language: language) }
-                    })
-                    return a.flatMap { $0.isEmpty ? nil : $0 } ?? Persona.didNotCatch(language)
+                    do {
+                        return try await brain.answer(command, language: language, context: context, firstSentence: { s in
+                            Task { @MainActor [weak self] in self?.speakEarly(s, turn: id, language: language) }
+                        })
+                    } catch {
+                        return Persona.aiTrouble(error, language)
+                    }
                 }
-                return await withTaskCancellationHandler {
-                    await runner.run(intent, command: command, language: language, preparedAnswer: prepared,
-                                     answerContext: context)
-                } onCancel: {
-                    prepared?.cancel()
-                }
+                return await runner.run(intent, command: command, language: language, answerContext: context)
             }
             pendingAnswer = (id, task)
             let answered = await task.value
@@ -605,11 +585,6 @@ extension AssistantController {
                 : await runner.run(action, command: command, language: language)
             if id <= supersededThrough {
                 reply = facts
-            } else if settings.cloudEnabled, CloudPolicy.mayPhrase(action.tool),
-                      let cloud = await brain.cloudPhrase(facts, userSaid: command, previous: lastSpoken,
-                                                          language: language) {
-                reply = cloud  // only results with nothing private in them (CloudPolicy.phraseTools)
-                hits.append("cloud")
             } else {
                 reply = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: language)
             }

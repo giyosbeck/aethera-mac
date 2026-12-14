@@ -44,7 +44,6 @@ enum MemoryEval {
         }
         let rounds = await memory.rounds(from: .distantPast, to: .distantFuture)
         let brain = CommandBrain()
-        await brain.setTalkModel(path: ModelPaths.talkLLM4B.path)
         let t0 = ContinuousClock.now
         var found: [Int64: Kind] = [:]
         for start in stride(from: 0, to: rounds.count, by: 6) {
@@ -82,7 +81,6 @@ enum MemoryEval {
         guard let memory = try? MemoryStore(url: copy) else { return }
         let rounds = await memory.rounds(from: .distantPast, to: .distantFuture)
         let brain = CommandBrain()
-        await brain.setTalkModel(path: ModelPaths.talkLLM4B.path)
         var none = 0, proposed = 0, kept: [Kind: Int] = [:], chunks = 0
         for chunk in Consolidation.userLines(rounds) {
             chunks += 1

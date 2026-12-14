@@ -37,7 +37,7 @@ final class AssistantController {
     private var sessionTimer: Task<Void, Never>?
     private var keepWarm: Task<Void, Never>?
     private var micReport: Task<Void, Never>?
-    private var talkObserver: NSObjectProtocol?
+    private var aiObserver: NSObjectProtocol?
     /// Model-written variants per situation and language ("ack.english"), pre-rendered so they play instantly.
     private var lines: [String: [String]] = [:]
     private var lastLine: [String: String] = [:]
@@ -59,12 +59,13 @@ final class AssistantController {
         return text
     }
 
-    /// Asks the speaking model for fresh variants of the instant lines and pre-renders them (on every launch and
-    /// whenever the speaking model changes).
+    /// Asks the AI for fresh variants of the instant lines and pre-renders them (on every launch and whenever the AI
+    /// in Settings changes).
     private func writeLines() async {
         var written: [String: [String]] = [:]
         for l in [SpokenLanguage.english, .russian] {
             for kind in [Persona.Line.ack, .goodbye] {
+                guard !Task.isCancelled else { return }
                 let v = await brain.variants(Persona.facts(kind), userSaid: kind == .ack ? "Aethera" : "Thanks, bye",
                                              count: 5, language: l)
                 guard !v.isEmpty else { continue }
@@ -72,22 +73,27 @@ final class AssistantController {
                 await speaker.prerender(v, language: l)
             }
         }
-        lines = written
+        // Only kinds that came back are replaced: a failed AI keeps the lines it wrote before.
+        lines.merge(written) { _, new in new }
         Log.assistant.notice("instant lines written by the model: \(written.values.map(\.count).reduce(0, +))")
     }
 
-    /// Settings → speaking model. Falls back to the 2B if the 4B file isn't installed.
-    private func applyTalkModel(reload: Bool = false) async {
-        let choice = settings.talkModel
-        let path = FileManager.default.fileExists(atPath: choice.path.path) ? choice.path : ModelPaths.routerLLM
-        await brain.setTalkModel(path: path.path)
-        speculator.speculateAnswers = path == ModelPaths.routerLLM
-        talkModelName = path == ModelPaths.routerLLM ? "Qwen3.5 2B" : "Qwen3.5 4B"
-        Log.assistant.notice("speaking model: \(path.lastPathComponent, privacy: .public)")
-        guard reload, phase != .off else { return }
-        try? await brain.prepare()
-        await writeLines()
+    /// Settings → AI (and at launch): the name Aethera gives for itself, and fresh instant lines from the new AI.
+    private func applyAI(reload: Bool = false) async {
+        let name = await Task.detached { LLMConfig.current().map { "\($0.provider.title), \($0.model)" } }.value  // Keychain
+        aiName = name ?? "no AI connected yet"
+        Log.assistant.notice("AI: \(name ?? "none", privacy: .public)")
+        guard reload, phase != .off, name != nil else { return }
+        // Settings changes come in bursts (service, model, check): write once, a moment after the last one.
+        linesTask?.cancel()
+        linesTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled, let self else { return }
+            try? await self.brain.prepare()
+            await self.writeLines()
+        }
     }
+    private var linesTask: Task<Void, Never>?
     private let levels = LevelHistory()
     private var probe: Task<Void, Never>?
     /// Smart Turn end-of-turn model (nil = silence alone decides) and the wait after an unfinished-sounding pause.
@@ -176,8 +182,8 @@ final class AssistantController {
     var currentResearch: ResearchRun?
     var researchTask: Task<Void, Never>?
     var pendingResearch: (topic: String, request: String, expires: Date)?
-    /// The model that words replies now (for "what model are you?").
-    var talkModelName = "Qwen3.5 4B"
+    /// The AI that words replies now (for "what model are you?").
+    var aiName = "no AI connected yet"
 
     func refreshCoreMemories() async {
         // A balanced profile (people, work, places, preferences, plans), not just the newest six (M3).
@@ -219,9 +225,8 @@ final class AssistantController {
         self.settings = settings
         self.log = log
         runner = ActionRunner(brain: brain)
-        speculator = Speculator(transcriber: transcriber, brain: brain)
+        speculator = Speculator(transcriber: transcriber)
         speculator.onPartial = { [weak self] text in self?.heardPartial(text) }
-        speculator.answerContext = { [weak self] in self?.answerContext() ?? LocationProvider.shared.contextLine() }
         runner.timers.onFire = { [weak self] l in
             Task { @MainActor in await self?.announce(Persona.timerDone(l), language: l) }
         }
@@ -255,11 +260,11 @@ final class AssistantController {
         guard phase == .off else { return }
         releaseSpeechTask?.cancel()
         WakePhrase.setLearned(settings.wakeLearned)
-        await applyTalkModel()
-        if talkObserver == nil {
-            talkObserver = NotificationCenter.default.addObserver(forName: AppSettings.TalkModel.changed, object: nil,
-                                                                  queue: .main) { [weak self] _ in
-                Task { @MainActor in await self?.applyTalkModel(reload: true) }
+        await applyAI()
+        if aiObserver == nil {
+            aiObserver = NotificationCenter.default.addObserver(forName: LLMConfig.changed, object: nil,
+                                                                queue: .main) { [weak self] _ in
+                Task { @MainActor in await self?.applyAI(reload: true) }
             }
         }
         guard ModelPaths.missing.isEmpty,
@@ -312,8 +317,6 @@ final class AssistantController {
             let matcher = WakeSamples.matcher(threshold: voiceThreshold)
             await MainActor.run { self?.nameMatcher = matcher }
         }
-        // The LLMs load next to the speech models (GPU vs Neural Engine), not after them: after Talk the first words
-        // come within ~2 s and used to wait for both speech models + both LLMs in a row.
         prewarm()
         Task.detached(priority: .utility) { [weak self, brain, transcriber, uzbekEngine] in
             await transcriber.setKeepLoaded(true)
@@ -407,7 +410,6 @@ final class AssistantController {
         }
         consolidationTask?.cancel()
         Task {
-            await brain.unload()
             await transcriber.setKeepLoaded(false)
             await self.uzbekEngine?.keepUzbekLoaded(false)
         }
@@ -538,7 +540,7 @@ final class AssistantController {
 
     /// Time, place and the conversation so far — the first line of every question the model answers.
     func answerContext() -> String {
-        var line = LocationProvider.shared.contextLine() + " · " + Persona.selfFacts(talkModel: talkModelName)
+        var line = LocationProvider.shared.contextLine() + " · " + Persona.selfFacts(ai: aiName)
         if !coreMemories.isEmpty { line += " · The user asked you to remember: " + coreMemories.joined(separator: "; ") }
         if !aetheraPrefs.isEmpty { line += " · How the user wants you to behave — follow it: " + aetheraPrefs.joined(separator: "; ") }
         if !earlierSummary.isEmpty { line += " · Earlier conversations (summary): \(earlierSummary)" }

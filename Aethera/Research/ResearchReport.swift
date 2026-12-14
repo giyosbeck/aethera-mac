@@ -82,7 +82,8 @@ enum ResearchReport {
             return "<li id=s\(s.n)>\(link)<small>\(esc(s.url.host ?? ""))\(own)</small></li>"
         }.joined()
         body += "<section class=card><h2>\(esc(t("Sources", "Источники")))</h2><ol class=src>\(sourceItems)</ol></section>"
-        var notes = [t("Made on this Mac by the local model; web search: ", "Сделано на этом Mac локальной моделью; поиск: ") + r.engine + "."]
+        var notes = [t("Written by the AI connected in Aethera's settings; web search: ",
+                        "Написано ИИ, подключённым в настройках Aethera; поиск: ") + r.engine + "."]
         notes.append(t("Every fact was checked against the page it came from. Check important facts at the source.",
                        "Каждый факт сверен со страницей, откуда он взят. Важное проверьте по источнику."))
         if r.searchLimited {

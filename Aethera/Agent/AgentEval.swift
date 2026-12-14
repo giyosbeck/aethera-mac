@@ -24,7 +24,6 @@ enum AgentEval {
         """
         BrowserOpener.useOwnBrowser = true
         let brain = CommandBrain()
-        await brain.setTalkModel(path: ModelPaths.talkLLM4B.path)
         try? await brain.prepare()
         await AgentBrowser.shared.loadTestPage(html, base: URL(string: "https://form.aethera.test/")!)
         let run = AgentRun(task: "Fill in the contact form on this page: name Test User, email test@example.com, "
@@ -46,7 +45,6 @@ enum AgentEval {
         let ok = submitted.contains("Test User") && submitted.contains("test@example.com") && submitted.contains("Hello")
         print("{\"form\":\"\(ok ? "pass" : "fail")\",\"yeses\":\(yeses)}")
         AgentBrowser.shared.close()
-        await brain.unload()
     }
 
     static func run(tasksFile: URL) async {
@@ -54,7 +52,6 @@ enum AgentEval {
         else { print("{\"error\":\"tasks file\"}"); return }
         BrowserOpener.useOwnBrowser = true
         let brain = CommandBrain()
-        await brain.setTalkModel(path: ModelPaths.talkLLM4B.path)
         try? await brain.prepare()
         var passed = 0, judged = 0, totalMs = 0, totalSteps = 0
         for (i, c) in cases.enumerated() {
@@ -90,6 +87,5 @@ enum AgentEval {
         print("{\"summary\":\"\(passed)/\(judged) auto-judged passed, \(cases.count - judged) to read; "
               + "avg \(totalMs / max(cases.count, 1)) ms, avg \(Double(totalSteps) / Double(max(cases.count, 1))) steps\"}")
         AgentBrowser.shared.close()
-        await brain.unload()
     }
 }

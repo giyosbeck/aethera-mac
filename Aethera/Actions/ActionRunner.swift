@@ -13,8 +13,13 @@ final class ActionRunner {
         self.brain = brain
     }
 
+    /// The AI's answer, or — with no AI connected or reachable — a line saying which (never a guess).
+    private func answered(_ question: String, _ l: SpokenLanguage, context: String) async -> String {
+        do { return try await brain.answer(question, language: l, context: context) } catch { return Persona.aiTrouble(error, l) }
+    }
+
     func run(_ intent: Intent, command: String, language l: SpokenLanguage,
-             preparedAnswer: Task<String, Error>? = nil, answerContext: String? = nil) async -> String {
+             answerContext: String? = nil) async -> String {
         switch intent.tool {
         case .browserOpen:
             // "Open my downloads" reaches here through the "open …" rule — a folder, not a website.
@@ -93,10 +98,7 @@ final class ActionRunner {
 
         case .answer:
             if let exact = SmallTalk.reply(command, l) { return exact }
-            if let prepared = preparedAnswer, let a = try? await prepared.value, !a.isEmpty { return a }
-            let answer = try? await brain.answer(command, language: l,
-                                                 context: answerContext ?? location.contextLine())
-            return answer.flatMap { $0.isEmpty ? nil : $0 } ?? Persona.didNotCatch(l)
+            return await answered(command, l, context: answerContext ?? location.contextLine())
 
         case .agentTask:
             return "The web job runs in the background."  // started by the turn (AssistantAgent)
@@ -139,8 +141,7 @@ final class ActionRunner {
                 let text = (page.els.map(\.label).joined(separator: " · ") + " " + page.text).prefix(ScreenContext.budget)
                 let context = [answerContext ?? location.contextLine(), "On Aethera's own browser page \"\(page.title)\" "
                     + "(\(page.url)) — answer from this, don't invent what isn't there: \(text)"].joined(separator: " · ")
-                let answer = try? await brain.answer(intent.arg(0) ?? command, language: l, context: context)
-                return answer.flatMap { $0.isEmpty ? nil : $0 } ?? Persona.didNotCatch(l)
+                return await answered(intent.arg(0) ?? command, l, context: context)
             }
             switch await ScreenContext.read() {
             case .failure(.needsScreenRecording):
@@ -150,8 +151,7 @@ final class ActionRunner {
             case .success(let screen):
                 let context = [answerContext ?? location.contextLine(), ScreenContext.contextLine(screen)]
                     .joined(separator: " · ")
-                let answer = try? await brain.answer(intent.arg(0) ?? command, language: l, context: context)
-                return answer.flatMap { $0.isEmpty ? nil : $0 } ?? Persona.didNotCatch(l)
+                return await answered(intent.arg(0) ?? command, l, context: context)
             }
 
         case .appWindow:
@@ -170,8 +170,7 @@ final class ActionRunner {
                 return "\(doc.name) has no text to read (maybe a scanned PDF)."
             }
             let context = [answerContext ?? location.contextLine(), DocumentReader.context(doc)].joined(separator: " · ")
-            let answer = try? await brain.answer(spoken, language: l, context: context)
-            return answer.flatMap { $0.isEmpty ? nil : $0 } ?? Persona.didNotCatch(l)
+            return await answered(spoken, l, context: context)
 
         case .dashboardMake:
             let spoken = intent.arg(0) ?? command

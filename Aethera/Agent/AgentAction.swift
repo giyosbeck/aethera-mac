@@ -1,8 +1,7 @@
 import Foundation
 
-/// One step the agent model chooses: {"why":"…","do":"click","n":3,"text":""}. The GBNF grammar makes any other
-/// shape impossible; a short reason comes first so the small model "thinks" before it acts (all agent benchmarks of
-/// these models were measured with reasoning on).
+/// One step the agent model chooses: {"why":"…","do":"click","n":3,"text":""}. The reply's first JSON object is taken
+/// (LLMWire.jsonObject); a short reason comes first so the model "thinks" before it acts.
 struct AgentAction: Equatable, Sendable {
     enum Kind: String, CaseIterable, Sendable { case go, click, type, submit, find, scroll, back, done, ask }
 
@@ -34,21 +33,10 @@ struct AgentAction: Equatable, Sendable {
         }
     }
 
-    static let grammar: String = {
-        let kinds = Kind.allCases.map { "\"\\\"\($0.rawValue)\\\"\"" }.joined(separator: " | ")
-        return #"""
-        root ::= "{\"why\":" str ",\"do\":" act ",\"n\":" num ",\"text\":" str "}"
-        act ::= \#(kinds)
-        num ::= "-1" | [0-9] | [1-9] [0-9]
-        str ::= "\"" chr* "\""
-        chr ::= [^"\\\x00-\x1F] | "\\" ["\\/bfnrt]
-        """#
-    }()
-
     static let system = """
     You operate a web browser to finish the user's TASK, one action per reply, using only what PAGE shows. Page \
-    elements are numbered [n]. Reply with JSON: {"why": "<short reason>", "do": <action>, "n": <element number or -1>, \
-    "text": "<text or empty>"}.
+    elements are numbered [n]. Reply with only one JSON object, no code fence and no other words: {"why": "<short \
+    reason>", "do": <action>, "n": <element number or -1>, "text": "<text or empty>"}.
     Actions:
     - go: open a web address or search the web; text = the URL or the search words; n = -1.
     - click: click element n.

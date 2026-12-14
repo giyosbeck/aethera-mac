@@ -68,12 +68,11 @@ final class ResearchRun {
     /// Pages of the topic's own site linked from what was read (FAQ, about, prices, team…), best first.
     private var officialLinks: [PageText.Link] = []
 
-    /// The research job's own model (the speaking 4B, loaded from the same file): a page read never holds up a
-    /// spoken answer, and a replaced job can't unload the model the next job is using (code review 2026-11-14).
-    private let engine = LlamaEngine()
-    private let modelPath: String
+    /// Requests to the connected AI, and how many failed (with the last reason) — a failing AI is told apart from a
+    /// quiet web.
     private var modelCalls = 0
     private var modelFailures = 0
+    private var lastFailure: LLMError?
     /// Self-test only: these pages stand in for the search results (re-measuring reading and writing while the
     /// search engine is limited).
     var presetPages: [URL]?
@@ -81,12 +80,11 @@ final class ResearchRun {
     var onFact: ((_ text: String, _ kept: Bool, _ host: String) -> Void)?
 
     init(topic: String, request: String, depth: Depth, language: SpokenLanguage,
-         modelPath: String = ResearchRun.defaultModelPath, search: AppSettings.ResearchSearch = .automatic) {
+         search: AppSettings.ResearchSearch = .automatic) {
         self.topic = topic
         self.request = request
         self.depth = depth
         self.language = language
-        self.modelPath = modelPath
         self.searchChoice = search
     }
 
@@ -94,12 +92,6 @@ final class ResearchRun {
     /// Picked when the job starts (`WebSearch.resolve`); SearXNG falls back to the next engine if it won't start.
     private var searchEngine = WebSearch.Engine.duckDuckGo
     private var searchNote = ""
-
-    /// The 4B when installed (research needs it), else the router 2B.
-    nonisolated static var defaultModelPath: String {
-        FileManager.default.fileExists(atPath: ModelPaths.talkLLM4B.path) ? ModelPaths.talkLLM4B.path
-            : ModelPaths.routerLLM.path
-    }
 
     func cancel() { cancelled = true }
     /// Stopped by the owner or replaced (flag), or its task was cancelled.
@@ -119,12 +111,11 @@ final class ResearchRun {
 
     func run() async -> Outcome {
         step("Planning the research", at: 0.02)
-        guard (try? await engine.load(path: modelPath, contextSize: 512)) != nil else {
-            return .failed("The local model couldn't load for the research — memory may be full.")
+        guard await Task.detached(operation: { LLMConfig.current() != nil }).value else {  // Keychain: off the main thread
+            return .failed("No AI is connected — add one in Settings → AI.")
         }
         let usesSearXNG = await pickSearchEngine()
         let outcome = await work()
-        await engine.unload()  // always, also after stop or failure
         if usesSearXNG { await LocalSearXNG.shared.stop() }
         return outcome
     }
@@ -194,7 +185,7 @@ final class ResearchRun {
         }
         // Every model call failed: say so — "found nothing" would be a false statement about the web.
         if modelCalls > 0, modelFailures == modelCalls {
-            return .failed("The local model couldn't run the research — memory may be full. Try again later.")
+            return .failed("The AI couldn't run the research: \(lastFailure?.message ?? "no answer"). Try again later.")
         }
         facts = ResearchFacts.merged(facts)
         guard let result = await write(questions: questions, queries: queries) else {
@@ -205,16 +196,18 @@ final class ResearchRun {
 
     // MARK: - Steps
 
-    /// One prompt on the job's model; nil (counted) when it fails, so a failing model is told apart from a quiet web.
-    private func ask(system: String, user: String, maxTokens: Int, temperature: Float = 0) async -> String? {
+    /// One request to the connected AI; nil (counted) when it fails, so a failing AI is told apart from a quiet web.
+    private func ask(system: String, user: String, maxTokens: Int) async -> String? {
         guard !isCancelled else { return nil }
         modelCalls += 1
-        let prompt = RouterPrompt.prefix(system: system) + RouterPrompt.suffix(user: user)
-        guard let r = try? await engine.complete(prompt, grammar: nil, maxTokens: maxTokens, temperature: temperature) else {
+        do {
+            return try await LLMClient.shared.complete(system: system, user: user, maxTokens: maxTokens,
+                                                       timeout: .seconds(90))
+        } catch {
             modelFailures += 1
+            lastFailure = error as? LLMError
             return nil
         }
-        return r.text
     }
 
     private func plan() async -> (questions: [String], queries: [String]) {
@@ -312,7 +305,7 @@ final class ResearchRun {
     /// it stands on is dropped (the 4B can invent "5,000 investors [2]"). The facts themselves if nothing is left.
     private func worded(_ user: String, facts own: [ResearchFact]) async -> String {
         let valid = Set(own.flatMap(\.sources))
-        if let out = await ask(system: ResearchPrompts.writeSystem(language), user: user, maxTokens: 380, temperature: 0.2) {
+        if let out = await ask(system: ResearchPrompts.writeSystem(language), user: user, maxTokens: 380) {
             let clean = ResearchPrompts.checkedProse(ResearchPrompts.keepingValidCitations(out, valid: valid), facts: own)
             if clean.count >= 40 { return clean }
         }

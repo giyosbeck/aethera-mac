@@ -8,8 +8,9 @@ import Observation
 final class OnboardingModel {
     /// Raw values are stored ("onboarding.step"), so a new step gets a new number — its place is the declaration order.
     enum Step: Int, CaseIterable {
-        case welcome = 0, microphone = 1, accessibility = 2, fnKey = 3, language = 8, location = 4, personal = 11, listening = 9,
-             wakeWord = 7, connect = 10, cloud = 12, notes = 13, screen = 5, ready = 6
+        // `cloud` (12) is "Connect an AI" since 2026-12-14 — nothing is understood without it, so it comes early.
+        case welcome = 0, microphone = 1, accessibility = 2, fnKey = 3, language = 8, cloud = 12, location = 4, personal = 11,
+             listening = 9, wakeWord = 7, connect = 10, notes = 13, screen = 5, ready = 6
     }
 
     private let defaults: UserDefaults

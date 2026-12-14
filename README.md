@@ -13,7 +13,8 @@ models; answers come from a small local language model.
 |-----|--------|
 | Speech to text | [tinyasr](https://github.com/dkaraush/tinyasr) (Telegram), models `en-ru-uk` and `uz`, bundled in the app |
 | Which language is spoken | [tinylid](https://github.com/dkaraush/tinylid) (Telegram), optional |
-| Commands and replies | Qwen3.5 2B / 4B (GGUF) through [llama.cpp](https://github.com/ggml-org/llama.cpp) |
+| Commands and replies | The AI service you connect in Settings → AI: Claude (Anthropic), ChatGPT (OpenAI), Gemini, Groq or any OpenAI-compatible server — your own API key |
+| Memory search by meaning | Qwen3-Embedding 0.6B (GGUF) through [llama.cpp](https://github.com/ggml-org/llama.cpp), on the Mac |
 | Wake word, voice activity | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) |
 | English voice | tiny-voca; Russian uses Apple voices (or Piper in a personal build) |
 | Speakers in meeting notes | [FluidAudio](https://github.com/FluidInference/FluidAudio) diarization |
@@ -25,8 +26,8 @@ Full list with licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 - Apple Silicon Mac, macOS 14 or later (Liquid Glass notch on macOS 26)
 - Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen), cmake, [rustup](https://rustup.rs)
-- About 2 GB of disk for the models (the optional Qwen3.5 4B adds 2.7 GB; put
-  `qwen3.5-4b-q4_k_m.gguf` in `~/Library/Application Support/Aethera/Models`)
+- About 1 GB of disk for the on-device models (speech, wake word, memory search)
+- An API key for the AI service you choose (Settings → AI explains where to get one)
 
 ## Build from source
 

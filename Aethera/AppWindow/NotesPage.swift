@@ -13,7 +13,7 @@ struct NotesPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Tokens.Space.l) {
                 PageHeader(title: "Notes",
-                           subtitle: "Record a call or meeting — transcript, summary and action items, all on this Mac.") {
+                           subtitle: "Record a call or meeting — the transcript is made on this Mac, the summary and action items by your AI.") {
                     Button("Transcribe a file…") { pickFile() }.disabled(notes.phase.isBusy)
                     Button("Show folder") { NSWorkspace.shared.open(state.notesFolder) }
                 }

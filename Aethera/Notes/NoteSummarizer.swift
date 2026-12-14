@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the local model made of a transcript: a title, a few sentences, key points and action items.
+/// What the AI made of a transcript: a title, a few sentences, key points and action items.
 struct NoteSummary: Sendable, Equatable {
     var title: String?
     var summary: String
@@ -10,34 +10,21 @@ struct NoteSummary: Sendable, Equatable {
     var skippedParts = 0
 }
 
-/// Summary and action items by the local 4B (owner-approved plan C3: everything on this Mac, never the cloud).
-/// Like research it loads its own copy of the model and always unloads it, so a long call never holds up a spoken
-/// answer. Long calls are map-reduced: ~1,500-word parts are noted one by one, then the parts' notes are merged.
-/// Every sentence, point and action is checked in code against the transcript — a number or a name the transcript
-/// doesn't have is dropped (the 4B invents "by March 5" or a colleague's name otherwise).
+/// Summary and action items by the AI connected in Settings (owner 2026-12-14: the transcript goes to that service;
+/// until then the local 4B wrote it on this Mac). Long calls are map-reduced: ~1,500-word parts are noted one by one,
+/// then the parts' notes are merged. Every sentence, point and action is checked in code against the transcript — a
+/// number or a name the transcript doesn't have is dropped (models invent "by March 5" or a colleague's name otherwise).
 actor NoteSummarizer {
     static let partWords = 1_500
-    /// A part whose prompt would be longer than this many tokens is split again (Cyrillic is ~2.5 characters a token).
-    static let partTokens = 4_800
 
-    private let engine = LlamaEngine()
-    private let modelPath: String
-
-    init(modelPath: String = ResearchRun.defaultModelPath) {
-        self.modelPath = modelPath
-    }
-
-    /// nil when the model can't load (memory full, not installed) or wrote nothing usable; the note is saved without it.
+    /// nil when no AI is connected or answers, or it wrote nothing usable; the note is saved without it.
     func summarize(_ lines: [String], language: SpokenLanguage, progress: (@Sendable (Double) -> Void)? = nil) async -> NoteSummary? {
-        guard !lines.isEmpty, FileManager.default.fileExists(atPath: modelPath),
-              (try? await engine.load(path: modelPath, contextSize: 512)) != nil else { return nil }
-        let result = await work(lines, language: language, progress: progress)
-        await engine.unload()  // always, also after a stop
-        return result
+        guard !lines.isEmpty, LLMConfig.current() != nil else { return nil }
+        return await work(lines, language: language, progress: progress)
     }
 
     private func work(_ lines: [String], language: SpokenLanguage, progress: (@Sendable (Double) -> Void)?) async -> NoteSummary? {
-        let parts = await fitted(Self.chunks(lines, maxWords: Self.partWords))
+        let parts = Self.chunks(lines, maxWords: Self.partWords)
         var notes: [NoteSummary] = []
         for (i, part) in parts.enumerated() {
             guard !Task.isCancelled else { return nil }
@@ -71,25 +58,7 @@ actor NoteSummarizer {
     }
 
     private func ask(_ system: String, _ user: String) async -> String? {
-        let prompt = RouterPrompt.prefix(system: system) + RouterPrompt.suffix(user: user)
-        return try? await engine.complete(prompt, grammar: nil, maxTokens: 600, temperature: 0).text
-    }
-
-    /// Parts over the token budget are halved until they fit.
-    private func fitted(_ parts: [[String]]) async -> [[String]] {
-        var out: [[String]] = []
-        var queue = parts
-        while !queue.isEmpty {
-            let part = queue.removeFirst()
-            let tokens = (try? await engine.tokenCount(part.joined(separator: "\n"))) ?? 0
-            if tokens > Self.partTokens, part.count > 1 {
-                let half = part.count / 2
-                queue.insert(contentsOf: [Array(part[..<half]), Array(part[half...])], at: 0)
-            } else {
-                out.append(part)
-            }
-        }
-        return out
+        try? await LLMClient.shared.complete(system: system, user: user, maxTokens: 600, timeout: .seconds(90))
     }
 
     // MARK: - Prompts

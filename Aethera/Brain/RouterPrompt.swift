@@ -1,7 +1,8 @@
 import Foundation
 
-/// Prompt text and output grammar for the local router model (Qwen3.5, chat template with thinking off).
-/// The system prompt is the one measured in F0 (36/40 on the RU/EN test set, tool choice 40/40).
+/// Prompt text for the AI the user connected (LLMClient). The routing prompt is the one measured in F0 with the local
+/// Qwen 2B (36/40 on the RU/EN test set, tool choice 40/40); since 2026-12-14 it goes to the API model, with no grammar,
+/// so the reply's first JSON object is taken (LLMWire.jsonObject).
 enum RouterPrompt {
     static let system: String = {
         let tools = Tool.allCases.map { "- \($0.rawValue): \($0.promptDescription)" }.joined(separator: "\n")
@@ -10,7 +11,8 @@ enum RouterPrompt {
         The user speaks Russian or English, often mixing both in one sentence.
 
         Your ONLY job in this step is routing: turn the user's spoken command into exactly one tool call as JSON \
-        {"t": <tool>, "a": [<string args>]}. Never explain. Never add fields.
+        {"t": <tool>, "a": [<string args>]}. Output only that JSON object — no code fence, no words before or after. \
+        Never explain. Never add fields.
 
         Rules:
         - Pick the single best tool. If the request is a general question or chit-chat, use "answer".
@@ -98,31 +100,9 @@ enum RouterPrompt {
         action from FACTS; add nothing that is not in FACTS; never claim you did something FACTS doesn't say. Vary \
         your wording, never repeat PREVIOUS word for word. Talk TO the user ("you"); never call them "sir". Never add \
         "as you requested" or "as you asked", and never add a reason, purpose or next step that is not in FACTS. \
-        No lists, no markdown, no emojis.
+        No lists, no markdown, no emojis. Numbers are always written as digits, exactly as in FACTS (5, never five \
+        or пять).
         Style: calm and friendly — brief, warm, a little dry; every reply worded fresh, never a stock phrase.
         """
     }
-
-    /// Everything before the user's words — identical for every command, so its model state is computed once
-    /// and restored per command (the "prefix cache" that keeps routing under ~0.3 s).
-    static func prefix(system: String) -> String {
-        "<|im_start|>system\n\(system)<|im_end|>\n<|im_start|>user\n"
-    }
-
-    static func suffix(user: String) -> String {
-        "\(user)<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
-    }
-
-    /// GBNF that only allows `{"t":"<known tool>","a":["...",...]}` with up to three string args — the model
-    /// cannot produce invalid JSON or an unknown tool.
-    static let grammar: String = {
-        let tools = Tool.allCases.map { "\"\\\"\($0.rawValue)\\\"\"" }.joined(separator: " | ")
-        return #"""
-        root ::= "{\"t\":" tool ",\"a\":[" args? "]}"
-        tool ::= \#(tools)
-        args ::= str ("," str)? ("," str)?
-        str ::= "\"" chr* "\""
-        chr ::= [^"\\\x00-\x1F] | "\\" ["\\/bfnrt]
-        """#
-    }()
 }

@@ -1,7 +1,8 @@
 import Foundation
 
-/// Decides what a spoken command means: rules first (< 1 ms), then the local Qwen3.5-2B router with a JSON
-/// grammar (~0.3 s, F0). Also produces short spoken answers for the `answer` tool.
+/// Decides what a spoken command means and words every reply: rules first (< 1 ms), then the AI the user connected
+/// in Settings → AI (LLMClient; owner 2026-12-14 — the local Qwen 2B/4B are gone). Also produces short spoken answers
+/// for the `answer` tool, dictation clean-up, memory digests and the agent's steps.
 actor CommandBrain {
     struct Routed: Sendable {
         let intent: Intent
@@ -9,105 +10,36 @@ actor CommandBrain {
         let milliseconds: Int
     }
 
-    private let engine = LlamaEngine()
-    private let modelPath: String
-    /// The model that speaks (answers + phrasing). Routing always stays on the fast 2B with its grammar; the owner can
-    /// switch the speaking model to 4B in Settings to hear the difference (more natural, slower, +2.7 GB RAM).
-    private var talkPath: String
-    private var talkEngine: LlamaEngine?
-    private var talk: LlamaEngine { talkEngine ?? engine }
-
-    init(modelPath: String = ModelPaths.routerLLM.path, talkPath: String? = nil) {
-        self.modelPath = modelPath
-        self.talkPath = talkPath ?? modelPath
-    }
-
-    var isReady: Bool { get async { await engine.isLoaded } }
-
-    /// F5 power modes: the models leave RAM after this long unused (nil = they stay until Aethera quits — after one
-    /// Talk the 2B + 4B held ~4 GB of a 16 GB Mac for the rest of the day). Every use goes through `prepare`, which
-    /// restarts the clock; a reply mid-generation is never cut (the engine is an actor: the release waits for it).
-    private var idleRelease: Duration?
-    private var lastUse = ContinuousClock.now
-    private var releaseTask: Task<Void, Never>?
-
-    func setIdleRelease(_ after: Duration?) {
-        idleRelease = after
-        scheduleRelease()
-    }
-
-    private func scheduleRelease() {
-        releaseTask?.cancel()
-        guard let after = idleRelease else { releaseTask = nil; return }
-        releaseTask = Task { [weak self] in
-            try? await Task.sleep(for: after)
-            guard !Task.isCancelled else { return }
-            await self?.releaseIfIdle(after: after)
-        }
-    }
-
-    private func releaseIfIdle(after: Duration) async {
-        guard ContinuousClock.now - lastUse >= after, await engine.isLoaded else { return }
-        await unload()
-        Log.assistant.notice("models released after \(after.components.seconds) s unused")
-    }
-
-    /// Switches the speaking model; the old one is freed, the new one loads on the next `prepare()`.
-    func setTalkModel(path: String) async {
-        guard path != talkPath else { return }
-        await talkEngine?.unload()
-        talkEngine = nil
-        talkPath = path
-    }
-
-    /// Loads the model(s) and pre-computes the prompt prefixes. Called when Aethera mode turns on; idempotent.
+    /// Opens the connection ahead of a turn (Aethera on, notch hover, Talk). Throws `LLMError.notConnected` when no AI
+    /// is set up, so a caller can say so instead of failing later.
     func prepare() async throws {
-        try await prepareRouter()
-        try await prepareTalk()
+        guard LLMConfig.current() != nil else { throw LLMError.notConnected }
+        await LLMClient.shared.warm()
     }
 
-    /// Only the 2B router: routing never waits on the 4B's load (cold: ~10 s for both, measured 2026-11-15).
-    func prepareRouter() async throws {
-        try await engine.load(path: modelPath)
-        try await engine.preparePrefix("router", text: RouterPrompt.prefix(system: RouterPrompt.system))
-        lastUse = .now
-        scheduleRelease()
-    }
-
-    /// The speaking model and its cached prompts (answers, phrasing).
-    private func prepareTalk() async throws {
-        if talkPath != modelPath {
-            if talkEngine == nil { talkEngine = LlamaEngine() }
-            try await talk.load(path: talkPath)
+    /// One request to the connected AI; failures are logged by kind only (never the text — it may be private).
+    private func ask(_ system: String, _ user: String, key: String, maxTokens: Int, timeout: Duration = .seconds(20),
+                     stop: (@Sendable (String) -> Bool)? = nil) async throws -> String {
+        do {
+            return try await LLMClient.shared.complete(system: system, user: user, maxTokens: maxTokens,
+                                                       timeout: timeout, stop: stop)
+        } catch let e as LLMError {
+            Log.assistant.error("AI \(key, privacy: .public) failed: \(e.kind, privacy: .public)")
+            throw e
         }
-        let speaking = talk
-        for l in [SpokenLanguage.english, .russian] {
-            try await speaking.preparePrefix("answer.\(l.rawValue)",
-                                             text: RouterPrompt.prefix(system: RouterPrompt.answerSystem(language: l)))
-            try await speaking.preparePrefix("phrase.\(l.rawValue)",
-                                             text: RouterPrompt.prefix(system: RouterPrompt.phraseSystem(language: l)))
-        }
-        lastUse = .now
-        scheduleRelease()
-    }
-
-    func unload() async {
-        await engine.unload()
-        await talkEngine?.unload()
     }
 
     /// An action's result said in Aethera's own words. `facts` is the reference ("Tashkent: 4°, cloudy, up to 7
     /// today."). A wording that changed a fact, or repeats the previous reply, is regenerated once hotter; only then
     /// are the facts themselves spoken — never a wrong fact.
     func phrase(_ facts: String, userSaid: String, previous: String, language: SpokenLanguage) async -> String {
-        guard (try? await prepare()) != nil else { return facts }
         let user = "FACTS: \(facts)\nUSER SAID: \(userSaid)\nPREVIOUS: \(previous.isEmpty ? "-" : previous)"
-        for temperature in [Float(0.75), 1.0] {
-            guard let r = try? await talk.generate(prefixKey: "phrase.\(language.rawValue)",
-                                                   suffix: RouterPrompt.suffix(user: user), grammar: nil,
-                                                   maxTokens: 48, temperature: temperature, stop: Self.sentenceDone)
-            else { break }
-            let text = Self.clean(r.text)
+        for _ in 0..<2 {
+            // No AI or it failed → the facts themselves, at once (never a wrong fact, never a long wait).
+            guard let r = try? await ask(RouterPrompt.phraseSystem(language: language), user, key: "phrase",
+                                         maxTokens: 80, timeout: .seconds(8), stop: Self.sentenceDone)
+            else { return facts }
+            let text = Self.clean(Self.plain(r))
             if Self.keepsFacts(text, of: facts), !Self.needsTranslation(text, to: language),
                Speculator.key(text) != Speculator.key(previous) { return text }
         }
@@ -140,20 +72,22 @@ actor CommandBrain {
 
     /// Several different short lines for one situation, written by the model (the instant "I'm listening" replies are
     /// pre-rendered from these instead of a hard-coded list — owner, 2026-11-13).
+    /// One request asks for several lines at once (one request per line would be 60 calls at every launch).
     func variants(_ facts: String, userSaid: String, count: Int, language: SpokenLanguage) async -> [String] {
-        guard (try? await prepare()) != nil else { return [] }
         var lines: [String] = []
-        for _ in 0..<(count * 3) where lines.count < count {
+        for _ in 0..<2 where lines.count < count {
             let avoid = lines.isEmpty ? "-" : lines.joined(separator: " / ")
-            let user = "FACTS: \(facts)\nUSER SAID: \(userSaid)\nPREVIOUS: \(avoid)"
-            guard let r = try? await talk.generate(prefixKey: "phrase.\(language.rawValue)",
-                                                   suffix: RouterPrompt.suffix(user: user), grammar: nil,
-                                                   maxTokens: 20, temperature: 1.0, stop: Self.sentenceDone)
-            else { break }
-            let line = Self.clean(r.text)
-            guard Self.acceptableLine(line, language: language),
-                  !lines.contains(where: { Speculator.key($0) == Speculator.key(line) }) else { continue }
-            lines.append(line)
+            let user = "FACTS: \(facts)\nUSER SAID: \(userSaid)\nPREVIOUS: \(avoid)\n"
+                + "Write \(count + 3) different versions, one per line, each a complete short sentence — nothing else."
+            guard let r = try? await ask(RouterPrompt.phraseSystem(language: language), user, key: "variants",
+                                         maxTokens: 400, timeout: .seconds(20)) else { break }
+            for raw in r.split(whereSeparator: \.isNewline) where lines.count < count {
+                let line = Self.clean(Self.plain(String(raw)).replacingOccurrences(of: #"^\s*(\d+[.)]|[-•])\s*"#, with: "",
+                                                                                 options: .regularExpression))
+                guard Self.acceptableLine(line, language: language),
+                      !lines.contains(where: { Speculator.key($0) == Speculator.key(line) }) else { continue }
+                lines.append(line)
+            }
         }
         return lines
     }
@@ -240,11 +174,10 @@ actor CommandBrain {
         return keys.filter { !$0.isEmpty && !["i", "i'm", "i've", "sir"].contains($0) }
     }
 
-    /// One spoken sentence: stop at ". ! ?" — but not inside "p.m." / "a.m." / single-letter abbreviations.
-    /// The answer's context line must leave room in the 2048-token window for the system prompt, the question and the
-    /// reply (~1350 tokens; Cyrillic ~2.5 chars a token). Over the limit the start (time, place, who Aethera is) and the
-    /// end (the newest dialogue, screen text) are kept and the middle (older summary) is cut.
-    nonisolated static let contextLimit = 2600
+    /// The answer's context line. The local 2B had a 2048-token window (2,600 characters); an API model has far more,
+    /// but every character is paid for and slows the first word, so it stays bounded. Over the limit the start (time,
+    /// place, who Aethera is) and the end (the newest dialogue, screen text) are kept and the middle (older summary) is cut.
+    nonisolated static let contextLimit = 8000
 
     nonisolated static func fit(_ context: String, limit: Int = contextLimit) -> String {
         guard context.count > limit else { return context }
@@ -252,6 +185,7 @@ actor CommandBrain {
         return String(context.prefix(head)) + " … " + String(context.suffix(limit - head - 3))
     }
 
+    /// One spoken sentence: stop at ". ! ?" — but not inside "p.m." / "a.m." / single-letter abbreviations.
     /// The text ends a second sentence (an answer is one or two).
     nonisolated static func twoSentencesDone(_ text: String) -> Bool {
         guard sentenceDone(text) else { return false }
@@ -275,15 +209,15 @@ actor CommandBrain {
         if let rule = RuleRouter.route(command) {
             return Routed(intent: rule, viaRules: true, milliseconds: Self.ms(since: start))
         }
-        try await prepareRouter()
         var user = command
         if let previous {
             user = "Previous request: \"\(previous.said)\" → \(AssistantController.json(previous.intent))\nNow: \(command)"
         }
-        let r = try await engine.generate(prefixKey: "router", suffix: RouterPrompt.suffix(user: user),
-                                          grammar: RouterPrompt.grammar, maxTokens: 80) { $0.hasSuffix("]}") }
-        // The grammar guarantees valid JSON with a known tool; fall back to `answer` only if parsing still fails.
-        let intent = (Intent.parse(json: r.text) ?? Intent(tool: .answer, args: [command])).guarded(for: command)
+        let r = try await ask(RouterPrompt.system, user, key: "route", maxTokens: 160, timeout: .seconds(12),
+                              stop: { LLMWire.jsonObject(in: $0) != nil })
+        // No grammar on an API: the first JSON object is taken; anything unusable becomes a question to `answer`.
+        let intent = (LLMWire.jsonObject(in: r).flatMap { Intent.parse(json: $0) } ?? Intent(tool: .answer, args: [command]))
+            .guarded(for: command)
         return Routed(intent: intent, viaRules: false, milliseconds: Self.ms(since: start))
     }
 
@@ -292,14 +226,12 @@ actor CommandBrain {
     /// start talking ~half a second earlier (two-sentence answers took 1.4–2.5 s in full, 2026-11-13).
     func answer(_ question: String, language: SpokenLanguage, context: String = "",
                 firstSentence: (@Sendable (String) -> Void)? = nil) async throws -> String {
-        try await prepare()
-        let key = "answer.\(language.rawValue)"
-        // Time/place go in the user turn, not the system prompt, so the cached prefix stays valid all day.
+        // Time/place go in the user turn, not the system prompt, so the system prompt stays the same all day.
         // A question in another language (an Uzbek one read into English) pulls the answer into it: say which to use.
         let nudge = Self.needsTranslation(question, to: language)
             ? "\n(Answer in \(language == .russian ? "Russian" : "English").)" : ""
         let user = (context.isEmpty ? question : "[\(Self.fit(context))]\n\(question)") + nudge
-        // One sentence (the owner asked for no yapping, 2026-11-12), sampled so it isn't word-for-word the same.
+        // One sentence (the owner asked for no yapping, 2026-11-12).
         // Up to two sentences: one was too short to hold a conversation on a topic (owner 2026-11-13 10:05).
         // A first sentence in the wrong language is not spoken early: the whole answer is translated first.
         var gated: (@Sendable (String) -> Void)?
@@ -307,12 +239,19 @@ actor CommandBrain {
             gated = { s in if !CommandBrain.needsTranslation(s, to: language) { firstSentence(s) } }
         }
         let first = FirstSentence(gated)
-        let r = try await talk.generate(prefixKey: key, suffix: RouterPrompt.suffix(user: user),
-                                        grammar: nil, maxTokens: 80, temperature: 0.7, stop: { text in
-            first.offer(Self.cleanAnswer(text))
+        let r = try await ask(RouterPrompt.answerSystem(language: language), user, key: "answer", maxTokens: 300,
+                              stop: { text in
+            first.offer(Self.cleanAnswer(Self.plain(text)))
             return Self.twoSentencesDone(text)
         })
-        return await inLanguage(Self.cleanAnswer(r.text), language)
+        let text = Self.cleanAnswer(Self.plain(r))
+        guard !text.isEmpty else { throw LLMError.empty }
+        return await inLanguage(text, language)
+    }
+
+    /// Markdown is read aloud by the voice ("*War and Peace*", 2026-11-15): plain text only.
+    nonisolated static func plain(_ text: String) -> String {
+        text.replacingOccurrences(of: #"[*_`#]"#, with: "", options: .regularExpression)
     }
 
     /// Never speak the context line back if the model copies it.
@@ -350,7 +289,7 @@ actor CommandBrain {
     func polish(_ text: String) async -> String? {
         guard text.count <= 1500, text.split(separator: " ").count >= 3 else { return nil }
         guard let out = await digest(system: Self.polishSystem, key: "polish", text: text,
-                                     maxTokens: min(500, text.count / 2 + 40)) else { return nil }
+                                     maxTokens: min(500, text.count / 2 + 40), timeout: Self.dictationWait) else { return nil }
         let cleaned = Self.clean(out)
         return Self.faithful(cleaned, to: text) ? cleaned : nil
     }
@@ -360,17 +299,18 @@ actor CommandBrain {
     Change nothing else — every word stays exactly as it is, in the same order and language. Output only the text.
     """
 
-    /// Light dictation: punctuation only (Parakeet gives almost none — 61 words, 0 marks in the owner's log). The
-    /// words must come back identical, else nil and the plain text is typed. `fast` = the small router model.
-    func punctuate(_ text: String, fast: Bool = true) async -> String? {
-        guard text.count <= 2000, text.split(separator: " ").count >= 4, (try? await prepare()) != nil else { return nil }
-        let llm = fast ? engine : talk
-        guard (try? await llm.preparePrefix("punctuate", text: RouterPrompt.prefix(system: Self.punctuateSystem))) != nil,
-              let r = try? await llm.generate(prefixKey: "punctuate", suffix: RouterPrompt.suffix(user: text), grammar: nil,
-                                              maxTokens: min(600, text.count / 2 + 40), temperature: 0),
-              !Task.isCancelled else { return nil }
-        let out = Self.clean(r.text.trimmingCharacters(in: .whitespacesAndNewlines))
-        return Self.sameWords(out, text) ? out : nil
+    /// Light dictation: punctuation only (Parakeet gave almost none — 61 words, 0 marks in the owner's log). The
+    /// words must come back identical, else nil and the plain text is typed.
+    /// Dictation waits for the AI's clean-up at most this long, then types the light clean-up (a stalled network must
+    /// not hold the text back).
+    static let dictationWait: Duration = .seconds(6)
+
+    func punctuate(_ text: String) async -> String? {
+        guard text.count <= 2000, text.split(separator: " ").count >= 4,
+              let out = await digest(system: Self.punctuateSystem, key: "punctuate", text: text,
+                                     maxTokens: min(600, text.count / 2 + 40), timeout: Self.dictationWait) else { return nil }
+        let cleaned = Self.clean(out)
+        return Self.sameWords(cleaned, text) ? cleaned : nil
     }
 
     /// The same words in the same order, ignoring case and punctuation.
@@ -399,27 +339,22 @@ actor CommandBrain {
         return !polished.isEmpty && numbers(polished) == numbers(original) && ratio > 0.6 && ratio < 1.3
     }
 
-    /// Agent mode: the next browser step, chosen by the speaking model (4B) under the action grammar. nil if the model
-    /// is unavailable or the user started talking (cancelled).
+    /// Agent mode: the next browser step, chosen by the AI. nil if no AI answers or the user started talking (cancelled).
     func agentStep(_ user: String) async -> AgentAction? {
-        guard (try? await prepare()) != nil,
-              (try? await talk.preparePrefix("agent", text: RouterPrompt.prefix(system: AgentAction.system))) != nil,
-              let r = try? await talk.generate(prefixKey: "agent", suffix: RouterPrompt.suffix(user: user),
-                                               grammar: AgentAction.grammar, maxTokens: 200, temperature: 0,
-                                               stop: { AgentAction.parse($0) != nil }),
+        let step: @Sendable (String) -> AgentAction? = { LLMWire.jsonObject(in: $0).flatMap { AgentAction.parse($0) } }
+        guard let r = try? await ask(AgentAction.system, user, key: "agent", maxTokens: 300, timeout: .seconds(30),
+                                     stop: { step($0) != nil }),
               !Task.isCancelled else { return nil }
-        return AgentAction.parse(r.text)
+        return step(r)
     }
 
-    /// Memory consolidation (M2): one greedy pass of the speaking model over `text` with its own cached system prompt.
-    /// nil if the model isn't available or the task was cancelled (the user started talking).
-    func digest(system: String, key: String, text: String, maxTokens: Int) async -> String? {
-        guard (try? await prepare()) != nil,
-              (try? await talk.preparePrefix(key, text: RouterPrompt.prefix(system: system))) != nil,
-              let r = try? await talk.generate(prefixKey: key, suffix: RouterPrompt.suffix(user: text), grammar: nil,
-                                               maxTokens: maxTokens, temperature: 0),
+    /// One pass of the AI over `text` with its own system prompt (memory digests, translation, clean-up, Uzbek reading).
+    /// nil if no AI answers or the task was cancelled (the user started talking).
+    func digest(system: String, key: String, text: String, maxTokens: Int,
+                timeout: Duration = .seconds(45)) async -> String? {
+        guard let r = try? await ask(system, text, key: key, maxTokens: maxTokens, timeout: timeout),
               !Task.isCancelled else { return nil }
-        return r.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        return r.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private static func ms(since start: ContinuousClock.Instant) -> Int {
@@ -428,15 +363,13 @@ actor CommandBrain {
     }
 }
 
-/// Where Aethera's own models live (installed by scripts/install-models.sh).
+/// Where Aethera's own on-device models live (installed by scripts/install-models.sh): wake word, voice activity, end of
+/// turn and memory recall. Understanding and replies come from the connected AI (LLMClient).
 enum ModelPaths {
     static var root: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Aethera/Models", isDirectory: true)
     }
-    static var routerLLM: URL { root.appendingPathComponent("qwen3.5-2b-q4_k_m.gguf") }
-    /// Optional bigger speaking model (Qwen3.5-4B Q4_K_M, Apache-2.0, ~2.7 GB).
-    static var talkLLM4B: URL { root.appendingPathComponent("qwen3.5-4b-q4_k_m.gguf") }
     static var kws: URL { root.appendingPathComponent("kws", isDirectory: true) }
     static var vad: URL { root.appendingPathComponent("silero_vad.onnx") }
     /// Optional: without it, the end of a turn is decided by silence alone.
@@ -445,7 +378,7 @@ enum ModelPaths {
     static var embedding: URL { root.appendingPathComponent("qwen3-embedding-0.6b-q8_0.gguf") }
 
     static var missing: [String] {
-        [routerLLM, kws.appendingPathComponent("encoder.onnx"), vad]
+        [kws.appendingPathComponent("encoder.onnx"), vad]
             .filter { !FileManager.default.fileExists(atPath: $0.path) }
             .map(\.lastPathComponent)
     }

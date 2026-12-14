@@ -51,7 +51,7 @@ struct OnboardingConnectStep: View {
 
     var body: some View {
         OnboardingStep(symbol: "link", title: "Connect your accounts",
-                       text: "Optional. Once connected, Aethera reads, searches and sends for you — by voice or from its window. You sign in yourself; the data stays on this Mac.") {
+                       text: "Optional. Once connected, Aethera reads, searches and sends for you — by voice or from its window. You sign in yourself, and the sign-in stays on this Mac; what a request needs goes to your AI.") {
             VStack(spacing: 0) {
                 telegramRow
                 Divider()
@@ -125,7 +125,7 @@ struct OnboardingPersonalStep: View {
 
     var body: some View {
         OnboardingStep(symbol: "person.crop.circle.badge.checkmark", title: "Calendar and contacts",
-                       text: "Optional — your calendar, reminders and contacts. Aethera reads them on this Mac only, for what you ask, nothing more.") {
+                       text: "Optional — your calendar, reminders and contacts. Aethera reads them only for what you ask, and what a reply needs goes to your AI.") {
             VStack(spacing: 0) {
                 row(.calendar, symbol: "calendar", title: "Calendar",
                     detail: "Your next meeting in the notch; “what's on today?”, “add a call tomorrow at 10”.")
@@ -161,7 +161,7 @@ struct OnboardingNotesStep: View {
 
     var body: some View {
         OnboardingStep(symbol: "waveform.badge.mic", title: "Notes of calls and meetings",
-                       text: "Say “Aethera, take notes” or press the notes button beside “Talk to Aethera” in the notch: your microphone is you, what the Mac plays is the others. You get a transcript, a summary and action items — written on this Mac. Drop a recording on the notch to transcribe it too.") {
+                       text: "Say “Aethera, take notes” or press the notes button beside “Talk to Aethera” in the notch: your microphone is you, what the Mac plays is the others. You get a transcript (made on this Mac), a summary and action items (by your AI). Drop a recording on the notch to transcribe it too.") {
             StatusPill(text: asked ? String(localized: "Asked — choose Allow if macOS showed a prompt")
                                    : String(localized: "Not asked yet"),
                        kind: .info)  // the wake-word filter may have asked already — no way to read it, so no red

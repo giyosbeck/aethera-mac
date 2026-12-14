@@ -34,7 +34,7 @@ struct OnboardingView: View {
         switch model.step {
         case .welcome:
             OnboardingStep(title: "Welcome to Aethera",
-                           text: "Your assistant lives in the notch. Press “Talk to Aethera” there and say what you need, or hold fn to dictate into any app. Everything runs on this Mac.") {
+                           text: "Your assistant lives in the notch. Press “Talk to Aethera” there and say what you need, or hold fn to dictate into any app. Your voice is heard on this Mac; the AI you connect next understands it and answers.") {
                 AppIconBadge(size: 96)
             }
         case .microphone:
@@ -126,9 +126,9 @@ struct OnboardingView: View {
             OnboardingConnectStep(gmailConnected: model.gmailConnected, telegram: TelegramService.shared,
                                   onOpen: onOpen, onGmailChange: model.refresh)
         case .cloud:
-            OnboardingStep(symbol: "bolt.fill", title: "Faster answers (optional)",
-                           text: "Aethera thinks on this Mac. With your own free Groq key, general questions and simple results are answered in the cloud about 3–6 times faster — nothing private leaves the Mac.") {
-                CloudKeyForm(settings: settings)
+            OnboardingStep(symbol: "sparkles", title: "Connect an AI",
+                           text: "Aethera understands you and answers with an AI service you choose — Claude, ChatGPT, Gemini, Groq or another. Pick one and paste its API key; the steps are below. You can change it any time in Settings → AI.") {
+                AIProviderForm()
             }
         case .notes:
             OnboardingNotesStep(asked: model.systemAudioAsked, onAsk: model.askSystemAudio)

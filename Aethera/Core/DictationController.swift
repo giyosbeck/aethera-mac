@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 
 /// Hold fn → record → release → speech model (tinyasr en-ru-uk / uz, tinylid picks in Automatic) → light clean-up →
 /// paste at cursor → log.
@@ -195,16 +196,17 @@ final class DictationController {
     private func leveled(_ heard: String, polish: AppSettings.DictationPolish, uzbek: Bool) async -> String {
         let table = Vocabulary.table()
         let light = Vocabulary.apply(TextCleaner.clean(heard), table: table)
-        // Uzbek: the Uzbek model already writes punctuation, and the 4B punctuation/polish prompts don't know Uzbek — they
+        // Uzbek: the Uzbek model already writes punctuation, and the punctuation/polish prompts don't know Uzbek — they
         // would "correct" Uzbek words. Fillers and spacing only.
         if uzbek, polish != .raw { return light }
+        // A password field has the keyboard (secure input): the text never goes to the AI.
+        if polish != .raw, IsSecureEventInputEnabled() { return light }
         switch polish {
         case .raw: return Vocabulary.apply(heard.trimmingCharacters(in: .whitespacesAndNewlines), table: table)
         case .light:
             // Punctuation where it belongs — Parakeet added almost none (owner 2026-11-13: "where is the
-            // punctuation"). 4B: commas too, ~1.6 s for 40 words; long dictations use the 2B (~0.8 s, no commas).
-            let long = light.split(separator: " ").count > 90
-            return await brain?.punctuate(light, fast: long).map { Vocabulary.apply($0, table: table) } ?? light
+            // punctuation"). By the connected AI since 2026-12-14; no AI → the light clean-up as heard.
+            return await brain?.punctuate(light).map { Vocabulary.apply($0, table: table) } ?? light
         case .polished:
             // The vocabulary goes on again after: the model may "correct" a name back to what the speech model heard.
             return await brain?.polish(light).map { Vocabulary.apply($0, table: table) } ?? light

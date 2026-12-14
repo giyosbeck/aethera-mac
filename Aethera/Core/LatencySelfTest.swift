@@ -1,11 +1,10 @@
 import Foundation
 
-/// Where a reply's time goes after the transcript is ready (the "rest" in the event log: total − stt − route grew from
-/// ~0.4 s on 2026-11-12 to ~3.2 s on 2026-11-14). Runs the live stages headless, nothing executed or spoken:
-/// Uzbek reading (4B) → route (rules / 2B) → answer's first sentence and full answer, or an action result phrased (4B).
-/// Three passes: cold (models loaded inside the first turn, as after an idle release), warm, and warm with a second 4B
-/// reading a long page at the same time (what a background research job does).
-///   Aethera --selftest-latency [--no-contention]
+/// Where a reply's time goes after the transcript is ready. Runs the live stages headless against the connected AI,
+/// nothing executed or spoken: Uzbek reading → route (rules / AI) → answer's first sentence and full answer, or an
+/// action result phrased. Two passes: cold (the connection opened inside the turn) and warm (prewarmed, as the notch
+/// hover and Talk do). The AI is the one in Settings, or AETHERA_LLM_PROVIDER / AETHERA_LLM_MODEL.
+///   Aethera --selftest-latency
 enum LatencySelfTest {
     struct Case {
         let said: String
@@ -27,54 +26,19 @@ enum LatencySelfTest {
         Case(said: "Besh daqiqaga taymer qo'y", uzbek: true, language: .russian, facts: "Timer set for 5 minutes."),
     ]
 
-    static func run(contention: Bool, coldOnly: Bool = false, cloudOnly: Bool = false) async {
+    static func run() async {
         setvbuf(stdout, nil, _IOLBF, 0)
         let brain = CommandBrain()
-        if cloudOnly { await cloud(brain: brain); return }
-        await brain.setTalkModel(path: ModelPaths.talkLLM4B.path)  // the owner's setting (natural4B)
-        await pass("cold", brain: brain, onlyFirst: true)
-        // Prewarm (AssistantController.prewarm): loading starts at Talk / notch hover, the turn arrives this much later
-        // (~2.5 s = Talk pressed + a short sentence; 6 s = hover, then Talk, then the sentence).
-        for lead in [2.5, 6.0] {
-            for c in [cases[0], cases[2]] {
-                await brain.unload()
-                Task.detached { try? await brain.prepare() }
-                try? await Task.sleep(for: .seconds(lead))
-                let row = await measure(c, brain: brain)
-                print(json(["pass": "prewarm-\(lead)s", "said": c.said].merging(row) { a, _ in a }))
-            }
-        }
-        if coldOnly { await brain.unload(); return }
-        await pass("warm", brain: brain, onlyFirst: false)
-        if contention {
-            let research = Contention()
-            guard await research.start() else { print("{\"error\":\"contention model did not load\"}"); return }
-            await pass("research", brain: brain, onlyFirst: false)
-            await research.stop()
-        }
-        await brain.unload()
-    }
-
-    /// The cloud tier through the app's own code (CommandBrain.cloudAnswer / cloudPhrase), connection warmed first as
-    /// the notch prewarm does. Uzbek reading stays local by design, so only RU/EN cases go out.
-    private static func cloud(brain: CommandBrain) async {
-        await CloudModel.shared.warm()
-        for c in cases where !c.uzbek {
-            let t0 = ContinuousClock.now
-            let reply = c.facts == nil
-                ? await brain.cloudAnswer(c.said, language: c.language, place: "Saturday, 15 November 2026, 12:00, Tashkent")
-                : await brain.cloudPhrase(c.facts!, userSaid: c.said, previous: "", language: c.language)
-            print(json(["pass": "cloud", "said": c.said, "total_ms": SelfTest.ms(t0.duration(to: .now)),
-                        "reply": reply ?? "nil → local"]))
-        }
-    }
-
-    /// cold: a question and an action, each timed with the model load inside it (what a turn after a release pays).
-    private static func pass(_ label: String, brain: CommandBrain, onlyFirst: Bool) async {
-        for c in onlyFirst ? [cases[0], cases[2]] : cases {
-            if onlyFirst { await brain.unload() }
+        guard let config = LLMConfig.current() else { print("{\"error\":\"no AI connected\"}"); return }
+        print(json(["provider": config.provider.rawValue, "model": config.model]))
+        // Cold: a fresh client, so the first request opens its own connection (what a turn without prewarm pays).
+        let c0 = ContinuousClock.now
+        _ = try? await LLMClient(defaults: .standard).complete(system: "Reply with OK.", user: "ping", maxTokens: 16)
+        print(json(["pass": "cold-connection", "total_ms": SelfTest.ms(c0.duration(to: .now))]))
+        try? await brain.prepare()
+        for c in cases {
             let row = await measure(c, brain: brain)
-            print(json(["pass": label, "said": c.said] .merging(row) { a, _ in a }))
+            print(json(["pass": "warm", "said": c.said].merging(row) { a, _ in a }))
         }
     }
 
@@ -118,32 +82,6 @@ enum LatencySelfTest {
         private var at: ContinuousClock.Instant?
         func mark() { lock.withLock { if at == nil { at = .now } } }
         func ms(since start: ContinuousClock.Instant) -> Int? { lock.withLock { at.map { SelfTest.ms(start.duration(to: $0)) } } }
-    }
-
-    /// A second 4B reading ~1.5k-token pages in a loop, like ResearchRun does with its own engine.
-    private actor Contention {
-        private let engine = LlamaEngine()
-        private var task: Task<Void, Never>?
-
-        func start() async -> Bool {
-            guard (try? await engine.load(path: ModelPaths.talkLLM4B.path, contextSize: 512)) != nil else { return false }
-            let page = String(repeating: "The company reported revenue growth in the third quarter, driven by new contracts. ", count: 90)
-            let engine = self.engine
-            task = Task.detached {
-                while !Task.isCancelled {
-                    _ = try? await engine.complete("Extract the facts from this page:\n\(page)\nFacts:", grammar: nil,
-                                                   maxTokens: 120, contextSize: 8192)
-                }
-            }
-            try? await Task.sleep(for: .seconds(2))  // the first page is being read when the turns start
-            return true
-        }
-
-        func stop() async {
-            task?.cancel()
-            await task?.value
-            await engine.unload()
-        }
     }
 
     private static func json(_ d: [String: Any]) -> String {

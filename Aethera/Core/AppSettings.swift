@@ -289,32 +289,6 @@ final class AppSettings {
         }
     }
 
-    /// Cloud tier (owner 2026-11-15): general questions and simple action results go to Groq with the user's own free
-    /// key — 3–6× faster than the local 4B. Off until the user turns it on (onboarding or Settings); never messages,
-    /// mail, memory or screen text (CloudPolicy).
-    var cloudEnabled: Bool {
-        didSet { defaults.set(cloudEnabled, forKey: "cloud.enabled") }
-    }
-
-    /// Which model speaks (answers and the wording of every reply). Understanding commands always uses the 2B.
-    enum TalkModel: String, CaseIterable, Identifiable {
-        case fast2B, natural4B
-        var id: String { rawValue }
-        var path: URL { self == .natural4B ? ModelPaths.talkLLM4B : ModelPaths.routerLLM }
-        var title: String {
-            self == .natural4B ? String(localized: "Natural — Qwen 4B (~0.3–0.9 s, +2.7 GB RAM)")
-                : String(localized: "Fast — Qwen 2B (~0.15–0.45 s)")
-        }
-        static let changed = Notification.Name("uz.aethera.talkModelChanged")
-    }
-
-    var talkModel: TalkModel {
-        didSet {
-            defaults.set(talkModel.rawValue, forKey: "brain.talkModel")
-            NotificationCenter.default.post(name: TalkModel.changed, object: nil)
-        }
-    }
-
     /// Wake-word sensitivity (sherpa keywords_threshold): lower = catches more, more false wakes. F0 default 0.15.
     var wakeThreshold: Double {
         didSet { defaults.set(wakeThreshold, forKey: "jarvis.wakeThreshold") }
@@ -362,9 +336,6 @@ final class AppSettings {
         morningBriefing = MorningBriefing(rawValue: defaults.string(forKey: "briefing.morning") ?? "") ?? .notch
         powerMode = PowerMode(rawValue: defaults.string(forKey: "power.mode") ?? "") ?? .auto
         ownBrowser = defaults.object(forKey: "jarvis.openInOwnBrowser") as? Bool ?? false
-        cloudEnabled = defaults.object(forKey: "cloud.enabled") as? Bool ?? false
-        // 4B speaks by default (owner 2026-11-13: "4b model working good — do it default"); 2B if 4B isn't installed.
-        talkModel = TalkModel(rawValue: defaults.string(forKey: "brain.talkModel") ?? "") ?? .natural4B
         // "voice.pace" (2026-11-13): 1.0 = the chosen voice's own pace. The old "voice.rate" (0.88) meant something
         // else — sherpa ignored the voice's pace whenever it wasn't 1.0 — so it is not carried over.
         speechRate = defaults.object(forKey: "voice.pace") as? Double ?? 1.0

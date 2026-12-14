@@ -75,7 +75,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // hanging (2026-11-14 17:55). Everything is already saved; the clean-up below is a courtesy.
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { _exit(0) }
         Task {
-            await assistant?.brain.unload()
             await Embedder.shared.unload()
             await TelegramService.shared.shutdown()
             UserDefaults.standard.synchronize()

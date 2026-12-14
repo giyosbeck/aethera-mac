@@ -120,8 +120,8 @@ struct GeneralTab: View {
                     """)
                     .font(Tokens.Text.caption).foregroundStyle(.secondary)
             }
-            Section("Cloud (Groq)") {
-                CloudKeyForm(settings: settings)
+            Section("AI") {
+                AIProviderForm()
             }
             Section("Research") {
                 Picker("Web search", selection: $settings.researchSearch) {
