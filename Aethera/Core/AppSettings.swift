@@ -80,6 +80,11 @@ final class AppSettings {
 
     @ObservationIgnored var onDictationKey: (() -> Void)?
 
+    /// The key that dictates, as shown: "fn", "Right ⌥", "⌃⌥D".
+    var dictationKeyLabel: String {
+        dictationKey == .custom ? dictationShortcut?.label ?? "fn" : "fn"
+    }
+
     /// Everything the Mac plays is silenced while dictating, so the microphone hears only the voice (Coucou idea,
     /// SystemMute). The key is read by SystemMute itself.
     var dictationMutesMac: Bool {

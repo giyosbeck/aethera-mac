@@ -126,6 +126,19 @@ struct UzbekRuleTests {
 /// when an app's name follows — by rule, and when the AI routes it.
 @Suite("Quit needs an app")
 struct QuitNeedsAppTests {
+    @Test("Running apps count by their name or a whole word of it, so \"Quit Word\" and \"Quit Code\" still quit — \"the chat\" is not ChatGPT")
+    func runningApps() {
+        let running = ["Microsoft Word", "Code", "ChatGPT"]
+        #expect(AppLauncher.isAppName("Word", running: running))
+        #expect(AppLauncher.isAppName("code", running: running))
+        #expect(AppLauncher.isAppName("Microsoft Word", running: running))
+        #expect(!AppLauncher.isAppName("the chat", running: running))
+        #expect(!AppLauncher.isAppName("the deal", running: running))
+        // Said in Russian, Word and Excel are names we know even when they aren't running.
+        #expect(AppLauncher.isAppName("Ворд", running: []))
+        #expect(RuleRouter.route("Закрой Ворд") == Intent(tool: .appControl, args: ["quit", "ворд"]))
+    }
+
     @Test("The rules quit, hide or switch to an app by name, and leave everything else to the AI")
     func rules() {
         #expect(RuleRouter.route("Quit Safari") == Intent(tool: .appControl, args: ["quit", "safari"]))

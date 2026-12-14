@@ -26,7 +26,7 @@ struct AssistantTab: View {
                     """)
                     .font(Tokens.Text.caption).foregroundStyle(.secondary)
             }
-            Section("Brain") {
+            Section("Performance") {
                 Picker("Power mode", selection: $settings.powerMode) {
                     ForEach(AppSettings.PowerMode.allCases) { Text($0.title).tag($0) }
                 }

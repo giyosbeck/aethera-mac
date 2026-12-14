@@ -600,18 +600,18 @@
         }
       }
     },
-    "Brain": {
+    "Performance": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Мозг"
+            "value": "Производительность"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Miya"
+            "value": "Unumdorlik"
           }
         }
       }
@@ -1400,18 +1400,18 @@
         }
       }
     },
-    "Hold fn to dictate · Talk to Aethera in the notch": {
+    "Talk in the notch · hold %@ to dictate": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удерживайте fn для диктовки · «Спросить Aethera» в вырезе"
+            "value": "Говорите в вырезе · для диктовки удерживайте %@"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diktovka uchun fn ni bosib turing · notch’dagi “Aethera’ga ayting”"
+            "value": "Notch’da gapiring · diktovka uchun %@ ni bosib turing"
           }
         }
       }
@@ -3508,22 +3508,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oʻzbek modeli oʻrnatilmagan"
-          }
-        }
-      }
-    },
-    "Uzbek replies in": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ответы на узбекскую речь"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oʻzbekchaga javob tili"
           }
         }
       }

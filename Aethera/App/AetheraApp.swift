@@ -25,7 +25,7 @@ private struct MenuContent: View {
     let delegate: AppDelegate
 
     var body: some View {
-        Text("Hold fn to dictate · Talk to Aethera in the notch")
+        Text("Talk in the notch · hold \(delegate.settings.dictationKeyLabel) to dictate")
         if !Permissions.accessibilityGranted || !Permissions.microphoneGranted {
             Button("Finish setup…") { delegate.showOnboarding() }
         }

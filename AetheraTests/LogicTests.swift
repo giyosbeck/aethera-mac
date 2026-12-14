@@ -900,7 +900,7 @@ struct SettingsSearchTests {
     func finds() {
         #expect(SettingsSearch.results("mute").map(\.tab) == [.general])
         #expect(SettingsSearch.results("звук").map(\.title) == ["Mute the Mac while you dictate"])
-        #expect(SettingsSearch.results("OZBEKCHA").contains { $0.title == "Uzbek replies in" })
+        #expect(SettingsSearch.results("OZBEKCHA").contains { $0.title == "In Oʻzbekcha (and Mixed), reply in" })
         #expect(SettingsSearch.results("battery power").map(\.title) == ["Power mode"])
     }
 
@@ -919,6 +919,27 @@ struct SettingsSearchTests {
     @Test("Every tab has at least one searchable setting, so search can reach the whole window")
     func coverage() {
         #expect(Set(SettingsSearch.entries.map(\.tab)) == Set(SettingsTab.allCases))
+    }
+
+    /// Every toggle, picker, row and section the Settings window shows, read from its source.
+    static func settingLabels() throws -> [String] {
+        let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Aethera/Settings")
+        let files = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
+            .filter { $0.pathExtension == "swift" }
+        let pattern = try Regex(#"(?:Toggle|Picker|LabeledContent|Section|row)\("([^"\\]+)""#)
+        return try files.flatMap { url in
+            try String(contentsOf: url, encoding: .utf8).matches(of: pattern).map { String($0.output[1].substring ?? "") }
+        }
+    }
+
+    @Test("Every setting the window shows is found by searching for its own label — a new one without a search entry fails here")
+    func everySettingSearchable() throws {
+        let labels = try Self.settingLabels()
+        #expect(labels.count >= 15, "the label scan found too few settings: \(labels)")
+        for label in labels {
+            #expect(!SettingsSearch.results(label).isEmpty, "not found by search: \(label)")
+        }
     }
 }
 

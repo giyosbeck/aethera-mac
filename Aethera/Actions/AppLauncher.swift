@@ -20,6 +20,7 @@ enum AppLauncher {
         "safari": "com.apple.Safari", "сафари": "com.apple.Safari",
         "finder": "com.apple.finder", "photos": "com.apple.Photos", "фото": "com.apple.Photos",
         "music": "com.apple.Music", "weather": "com.apple.weather", "погода": "com.apple.weather",
+        "ворд": "com.microsoft.Word", "эксель": "com.microsoft.Excel",
     ]
 
     /// Words that mean "the website, not the app".
@@ -44,8 +45,21 @@ enum AppLauncher {
     /// website (there is no iOS Simulator.app on the owner's Mac; it opened simulator.com).
     /// Whether a spoken name is an app — one of the names above or an installed app ("zoom" for zoom.us). "Close the
     /// deal with Akmal" is not "quit an app" (owner's test, 2026-12-14): quit, hide and switch need one of these.
-    nonisolated static func isAppName(_ target: String) -> Bool {
-        candidates(target).contains { bundleAliases[$0] != nil || installed[$0] != nil || installedShort.contains($0) }
+    /// A running app counts by its name or one whole word of it: "Word" (Microsoft Word), "Code" (VS Code runs as
+    /// "Code") — but "chat" is not ChatGPT.
+    nonisolated static func isAppName(_ target: String, running: [String] = runningNames()) -> Bool {
+        let names = candidates(target)
+        let words = Set(running.flatMap { name in
+            [name.lowercased()] + name.lowercased().split(whereSeparator: \.isWhitespace).map(String.init)
+        })
+        return names.contains {
+            bundleAliases[$0] != nil || installed[$0] != nil || installedShort.contains($0) || words.contains($0)
+        }
+    }
+
+    /// Names of the apps running with a Dock icon.
+    nonisolated static func runningNames() -> [String] {
+        NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }.compactMap(\.localizedName)
     }
 
     static func knownAppName(_ target: String) -> String? {
