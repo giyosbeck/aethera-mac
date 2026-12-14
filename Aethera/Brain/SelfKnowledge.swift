@@ -17,7 +17,8 @@ enum SelfKnowledge {
     static let alsoCan = "Besides commands: the user holds fn to dictate into any app (clean-up Raw, Light or "
         + "Polished; double-tap fn = hands-free); the notch shows a player for any media (YouTube too), a file shelf, timers, "
         + "and every action as a card; you remember conversations for two days and learn lasting facts from them "
-        + "(the Memory page in the Aethera window shows them and forgets any); you ignore 'Aethera' said by videos; you speak English and Russian; your thinking is the AI "
+        + "(the Memory page in the Aethera window shows them and forgets any); the user talks to you with the Talk "
+        + "button in the notch (you don't listen for your name); you speak English and Russian; your thinking is the AI "
         + "connected in Settings → AI."
 
     static let limits = "You cannot: make phone calls or record them; see what is in photos or videos; type passwords or card "
@@ -117,7 +118,7 @@ enum SelfKnowledge {
         return "Facts about yourself (you are Aethera, the assistant; the user is not Aethera): commands are understood "
             + "and replies worded by the AI the user connected in Settings (now: \(ai)), so what the user asks goes to "
             + "that service. Speech is recognised on this Mac by Telegram's tinyasr models, Telegram's tinylid tells "
-            + "Uzbek, Russian and English apart, and the wake word, the voice and memory search also run on this Mac. "
+            + "Uzbek, Russian and English apart, and the voice and memory search also run on this Mac. "
             + "The app is Aethera, made by the owner's company." + (news.isEmpty ? "" : " Changed lately: \(news).")
     }
 

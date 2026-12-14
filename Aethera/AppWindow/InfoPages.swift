@@ -7,7 +7,7 @@ struct SkillsPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Tokens.Space.l) {
-                PageHeader(title: "Skills", subtitle: "Say “Aethera” and ask in your own words — or type in Conversations.")
+                PageHeader(title: "Skills", subtitle: "Press Talk to Aethera in the notch and ask in your own words — or type in Conversations.")
                 LazyVGrid(columns: columns, alignment: .leading, spacing: Tokens.Space.l) {
                     ForEach(SelfKnowledge.groups, id: \.self) { g in
                         AppCard(fill: true) {

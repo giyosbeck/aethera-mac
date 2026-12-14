@@ -346,7 +346,6 @@ enum ModelPaths {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("Aethera/Models", isDirectory: true)
     }
-    static var kws: URL { root.appendingPathComponent("kws", isDirectory: true) }
     static var vad: URL { root.appendingPathComponent("silero_vad.onnx") }
     /// Optional: without it, the end of a turn is decided by silence alone.
     static var smartTurn: URL { root.appendingPathComponent("smart-turn-v3.2-cpu.onnx") }
@@ -354,9 +353,7 @@ enum ModelPaths {
     static var embedding: URL { root.appendingPathComponent("qwen3-embedding-0.6b-q8_0.gguf") }
 
     static var missing: [String] {
-        [kws.appendingPathComponent("encoder.onnx"), vad]
-            .filter { !FileManager.default.fileExists(atPath: $0.path) }
-            .map(\.lastPathComponent)
+        [vad].filter { !FileManager.default.fileExists(atPath: $0.path) }.map(\.lastPathComponent)
     }
 }
 

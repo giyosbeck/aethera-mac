@@ -23,20 +23,15 @@ extension AssistantController {
     func enqueueTurn(samples: [Float], knownText: String?, harvest: Speculator.Harvest?, typed: Bool = false,
                      knownConfidence: Float? = nil) {
         model.card = nil  // the user said something new: the last card has had its moment
-        let afterWake = wakeTurnPending  // this utterance holds the wake word (see WakePhrase.stripFuzzy)
-        wakeTurnPending = false
         turnCounter += 1
         let id = turnCounter
         turnsInFlight += 1
         let previous = turnChain
         let endpointAt = ContinuousClock.now
-        // The Mac's own audio of the same moment, taken now — the turn may run later, behind earlier ones.
-        let computer = typed ? nil : computerAudio(seconds: Double(samples.count) / 16_000 + 0.5)
         if !typed, phase == .session { conversationAudio(true) }  // he has finished the sentence: safe to restart
         turnChain = Task { [weak self] in
             let accepted = await self?.runTurn(id: id, samples: samples, knownText: knownText,
-                                               after: previous, endpointAt: endpointAt, afterWake: afterWake,
-                                               computer: computer, typed: typed,
+                                               after: previous, endpointAt: endpointAt, typed: typed,
                                                knownConfidence: harvest?.confidence ?? knownConfidence) ?? false
             guard let self else { return }
             self.turnsInFlight -= 1
@@ -51,7 +46,7 @@ extension AssistantController {
     /// Returns whether the utterance was taken as meant for Aethera.
     private func runTurn(id: Int, samples: [Float], knownText: String?,
                          after previous: Task<Void, Never>?, endpointAt: ContinuousClock.Instant,
-                         afterWake: Bool = false, computer: [Float]? = nil, typed: Bool = false,
+                         typed: Bool = false,
                          knownConfidence: Float? = nil) async -> Bool {
         var entry = EventLog.Entry(kind: typed ? "typed" : "jarvis",
                                    app: NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
@@ -86,11 +81,7 @@ extension AssistantController {
         }
         guard typed || phase == .session else { return false }
         var command = WakePhrase.strip(rawText)
-        var addressed = typed || WakePhrase.startsWithWake(rawText)
-        if afterWake, !addressed {
-            let fuzzy = WakePhrase.stripFuzzy(rawText)
-            if fuzzy.matched { command = fuzzy.text; addressed = true }
-        }
+        let addressed = typed || WakePhrase.startsWithWake(rawText)
         let language = Self.replyLanguage(mode: settings.language, uzbekReply: settings.uzbekReply, heardUzbek: uzbek,
                                           said: command.isEmpty ? rawText : command, session: context.language)
         if !typed, Self.outsideMode(settings.language, said: command) { outside = true }
@@ -127,12 +118,6 @@ extension AssistantController {
         if !addressed, !spokenNow.isEmpty, Conversation.isEcho(heard: command, spoken: spokenNow) {
             Log.assistant.notice("dropped: own voice (echo)")
             logTurn(&entry, reply: nil, intent: "dropped:echo", from: endpointAt)
-            return false
-        }
-        // A video or a call on the Mac's speakers: the same words are in its own audio of that moment.
-        if await cameFromComputer(computer, heard: command.isEmpty ? rawText : command) {
-            Log.assistant.notice("dropped: came from the computer's own audio")
-            logTurn(&entry, reply: nil, intent: "dropped:computer", from: endpointAt)
             return false
         }
         if Conversation.isStop(command) {

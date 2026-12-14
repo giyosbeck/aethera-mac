@@ -5,9 +5,6 @@ struct OnboardingView: View {
     @Bindable var settings: AppSettings
     let placement: PlacementStore
     let onPlacementChange: () -> Void
-    let onCalibrate: (@escaping @MainActor (String) -> Void) async -> String
-    /// “Listen for Aethera” on/off — the same switch as Settings (it opens or closes the microphone).
-    let onListening: (Bool) -> Void
     let onFinish: () -> Void
 
     var body: some View {
@@ -37,7 +34,7 @@ struct OnboardingView: View {
             }
         case .microphone:
             OnboardingStep(symbol: "mic.fill", title: "Microphone",
-                           text: "Used only while you hold fn or talk to Aethera from the notch — closed the rest of the time, unless you later choose to have it listen for its name.") {
+                           text: "Used only while you hold fn or talk to Aethera from the notch — closed the rest of the time.") {
                 StatusPill(text: model.micGranted ? String(localized: "Allowed") : String(localized: "Not allowed yet"), kind: model.micGranted ? .ok : .needed)
             } actions: {
                 if !model.micGranted {
@@ -84,28 +81,7 @@ struct OnboardingView: View {
         case .listening:
             OnboardingStep(symbol: "waveform", title: "How you talk to Aethera",
                            text: "Press “Talk to Aethera” in the notch and speak — the microphone closes again when the conversation ends. Hold fn to dictate into any text field.") {
-                StatusPill(text: model.listening ? String(localized: "Also listening for “Aethera”")
-                               : String(localized: "Notch button and fn only"),
-                           kind: model.listening ? .info : .ok)
-                Toggle("Also listen for “Aethera” all the time", isOn: Binding(
-                    get: { model.listening },
-                    set: { on in model.listening = on; onListening(on) }))
-                    .toggleStyle(.switch)
-                    .disabled(!model.micGranted)
-                Text(model.micGranted
-                     ? "Optional. The microphone then stays on and waits for its name (macOS shows the orange dot); you can teach it your voice on the next step. Off is fine — the notch button does the same."
-                     : "Allow the microphone first (step 2).")
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        case .wakeWord:
-            OnboardingStep(symbol: "waveform.circle.fill", title: "Teach Aethera your voice",
-                           text: "Optional. Press the button and read the short phrase shown after each click — 18 of them, in English, Russian and Uzbek, each with “Aethera” in it. Aethera learns how you say its name, with or without “hey”. The recordings stay on this Mac; Settings → Aethera → Forget my voice deletes them.") {
-                WakeCalibrationControl(onCalibrate: onCalibrate, enabled: model.micGranted, prominent: true)
-            }
-            if !model.micGranted {
-                Text("Allow the microphone first (step 2).")
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
+                EmptyView()
             }
         case .cloud:
             OnboardingStep(symbol: "sparkles", title: "Connect an AI",

@@ -205,15 +205,12 @@ struct SessionTests {
         #expect(SpokenLanguage.resolve("Какая погода будет завтра утром", session: .english) == .russian)
     }
 
-    @Test("A keyword-model wake counts only if the name is really in the words (it fired on a YouTube clip)")
-    func keywordWakeConfirmed() {
-        #expect(WakePhrase.containsWake("okay Isera open YouTube"))
-        #expect(WakePhrase.containsWake("Айсера, привет"))
-        #expect(WakePhrase.containsWake("So Ethera, open YouTube"))
+    @Test("Saying the name first in a conversation still works: it comes off the front, the command stays")
+    func nameComesOff() {
         #expect(WakePhrase.startsWithWake("Айтира, открой ютуб"))
         #expect(WakePhrase.strip("Этера, открой ютуб") == "открой ютуб")
-        #expect(!WakePhrase.containsWake("this section actually I will be honest with you"))
-        #expect(!WakePhrase.containsWake("the etherabot repo"))
+        #expect(!WakePhrase.startsWithWake("the etherabot repo"))
+        #expect(!WakePhrase.startsWithWake("I watched Iron Man, Aethera was great"))
     }
 
     @Test("'Open my downloads folder' opens Downloads instead of 'can't do that yet'; 'open music' is the app")
@@ -332,12 +329,8 @@ struct OwnerSessionTests {
         #expect(Conversation.isClosing("Okej, bye."))
     }
 
-    @Test("Parakeet bends the name in the wake utterance ('Aysiro'); the bent name goes, 'open simulator' stays the app")
+    @Test("'open simulator' stays the app; 'I mean github.com' is the website")
     func javaAndApps() {
-        #expect(WakePhrase.stripFuzzy("Aysiro search for cars.") == (text: "search for cars", matched: true))
-        #expect(WakePhrase.stripFuzzy("Aysiro's Open Simulator.").text == "Open Simulator")
-        #expect(!WakePhrase.stripFuzzy("JavaScript tutorial please").matched)
-        #expect(!WakePhrase.stripFuzzy("Jason called me").matched)
         #expect(AppLauncher.candidates("simulator.apple.com").contains("simulator"))
         #expect(AppLauncher.wantsWebsite("I mean github.com"))
         #expect(!AppLauncher.wantsWebsite("open simulator"))
@@ -397,46 +390,6 @@ struct SmallTalkTests {
     @Test("Real questions still go to the model")
     func notSmallTalk() {
         #expect(SmallTalk.reply("How far is the Moon?", .english, now: night) == nil)
-    }
-}
-
-
-// MARK: - Wake spellings learned from the owner's recordings
-
-@Suite("Learned wake spellings", .serialized)
-struct LearnedWakeTests {
-    @Test("A Russian take Parakeet spelled as a new near-word is learned; a real wake spelling is not re-learned")
-    func learnsNearSpellings() {
-        #expect(WakePhrase.spellingToLearn(from: "Айзаро.") == "айзаро")  // 3 edits away: learned
-        #expect(WakePhrase.spellingToLearn(from: "Привет, айзаро") == "айзаро")
-        #expect(WakePhrase.spellingToLearn(from: "Айсеро.") == nil)  // 1 edit: wakes already, nothing to learn
-        #expect(WakePhrase.spellingToLearn(from: "Айсера") == nil)  // already wakes
-    }
-
-    @Test("Ordinary words never become wake words, however the take was heard")
-    func refusesRealWords() {
-        #expect(WakePhrase.spellingToLearn(from: "Давай") == nil)
-        #expect(WakePhrase.spellingToLearn(from: "Java") == nil)
-        #expect(WakePhrase.spellingToLearn(from: "Hello") == nil)
-        #expect(WakePhrase.spellingToLearn(from: "") == nil)
-    }
-
-    @Test("Once learned, the owner's spelling wakes, strips and confirms like the built-in ones — only at the start")
-    func learnedSpellingWakes() {
-        WakePhrase.setLearned(["джорвис"])
-        defer { WakePhrase.setLearned([]) }
-        #expect(WakePhrase.startsWithWake("Джорвис, открой ютуб"))
-        #expect(WakePhrase.startsWithWake("Привет джорвис"))
-        #expect(WakePhrase.strip("Джорвис, открой ютуб") == "открой ютуб")
-        #expect(WakePhrase.containsWake("ну джорвис"))
-        #expect(!WakePhrase.startsWithWake("я смотрел фильм, джорвис там был"))
-    }
-
-    @Test("Forgetting the learned spellings turns them off again")
-    func forgetting() {
-        WakePhrase.setLearned(["джорвис"])
-        WakePhrase.setLearned([])
-        #expect(!WakePhrase.startsWithWake("Джорвис, открой ютуб"))
     }
 }
 

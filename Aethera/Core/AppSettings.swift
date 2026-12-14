@@ -53,12 +53,7 @@ final class AppSettings {
         didSet { defaults.set(onboardingCompleted, forKey: "onboarding.completed") }
     }
 
-    /// Always-on "Aethera" wake word (owner choice). Off = fn dictation only, mic closed at idle.
-    var listeningEnabled: Bool {
-        didSet { defaults.set(listeningEnabled, forKey: "jarvis.enabled") }
-    }
-
-    /// After Aethera answers, keep listening a few seconds for a follow-up without repeating "Aethera".
+    /// After Aethera answers, keep listening for a follow-up until the user goes quiet.
     var followUp: Bool {
         didSet { defaults.set(followUp, forKey: "jarvis.followUp") }
     }
@@ -67,27 +62,6 @@ final class AppSettings {
     /// where it misbehaves — then Aethera may hear itself (the echo guard drops its own words).
     var echoCancellation: Bool {
         didSet { defaults.set(echoCancellation, forKey: "jarvis.echoCancellation") }
-    }
-
-    /// Listen to what the Mac itself plays (system audio tap), so a video saying "Aethera" doesn't wake it and a
-    /// call or video on the speakers isn't taken for commands. Asks macOS for system-audio permission once.
-    var ignoreComputerAudio: Bool {
-        didSet { defaults.set(ignoreComputerAudio, forKey: "jarvis.ignoreComputerAudio") }
-    }
-
-    /// Voice match for the name (NameMatcher): the distance threshold set by the voice lesson; 0 = off (no lesson yet,
-    /// or his takes and his other speech couldn't be told apart).
-    var wakeVoiceThreshold: Double {
-        didSet { defaults.set(wakeVoiceThreshold, forKey: "wake.voice.threshold") }
-    }
-
-    /// Wake-word spellings learned from the owner's own recordings (Settings → Aethera → Teach Aethera my voice).
-    /// Own key since the name became "Aethera" (2026-11-14): the old list held "Jarvis" spellings.
-    var wakeLearned: [String] {
-        didSet {
-            defaults.set(wakeLearned, forKey: "wake.aethera.learned")
-            WakePhrase.setLearned(wakeLearned)
-        }
     }
 
     /// How much dictated text is cleaned up before it is typed (VoiceOS has Raw / Light / Polished).
@@ -245,11 +219,6 @@ final class AppSettings {
     /// compiles it once), which must not land on the first press.
     @ObservationIgnored var onLanguage: ((AssistantLanguage) -> Void)?
 
-    /// Wake-word sensitivity (sherpa keywords_threshold): lower = catches more, more false wakes. F0 default 0.15.
-    var wakeThreshold: Double {
-        didSet { defaults.set(wakeThreshold, forKey: "jarvis.wakeThreshold") }
-    }
-
     /// Speaking pace: 1.0 = the voice's natural speed. Default 0.88 — the owner found 1.0 "so fast, robotic".
     var speechRate: Double {
         didSet { defaults.set(speechRate, forKey: "voice.pace") }
@@ -270,14 +239,8 @@ final class AppSettings {
         autoMemory = defaults.object(forKey: "memory.auto") as? Bool ?? true
         smartNotch = defaults.object(forKey: NotchContextWatcher.smartKey) as? Bool ?? true
         onboardingCompleted = defaults.bool(forKey: "onboarding.completed")
-        // Off for a new Mac (owner 2026-11-14: not always listening — the notch Talk button and fn); onboarding offers it.
-        listeningEnabled = defaults.object(forKey: "jarvis.enabled") as? Bool ?? false
         followUp = defaults.object(forKey: "jarvis.followUp") as? Bool ?? true
-        wakeThreshold = defaults.object(forKey: "jarvis.wakeThreshold") as? Double ?? 0.15
         echoCancellation = defaults.object(forKey: "jarvis.echoCancellation") as? Bool ?? true
-        ignoreComputerAudio = defaults.object(forKey: "jarvis.ignoreComputerAudio") as? Bool ?? true
-        wakeLearned = defaults.stringArray(forKey: "wake.aethera.learned") ?? []
-        wakeVoiceThreshold = defaults.object(forKey: "wake.voice.threshold") as? Double ?? 0
         dictationPolish = DictationPolish(rawValue: defaults.string(forKey: "dictation.polish") ?? "") ?? .light
         dictationHandsFree = defaults.object(forKey: "dictation.handsFree") as? Bool ?? true
         dictationMutesMac = defaults.object(forKey: SystemMute.enabledKey) as? Bool ?? true

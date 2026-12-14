@@ -16,7 +16,7 @@ Groq or any OpenAI-compatible server), which receives what a request needs.
 | Which language is spoken | [tinylid](https://github.com/dkaraush/tinylid) (Telegram), optional |
 | Commands and replies | The AI service you connect in Settings → AI: Claude (Anthropic), ChatGPT (OpenAI), Gemini, Groq or any OpenAI-compatible server — your own API key |
 | Memory search by meaning | Qwen3-Embedding 0.6B (GGUF) through [llama.cpp](https://github.com/ggml-org/llama.cpp), on the Mac |
-| Wake word, voice activity | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) |
+| Voice activity | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) |
 | English voice | tiny-voca; Russian uses Apple voices (or Piper in a personal build) |
 
 Full list with licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
@@ -25,17 +25,17 @@ Full list with licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 - Apple Silicon Mac, macOS 14 or later (Liquid Glass notch on macOS 26)
 - Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen), cmake, [rustup](https://rustup.rs)
-- About 1 GB of disk for the on-device models (speech, wake word, memory search)
+- About 1 GB of disk for the on-device models (speech, memory search)
 - An API key for the AI service you choose (Settings → AI explains where to get one)
 
 ## Build from source
 
 ```bash
 scripts/fetch-deps.sh          # llama.cpp and sherpa-onnx binaries into Vendor/
-scripts/build-sherpa.sh        # sherpa-onnx with the wake-word fix
+scripts/build-sherpa.sh        # sherpa-onnx from source (--no-tts for release builds)
 scripts/build-tinyasr.sh       # Telegram's speech recognition + its models
 scripts/build-tinylid.sh       # Telegram's language identification (optional, see Licence)
-scripts/install-models.sh      # language model, wake word, VAD, end-of-turn, embeddings
+scripts/install-models.sh      # VAD, end-of-turn, embeddings
 scripts/install-tiny-voca.sh   # English voice
 scripts/build.sh               # signed Release build in build/DD/Build/Products/Release/Aethera.app
 scripts/build.sh --test        # unit tests

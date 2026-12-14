@@ -445,32 +445,10 @@ struct VocabularyTests {
     }
 }
 
-// MARK: - The Mac's own audio (videos saying "Aethera")
+// MARK: - Echo guard
 
-@Suite("Computer audio filter")
-struct ComputerAudioTests {
-    @Test("System audio arrives at 48 kHz; speech recognition needs 16 kHz — a third of the samples, level unchanged")
-    func downsampleRate() {
-        let x = [Float](repeating: 0.25, count: 4_800)
-        let y = SystemAudioTap.downsample(x, from: 48_000, to: 16_000)
-        #expect(y.count == 1_600)
-        #expect(y.allSatisfy { abs($0 - 0.25) < 1e-6 })
-    }
-
-    @Test("Speech frequencies survive the box filter, or the video's words could not be recognised")
-    func speechSurvives() {
-        let x = (0..<48_000).map { Float(sin(2 * Double.pi * 1_000 * Double($0) / 48_000)) }
-        let y = SystemAudioTap.downsample(x, from: 48_000, to: 16_000)
-        func rms(_ v: [Float]) -> Float { (v.map { $0 * $0 }.reduce(0, +) / Float(v.count)).squareRoot() }
-        #expect(rms(y) / rms(x) > 0.9)
-    }
-
-    @Test("Already 16 kHz (or lower) passes through untouched")
-    func noUpsampling() {
-        let x: [Float] = [0.1, 0.2, 0.3]
-        #expect(SystemAudioTap.downsample(x, from: 16_000, to: 16_000) == x)
-    }
-
+@Suite("Echo guard")
+struct EchoGuardTests {
     @Test("A sentence from a video, heard by the mic with small errors, matches the video's own words")
     func videoSpeechIsDropped() {
         #expect(Conversation.isEcho(heard: "and then we open the settings page",
@@ -481,12 +459,6 @@ struct ComputerAudioTests {
     func userOverVideoRuns() {
         #expect(!Conversation.isEcho(heard: "open youtube and search lo-fi beats",
                                      spoken: "Welcome back to the channel, today we are building a desk."))
-    }
-
-    @Test("A video saying the wake word is recognised in the system audio transcript")
-    func videoWake() {
-        #expect(WakePhrase.containsWake("Hey Ethera, what's the weather like today?"))
-        #expect(!WakePhrase.containsWake("Welcome back to the channel"))
     }
 }
 

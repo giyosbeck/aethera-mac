@@ -55,13 +55,11 @@ enum WindowSnapshots {
         defer { defaults.removePersistentDomain(forName: suite) }
         let settings = AppSettings(defaults: defaults)
         settings.language = .uzbek
-        for step in [OnboardingModel.Step.welcome, .microphone, .fnKey, .language, .listening, .wakeWord, .cloud, .ready] {
+        for step in [OnboardingModel.Step.welcome, .microphone, .fnKey, .language, .listening, .cloud, .ready] {
             defaults.set(step.rawValue, forKey: "onboarding.step")
             let model = OnboardingModel(defaults: defaults)
-            model.listening = step == .wakeWord
             let view = OnboardingView(model: model, settings: settings, placement: PlacementStore(defaults: defaults),
-                                      onPlacementChange: {}, onCalibrate: { _ in "" }, onListening: { _ in },
-                                      onFinish: {})
+                                      onPlacementChange: {}, onFinish: {})
             for appearance in [NSAppearance.Name.aqua, .darkAqua] {
                 let name = "onboarding-\(step)-\(appearance == .aqua ? "light" : "dark").png"
                 await snapshot(view, appearance: appearance, to: dir.appendingPathComponent(name),

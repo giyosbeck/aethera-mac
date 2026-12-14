@@ -10,12 +10,13 @@ final class OnboardingModel {
     enum Step: Int, CaseIterable {
         // `cloud` (12) is "Connect an AI" since 2026-12-14 — nothing is understood without it, so it comes early.
         case welcome = 0, microphone = 1, accessibility = 2, fnKey = 3, language = 8, cloud = 12,
-             listening = 9, wakeWord = 7, screen = 5, ready = 6
+             listening = 9, screen = 5, ready = 6
     }
 
     /// Steps that are gone, and the step that came after them — a tour stored on one carries on there instead of
-    /// starting over. Their numbers are never used again: location 4, personal 11, connect 10, call notes 13.
-    static let retired: [Int: Step] = [4: .listening, 11: .listening, 10: .screen, 13: .screen]
+    /// starting over. Their numbers are never used again: location 4, personal 11, connect 10, call notes 13,
+    /// voice lesson 7.
+    static let retired: [Int: Step] = [4: .listening, 11: .listening, 10: .screen, 13: .screen, 7: .screen]
 
     private let defaults: UserDefaults
     private(set) var step: Step
@@ -23,9 +24,6 @@ final class OnboardingModel {
     private(set) var axGranted = Permissions.accessibilityGranted
     private(set) var fnUsage = FnKeyUsage.current
     private(set) var displays = DisplayInfo.current()
-    /// Mirrors “Listen for Aethera”. Off by default (owner 2026-11-14: the notch Talk button and fn are the way in), and
-    /// the voice lesson only matters — and only shows — when it is on.
-    var listening = false
     private var timer: Timer?
 
     /// `defaults`: tests pass their own suite — the test host is the app, so `.standard` is the owner's real settings.
@@ -35,15 +33,15 @@ final class OnboardingModel {
         step = Step(rawValue: stored) ?? Self.retired[stored] ?? .welcome
     }
 
-    /// Steps actually shown: the screen step only with more than one display, the voice lesson only while listening.
+    /// Steps actually shown: the screen step only with more than one display.
     var steps: [Step] {
-        Step.allCases.filter { ($0 != .screen || displays.count > 1) && ($0 != .wakeWord || listening) }
+        Step.allCases.filter { $0 != .screen || displays.count > 1 }
     }
 
     var canGoBack: Bool { steps.first != step }
     var isLast: Bool { steps.last == step }
 
-    /// By declaration order, so a stored step that is hidden now (listening switched off, a display unplugged) still
+    /// By declaration order, so a stored step that is hidden now (a display unplugged) still
     /// moves on instead of leaving the tour stuck.
     func next() {
         let order = Step.allCases

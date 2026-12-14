@@ -20,4 +20,4 @@ if [ ! -d sherpa-onnx ]; then
   curl -fsSL "https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/$SHERPA/sherpa-onnx/c-api/c-api.h" -o sherpa-onnx/include/c-api.h
 fi
 echo "llama.cpp $LLAMA, sherpa-onnx $SHERPA ready in $V"
-echo "NOTE: now run scripts/build-sherpa.sh — the prebuilt keyword spotter misses ~1 in 6 wake words after a pause (#3990)"
+echo "NOTE: builds for other Macs need scripts/build-sherpa.sh --no-tts (sherpa-onnx without espeak-ng)"

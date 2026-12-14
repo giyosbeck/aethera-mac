@@ -8,7 +8,7 @@ enum Persona {
 
     static func facts(_ line: Line) -> String {
         switch line {
-        case .ack: "The user just said your name. Say, in two to six words, that you "
+        case .ack: "The user called you but hasn't said what for yet. Say, in two to six words, that you "
             + "are listening. No greeting, no time of day."
         case .goodbye: "The user is ending this chat for now — he is not leaving or "
             + "travelling, just done talking. Say goodbye in two to six words. No time of day, no wishes about a trip."

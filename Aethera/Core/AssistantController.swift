@@ -1,12 +1,13 @@
 import AppKit
 
-/// "Aethera" mode.
+/// "Aethera" mode: a conversation opened by the Talk button in the notch (the wake word went on 2026-12-14).
 ///
-/// idle    — waiting for "Aethera" (keyword model + transcript wake for soft pronunciations).
-/// session — after the wake word Aethera listens continuously, like a person in a conversation: every utterance is
-///           a command (no wake word), it keeps listening while acting and while talking, and the user can talk
-///           over it (echo cancellation). Talking over Aethera stops its voice; actions already started are never
-///           cancelled. "Stop" silences it; "bye/thanks/пока" ends the session; 8 s of quiet ends it too.
+/// off     — the microphone is closed.
+/// idle    — the microphone has just opened and the conversation is about to start.
+/// session — Aethera listens continuously, like a person in a conversation: every utterance is a command, it keeps
+///           listening while acting and while talking, and the user can talk over it (echo cancellation). Talking
+///           over Aethera stops its voice; actions already started are never cancelled. "Stop" silences it;
+///           "bye/thanks/пока" ends the session; 8 s of quiet ends it too, and the microphone closes.
 @MainActor
 final class AssistantController {
     enum Phase: Equatable { case off, idle, session }
@@ -17,25 +18,16 @@ final class AssistantController {
     let transcriber: Transcriber
     /// Uzbek voice commands: the Uzbek model hears the turn too (set by the app when the model is installed).
     var uzbekEngine: AutoDictationEngine?
-    /// Wakes on the sound of his "Aethera" (voice lesson takes), whatever the speech model spells; nil before a lesson.
-    var nameMatcher: NameMatcher?
-    /// This conversation was opened by the Talk button with listening off: the mic closes when it ends.
-    var talkOnly = false
-    /// F5: what the power mode allows right now, and whether listening was paused for it (it resumes on power).
+    /// F5: what the power mode allows right now.
     var power = PowerPolicy.resolve(.auto, onBattery: false, lowPower: false)
-    var pausedForPower = false
     let brain: CommandBrain
     let runner: ActionRunner
     let speaker: Speaker
     let settings: AppSettings
     let log: EventLog?
-    private var wake: WakeWordDetector?
     private(set) var vad: SpeechEndpointer?
-    private let silence = SilenceTracker()
     let speculator: Speculator
-    private var watch: Task<Void, Never>?
     private var sessionTimer: Task<Void, Never>?
-    private var keepWarm: Task<Void, Never>?
     private var micReport: Task<Void, Never>?
     private var aiObserver: NSObjectProtocol?
     /// Model-written variants per situation and language ("ack.english"), pre-rendered so they play instantly.
@@ -129,15 +121,11 @@ final class AssistantController {
     var consolidationTask: Task<Void, Never>?
     /// After a Talk conversation the speech models and voices stay only as long as the power mode keeps the brain.
     var releaseSpeechTask: Task<Void, Never>?
-    /// What the Mac itself plays — a "Aethera" from a video is not the user (see AssistantComputerAudio.swift).
-    var systemAudio: SystemAudioTap?
-    /// The rolling summary of what was said before the last eight exchanges (today, yesterday…), for the answer model.
-    /// This idle utterance's opening was already read without "Aethera" — its end needs no second check.
-    var openingRejected = false
     /// The mic went silent with voice processing once: stay without it until relaunch.
     var echoBroken = false
     /// The Aethera window waiting for the reply to a typed message (see `typed(_:)`).
     var typedWaiter: CheckedContinuation<String?, Never>?
+    /// The rolling summary of what was said before the last eight exchanges (today, yesterday…), for the answer model.
     var earlierSummary = ""
     /// The first sentence of an answer already playing while the rest was generated (turn id, text, the playback,
     /// the speaker's interruption count when it started).
@@ -182,15 +170,11 @@ final class AssistantController {
         aetheraPrefs = all.filter { MemoryProfile.topic(of: $0) == .aethera }.prefix(5).map(\.text)
     }
 
-    /// The next utterance is the one that woke Aethera (its first word may be a bent "Jarvis": "Java").
-    var wakeTurnPending = false
-    /// A keyword-model wake is being confirmed by the transcript.
-    private var verifyingWake = false
     var context = SessionContext()
     /// What Aethera said last and when (echo guard).
     var lastSpoken = ""
     var lastSpokenAt = Date.distantPast
-    /// Set while fn-dictation owns the microphone, so saying "Aethera" mid-dictation doesn't hijack it.
+    /// Set while fn-dictation owns the microphone, so a conversation doesn't start under it.
     var suspended = false
 
     /// Time without a real exchange that ends a session (dropped echo / stray words don't extend it).
@@ -226,7 +210,6 @@ final class AssistantController {
     func enable() async {
         guard phase == .off else { return }
         releaseSpeechTask?.cancel()
-        WakePhrase.setLearned(settings.wakeLearned)
         await applyAI()
         if aiObserver == nil {
             aiObserver = NotificationCenter.default.addObserver(forName: LLMConfig.changed, object: nil,
@@ -234,31 +217,18 @@ final class AssistantController {
                 Task { @MainActor in await self?.applyAI(reload: true) }
             }
         }
-        guard ModelPaths.missing.isEmpty,
-              let w = WakeWordDetector(modelDir: ModelPaths.kws, threshold: Float(settings.wakeThreshold)),
-              let v = SpeechEndpointer(model: ModelPaths.vad)
-        else {
+        guard let v = SpeechEndpointer(model: ModelPaths.vad) else {
             Log.assistant.error("models missing: \(ModelPaths.missing.joined(separator: ","), privacy: .public)")
             model.state = .error(String(localized: "Aethera models missing"))
             return
         }
-        w.onWake = { [weak self] _ in Task { @MainActor in self?.keywordWake() } }
         v.onEvent = { [weak self] event, _ in Task { @MainActor in self?.vadEvent(event) } }
-        wake = w
         vad = v
-        let silence = self.silence
         let levels = self.levels
         let agc = InputGain()
-        let gate = WakeGate()
         recorder.onChunk = { chunk in
-            let boosted = agc.process(chunk)  // quiet mics: the wake word needs ~−20 dBFS (see InputGain)
-            let rms = AudioRecorder.rms(chunk)
-            let heard = gate.gate(boosted, rms: rms)  // the wake-word network only while there is sound
-            if heard.opened { w.reset() }
-            if !heard.audio.isEmpty { w.feed(heard.audio) }
-            v.feed(boosted)
-            levels.add(rms)
-            if silence.observe(rms, samples: chunk.count) { w.reset() }
+            v.feed(agc.process(chunk))  // quiet mics: the VAD is tuned on boosted audio (see InputGain)
+            levels.add(AudioRecorder.rms(chunk))  // talking over Aethera (startBargeInProbe)
         }
         recorder.keepRunning = true
         recorder.setEchoCancellation(false)  // on only during a conversation — see conversationAudio(_:)
@@ -267,19 +237,13 @@ final class AssistantController {
             return
         }
         speaker.attach(recorder: recorder)
-        startSystemAudio()
         phase = .idle
-        v.reset()  // in idle the VAD watches for speech so the transcript wake can run
+        v.reset()
         speaker.warmUp()
         Log.assistant.notice("jarvis on (echo cancellation in conversations: \(self.settings.echoCancellation ? "on" : "off", privacy: .public))")
         Task {
             await refreshCoreMemories()
             await restoreConversation()
-        }
-        let voiceThreshold = settings.wakeVoiceThreshold
-        Task.detached(priority: .utility) { [weak self] in
-            let matcher = WakeSamples.matcher(threshold: voiceThreshold)
-            await MainActor.run { self?.nameMatcher = matcher }
         }
         prewarm()
         Task.detached(priority: .utility) { [weak self, brain, transcriber, uzbekEngine] in
@@ -320,16 +284,6 @@ final class AssistantController {
                 }
             }
         }
-        // macOS pages out a model nobody touched for a while and the next reply then waits on the disk
-        // (ykdojo/super-voice-assistant, MIT): once a minute, while idle, run 1 s of silence through the speech model.
-        keepWarm = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(60))
-                guard let self else { return }
-                guard self.phase == .idle, !self.recorder.isCapturing, self.power.keepWarm else { continue }
-                _ = try? await self.transcriber.transcribe([Float](repeating: 0, count: 16_000))
-            }
-        }
     }
 
     /// The speech models were kept resident for good after a Talk conversation (861 MB with Aethera idle and listening
@@ -352,17 +306,12 @@ final class AssistantController {
     func disable(keepModels: Bool = false) {
         guard phase != .off else { return }
         endSession()
-        keepWarm?.cancel()
-        keepWarm = nil
         micReport?.cancel()
         micReport = nil
         recorder.onChunk = nil
         recorder.keepRunning = false
         recorder.stopEngine()
         recorder.setEchoCancellation(false)
-        systemAudio?.stop()
-        systemAudio = nil
-        wake = nil
         vad = nil
         phase = .off
         context = SessionContext()
@@ -385,59 +334,19 @@ final class AssistantController {
         suspended = true
         model.card = nil
         if phase == .session { endSession() }
-        watch?.cancel()
     }
 
-    // MARK: - Wake
-
-    /// The keyword model also fires on video speech (2026-11-12 23:17: a session started from a YouTube clip), so
-    /// its wake is confirmed by transcribing the last 2 s: "Aethera" must actually be in the words (~0.1 s).
-    private func keywordWake() {
-        guard !suspended, phase == .idle, !verifyingWake else { return }
-        verifyingWake = true
-        if !recorder.isCapturing { recorder.beginCapture(preRoll: 2) }
-        let window = Array(recorder.captureSnapshot().suffix(32_000))
-        let computer = computerAudio(seconds: 2.5)
-        Task { [weak self] in
-            guard let self else { return }
-            let text = (try? await self.transcriber.transcribe(window).text) ?? ""
-            self.verifyingWake = false
-            guard self.phase == .idle, !self.suspended else { return }
-            guard WakePhrase.containsWake(text) else {
-                Log.assistant.notice("wake rejected: keyword fired but no 'Aethera' in the words")
-                if !self.vadSpeaking { _ = self.recorder.endCapture() }
-                return
-            }
-            if await self.cameFromComputer(computer, heard: nil) {
-                Log.assistant.notice("wake rejected: 'Aethera' came from the computer's own audio")
-                if !self.vadSpeaking { _ = self.recorder.endCapture() }
-                return
-            }
-            guard self.phase == .idle, !self.suspended else { return }
-            Log.assistant.notice("wake (keyword)")
-            self.startSession(continuing: self.vadSpeaking)
-        }
-    }
-
-    /// Enters conversation mode. `continuing` = the user is still mid-utterance ("Aethera, open…"): keep (or open)
-    /// the capture so the VAD's end of speech delivers the whole utterance — no pause after "Aethera" needed.
-    func startSession(continuing: Bool) {
+    /// Enters conversation mode.
+    func startSession() {
         consolidationTask?.cancel()  // the user comes first: a running summary stops at the next token
         if Embedder.available { Task.detached(priority: .utility) { try? await Embedder.shared.load() } }  // M3 recall
-        watch?.cancel()
-        watch = nil
         phase = .session
         onSessionStart?()
         model.card = nil
         sessionTurns = 0
         sessionStartedAt = .now
-        wakeTurnPending = continuing
         NSSound(named: "Tink")?.play()
-        inUtterance = continuing
-        if continuing {
-            if !recorder.isCapturing { recorder.beginCapture(preRoll: 0.6) }
-            startSpeculating()
-        }
+        inUtterance = false
         model.resetLevels()
         model.state = .listening
         touchSession()
@@ -471,10 +380,7 @@ final class AssistantController {
         _ = recorder.endCapture()
         inUtterance = false
         phase = .idle  // the conversation is kept — a pause is not a goodbye (see AssistantContext.swift)
-        if talkOnly {
-            talkOnly = false
-            Task { @MainActor [weak self] in self?.disable(keepModels: true) }  // mic closed; replies stay quick
-        }
+        Task { @MainActor [weak self] in self?.disable(keepModels: true) }  // mic closed; replies stay quick
         vad?.reset()
         vadSpeaking = false
         model.card = nil
@@ -532,9 +438,8 @@ final class AssistantController {
         vadSpeaking = event == .speechStarted
         if vadSpeaking { speechSince = .now }
         switch phase {
-        case .idle: idleSpeech(event)
         case .session: sessionSpeech(event)
-        case .off: break
+        case .idle, .off: break
         }
     }
 
@@ -625,118 +530,6 @@ final class AssistantController {
         model.state = .listening
     }
 
-    // MARK: - Transcript wake (the owner's "Jarvis" is too soft for the keyword model — see 2026-11-12 notes)
-
-    private func idleSpeech(_ event: SpeechEndpointer.Event) {
-        guard !suspended else { return }
-        switch event {
-        case .speechStarted:
-            openingRejected = false
-            recorder.beginCapture(preRoll: 0.5)
-            watch?.cancel()
-            watch = Task { [weak self] in await self?.watchForWake() }
-        case .speechEnded:
-            watch?.cancel()
-            watch = nil
-            let samples = recorder.endCapture()
-            vad?.reset()
-            // His voice first: the sound of his "Aethera" at the start wakes it however the speech model spells it —
-            // even when the watcher already gave up on the words ("ethereum", "Айср"…).
-            if let matcher = nameMatcher, samples.count <= 16_000 * 8, let nameEnds = matcher.match(samples) {
-                let computer = computerAudio(seconds: Double(samples.count) / 16_000 + 0.5)
-                Task { [weak self] in await self?.voiceWake(samples, nameEnds: nameEnds, computer: computer) }
-                return
-            }
-            guard samples.count <= 16_000 * 6, !openingRejected else { return }
-            let computer = computerAudio(seconds: Double(samples.count) / 16_000 + 0.5)
-            // Short commands ("Jarvis, pause") can end before the watcher's first look — check once: the opening
-            // first, the whole sentence only when it starts with "Aethera" (most speech near the Mac is not for him).
-            Task { [weak self] in
-                guard let self else { return }
-                let head = Self.wakeHead(samples)
-                guard let openingOut = try? await self.transcriber.transcribe(head) else { return }
-                let opening = openingOut.text
-                guard WakePhrase.startsWithWake(opening), !self.suspended else {
-                    if let miss = WakePhrase.nearMiss(opening) { Log.assistant.notice("wake near-miss: \(miss, privacy: .public)") }
-                    return
-                }
-                let whole = head.count == samples.count ? openingOut
-                    : ((try? await self.transcriber.transcribe(samples)) ?? openingOut)
-                let t = whole.text
-                guard WakePhrase.startsWithWake(t) else { return }
-                if await self.cameFromComputer(computer, heard: nil) {
-                    Log.assistant.notice("wake rejected: 'Aethera' came from the computer's own audio")
-                    return
-                }
-                if self.phase == .idle {
-                    Log.assistant.notice("wake (transcript, whole utterance)")
-                    self.startSession(continuing: false)
-                    self.wakeTurnPending = true  // this whole utterance is the wake one
-                } else if !(self.phase == .session && self.sessionTurns == 0 && !self.inUtterance) {
-                    return  // the keyword model already woke a session that has this utterance
-                }
-                self.enqueueTurn(samples: samples, knownText: t, harvest: nil, knownConfidence: whole.confidence)
-            }
-        }
-    }
-
-    /// The voice match woke it: the rest of the utterance (after the name) is the command; just the name opens a
-    /// session like "Aethera?" does.
-    private func voiceWake(_ samples: [Float], nameEnds: Int, computer: [Float]?) async {
-        if await cameFromComputer(computer, heard: nil) {
-            Log.assistant.notice("wake rejected: the name came from the computer's own audio")
-            return
-        }
-        guard phase == .idle, !suspended else { return }
-        Log.assistant.notice("wake (voice match)")
-        startSession(continuing: false)
-        let rest = Array(samples[min(nameEnds, samples.count)...])
-        if rest.count >= 16_000 / 2, SpeechEndpointer.containsSpeech(rest) != false {
-            enqueueTurn(samples: rest, knownText: nil, harvest: nil)
-        } else {
-            wakeTurnPending = true
-            enqueueTurn(samples: samples, knownText: "Aethera", harvest: nil)
-        }
-    }
-
-    /// "Jarvis" counts only at the start of a sentence, so the idle check reads only the opening. It used to
-    /// re-transcribe the whole growing recording every 0.45 s for any speech near the Mac — most of the remaining
-    /// idle CPU (profile 2026-11-13 17:30: CoreML/Parakeet on worker threads).
-    nonisolated static let wakeWindow = 2.5
-
-    nonisolated static func wakeHead(_ audio: [Float]) -> [Float] { Array(audio.prefix(Int(wakeWindow * 16_000))) }
-
-    private func watchForWake() async {
-        var looked = 0
-        while !Task.isCancelled, phase == .idle {
-            try? await Task.sleep(for: .milliseconds(450))
-            let audio = Self.wakeHead(recorder.captureSnapshot())
-            if looked >= Int(Self.wakeWindow * 16_000) { openingRejected = true; return }  // read: not for Aethera
-            guard audio.count - looked >= 3_200 else { continue }
-            looked = audio.count
-            guard let t = try? await transcriber.transcribe(audio).text, !Task.isCancelled, phase == .idle else {
-                continue
-            }
-            if WakePhrase.startsWithWake(t) {
-                guard !suspended else { return }
-                if await cameFromComputer(computerAudio(seconds: Double(audio.count) / 16_000 + 0.7), heard: nil) {
-                    Log.assistant.notice("wake rejected: 'Aethera' came from the computer's own audio")
-                    return
-                }
-                guard phase == .idle else { return }
-                Log.assistant.notice("wake (transcript)")
-                startSession(continuing: true)
-                return
-            }
-            let words = t.split(whereSeparator: { $0 == " " }).count
-            if words >= 4 {  // normal speech, not for Aethera
-                if let miss = WakePhrase.nearMiss(t) { Log.assistant.notice("wake near-miss: \(miss, privacy: .public)") }
-                openingRejected = true
-                return
-            }
-        }
-    }
-
     // MARK: - Unprompted speech
 
     /// Timer done etc. Waits for Aethera to finish talking instead of being dropped in a conversation.
@@ -750,21 +543,5 @@ final class AssistantController {
     nonisolated static func json(_ i: Intent) -> String {
         let d = try? JSONSerialization.data(withJSONObject: ["t": i.tool.rawValue, "a": i.args])
         return d.map { String(decoding: $0, as: UTF8.self) } ?? ""
-    }
-}
-
-/// Counts consecutive quiet audio on the audio thread; returns true once when ~3 s of silence is reached.
-final class SilenceTracker: @unchecked Sendable {
-    private var quietSamples = 0
-    private var fired = false
-    private let lock = NSLock()
-
-    func observe(_ rms: Float, samples: Int) -> Bool {
-        lock.lock(); defer { lock.unlock() }
-        // 0.0015 RMS ≈ −56 dBFS: owner's room noise is 0.0001–0.0003, his speech 0.003–0.01 (measured).
-        if rms > 0.0015 { quietSamples = 0; fired = false; return false }
-        quietSamples += samples
-        if !fired, quietSamples >= 48_000 { fired = true; return true }
-        return false
     }
 }

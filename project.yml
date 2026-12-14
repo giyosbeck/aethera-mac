@@ -66,8 +66,7 @@ targets:
         CFBundleVersion: "1"
         LSUIElement: true
         LSMinimumSystemVersion: "14.0"
-        NSMicrophoneUsageDescription: "Aethera listens only while you hold the dictation key or talk to it — or, if you turn it on, for its name."
-        NSAudioCaptureUsageDescription: "Aethera listens to what your Mac plays so a video saying “Aethera” doesn't wake it (kept in memory for 15 seconds, never saved)."
+        NSMicrophoneUsageDescription: "Aethera listens only while you hold the dictation key or talk to it."
         NSAppleEventsUsageDescription: "Aethera controls apps like Music and your browser when you ask it to."
     entitlements:
       path: Aethera/Aethera.entitlements

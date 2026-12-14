@@ -42,7 +42,6 @@ colours, sizes or fonts. New token → add it here and in `Tokens.swift` first, 
 | 1 | `NotchLabel` | `Components/NotchLabel.swift` | Text with role: primary / secondary / danger |
 | 1 | `WaveformView` | `Components/WaveformView.swift` | Live mic bars; exists only while listening |
 | 1 | `NotchButton` | `Components/NotchButton.swift` | The one button inside the notch: symbol and/or title; plain / primary / danger |
-| 2 | `WakeCalibrationControl` | `Components/WakeCalibrationControl.swift` | "Teach Aethera my voice" (Settings + onboarding) |
 | 2 | `NotchCardView` | `Notch/NotchCardView.swift` | Aethera card: icon, title, detail, rows; Copy for dictated words with no text field |
 | 3 | `NotchHomeView` | `Notch/NotchHomeView.swift` | Hover the idle notch: now playing, next event, timers, battery, Talk to Aethera |
 | 3 | `NotchLiveActivity` | `Notch/NotchLiveViews.swift` | Closed notch: running timer, or artwork + `MusicBars` while music plays |

@@ -4,28 +4,6 @@
     "": {
       "shouldTranslate": false
     },
-    "%@ %lld of %lld": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ %2$lld of %3$lld"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@: %2$lld из %3$lld"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@: %3$lld tadan %2$lld"
-          }
-        }
-      }
-    },
     "%@ today": {
       "localizations": {
         "ru": {
@@ -52,28 +30,6 @@
         }
       },
       "shouldTranslate": false
-    },
-    "%@, %lld of %lld — after the click, say: “%@”": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@, %2$lld of %3$lld — after the click, say: “%4$@”"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@, %2$lld из %3$lld — после щелчка скажите: «%4$@»"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@, %2$lld/%3$lld — signaldan keyin ayting: “%4$@”"
-          }
-        }
-      }
     },
     "%lld": {
       "shouldTranslate": false
@@ -353,22 +309,6 @@
         }
       }
     },
-    "Aethera isn't ready yet.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera ещё не готова."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera hali tayyor emas."
-          }
-        }
-      }
-    },
     "Aethera keeps what matters from your conversations.": {
       "localizations": {
         "ru": {
@@ -465,22 +405,6 @@
         }
       }
     },
-    "Again": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ещё раз"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qayta"
-          }
-        }
-      }
-    },
     "AirDrop": {
       "shouldTranslate": false
     },
@@ -532,38 +456,6 @@
         }
       }
     },
-    "Allow the microphone first (step 2).": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сначала разрешите микрофон (шаг 2)."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avval mikrofonga ruxsat bering (2-qadam)."
-          }
-        }
-      }
-    },
-    "Allow the microphone first.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сначала разрешите микрофон."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avval mikrofonga ruxsat bering."
-          }
-        }
-      }
-    },
     "Allowed": {
       "localizations": {
         "ru": {
@@ -592,38 +484,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Allaqachon yoqilganmi? “Aethera’ni qayta ishga tushirish”ni bosing — macOS buni qayta ishga tushgach qoʻllaydi. Hali ham qizil boʻlsa: roʻyxatda Aethera’ni tanlang, “−” ni bosing, qayta ishga tushiring va yana yoqing."
-          }
-        }
-      }
-    },
-    "Also listen for “Aethera” all the time": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Также всё время слушать «Aethera»"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Aethera”ni doim tinglash ham"
-          }
-        }
-      }
-    },
-    "Also listening for “Aethera”": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Также слушает «Aethera»"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Aethera”ni ham tinglayapti"
           }
         }
       }
@@ -980,18 +840,18 @@
         }
       }
     },
-    "Conversation mode — keep listening after “Aethera” until you go quiet": {
+    "Conversation mode — keep listening after each answer until you go quiet": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Режим разговора — слушать после «Aethera», пока вы не замолчите"
+            "value": "Режим разговора — слушать после каждого ответа, пока вы не замолчите"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suhbat rejimi — “Aethera”dan keyin siz jim boʻlguningizcha tinglash"
+            "value": "Suhbat rejimi — har javobdan keyin siz jim boʻlguningizcha tinglash"
           }
         }
       }
@@ -1428,22 +1288,6 @@
         }
       }
     },
-    "Fewer false wakes": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Меньше ложных срабатываний"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kamroq yolgʻon uygʻonish"
-          }
-        }
-      }
-    },
     "Files": {
       "localizations": {
         "ru": {
@@ -1488,22 +1332,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unutish"
-          }
-        }
-      }
-    },
-    "Forget my voice": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Забыть мой голос"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovozimni unutish"
           }
         }
       }
@@ -1620,18 +1448,18 @@
         }
       }
     },
-    "Hold fn to dictate · say “Aethera” for commands": {
+    "Hold fn to dictate · Talk to Aethera in the notch": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удерживайте fn для диктовки · скажите «Aethera» для команд"
+            "value": "Удерживайте fn для диктовки · «Спросить Aethera» в вырезе"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diktovka uchun fn ni bosib turing · buyruq uchun “Aethera” deng"
+            "value": "Diktovka uchun fn ni bosib turing · notch’dagi “Aethera’ga ayting”"
           }
         }
       }
@@ -1684,22 +1512,6 @@
         }
       }
     },
-    "Ignore “Aethera” and speech from videos and calls on this Mac": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Игнорировать «Aethera» и речь из видео и звонков на этом Mac"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bu Mac’dagi video va qoʻngʻiroqlardagi “Aethera” va nutqni eʼtiborsiz qoldirish"
-          }
-        }
-      }
-    },
     "In Oʻzbekcha (and Mixed), reply in": {
       "localizations": {
         "ru": {
@@ -1748,44 +1560,6 @@
         }
       }
     },
-    "Keyword model catches you %lld of %lld at sensitivity %@.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Keyword model catches you %1$lld of %2$lld at sensitivity %3$@."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Модель ключевого слова узнаёт вас: %1$lld из %2$lld при чувствительности %3$@."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kalit soʻz modeli sizni %2$lld tadan %1$lld marta taniydi, sezgirlik %3$@."
-          }
-        }
-      }
-    },
-    "Keyword model missed too many takes — the transcript wake still listens for your spelling.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Модель ключевого слова пропустила слишком много записей — пробуждение по расшифровке по-прежнему ждёт ваше написание."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kalit soʻz modeli juda koʻp yozuvni oʻtkazib yubordi — matn orqali uygʻonish baribir sizning talaffuzingizni kutadi."
-          }
-        }
-      }
-    },
     "Learned": {
       "localizations": {
         "ru": {
@@ -1798,54 +1572,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oʻrganilgan"
-          }
-        }
-      }
-    },
-    "Learned your way of saying it: %@.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запомнила, как вы это произносите: %@."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Talaffuzingiz oʻrganildi: %@."
-          }
-        }
-      }
-    },
-    "Learned: %@": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Изучено: %@"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oʻrganilgan: %@"
-          }
-        }
-      }
-    },
-    "Learning your voice…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Изучаю ваш голос…"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovozingizni oʻrganyapman…"
           }
         }
       }
@@ -1894,38 +1620,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Yengil — ortiqcha soʻzlarsiz, tinish belgilari bilan (≈1–2 s)"
-          }
-        }
-      }
-    },
-    "Listen for “Aethera”": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Слушать «Aethera»"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Aethera”ni tinglash"
-          }
-        }
-      }
-    },
-    "Listening…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Слушаю…"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tinglayapman…"
           }
         }
       }
@@ -2070,22 +1764,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aralash — har safar aniqlaydi (sekinroq)"
-          }
-        }
-      }
-    },
-    "More": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Больше"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Koʻproq"
           }
         }
       }
@@ -2378,22 +2056,6 @@
         }
       }
     },
-    "Notch button and fn only": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Только кнопка в вырезе и fn"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Faqat notch tugmasi va fn"
-          }
-        }
-      }
-    },
     "Nothing dictated yet": {
       "localizations": {
         "ru": {
@@ -2490,18 +2152,18 @@
         }
       }
     },
-    "On: the microphone stays on and waits for “Aethera” (macOS shows the orange dot; about 1.5 percent of one CPU core). Off: the microphone stays closed — press Talk to Aethera in the notch, or hold fn to dictate; it closes again when the conversation ends.": {
+    "Press Talk to Aethera in the notch and speak; the microphone closes again when the conversation ends. Hold fn to dictate.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вкл.: микрофон остаётся включён и ждёт «Aethera» (macOS показывает оранжевую точку; около 1,5 процента одного ядра CPU). Выкл.: микрофон закрыт — нажмите «Спросить Aethera» в вырезе или удерживайте fn для диктовки; после разговора он снова закрывается."
+            "value": "Нажмите «Спросить Aethera» в вырезе и говорите; после разговора микрофон снова закрывается. Удерживайте fn для диктовки."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yoqiq: mikrofon yoniq turadi va “Aethera”ni kutadi (macOS toʻq sariq nuqtani koʻrsatadi; bitta CPU yadrosining taxminan 1,5 foizi). Oʻchiq: mikrofon yopiq — notch’dagi “Aethera’ga ayting” tugmasini bosing yoki diktovka uchun fn ni bosib turing; suhbat tugagach u yana yopiladi."
+            "value": "Notch’dagi “Aethera’ga ayting” tugmasini bosib gapiring; suhbat tugagach mikrofon yana yopiladi. Diktovka uchun fn ni bosib turing."
           }
         }
       }
@@ -2614,38 +2276,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sozlamalarni ochish"
-          }
-        }
-      }
-    },
-    "Optional. Press the button and read the short phrase shown after each click — 18 of them, in English, Russian and Uzbek, each with “Aethera” in it. Aethera learns how you say its name, with or without “hey”. The recordings stay on this Mac; Settings → Aethera → Forget my voice deletes them.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Необязательно. Нажмите кнопку и после каждого щелчка читайте показанную короткую фразу — их 18, на английском, русском и узбекском, в каждой есть «Aethera». Aethera запомнит, как вы произносите её имя, с «hey» или без. Записи остаются на этом Mac; Настройки → Aethera → «Забыть мой голос» удаляет их."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ixtiyoriy. Tugmani bosing va har bir signaldan keyin koʻrsatilgan qisqa iborani oʻqing — jami 18 ta, inglizcha, ruscha va oʻzbekcha, har birida “Aethera” bor. Aethera ismini qanday aytishingizni oʻrganadi, “hey” bilan yoki usiz. Yozuvlar shu Mac’da qoladi; Sozlamalar → Aethera → “Ovozimni unutish” ularni oʻchiradi."
-          }
-        }
-      }
-    },
-    "Optional. The microphone then stays on and waits for its name (macOS shows the orange dot); you can teach it your voice on the next step. Off is fine — the notch button does the same.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Необязательно. Тогда микрофон остаётся включён и ждёт её имени (macOS показывает оранжевую точку); на следующем шаге можно научить её своему голосу. Можно и не включать — кнопка в вырезе делает то же самое."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ixtiyoriy. Shunda mikrofon yoniq turadi va uning ismini kutadi (macOS toʻq sariq nuqtani koʻrsatadi); keyingi qadamda unga ovozingizni oʻrgatishingiz mumkin. Yoqmasangiz ham boʻladi — notch tugmasi xuddi shu ishni qiladi."
           }
         }
       }
@@ -2970,22 +2600,6 @@
         }
       }
     },
-    "Read 18 short phrases after each click — 6 in English, 6 in Russian, 6 in Uzbek, each with “Aethera” in it. Aethera learns the sound of your “Aethera”, so it wakes however you say it, with or without “hey”. The recordings stay on this Mac only.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Прочитайте 18 коротких фраз после каждого щелчка — 6 на английском, 6 на русском, 6 на узбекском, в каждой есть «Aethera». Aethera запомнит, как звучит ваше «Aethera», и будет просыпаться, как бы вы его ни произнесли, с «hey» или без. Записи остаются только на этом Mac."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Har bir signaldan keyin 18 ta qisqa iborani oʻqing — 6 tasi inglizcha, 6 tasi ruscha, 6 tasi oʻzbekcha, har birida “Aethera” bor. Aethera sizning “Aethera”ingiz qanday yangrashini oʻrganadi va qanday aytsangiz ham, “hey” bilan yoki usiz, uygʻonadi. Yozuvlar faqat shu Mac’da qoladi."
-          }
-        }
-      }
-    },
     "Real notch; uses the main display when the lid is closed": {
       "localizations": {
         "ru": {
@@ -2998,22 +2612,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Haqiqiy notch; qopqoq yopiq boʻlsa — asosiy displey"
-          }
-        }
-      }
-    },
-    "Recognised “Aethera”: %@.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Распознано «Aethera»: %@."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Aethera” tanildi: %@."
           }
         }
       }
@@ -3258,34 +2856,34 @@
         }
       }
     },
-    "Say “Aethera” and ask in your own words — or type in Conversations.": {
+    "Press Talk to Aethera in the notch and ask in your own words — or type in Conversations.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скажите «Aethera» и просите своими словами — или пишите в «Разговорах»."
+            "value": "Нажмите «Спросить Aethera» в вырезе и просите своими словами — или пишите в «Разговорах»."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Aethera” deb oʻz soʻzlaringiz bilan soʻrang — yoki Suhbatlarda yozing."
+            "value": "Notch’dagi “Aethera’ga ayting” tugmasini bosib oʻz soʻzlaringiz bilan soʻrang — yoki Suhbatlarda yozing."
           }
         }
       }
     },
-    "Say “Aethera” and talk, or type below — every exchange shows up here.": {
+    "Press Talk to Aethera in the notch, or type below — every exchange shows up here.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скажите «Aethera» и говорите или пишите ниже — каждый обмен появится здесь."
+            "value": "Нажмите «Спросить Aethera» в вырезе или пишите ниже — каждый обмен появится здесь."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Aethera” deb gapiring yoki pastda yozing — har bir muloqot shu yerda chiqadi."
+            "value": "Notch’dagi “Aethera’ga ayting” tugmasini bosing yoki pastda yozing — har bir muloqot shu yerda chiqadi."
           }
         }
       }
@@ -3398,38 +2996,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sozlamalardan qidirish"
-          }
-        }
-      }
-    },
-    "Sensitivity": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Чувствительность"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sezgirlik"
-          }
-        }
-      }
-    },
-    "Sensitivity, echo cancellation and the video filter apply the next time Aethera is switched on. The video filter keeps the last 15 s of the Mac's sound in memory only — never saved.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Чувствительность, эхоподавление и фильтр видео применятся при следующем включении Aethera. Фильтр видео держит последние 15 с звука Mac только в памяти — ничего не сохраняется."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sezgirlik, aks-sadoni bostirish va video filtri Aethera keyingi safar yoqilganda kuchga kiradi. Video filtri Mac ovozining oxirgi 15 soniyasini faqat xotirada saqlaydi — hech qachon yozib qoʻymaydi."
           }
         }
       }
@@ -3850,38 +3416,6 @@
         }
       }
     },
-    "Teach Aethera my voice": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Научить Aethera моему голосу"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera’ga ovozimni oʻrgatish"
-          }
-        }
-      }
-    },
-    "Teach Aethera your voice": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Научите Aethera своему голосу"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera’ga ovozingizni oʻrgating"
-          }
-        }
-      }
-    },
     "The display with the menu bar": {
       "localizations": {
         "ru": {
@@ -3958,22 +3492,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Matnga oʻgiryapman…"
-          }
-        }
-      }
-    },
-    "Turn on “Listen for Aethera” first.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сначала включите «Слушать „Aethera“»."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avval “Aethera’ni tinglash”ni yoqing."
           }
         }
       }
@@ -4106,18 +3624,18 @@
         }
       }
     },
-    "Used only while you hold fn or talk to Aethera from the notch — closed the rest of the time, unless you later choose to have it listen for its name.": {
+    "Used only while you hold fn or talk to Aethera from the notch — closed the rest of the time.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Используется, только пока вы удерживаете fn или говорите с Aethera из выреза, — в остальное время закрыт, если позже вы не решите, чтобы она слушала своё имя."
+            "value": "Используется, только пока вы удерживаете fn или говорите с Aethera из выреза, — в остальное время закрыт."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faqat fn ni bosib turganingizda yoki notch’dan Aethera bilan gaplashganingizda ishlaydi — qolgan vaqtda yopiq, agar keyinroq uning ismini tinglashni yoqmasangiz."
+            "value": "Faqat fn ni bosib turganingizda yoki notch’dan Aethera bilan gaplashganingizda ishlaydi — qolgan vaqtda yopiq."
           }
         }
       }
@@ -4262,76 +3780,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ovoz va surʼat"
-          }
-        }
-      }
-    },
-    "Voice match off: your takes and your other speech were too alike to tell apart — try the lesson again in a quieter place.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сверка голоса выкл.: записи и остальная речь слишком похожи — пройдите урок ещё раз в более тихом месте."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovoz moslash oʻchiq: yozuvlaringiz va boshqa nutqingizni farqlab boʻlmadi — darsni tinchroq joyda qayta oʻting."
-          }
-        }
-      }
-    },
-    "Voice match on: it knows your “Aethera” in %lld of %lld takes and woke on %lld of %lld things you said that weren't the name.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Voice match on: it knows your “Aethera” in %1$lld of %2$lld takes and woke on %3$lld of %4$lld things you said that weren't the name."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сверка голоса вкл.: узнаёт ваше «Aethera» — %1$lld из %2$lld; ложные срабатывания на другую вашу речь — %3$lld из %4$lld."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovoz moslash yoqiq: “Aethera”ingizni taniydi — %2$lld tadan %1$lld; boshqa gaplaringizda notoʻgʻri uygʻonish — %4$lld tadan %3$lld."
-          }
-        }
-      }
-    },
-    "Voice match: off — take the lesson": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сверка голоса: выкл. — пройдите урок"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovoz moslash: oʻchiq — darsni oʻting"
-          }
-        }
-      }
-    },
-    "Voice match: on": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сверка голоса: вкл."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovoz moslash: yoqiq"
           }
         }
       }
@@ -4572,22 +4020,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tilingiz"
-          }
-        }
-      }
-    },
-    "Your “Aethera”": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ваше «Aethera»"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sizning “Aethera”ingiz"
           }
         }
       }
@@ -4899,18 +4331,18 @@
         }
       }
     },
-    "Fast keeps the speech models ready for an hour after you talk; Economy frees their memory after 2 minutes; Battery after 1 minute and also pauses listening for “Aethera” (the Talk button still works). Auto: Fast when plugged in, Battery on battery or in Low Power Mode. When macOS runs short of memory, idle models are freed at once. The AI itself (Settings → AI) runs at its provider.": {
+    "Fast keeps the speech models ready for an hour after you talk; Economy frees their memory after 2 minutes; Battery after 1 minute. Auto: Fast when plugged in, Battery on battery or in Low Power Mode. When macOS runs short of memory, idle models are freed at once. The AI itself (Settings → AI) runs at its provider.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "«Быстрый» держит речевые модели готовыми час после разговора; «Эконом» освобождает их память через 2 минуты; «Батарея» — через 1 минуту и ещё приостанавливает ожидание «Aethera» (кнопка разговора работает). «Авто»: «Быстрый» от сети, «Батарея» от батареи или в режиме энергосбережения. Если macOS не хватает памяти, простаивающие модели сразу освобождаются. Сам ИИ (Настройки → ИИ) работает у своего провайдера."
+            "value": "«Быстрый» держит речевые модели готовыми час после разговора; «Эконом» освобождает их память через 2 минуты; «Батарея» — через 1 минуту. «Авто»: «Быстрый» от сети, «Батарея» от батареи или в режиме энергосбережения. Если macOS не хватает памяти, простаивающие модели сразу освобождаются. Сам ИИ (Настройки → ИИ) работает у своего провайдера."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Tezkor” nutq modellarini suhbatdan keyin bir soat tayyor tutadi; “Tejamkor” ularning xotirasini 2 daqiqadan keyin boʻshatadi; “Batareya” — 1 daqiqadan keyin va “Aethera”ni kutishni ham toʻxtatadi (gaplashish tugmasi ishlayveradi). “Avto”: tokda “Tezkor”, batareyada yoki quvvat tejash rejimida “Batareya”. macOS’da xotira yetmay qolsa, ishlamay turgan modellar darhol boʻshatiladi. AI’ning oʻzi (Sozlamalar → AI) oʻz provayderida ishlaydi."
+            "value": "“Tezkor” nutq modellarini suhbatdan keyin bir soat tayyor tutadi; “Tejamkor” ularning xotirasini 2 daqiqadan keyin boʻshatadi; “Batareya” — 1 daqiqadan keyin. “Avto”: tokda “Tezkor”, batareyada yoki quvvat tejash rejimida “Batareya”. macOS’da xotira yetmay qolsa, ishlamay turgan modellar darhol boʻshatiladi. AI’ning oʻzi (Sozlamalar → AI) oʻz provayderida ishlaydi."
           }
         }
       }
@@ -5283,18 +4715,18 @@
         }
       }
     },
-    "What you ask Aethera goes to this service: your words, and — when a request needs them — your documents' text and memories. Its own privacy terms apply. Hearing your voice, the wake word, Aethera's voice and memory search stay on this Mac.": {
+    "What you ask Aethera goes to this service: your words, and — when a request needs them — your documents' text and memories. Its own privacy terms apply. Hearing your voice, Aethera's voice and memory search stay on this Mac.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "То, о чём вы просите Aethera, уходит этому сервису: ваши слова, а если запрос того требует — текст ваших документов и воспоминания. Действуют его правила конфиденциальности. Распознавание голоса, слово пробуждения, голос Aethera и поиск по памяти остаются на этом Mac."
+            "value": "То, о чём вы просите Aethera, уходит этому сервису: ваши слова, а если запрос того требует — текст ваших документов и воспоминания. Действуют его правила конфиденциальности. Распознавание голоса, голос Aethera и поиск по памяти остаются на этом Mac."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aethera’dan soʻraganingiz shu xizmatga yuboriladi: soʻzlaringiz, soʻrov talab qilsa — hujjatlaringiz matni va xotiradagilar ham. Uning oʻz maxfiylik shartlari amal qiladi. Ovozingizni eshitish, uygʻotish soʻzi, Aethera ovozi va xotiradan qidirish shu Mac’da qoladi."
+            "value": "Aethera’dan soʻraganingiz shu xizmatga yuboriladi: soʻzlaringiz, soʻrov talab qilsa — hujjatlaringiz matni va xotiradagilar ham. Uning oʻz maxfiylik shartlari amal qiladi. Ovozingizni eshitish, Aethera ovozi va xotiradan qidirish shu Mac’da qoladi."
           }
         }
       }

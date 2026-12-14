@@ -84,7 +84,7 @@ instruction in-conversation, follow the user — but surface the conflict.
 ---
 ## Project-specific rules
 
-Aethera — VoiceOS-style voice assistant for macOS (wake word "Aethera"). Speech, wake word, voice and memory search run
+Aethera — VoiceOS-style voice assistant for macOS (Talk button in the notch; the wake word went 2026-12-14). Speech, voice and memory search run
 on the Mac; understanding and replies come from the AI the user connects in Settings → AI (owner 2026-12-14: the local
 Qwen 2B/4B were removed — "any API: Claude, OpenAI…"). Personal tool first, commercial product later.
 Research + decisions: the private Aethera HQ repo, `company/research/2026-11-12-voiceos-tahlil.html` (v3).
@@ -101,7 +101,7 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   References: DynamicNotchKit (MIT), NotchDrop (MIT) — OK to reuse; boring.notch is GPL-3.0 — read only, never copy.
 - No Python / Node / Electron / sidecar servers in the shipped app. Python is allowed only in `bench/` (F0 measurements).
 - Engines (Swift packages, in-process): tinyasr + tinylid (Telegram's STT and spoken-language ID, Rust, embedded
-  dylibs), mlx-swift OR llama.cpp (decided in F0), sherpa-onnx (wake word, Silero VAD, Piper TTS), MCP Swift SDK.
+  dylibs), mlx-swift OR llama.cpp (decided in F0), sherpa-onnx (Silero VAD, Piper TTS), MCP Swift SDK.
 
 ### Commands
 - Bench env: `uv venv bench/.venv --python 3.13 && uv pip install -p bench/.venv mlx-lm`
@@ -197,12 +197,12 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   (`Persona.aiTrouble`); rule-routed commands still work. Each user brings their own key (Keychain); a personal build
   may carry the developer's key from `credentials` (ANTHROPIC_API_KEY / GROQ_API_KEY), release.sh refuses one.
   Request "shapes" (thinking off / effort low / bare) are tried in order on 400 and remembered per model.
-  Stays on the Mac: tinyasr/tinylid, KWS/VAD, Smart Turn, TTS, Qwen3-Embedding 0.6B (memory recall, llama.cpp).
+  Stays on the Mac: tinyasr/tinylid, VAD, Smart Turn, TTS, Qwen3-Embedding 0.6B (memory recall, llama.cpp).
 
 ### Known traps
-- sherpa-onnx is PATCHED: `scripts/build-sherpa.sh` rebuilds v1.13.8 with upstream PR #3994 (KWS encoder reset after
-  1.5 s silence missed 6/33 wake words after a pause; 0/33 patched). Re-run it after `fetch-deps.sh`; prebuilt kept in
-  `Vendor/sherpa-onnx/lib.prebuilt`. Drop the patch once upstream merges it.
+- sherpa-onnx: `scripts/build-sherpa.sh` rebuilds v1.13.8 from source (`--no-tts` for builds given to others). Its
+  keyword-spotter patch (upstream PR #3994) went with the wake word on 2026-12-14; the prebuilt stays in
+  `Vendor/sherpa-onnx/lib.prebuilt`.
 - Disk is tight (~31 GB free on 2026-11-12). Run `scripts/disk-report.sh` before any download; models live only in `models/`
   (gitignored). Tell the owner before anything would drop free space under 15 GB.
 - System python is 3.15 — MLX has no wheels; use the uv 3.13 venv in `bench/`.
@@ -225,8 +225,7 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   (`Aethera/Onboarding/`): ask for the permission there, connect or open the sign-in page (he signs in himself),
   teach the voice there. New step = new `Step` raw number, placed by declaration order; snapshot it with
   `--selftest-window DIR` (onboarding-*.png, light).
-- Defaults follow his decisions: listening for "Aethera" is OFF (notch "Talk to Aethera" + fn); the voice lesson only
-  shows while listening is on.
+- Defaults follow his decisions: no wake word (removed 2026-12-14) — the notch "Talk to Aethera" and fn are the way in.
 
 ## Night work 2026-11-13 (owner asleep, full autonomy: "do all of them and more")
 **Closed 2026-11-15 — the night work is finished; do NOT resume from this list.** Current state and open items:

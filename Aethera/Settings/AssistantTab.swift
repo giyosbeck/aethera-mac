@@ -1,63 +1,21 @@
 import AVFoundation
 import SwiftUI
 
-/// Settings → Aethera: wake word, follow-up window, sensitivity, and the voice picker (Apple voices per language).
+/// Settings → Aethera: conversation mode, echo cancellation, Uzbek replies, power mode and the voice picker.
 struct AssistantTab: View {
     @Bindable var settings: AppSettings
-    let onToggle: (Bool) -> Void
     let speaker: Speaker
-    let onCalibrate: (@escaping @MainActor (String) -> Void) async -> String
-    @State private var enabled = false
 
     var body: some View {
         Form {
             Section {
-                Toggle("Listen for “Aethera”", isOn: $enabled)
-                    .onChange(of: enabled) { _, on in onToggle(on) }
-                // "percent", not "%": a "%" in a localized key reads as a format specifier.
                 Text("""
-                    On: the microphone stays on and waits for “Aethera” (macOS shows the orange dot; about 1.5 percent \
-                    of one CPU core). Off: the microphone stays closed — press Talk to Aethera in the notch, or hold fn \
-                    to dictate; it closes again when the conversation ends.
+                    Press Talk to Aethera in the notch and speak; the microphone closes again when the conversation \
+                    ends. Hold fn to dictate.
                     """)
                     .font(Tokens.Text.caption).foregroundStyle(.secondary)
-                Toggle("Conversation mode — keep listening after “Aethera” until you go quiet", isOn: $settings.followUp)
+                Toggle("Conversation mode — keep listening after each answer until you go quiet", isOn: $settings.followUp)
                 Toggle("Let me talk over Aethera (echo cancellation)", isOn: $settings.echoCancellation)
-                Toggle("Ignore “Aethera” and speech from videos and calls on this Mac", isOn: $settings.ignoreComputerAudio)
-                LabeledContent("Sensitivity") {
-                    Slider(value: $settings.wakeThreshold, in: 0.05...0.35, step: 0.05) {
-                        EmptyView()
-                    } minimumValueLabel: { Text("More").font(Tokens.Text.caption) }
-                      maximumValueLabel: { Text("Fewer false wakes").font(Tokens.Text.caption) }
-                }
-                Text("""
-                    Sensitivity, echo cancellation and the video filter apply the next time Aethera is switched on. \
-                    The video filter keeps the last 15 s of the Mac's sound in memory only — never saved.
-                    """)
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
-            }
-            Section("Your “Aethera”") {
-                WakeCalibrationControl(onCalibrate: onCalibrate, enabled: enabled)
-                Text("""
-                    Read 18 short phrases after each click — 6 in English, 6 in Russian, 6 in Uzbek, each with \
-                    “Aethera” in it. Aethera learns the sound of your “Aethera”, so it wakes however you say it, \
-                    with or without “hey”. The recordings stay on this Mac only.
-                    """)
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
-                LabeledContent(settings.wakeVoiceThreshold > 0 ? "Voice match: on" : "Voice match: off — take the lesson") {
-                    Button("Forget my voice") {
-                        WakeSamples.forget()
-                        settings.wakeVoiceThreshold = 0
-                    }
-                    .disabled(settings.wakeVoiceThreshold == 0)
-                }
-                .font(Tokens.Text.caption)
-                if !settings.wakeLearned.isEmpty {
-                    LabeledContent("Learned: \(settings.wakeLearned.joined(separator: ", "))") {
-                        Button("Forget") { settings.wakeLearned = [] }
-                    }
-                    .font(Tokens.Text.caption)
-                }
             }
             Section("Uzbek") {
                 Picker("In Oʻzbekcha (and Mixed), reply in", selection: $settings.uzbekReply) {
@@ -76,10 +34,9 @@ struct AssistantTab: View {
                 }
                 Text("""
                     Fast keeps the speech models ready for an hour after you talk; Economy frees their memory \
-                    after 2 minutes; Battery after 1 minute and also pauses listening for “Aethera” (the Talk button \
-                    still works). Auto: Fast when plugged in, Battery on battery or in Low Power Mode. When macOS \
-                    runs short of memory, idle models are freed at once. The AI itself (Settings → AI) runs at its \
-                    provider.
+                    after 2 minutes; Battery after 1 minute. Auto: Fast when plugged in, Battery on battery or in \
+                    Low Power Mode. When macOS runs short of memory, idle models are freed at once. The AI itself \
+                    (Settings → AI) runs at its provider.
                     """)
                     .font(Tokens.Text.caption).foregroundStyle(.secondary)
             }
@@ -103,7 +60,6 @@ struct AssistantTab: View {
             }
         }
         .formStyle(.grouped)
-        .onAppear { enabled = settings.listeningEnabled }
     }
 
     private func voicePicker(_ title: LocalizedStringKey, language: SpokenLanguage, selection: Binding<String?>,

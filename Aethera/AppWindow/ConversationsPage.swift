@@ -17,7 +17,7 @@ struct ConversationsPage: View {
                     SessionTranscript(session: nil, pending: store.pending, failed: false, onDelete: nil)
                 } else {
                     EmptyState(symbol: "bubble.left.and.bubble.right", title: "No conversations yet",
-                               detail: "Say “Aethera” and talk, or type below — every exchange shows up here.")
+                               detail: "Press Talk to Aethera in the notch, or type below — every exchange shows up here.")
                 }
                 if store.canType { Composer(store: store) }
             }

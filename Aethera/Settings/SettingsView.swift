@@ -6,9 +6,7 @@ struct SettingsView: View {
     let placement: PlacementStore
     let onPlacementChange: () -> Void
     let onShowOnboarding: () -> Void
-    let onListeningToggle: (Bool) -> Void
     let speaker: Speaker
-    let onCalibrate: (@escaping @MainActor (String) -> Void) async -> String
     /// Opens a page of the Aethera window (search results for things that live there).
     var onOpenWindow: (AppSection) -> Void = { _ in }
     @State private var tab: SettingsTab = .general
@@ -53,7 +51,7 @@ struct SettingsView: View {
             GeneralTab(settings: settings, placement: placement, onPlacementChange: onPlacementChange,
                        onShowOnboarding: onShowOnboarding)
                 .tabItem { Label("General", systemImage: "gearshape") }.tag(SettingsTab.general)
-            AssistantTab(settings: settings, onToggle: onListeningToggle, speaker: speaker, onCalibrate: onCalibrate)
+            AssistantTab(settings: settings, speaker: speaker)
                 .tabItem { Label("Aethera", systemImage: "waveform.circle") }.tag(SettingsTab.aethera)
             PermissionsTab()
                 .tabItem { Label("Permissions", systemImage: "lock.shield") }.tag(SettingsTab.permissions)

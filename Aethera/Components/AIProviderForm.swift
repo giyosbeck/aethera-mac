@@ -55,7 +55,7 @@ struct AIProviderForm: View {
                 .font(Tokens.Text.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Text("""
                 What you ask Aethera goes to this service: your words, and — when a request needs them — your documents' \
-                text and memories. Its own privacy terms apply. Hearing your voice, the wake word, \
+                text and memories. Its own privacy terms apply. Hearing your voice, \
                 Aethera's voice and memory search stay on this Mac.
                 """)
                 .font(Tokens.Text.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

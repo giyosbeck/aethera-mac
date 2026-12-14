@@ -3,7 +3,7 @@ import Testing
 @testable import Aethera
 
 /// F5 (plan 2026-11-12): after one Talk the 2B + 4B kept ~4 GB of his 16 GB Mac for the rest of the day. The modes
-/// decide how soon they leave, and Battery also pauses always-listening.
+/// decide how soon they leave.
 @Suite("Power modes")
 struct PowerPolicyTests {
     @Test("Auto is Aethera on power and Battery on battery or in Low Power Mode")
@@ -14,14 +14,13 @@ struct PowerPolicyTests {
         #expect(PowerPolicy.resolve(.economy, onBattery: true, lowPower: true).mode == .economy)  // his choice wins
     }
 
-    @Test("Models leave sooner the thriftier the mode; only Battery pauses listening; only Aethera keeps warm")
+    @Test("Models leave sooner the thriftier the mode; only Fast warms the AI connection ahead")
     func rules() {
         let assistant = PowerPolicy.resolve(.fast, onBattery: false, lowPower: false)
         let economy = PowerPolicy.resolve(.economy, onBattery: false, lowPower: false)
         let battery = PowerPolicy.resolve(.battery, onBattery: true, lowPower: false)
         #expect(assistant.releaseModelsAfter > economy.releaseModelsAfter)
         #expect(economy.releaseModelsAfter > battery.releaseModelsAfter)
-        #expect(assistant.listening && economy.listening && !battery.listening)
         #expect(assistant.keepWarm && !economy.keepWarm && !battery.keepWarm)
     }
 

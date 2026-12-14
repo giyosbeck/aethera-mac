@@ -3,7 +3,7 @@ import Foundation
 
 /// Headless checks run from the command line, so the pipeline is measured on this Mac without anyone speaking:
 ///   Aethera.app/Contents/MacOS/Aethera --selftest-router bench/router_tests.json
-///   Aethera.app/Contents/MacOS/Aethera --selftest-audio bench/audio
+///   Aethera.app/Contents/MacOS/Aethera --selftest-latency
 /// Prints one JSON line per case plus a summary, then exits.
 enum SelfTest {
     struct RouterCase: Decodable {
@@ -19,65 +19,6 @@ enum SelfTest {
             let uzbek = args.firstIndex(of: "--uzbek").flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
                 .map { $0 == "en" ? SpokenLanguage.english : .russian }
             await router(file: URL(fileURLWithPath: args[i + 1]), uzbekInto: uzbek ?? (args.contains("--uzbek") ? .english : nil))
-            return true
-        }
-        if let i = args.firstIndex(of: "--selftest-caught"), args.indices.contains(i + 1) {
-            // Calibration's offline keyword check vs. the live, chunked way of feeding — on the owner's real clips.
-            let dir = URL(fileURLWithPath: args[i + 1])
-            let files = ((try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? [])
-                .filter { $0.pathExtension == "wav" }
-            let clips = files.compactMap(AudioSelfTest.load)
-            let extra = ProcessInfo.processInfo.environment["AETHERA_KWS_EXTRA"].map { $0.replacingOccurrences(of: ";", with: "\n") + "\n" } ?? ""
-            for t: Float in [0.2, 0.15, 0.1, 0.05] {
-                let norm = ProcessInfo.processInfo.environment["AETHERA_NORM"] == "1"
-                let fed = clips.map { c -> [Float] in
-                    guard norm, let peak = c.map(abs).max(), peak > 0 else { return InputGain().process(c) }
-                    return c.map { $0 * 0.5 / peak }
-                }
-                let whole = WakeWordDetector.caught(fed, modelDir: ModelPaths.kws, threshold: t,
-                                                    keywords: WakeWordDetector.keywords + extra)
-                print("{\"threshold\":\(t),\"clips\":\(clips.count),\"caught\":\(whole)}")
-            }
-            return true
-        }
-        if let i = args.firstIndex(of: "--selftest-wakehead"), args.indices.contains(i + 1) {
-            // The idle wake check reads only the opening: does it find "Aethera" wherever the whole clip has it?
-            let dir = URL(fileURLWithPath: args[i + 1])
-            let files = ((try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? [])
-                .filter { $0.pathExtension == "wav" }
-            let transcriber = Transcriber()
-            var whole = 0, head = 0, both = 0
-            for clip in files.compactMap(AudioSelfTest.load) {
-                let a = WakePhrase.startsWithWake((try? await transcriber.transcribe(clip).text) ?? "")
-                let b = WakePhrase.startsWithWake((try? await transcriber.transcribe(AssistantController.wakeHead(clip)).text) ?? "")
-                whole += a ? 1 : 0; head += b ? 1 : 0; both += a && b ? 1 : 0
-            }
-            print("{\"clips\":\(files.count),\"wake_whole\":\(whole),\"wake_opening\":\(head),\"both\":\(both)}")
-            fflush(stdout)
-            return true
-        }
-        if let i = args.firstIndex(of: "--selftest-gate"), args.indices.contains(i + 1) {
-            // Wake word through the loudness gate vs. straight: each clip inside 2 s of quiet room noise, fed in
-            // 100 ms chunks like the mic. Same catches = the gate costs nothing in detection.
-            let dir = URL(fileURLWithPath: args[i + 1])
-            let files = ((try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? [])
-                .filter { $0.pathExtension == "wav" }
-            var rng = SystemRandomNumberGenerator()
-            let room = (0..<32_000).map { _ in Float.random(in: -0.0008...0.0008, using: &rng) }
-            let clips = files.compactMap(AudioSelfTest.load).map { room + InputGain().process($0) + room }
-            let gated = clips.map { clip -> [Float] in
-                let gate = WakeGate()
-                return stride(from: 0, to: clip.count, by: 1600).flatMap { start -> [Float] in
-                    let chunk = Array(clip[start..<min(clip.count, start + 1600)])
-                    return gate.gate(chunk, rms: AudioRecorder.rms(chunk)).audio
-                }
-            }
-            let t = Float(0.15)
-            let straight = WakeWordDetector.caught(clips, modelDir: ModelPaths.kws, threshold: t)
-            let through = WakeWordDetector.caught(gated, modelDir: ModelPaths.kws, threshold: t)
-            let share = Double(gated.map(\.count).reduce(0, +)) / Double(max(1, clips.map(\.count).reduce(0, +)))
-            print("{\"clips\":\(clips.count),\"caught_straight\":\(straight),\"caught_gated\":\(through),\"audio_through_gate\":\(String(format: "%.2f", share))}")
-            fflush(stdout)
             return true
         }
         if args.contains("--selftest-edit") {
@@ -308,50 +249,8 @@ enum SelfTest {
                                  out: value("--out").map { URL(fileURLWithPath: $0) })
             return true
         }
-        if let i = args.firstIndex(of: "--selftest-voice-fit"), args.indices.contains(i + 1) {
-            // A voice lesson folder (WakeSamples format) against the owner's own saved speech: how well the voice match
-            // separates them. Numbers only.
-            let takes = WakeSamples.load(from: URL(fileURLWithPath: args[i + 1]))
-            let negatives = await WakeSamples.ownSpeech()
-            let t0 = ContinuousClock.now
-            let ((matcher, fit), pos, neg) = WakeSamples.fitWithScores(takes, negatives: negatives)
-            let fmt = { (a: [Float]) in a.sorted().map { String(format: "%.1f", $0) }.joined(separator: " ") }
-            print("{\"positives\":\"\(fmt(pos))\"}")
-            print("{\"negatives_lowest\":\"\(fmt(Array(neg.sorted().prefix(12))))\"}")
-            let probe = takes.first.map { t in (0..<20).reduce(0) { a, _ in a + (matcher?.distance(t.samples) ?? 0) * 0 } } ?? 0
-            _ = probe
-            print("{\"takes\":\(takes.count),\"threshold\":\(fit.threshold ?? -1),\"caught\":\"\(fit.caught)/\(fit.takes)\",\"false\":\"\(fit.falseMatches)/\(fit.others)\",\"fit_ms\":\(ms(t0.duration(to: .now)))}")
-            if let m = matcher, let j = args.firstIndex(of: "--extra-neg"), args.indices.contains(j + 1) {
-                let dir = URL(fileURLWithPath: args[j + 1])
-                let files = ((try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? [])
-                    .filter { $0.pathExtension == "wav" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
-                for f in files {
-                    guard let a = AudioSelfTest.load(f) else { continue }
-                    let d = m.distance(a)
-                    print("{\"clip\":\"\(f.lastPathComponent)\",\"distance\":\(String(format: "%.2f", d)),\"wakes\":\(d < m.threshold)}")
-                }
-            }
-            if let m = matcher, let t = takes.first {
-                let c0 = ContinuousClock.now
-                for _ in 0..<10 { _ = m.best(t.samples) }
-                print("{\"one_check_ms\":\(ms(c0.duration(to: .now)) / 10)}")
-            }
-            return true
-        }
-        if args.contains("--selftest-wake-history") {
-            // False wakes on everything the owner said before (local event log), with his learned spellings, as live.
-            // Prints counts and only the word that woke — never the rest of what was said.
-            WakePhrase.setLearned(await MainActor.run { AppSettings().wakeLearned })
-            let log = try? EventLog(url: EventLog.defaultURL())
-            let all = (try? await log?.recent(limit: 5000)) ?? []
-            let said = all.map(\.transcript).filter { !$0.isEmpty }
-            let woke = said.filter(WakePhrase.startsWithWake)
-            let firstWords = woke.map { WakePhrase.words(WakePhrase.folded($0)).first?.word ?? "?" }
-            print("{\"utterances\":\(said.count),\"would_wake\":\(woke.count),\"words\":\"\(firstWords.joined(separator: ","))\"}")
-            return true
-        }
         if let i = args.firstIndex(of: "--selftest-wake-spellings"), args.indices.contains(i + 1) {
-            // How the speech model writes the wake word: each clip's transcript and whether it would wake (for test clips only —
+            // How the speech model writes the name and short words: each clip's transcript and whether it starts with the name (test clips only —
             // synthetic voices and public video, never the owner's private audio).
             let dir = URL(fileURLWithPath: args[i + 1])
             let files = ((try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? [])
@@ -361,7 +260,7 @@ enum SelfTest {
             for file in files {
                 guard let clip = AudioSelfTest.load(file), let out = try? await transcriber.transcribe(clip) else { continue }
                 let row: [String: Any] = ["clip": file.lastPathComponent, "text": out.text,
-                                          "starts": WakePhrase.startsWithWake(out.text), "anywhere": WakePhrase.containsWake(out.text)]
+                                          "starts": WakePhrase.startsWithWake(out.text)]
                 if let data = try? JSONSerialization.data(withJSONObject: row, options: [.sortedKeys]) {
                     print(String(decoding: data, as: UTF8.self))
                 }
@@ -377,10 +276,6 @@ enum SelfTest {
             let out = args.firstIndex(of: "--out").flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
             await UzbekSelfTest.run(directory: URL(fileURLWithPath: args[i + 1]), out: out.map { URL(fileURLWithPath: $0) },
                                     press: args.contains("--press"))
-            return true
-        }
-        if let i = args.firstIndex(of: "--selftest-audio"), args.indices.contains(i + 1) {
-            await AudioSelfTest.run(directory: URL(fileURLWithPath: args[i + 1]))
             return true
         }
         if let i = args.firstIndex(of: "--selftest-turn"), args.indices.contains(i + 2) {

@@ -15,9 +15,7 @@ struct AetheraApp: App {
             SettingsView(settings: delegate.settings, placement: delegate.placement,
                          onPlacementChange: { delegate.placementChanged() },
                          onShowOnboarding: { delegate.showOnboarding() },
-                         onListeningToggle: { delegate.setListening(enabled: $0) },
                          speaker: delegate.speaker,
-                         onCalibrate: { progress in await delegate.calibrateWake(progress: progress) },
                          onOpenWindow: { delegate.openWindow($0) })
         }
     }
@@ -28,7 +26,7 @@ private struct MenuContent: View {
     let delegate: AppDelegate
 
     var body: some View {
-        Text("Hold fn to dictate · say “Aethera” for commands")
+        Text("Hold fn to dictate · Talk to Aethera in the notch")
         if !Permissions.accessibilityGranted || !Permissions.microphoneGranted {
             Button("Finish setup…") { delegate.showOnboarding() }
         }
@@ -85,12 +83,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return false
     }
 
-    /// Settings toggle for the wake word.
-    func setListening(enabled: Bool) {
-        settings.listeningEnabled = enabled
-        if enabled { Task { await assistant?.enable() } } else { assistant?.disable() }
-    }
-
     /// `kill`/`pkill` (installs, logout) quits like ⌘Q: without it the process exited with the model still loaded and
     /// llama's Metal device aborted in its static destructor (crash report 2026-11-13 16:04).
     private var termSignal: DispatchSourceSignal?
@@ -104,7 +96,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let policy = PowerPolicy.resolve(settings.powerMode, onBattery: battery.map { !$0.plugged } ?? false,
                                          lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
         Log.app.notice("power mode: \(policy.mode.rawValue, privacy: .public)")
-        Task { await assistant?.applyPower(policy) }
+        assistant?.applyPower(policy)
     }
 
     private func watchPower() {
@@ -182,11 +174,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         assistant.uzbekEngine = AutoDictationEngine(russianEnglish: transcriber, uzbek: uzbek)  // Uzbek voice commands
         controller.onPressBegan = { [weak assistant] in assistant?.yieldToDictation() }
         controller.onPressEnded = { [weak assistant] in assistant?.suspended = false }
-        // F5: the power mode is applied once listening has started (Battery may pause it), then on every change.
-        Task { @MainActor [weak self] in
-            if self?.settings.listeningEnabled == true { await assistant.enable() }
-            self?.applyPower()
-        }
+        applyPower()  // F5: now, then on every change
         watchPower()
         let panel = NotchPanelController(model: model, store: placement) { [weak self] in
             // A new desk setup (e.g. monitor plugged in) — ask once where to live, unless onboarding will ask.
@@ -196,10 +184,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.panel = panel
         picker = ScreenPickerController(store: placement) { [weak panel] in panel?.reposition() }
         onboarding = OnboardingWindowController(settings: settings, placement: placement,
-                                                onPlacementChange: { [weak panel] in panel?.reposition() },
-                                                onCalibrate: { [weak self] progress in
-            await self?.calibrateWake(progress: progress) ?? ""
-        }, onListening: { [weak self] on in self?.setListening(enabled: on) })
+                                                onPlacementChange: { [weak panel] in panel?.reposition() })
         assistant.onSessionStart = { [weak panel] in panel?.prepareForInteraction() }
         mainWindow = MainWindowController(state: AppWindowState(log: log, memory: assistant.memory, settings: settings) { [weak assistant] text in
             await assistant?.typed(text)
@@ -231,17 +216,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func showOnboarding() { onboarding?.present() }
     func openWindow(_ section: AppSection? = nil) { mainWindow?.present(section) }
 
-    /// Wake-word calibration from onboarding or Settings. During first-run setup Aethera may still be off (it starts
-    /// once the microphone is allowed), so it is switched on here first.
-    func calibrateWake(progress: @escaping @MainActor (String) -> Void) async -> String {
-        guard let assistant else { return String(localized: "Aethera isn't ready yet.") }
-        guard Permissions.microphoneGranted else { return String(localized: "Allow the microphone first.") }
-        if assistant.phase == .off {
-            settings.listeningEnabled = true
-            await assistant.enable()
-        }
-        return await assistant.calibrateWake(progress: progress)
-    }
     func chooseScreen() { picker?.present() }
     func placementChanged() { panel?.reposition() }
 }

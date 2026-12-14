@@ -9,23 +9,16 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     private let settings: AppSettings
     private let placement: PlacementStore
     private let onPlacementChange: () -> Void
-    private let onCalibrate: (@escaping @MainActor (String) -> Void) async -> String
-    private let onListening: (Bool) -> Void
 
-    init(settings: AppSettings, placement: PlacementStore, onPlacementChange: @escaping () -> Void,
-         onCalibrate: @escaping (@escaping @MainActor (String) -> Void) async -> String,
-         onListening: @escaping (Bool) -> Void) {
+    init(settings: AppSettings, placement: PlacementStore, onPlacementChange: @escaping () -> Void) {
         self.settings = settings
         self.placement = placement
         self.onPlacementChange = onPlacementChange
-        self.onCalibrate = onCalibrate
-        self.onListening = onListening
     }
 
     func present() {
         let view = OnboardingView(model: model, settings: settings, placement: placement,
-                                  onPlacementChange: onPlacementChange, onCalibrate: onCalibrate,
-                                  onListening: onListening) { [weak self] in
+                                  onPlacementChange: onPlacementChange) { [weak self] in
             self?.settings.onboardingCompleted = true
             self?.window?.close()
         }
@@ -40,7 +33,6 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         w.contentView = NSHostingView(rootView: view)
         w.center()
         window = w
-        model.listening = settings.listeningEnabled
         if settings.onboardingCompleted { model.restartTour() }
         model.refresh()
         model.startPolling()

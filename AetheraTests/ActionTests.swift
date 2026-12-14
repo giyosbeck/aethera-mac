@@ -26,20 +26,6 @@ struct SiteResolverTests {
     }
 }
 
-@Suite("SilenceTracker")
-struct SilenceTrackerTests {
-    @Test("Fires once after ~3 s of quiet (wake stream refresh), and not again until speech resumes")
-    func firesOncePerSilence() {
-        let t = SilenceTracker()
-        var fired = 0
-        for _ in 0..<40 { if t.observe(0.0005, samples: 1_600) { fired += 1 } }  // 4 s quiet
-        #expect(fired == 1)
-        _ = t.observe(0.004, samples: 1_600)                                      // quiet-mic speech still counts
-        for _ in 0..<40 { if t.observe(0.0005, samples: 1_600) { fired += 1 } }
-        #expect(fired == 2)
-    }
-}
-
 @Suite("EventLog Aethera fields")
 struct EventLogAssistantTests {
     @Test("Aethera rows keep routing time, intent and reply for later analysis")

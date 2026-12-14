@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Puts the on-device models Aethera needs into ~/Library/Application Support/Aethera/Models (one copy on disk).
-#   wake word  : sherpa-onnx KWS zipformer gigaspeech 3.3M   ~19 MB
 #   VAD        : Silero VAD (MIT)                            ~2 MB
 #   end of turn: Smart Turn v3.2 CPU (pipecat-ai, BSD-2)    ~9 MB
 #   recall     : Qwen3-Embedding-0.6B Q8_0 GGUF (Apache-2.0) ~639 MB — memory by meaning (M3)
@@ -10,17 +9,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$HOME/Library/Application Support/Aethera/Models"; mkdir -p "$DEST"
 "$ROOT/scripts/disk-report.sh" >/dev/null
-KWS="$DEST/kws"
-if [ ! -d "$KWS" ]; then
-  SRC="$ROOT/models/kws/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01"
-  if [ ! -d "$SRC" ]; then
-    mkdir -p "$ROOT/models/kws"
-    curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01.tar.bz2 | tar xj -C "$ROOT/models/kws"
-  fi
-  mkdir -p "$KWS"
-  P=epoch-12-avg-2-chunk-16-left-64; cp "$SRC/encoder-$P.int8.onnx" "$KWS/encoder.onnx"; cp "$SRC/decoder-$P.onnx" "$KWS/decoder.onnx"
-  cp "$SRC/joiner-$P.int8.onnx" "$KWS/joiner.onnx"; cp "$SRC/tokens.txt" "$KWS/tokens.txt"
-fi
 VAD="$DEST/silero_vad.onnx"
 [ -f "$VAD" ] || curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx -o "$VAD"
 TURN="$DEST/smart-turn-v3.2-cpu.onnx"
@@ -35,4 +23,4 @@ if [ ! -f "$EMB" ]; then
   echo "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439  $EMB.part" | shasum -a 256 -c - >/dev/null \
     && mv "$EMB.part" "$EMB" || { rm -f "$EMB.part"; echo "embedding model checksum mismatch"; exit 1; }
 fi
-ls -la "$DEST" "$KWS"; du -sh "$DEST"
+ls -la "$DEST"; du -sh "$DEST"
