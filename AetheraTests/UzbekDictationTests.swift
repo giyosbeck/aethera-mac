@@ -27,6 +27,7 @@ struct UzbekDictationTests {
         #expect(AppSettings.AssistantLanguage.russian.reply(.english) == .russian)
         #expect(AppSettings.AssistantLanguage.english.reply(.russian) == .english)
         #expect(AppSettings.AssistantLanguage.uzbek.reply(.russian) == .russian)
+        #expect(AppSettings.AssistantLanguage.uzbek.reply(.uzbek) == .uzbek)
         #expect(AppSettings.AssistantLanguage.automatic.reply(.russian) == nil)
         #expect(AppSettings.AssistantLanguage.russian.next == .english)  // the notch button cycles
     }

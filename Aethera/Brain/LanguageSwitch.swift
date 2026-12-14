@@ -26,9 +26,11 @@ enum LanguageSwitch {
         switch mode {
         case .russian: "Не понял — сейчас я понимаю только русский."
         case .english: "Sorry, I didn't understand — I'm only listening in English right now."
-        case .uzbek: reply == .russian ? "Не понял — сейчас я слушаю только узбекский."
-            : "Sorry, I didn't understand — I'm only listening in Uzbek right now."
-        case .automatic: reply == .russian ? "Не понял, повторите, пожалуйста." : "Sorry, I didn't catch that."
+        case .uzbek: Persona.pick(reply, ru: "Не понял — сейчас я слушаю только узбекский.",
+                                  uz: "Tushunmadim — hozir faqat oʻzbekcha tinglayapman.",
+                                  en: "Sorry, I didn't understand — I'm only listening in Uzbek right now.")
+        case .automatic: Persona.pick(reply, ru: "Не понял, повторите, пожалуйста.", uz: "Tushunmadim, qaytaring, iltimos.",
+                                      en: "Sorry, I didn't catch that.")
         }
     }
 
@@ -37,9 +39,11 @@ enum LanguageSwitch {
         switch to {
         case .russian: "Хорошо, теперь говорю по-русски."
         case .english: "Okay — English from now on."
-        case .uzbek: reply == .russian ? "Хорошо, теперь слушаю узбекский и отвечаю по-русски."
-            : "Okay — I'm listening in Uzbek now and answering in English."
-        case .automatic: reply == .russian ? "Хорошо, снова понимаю все три языка." : "Okay — back to all three languages."
+        case .uzbek: Persona.pick(reply, ru: "Хорошо, теперь слушаю узбекский и отвечаю по-русски.",
+                                  uz: "Xoʻp — endi oʻzbekcha gaplashamiz.",
+                                  en: "Okay — I'm listening in Uzbek now and answering in English.")
+        case .automatic: Persona.pick(reply, ru: "Хорошо, снова понимаю все три языка.",
+                                      uz: "Xoʻp — yana uchala tilni tushunaman.", en: "Okay — back to all three languages.")
         }
     }
 }

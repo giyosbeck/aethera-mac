@@ -15,12 +15,14 @@ struct UzbekCommandTests {
         #expect(UzbekNumbers.digits(in: "besh daqiqaga") == "5 daqiqaga")
     }
 
-    @Test("Uzbek replies come in Russian unless he picks English")
+    @Test("Uzbek is answered in Uzbek (its own voice since 2026-12-15) unless he picks Russian or English; a pick is kept")
     @MainActor func replyLanguage() throws {
         let suite = "aethera.tests.\(UUID())"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        #expect(AppSettings(defaults: defaults).uzbekReply.language == .russian)
+        #expect(AppSettings(defaults: defaults).uzbekReply.language == .uzbek)
+        AppSettings(defaults: defaults).uzbekReply = .russian
+        #expect(AppSettings(defaults: defaults).uzbekReply.language == .russian)  // an earlier pick still wins
         AppSettings(defaults: defaults).uzbekReply = .english
         #expect(AppSettings(defaults: defaults).uzbekReply.language == .english)
     }

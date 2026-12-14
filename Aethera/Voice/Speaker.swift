@@ -38,31 +38,48 @@ final class Speaker: NSObject {
     }
 
     func say(_ text: String, language: SpokenLanguage) async {
-        // Uzbek pieces (a quoted message, a file name) are read by the Uzbek voice (owner 2026-12-15; until then they
-        // were skipped) — in Latin letters, the only ones it reads. UzbekText.pieces marks them.
-        let pieces = UzbekText.pieces(text)
-        guard pieces.contains(where: \.uzbek) else {
-            await speak(text, language: language)
-            return
-        }
+        let parts = Self.voiced(text, language: language)
         let stops = interruptions
-        for p in pieces {
+        for part in parts {
             guard interruptions == stops else { return }   // "stop" in the middle ends the whole reply
-            await speak(p.uzbek ? UzbekText.latin(p.text) : p.text, language: p.uzbek ? .uzbek : language)
+            await speak(part.text, language: part.language)
         }
+    }
+
+    /// Which voice reads which part of a reply (owner 2026-12-15; until then Uzbek pieces were skipped). Uzbek
+    /// pieces — a quoted message, a file name, or a whole Uzbek reply — go to the Uzbek voice in Latin letters, the
+    /// only ones it reads; in an Uzbek reply a Russian quote keeps the Russian voice and the rest stays Uzbek.
+    /// Neighbours for the same voice are joined, so a reply is cut only where the voice changes.
+    nonisolated static func voiced(_ text: String, language: SpokenLanguage) -> [(text: String, language: SpokenLanguage)] {
+        let pieces = UzbekText.sentences(text)
+        guard language == .uzbek || pieces.contains(where: \.uzbek) else { return [(text, language)] }
+        var parts: [(text: String, language: SpokenLanguage)] = []
+        for p in pieces {
+            let voice: SpokenLanguage = p.uzbek ? .uzbek
+                : language == .uzbek && SpokenLanguage.detect(p.text) == .russian ? .russian : language
+            let said = voice == .uzbek ? UzbekText.latin(p.text) : p.text
+            if let last = parts.last, last.language == voice {
+                parts[parts.count - 1] = (last.text + " " + said, voice)
+            } else {
+                parts.append((said, voice))
+            }
+        }
+        return parts
     }
 
     /// Speaking pace (1.0 = the voice's own speed). The owner's 0.86 for everyone since the pace slider went
     /// (2026-12-14); 1.0 sounded "so fast, robotic" to him.
     static let pace: Float = 0.86
 
-    /// Loads each language's neural voice (called when Aethera turns on).
-    func warmUp() {
-        for l in [SpokenLanguage.english, .russian] {
+    /// Loads each language's neural voice (called when Aethera turns on); the Uzbek one (~200 MB) only for someone who
+    /// talks Uzbek.
+    func warmUp(uzbek: Bool) {
+        for l in [SpokenLanguage.english, .russian] + (uzbek ? [.uzbek] : []) {
             switch Voices.usable(for: l).first {
             case .tinyVoca: _ = tinyVocaSynth()
             case .piper(let folder): _ = piperSynth(folder)
-            case .gapiring, .apple, nil: break
+            case .gapiring: _ = gapiringSynth()
+            case .apple, nil: break
             }
         }
     }

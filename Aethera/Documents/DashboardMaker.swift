@@ -20,7 +20,7 @@ enum DashboardMaker {
         case english = "en", russian = "ru", uzbek = "uz"
 
         static func of(request: String, reply: SpokenLanguage, heardUzbek: Bool = false) -> Language {
-            heardUzbek || UzbekText.mostlyUzbek(request) ? .uzbek : reply == .russian ? .russian : .english
+            heardUzbek || reply == .uzbek || UzbekText.mostlyUzbek(request) ? .uzbek : reply == .russian ? .russian : .english
         }
 
         var rows: String { self == .uzbek ? "qator" : self == .russian ? "всего строк" : "rows" }

@@ -281,6 +281,9 @@ struct OwnerSessionTests {
     func guardKeepsMeaning() {
         // Same number written differently is fine.
         #expect(CommandBrain.keepsFacts("Done — I'll remind you tomorrow at 9:00.", of: "Reminder set for tomorrow at 09:00."))
+        // Told in Uzbek: the action is "taymer", not "timer" — it fell back to the English facts (2026-12-15).
+        #expect(CommandBrain.keepsFacts("Taymer 5 daqiqaga qoʻyildi.", of: "Timer set for 5 minutes."))
+        #expect(!CommandBrain.keepsFacts("Xabarni yubordim.", of: "Timer set for 5 minutes."))  // a send it didn't do
         // The local 2B's real meaning changes are rejected.
         #expect(!CommandBrain.keepsFacts("You can start YouTube by typing the URL in your browser.", of: "Opening youtube.com."))
         #expect(!CommandBrain.keepsFacts("I've now opened your calendar.",

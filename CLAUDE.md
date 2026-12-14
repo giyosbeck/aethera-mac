@@ -125,7 +125,9 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
 - Latency target: ≤1 s from end of speech to reply start (1.5 s max). Every feature is measured against it.
 - Resource budget: idle ≤60 MB RAM and 0% CPU between conversations; ~2 GB during one; peak ~4.5 GB. No `mlock`,
   never raise `iogpu.wired_limit_mb`. Models unload on memory pressure.
-- Languages: Russian + English (no Uzbek for now).
+- Languages: Russian + English; Uzbek too since 2026-12-15 (owner chose Gapiring's voice): Uzbek mode answers in
+  Uzbek by default (`UzbekReply.uzbek`; Russian/English stay a pick, and Russian is used when no Uzbek voice is
+  installed). Every line said from code has its Uzbek in Latin (`Persona.pick`); the AI is told "Uzbek (Latin letters)".
 - Licences: Aethera Mac is GPL-3.0 since 2026-12-04 (`LICENSE`, owner's choice so every build carries tinyasr), so
   GPL-compatible components may ship; non-commercial ones (CC BY-NC) only as user-supplied optional add-ons, never
   bundled. tinylid is GPL-3.0 since the author's commit 3aa39d3 (2026-12-07; only LICENSE and Cargo.toml changed
@@ -142,6 +144,12 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   summaries). Only a small core profile goes into the cached prompt; everything else is retrieved on demand
   (FTS5 + small embeddings) within the 1 s budget. Every remembered fact keeps its source and date; "forget X" works.
 
+- Uzbek voice (owner 2026-12-15): Gapiring Edge v2, male m1, seed 1 (Gapi, model CC BY 4.0 — credit in README and
+  THIRD_PARTY_NOTICES; runtime MIT, ported onto our onnxruntime as `Aethera/Voice/Gapiring/`), from
+  `scripts/install-gapiring.sh` (tag 0.2.0, SHA-256 pinned), bundled by build.sh (~112 MB). It reads no digits:
+  `UzbekNumbers.spoken` turns numbers, times and percentages into words with endings from a fixed list. Uzbek pieces
+  of any reply are spoken by it in Latin (`Speaker.voiced`); without it they are silent (no Apple Uzbek voice).
+  ~0.2 s render for a short sentence, ~0.45 s for 4–5 s of speech (2 threads, M1 Pro); ~200 MB while loaded.
 - Voices: one per language, all listed in `Aethera/Voice/Voices.swift` with their fallbacks (owner 2026-12-14: the
   picker went; pace 0.86 for everyone). A new voice = change that list (a new kind of engine = one case + one branch in
   `Speaker.renderUncached`). English = tiny-voca M2 (Apache-2.0, owner 2026-11-17; the Jarvis Piper voice was removed),

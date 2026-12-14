@@ -86,7 +86,7 @@ extension AssistantController {
         guard typed || phase == .session else { return false }
         var command = WakePhrase.strip(rawText)
         let addressed = typed || WakePhrase.startsWithWake(rawText)
-        let language = Self.replyLanguage(mode: settings.language, uzbekReply: settings.uzbekReply, heardUzbek: uzbek,
+        let language = Self.replyLanguage(mode: settings.language, uzbekReply: uzbekReply, heardUzbek: uzbek,
                                           said: command.isEmpty ? rawText : command, session: context.language)
         if !typed, Self.outsideMode(settings.language, said: command) { outside = true }
         entry.transcript = rawText

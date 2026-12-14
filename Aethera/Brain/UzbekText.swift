@@ -55,7 +55,8 @@ enum UzbekText {
 
     /// Uzbek, Latin or Cyrillic: its own letters (oʻ gʻ ў қ ғ ҳ) or at least two common Uzbek words.
     static func isUzbek(_ text: String) -> Bool {
-        let t = normalizedApostrophes(text.lowercased())
+        // "o'clock" is English: it would hand "It's five o'clock." to the Uzbek voice.
+        let t = normalizedApostrophes(text.lowercased()).replacingOccurrences(of: "o'clock", with: "oclock")
         if t.range(of: #"\b[og]'[a-z]|[ўқғҳ]"#, options: .regularExpression) != nil { return true }
         let tokens = t.components(separatedBy: CharacterSet.letters.union(CharacterSet(charactersIn: "'")).inverted)
             .filter { !$0.isEmpty }
@@ -102,7 +103,16 @@ enum UzbekText {
 
     /// Text in spoken pieces: sentences (and "X wrote:" lead-ins) with whether each is Uzbek.
     static func pieces(_ text: String) -> [(text: String, uzbek: Bool)] {
-        var out: [(String, Bool)] = []
+        // Neighbours of the same kind are spoken together (fewer voice switches).
+        sentences(text).reduce(into: [(text: String, uzbek: Bool)]()) { acc, p in
+            if let last = acc.last, last.uzbek == p.uzbek { acc[acc.count - 1].text += " " + p.text } else { acc.append(p) }
+        }
+    }
+
+    /// The same pieces one by one, not joined: in an Uzbek reply a Russian quote next to an unmarked Uzbek sentence
+    /// still gets its own voice (`Speaker.voiced`).
+    static func sentences(_ text: String) -> [(text: String, uzbek: Bool)] {
+        var out: [(text: String, uzbek: Bool)] = []
         var current = ""
         for ch in text {
             current.append(ch)
@@ -114,9 +124,6 @@ enum UzbekText {
         }
         let rest = current.trimmingCharacters(in: .whitespaces)
         if !rest.isEmpty { out.append((rest, isUzbek(rest))) }
-        // Neighbours of the same kind are spoken together (fewer voice switches).
-        return out.reduce(into: [(text: String, uzbek: Bool)]()) { acc, p in
-            if let last = acc.last, last.uzbek == p.1 { acc[acc.count - 1].text += " " + p.0 } else { acc.append((p.0, p.1)) }
-        }
+        return out
     }
 }

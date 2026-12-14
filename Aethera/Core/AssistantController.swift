@@ -55,7 +55,9 @@ final class AssistantController {
     /// in Settings changes).
     private func writeLines() async {
         var written: [String: [String]] = [:]
-        for l in [SpokenLanguage.english, .russian] {
+        // Uzbek lines only for someone who talks Uzbek: two more AI requests at every launch otherwise.
+        let uzbek = settings.language.usesUzbek && !Voices.usable(for: .uzbek).isEmpty
+        for l in [SpokenLanguage.english, .russian] + (uzbek ? [.uzbek] : []) {
             for kind in [Persona.Line.ack, .goodbye] {
                 guard !Task.isCancelled else { return }
                 let v = await brain.variants(Persona.facts(kind), userSaid: kind == .ack ? "Aethera" : "Thanks, bye",
@@ -239,7 +241,7 @@ final class AssistantController {
         speaker.attach(recorder: recorder)
         phase = .idle
         v.reset()
-        speaker.warmUp()
+        speaker.warmUp(uzbek: settings.language.usesUzbek)
         Log.assistant.notice("jarvis on (echo cancellation in conversations: \(self.settings.echoCancellation ? "on" : "off", privacy: .public))")
         Task {
             await refreshCoreMemories()

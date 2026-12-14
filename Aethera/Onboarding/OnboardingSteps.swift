@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Onboarding → Your language: the same choice as Settings → General → Language, plus what Uzbek is answered in
-/// (Aethera can't speak Uzbek yet — HQ research/aethera-mac/uzbek-tts-tadqiqot.html).
+/// (Uzbek by default since it got its voice, 2026-12-15; Russian or English stay a choice).
 struct LanguageChoice: View {
     @Bindable var settings: AppSettings
     /// tinyasr's models hear every language since Parakeet went (2026-12-04): without them nothing is heard.
@@ -33,7 +33,7 @@ struct LanguageChoice: View {
         return switch language {
         case .russian: String(localized: "Speak, dictate and hear answers in Russian")
         case .english: String(localized: "Speak, dictate and hear answers in English")
-        case .uzbek: String(localized: "Speak and dictate in Uzbek; answers come in Russian or English")
+        case .uzbek: String(localized: "Speak, dictate and hear answers in Uzbek")
         case .automatic: String(localized: "Any of the three — each phrase is checked, a little slower")
         }
     }

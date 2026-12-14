@@ -17,7 +17,7 @@ Groq or any OpenAI-compatible server), which receives what a request needs.
 | Commands and replies | The AI service you connect in Settings → AI: Claude (Anthropic), ChatGPT (OpenAI), Gemini, Groq or any OpenAI-compatible server — your own API key |
 | Memory search by meaning | Qwen3-Embedding 0.6B (GGUF) through [llama.cpp](https://github.com/ggml-org/llama.cpp), on the Mac |
 | Voice activity, end of turn | Silero VAD through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), [Smart Turn](https://github.com/pipecat-ai/smart-turn) v3.2 — both bundled in the app |
-| Voice | tiny-voca for English; Apple's voice for Russian (Piper in a personal build) — one voice per language, listed in `Aethera/Voice/Voices.swift` |
+| Voice | tiny-voca for English; Apple's voice for Russian (Piper in a personal build); [Gapiring](https://gapi.uz) Edge by Gapi (CC BY 4.0, an adaptation of Kyutai Pocket TTS) for Uzbek — one voice per language, listed in `Aethera/Voice/Voices.swift` |
 | Now Playing in the notch | [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter), bundled in the app |
 
 Full list with licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

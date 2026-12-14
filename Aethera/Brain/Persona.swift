@@ -1,6 +1,7 @@
 import Foundation
 
-/// Everything Aethera says out loud, in both languages — one place, so the voice of the product stays consistent.
+/// Everything Aethera says out loud, in every reply language — one place, so the voice of the product stays
+/// consistent. Uzbek lines (since 2026-12-15, when Uzbek got its voice) are in Latin letters, the only ones it reads.
 enum Persona {
     /// Situations, not sentences: the model writes the actual lines (several variants, pre-rendered when Aethera starts,
     /// new on every launch). The owner asked for no hard-coded replies at all (2026-11-13).
@@ -19,69 +20,89 @@ enum Persona {
     static func emergency(_ line: Line, _ l: SpokenLanguage) -> String {
         switch (line, l) {
         case (.ack, .russian): "Да?"
+        case (.ack, .uzbek): "Labbay?"
         case (.ack, _): "Yes?"
         case (.goodbye, .russian): "До связи."
+        case (.goodbye, .uzbek): "Xayr."
         case (.goodbye, _): "Goodbye."
         }
     }
 
     static func opening(_ target: String, _ l: SpokenLanguage) -> String {
-        l == .russian ? "Открываю \(target)." : "Opening \(target)."
+        pick(l, ru: "Открываю \(target).", uz: "Ochyapman: \(target).", en: "Opening \(target).")
     }
 
     static func music(_ action: String, _ l: SpokenLanguage) -> String {
         switch (action, l) {
         case ("pause", .russian): "Пауза."
+        case ("pause", .uzbek): "Pauza."
         case ("pause", _): "Paused."
         case ("next", .russian): "Следующий трек."
+        case ("next", .uzbek): "Keyingi trek."
         case ("next", _): "Next track."
         case ("previous", .russian): "Предыдущий трек."
+        case ("previous", .uzbek): "Oldingi trek."
         case ("previous", _): "Previous track."
         case (_, .russian): "Включаю."
+        case (_, .uzbek): "Qoʻyyapman."
         default: "Playing."
         }
     }
 
-    static func timerSet(_ minutesText: String, _ l: SpokenLanguage) -> String {
-        l == .russian ? "Таймер на \(minutesText)." : "Timer, \(minutesText)."
+    /// `minutesText` is the duration as the router wrote it; Uzbek says it from `seconds` instead (the router may
+    /// write it in English, which the Uzbek voice can't read).
+    static func timerSet(_ minutesText: String, seconds: TimeInterval, _ l: SpokenLanguage) -> String {
+        pick(l, ru: "Таймер на \(minutesText).", uz: "Taymer \(uzbekDuration(seconds))ga qoʻyildi.",
+             en: "Timer, \(minutesText).")
+    }
+
+    /// 300 → "5 daqiqa", 90 → "1 daqiqa 30 soniya", 3600 → "1 soat" (digits: the voice reads them as Uzbek words).
+    static func uzbekDuration(_ seconds: TimeInterval) -> String {
+        let total = Int(seconds.rounded())
+        let parts = [(total / 3600, "soat"), (total % 3600 / 60, "daqiqa"), (total % 60, "soniya")]
+            .filter { $0.0 > 0 }.map { "\($0.0) \($0.1)" }
+        return parts.isEmpty ? "0 soniya" : parts.joined(separator: " ")
     }
 
     static func timerDone(_ l: SpokenLanguage) -> String {
-        l == .russian ? "Время вышло." : "Time's up."
+        pick(l, ru: "Время вышло.", uz: "Vaqt tugadi.", en: "Time's up.")
     }
 
     static func found(_ name: String, _ l: SpokenLanguage) -> String {
-        l == .russian ? "Нашёл: \(name)." : "Found \(name)."
+        pick(l, ru: "Нашёл: \(name).", uz: "Topdim: \(name).", en: "Found \(name).")
     }
 
     /// "It's 16:04." / "Today is Friday, 13 November." — from the clock, never the model.
     static func now(_ d: Date, date: Bool, _ l: SpokenLanguage) -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: l == .russian ? "ru_RU" : "en_GB")
-        f.dateFormat = date ? "EEEE, d MMMM" : "HH:mm"
+        f.locale = l.locale
+        f.dateFormat = date ? (l == .uzbek ? "EEEE, d-MMMM" : "EEEE, d MMMM") : "HH:mm"
         let s = f.string(from: d)
-        return date ? (l == .russian ? "Сегодня \(s)." : "Today is \(s).") : (l == .russian ? "Сейчас \(s)." : "It's \(s).")
+        return date ? pick(l, ru: "Сегодня \(s).", uz: "Bugun \(s).", en: "Today is \(s).")
+            : pick(l, ru: "Сейчас \(s).", uz: "Hozir soat \(s).", en: "It's \(s).")
     }
 
     /// "What are you doing?" — a short line from code. The model padded it with the context ("sitting here with you
     /// in Tashkent, listening to your thoughts", owner 2026-11-13 17:30: "wtf was that answer").
     static func smallTalk(_ said: String, _ l: SpokenLanguage) -> String? {
         let s = said.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
-        let doing = #"^(so |and |ok |okay |hey )?(what (are|r) (you|u) (doing|up to)|what'?s up|чем (ты )?(занят|занимаешься)|что (ты )?делаешь)( now| right now| today| there| сейчас)?$"#
+        let doing = #"^(so |and |ok |okay |hey )?(what (are|r) (you|u) (doing|up to)|what'?s up|чем (ты )?(занят|занимаешься)|что (ты )?делаешь|(hozir )?nima (qilyapsan|qilyapsiz|ish qilyapsan|ish qilyapsiz)|nima bilan (bandsan|bandsiz))( now| right now| today| there| сейчас| hozir)?$"#
         guard s.range(of: doing, options: .regularExpression) != nil else { return nil }
-        return l == .russian ? "Слушаю вас. Чем помочь?" : "Just listening. What do you need?"
+        return pick(l, ru: "Слушаю вас. Чем помочь?", uz: "Sizni tinglayapman. Nima yordam kerak?",
+                    en: "Just listening. What do you need?")
     }
 
     static func whichFile(_ l: SpokenLanguage) -> String {
-        l == .russian ? "Какой файл? Выделите его в Finder или назовите." : "Which file? Select it in Finder or say its name."
+        pick(l, ru: "Какой файл? Выделите его в Finder или назовите.",
+             uz: "Qaysi fayl? Uni Finderda belgilang yoki nomini ayting.", en: "Which file? Select it in Finder or say its name.")
     }
 
     static func notFound(_ query: String, _ l: SpokenLanguage) -> String {
-        l == .russian ? "Не нашёл «\(query)»." : "Couldn't find \(query)."
+        pick(l, ru: "Не нашёл «\(query)».", uz: "«\(query)» topilmadi.", en: "Couldn't find \(query).")
     }
 
     static func notConnected(_ l: SpokenLanguage) -> String {
-        l == .russian ? "Пока не умею." : "Can't do that yet."
+        pick(l, ru: "Пока не умею.", uz: "Buni hozircha qila olmayman.", en: "Can't do that yet.")
     }
 
     /// Who Aethera is — see SelfKnowledge (built from the tool list and the build's changes).
@@ -89,25 +110,39 @@ enum Persona {
 
     /// Said instead of a reply when the AI can't give one (Settings → AI): which problem, never a guess.
     static func aiTrouble(_ error: Error, _ l: SpokenLanguage) -> String {
-        let ru = l == .russian
         switch error as? LLMError {
-        case .notConnected: return ru ? "Сначала подключите ИИ в настройках Aethera." : "Connect an AI in Settings first."
-        case .unauthorized: return ru ? "ИИ не принимает ключ — проверьте его в настройках." : "The AI isn't accepting the key — check it in Settings."
-        case .noCredit: return ru ? "На счёте ИИ закончились деньги." : "The AI account is out of credit."
-        case .refused: return ru ? "На это я не отвечу." : "I can't help with that one."
-        default: return ru ? "Не могу связаться с ИИ, попробуйте ещё раз." : "I can't reach the AI right now — try again."
+        case .notConnected: return pick(l, ru: "Сначала подключите ИИ в настройках Aethera.",
+                                        uz: "Avval Aethera sozlamalarida AIni ulang.", en: "Connect an AI in Settings first.")
+        case .unauthorized: return pick(l, ru: "ИИ не принимает ключ — проверьте его в настройках.",
+                                        uz: "AI kalitni qabul qilmayapti — uni sozlamalarda tekshiring.",
+                                        en: "The AI isn't accepting the key — check it in Settings.")
+        case .noCredit: return pick(l, ru: "На счёте ИИ закончились деньги.", uz: "AI hisobida pul tugadi.",
+                                    en: "The AI account is out of credit.")
+        case .refused: return pick(l, ru: "На это я не отвечу.", uz: "Bunga javob bermayman.", en: "I can't help with that one.")
+        default: return pick(l, ru: "Не могу связаться с ИИ, попробуйте ещё раз.",
+                             uz: "AI bilan bogʻlana olmayapman, yana urinib koʻring.",
+                             en: "I can't reach the AI right now — try again.")
         }
     }
 
     static func didNotCatch(_ l: SpokenLanguage) -> String {
-        l == .russian ? "Не расслышал." : "Didn't catch that."
+        pick(l, ru: "Не расслышал.", uz: "Yaxshi eshitmadim.", en: "Didn't catch that.")
     }
 
     static func searching(_ query: String, _ l: SpokenLanguage) -> String {
-        l == .russian ? "Ищу: \(query)." : "Searching: \(query)."
+        pick(l, ru: "Ищу: \(query).", uz: "Qidiryapman: \(query).", en: "Searching: \(query).")
     }
 
     static func failed(_ l: SpokenLanguage) -> String {
-        l == .russian ? "Не вышло." : "That didn't work."
+        pick(l, ru: "Не вышло.", uz: "Boʻlmadi.", en: "That didn't work.")
+    }
+
+    /// One line per reply language — a switch, so a new language can't fall through to English unnoticed.
+    static func pick(_ l: SpokenLanguage, ru: String, uz: String, en: String) -> String {
+        switch l {
+        case .russian: ru
+        case .uzbek: uz
+        case .english: en
+        }
     }
 }

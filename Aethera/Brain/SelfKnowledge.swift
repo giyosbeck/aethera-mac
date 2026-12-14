@@ -18,7 +18,7 @@ enum SelfKnowledge {
         + "Polished; double-tap fn = hands-free); the notch shows a player for any media (YouTube too), a file shelf, timers, "
         + "and every action as a card; you remember conversations for two days and learn lasting facts from them "
         + "(the Memory page in the Aethera window shows them and forgets any); the user talks to you with the Talk "
-        + "button in the notch (you don't listen for your name); you speak English and Russian; your thinking is the AI "
+        + "button in the notch (you don't listen for your name); you speak English, Russian and Uzbek; your thinking is the AI "
         + "connected in Settings → AI."
 
     static let limits = "You cannot: make phone calls or record them; see what is in photos or videos; type passwords or card "
@@ -44,14 +44,18 @@ enum SelfKnowledge {
         case time, media, web, files, mac
 
         func phrase(_ l: SpokenLanguage) -> String {
-            let ru = l == .russian
             switch self {
-            case .time: return ru ? "таймеры" : "timers"
-            case .media: return ru ? "музыка и видео, громкость" : "music and videos, and the volume"
-            case .web: return ru ? "приложения, сайты и поиск в вашем браузере" : "opening apps and sites, and searching in your browser"
-            case .files: return ru ? "поиск файлов, чтение Word, Excel и PDF и дашборды из таблиц"
-                : "finding files, reading Word, Excel and PDF files, and dashboards from tables"
-            case .mac: return ru ? "время, заряд и место на диске" : "the time, battery and disk space"
+            case .time: return Persona.pick(l, ru: "таймеры", uz: "taymerlar", en: "timers")
+            case .media: return Persona.pick(l, ru: "музыка и видео, громкость", uz: "musiqa va video, ovoz balandligi",
+                                             en: "music and videos, and the volume")
+            case .web: return Persona.pick(l, ru: "приложения, сайты и поиск в вашем браузере",
+                                           uz: "ilovalar, saytlar va brauzeringizda qidiruv",
+                                           en: "opening apps and sites, and searching in your browser")
+            case .files: return Persona.pick(l, ru: "поиск файлов, чтение Word, Excel и PDF и дашборды из таблиц",
+                                             uz: "fayl qidirish, Word, Excel va PDF oʻqish, jadvallardan dashbordlar",
+                                             en: "finding files, reading Word, Excel and PDF files, and dashboards from tables")
+            case .mac: return Persona.pick(l, ru: "время, заряд и место на диске", uz: "vaqt, batareya va diskdagi joy",
+                                           en: "the time, battery and disk space")
             }
         }
     }
@@ -107,9 +111,11 @@ enum SelfKnowledge {
     /// "Which commands can I use?" — said from code (short, complete, always current).
     static func spokenSkills(_ l: SpokenLanguage) -> String {
         let list = groups.map { $0.phrase(l) }.joined(separator: "; ")
-        return l == .russian
-            ? "Я умею: \(list). А если держать fn — диктую текст в любое приложение. Просто попросите своими словами."
-            : "I can help with \(list). Hold fn and I'll type what you say into any app. Just ask in your own words."
+        return Persona.pick(
+            l, ru: "Я умею: \(list). А если держать fn — диктую текст в любое приложение. Просто попросите своими словами.",
+            uz: "Men quyidagilarni bilaman: \(list). fn tugmasini bosib tursangiz, aytganingizni istalgan ilovaga yozaman. "
+                + "Oʻz soʻzlaringiz bilan soʻrang.",
+            en: "I can help with \(list). Hold fn and I'll type what you say into any app. Just ask in your own words.")
     }
 
     /// `ai`: the connected service and model ("Claude (Anthropic), claude-opus-5-5"), or that none is connected.

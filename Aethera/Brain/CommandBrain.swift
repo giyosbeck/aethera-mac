@@ -62,7 +62,27 @@ actor CommandBrain {
 
     /// Letters in the other language than the voice's (a bare number or "OK" is fine either way).
     nonisolated static func needsTranslation(_ text: String, to language: SpokenLanguage) -> Bool {
-        text.filter(\.isLetter).count >= 3 && SpokenLanguage.detect(text) != language
+        guard text.filter(\.isLetter).count >= 3 else { return false }
+        let written = SpokenLanguage.detect(text)
+        guard language == .uzbek else { return written != language }
+        // Uzbek is written in Latin letters like English, and `detect` never says Uzbek: wrong only when it is Russian
+        // or English by its common words. Not gated on the Uzbek word list — it misses too many words (UzbekText).
+        if UzbekText.isUzbek(text) { return false }
+        let english = englishWords(text), words = text.split(separator: " ").count
+        return written == .russian || english >= 2 || (english == 1 && words >= 3)
+    }
+
+    /// Common English words; two in a line mean English, not an Uzbek line with a name or a loanword in it.
+    private static let englishCommon: Set<String> = [
+        "the", "a", "an", "is", "are", "was", "were", "be", "you", "your", "i", "i'm", "it", "it's", "to", "of", "and",
+        "in", "on", "for", "with", "that", "this", "can", "can't", "will", "not", "don't", "have", "has", "do", "what",
+        "there", "here", "my", "me", "we", "just", "now", "by", "at", "from", "as", "if", "been", "they", "he", "she",
+        "his", "her", "our", "their", "its",
+    ]
+
+    nonisolated static func englishWords(_ text: String) -> Int {
+        text.lowercased().replacingOccurrences(of: "’", with: "'")
+            .split { !$0.isLetter && $0 != "'" }.filter { englishCommon.contains(String($0)) }.count
     }
 
     nonisolated static func sameNumbers(_ a: String, _ b: String) -> Bool {
@@ -110,6 +130,10 @@ actor CommandBrain {
         if language == .russian, line.unicodeScalars.contains(where: { ("a"..."z").contains($0) || ("A"..."Z").contains($0) }) {
             return false
         }
+        // Uzbek lines in Latin only: the Uzbek voice reads no Cyrillic.
+        if language == .uzbek, line.unicodeScalars.contains(where: { (0x0400...0x04FF).contains($0.value) }) {
+            return false
+        }
         return !zip(words, words.dropFirst()).contains { $0 == $1 }  // "sir, sir"
     }
 
@@ -125,24 +149,25 @@ actor CommandBrain {
     /// settings" into "I've now opened your calendar"; both are rejected now.
     nonisolated static func keepsFacts(_ text: String, of facts: String) -> Bool {
         let numbers = { (s: String) in Set(s.split { !$0.isNumber }.compactMap { Int($0) }) }
-        let lower = text.lowercased(), factsLower = facts.lowercased()
+        let lower = UzbekText.normalizedApostrophes(text.lowercased()), factsLower = facts.lowercased()
         let words = text.split(separator: " ").count
         guard !text.isEmpty, words <= 24, numbers(facts).isSubset(of: numbers(text)),
               !text.contains("FACTS"), !text.contains("USER SAID"), !text.contains("PREVIOUS"),
               !lower.contains("as you request"), !lower.contains("as you asked") else { return false }
         guard keyWords(facts).allSatisfy({ lower.contains($0) }) else { return false }
-        // Each action the facts name must be in the wording — in either language: English facts told in Russian
+        // Each action the facts name must be in the wording — in any reply language: English facts told in Russian
         // ("Opened YouTube" → "Открыл YouTube") failed this and fell back to the English facts, read by the Russian
-        // voice (owner 2026-11-14).
-        let actions = [["open", "откр"], ["search", "ищу", "поиск", "найд"], ["remind", "напомн"], ["timer", "таймер"],
-                       ["access", "доступ"], ["setting", "настройк"], ["calendar", "календар"], ["pause", "пауз"],
-                       ["play", "включ", "воспроизв"]]
+        // voice (owner 2026-11-14); in Uzbek "taymer" did the same (2026-12-15).
+        let actions = [["open", "откр", "och"], ["search", "ищу", "поиск", "найд", "qidir", "izla", "top"],
+                       ["remind", "напомн", "eslat"], ["timer", "таймер", "taymer"], ["access", "доступ", "ruxsat"],
+                       ["setting", "настройк", "sozlama"], ["calendar", "календар", "kalendar", "taqvim"],
+                       ["pause", "пауз", "pauza", "to'xtat"], ["play", "включ", "воспроизв", "qo'y", "yoq", "ijro"]]
         let has = { (s: String, group: [String]) in group.contains { s.contains($0) } }
         guard actions.allSatisfy({ !has(factsLower, $0) || has(lower, $0) }) else { return false }
         // Nor may it claim one the facts don't: "full screened your video and started playing it" for "Window is full
         // screen." (owner 2026-11-13 11:29).
-        let claims = [["play", "включ", "воспроизв"], ["start", "запуст"], ["sent", "send", "отправ"], ["delet", "удал"],
-                      ["moved", "перемест"], ["opened", "откр"]]
+        let claims = [["play", "включ", "воспроизв"], ["start", "запуст"], ["sent", "send", "отправ", "yubor"],
+                      ["delet", "удал", "o'chir"], ["moved", "перемест"], ["opened", "откр"]]
         guard claims.allSatisfy({ !has(lower, $0) || has(factsLower, $0) }) else { return false }
         // No promises the facts don't contain ("…so I'll search the cloud instead" — invented, 2B, 2026-11-13).
         // "I'll remind you" for "Reminder set" is fine: the promised verb must already be in the facts.
@@ -229,7 +254,7 @@ actor CommandBrain {
         // Time/place go in the user turn, not the system prompt, so the system prompt stays the same all day.
         // A question in another language (an Uzbek one read into English) pulls the answer into it: say which to use.
         let nudge = Self.needsTranslation(question, to: language)
-            ? "\n(Answer in \(language == .russian ? "Russian" : "English").)" : ""
+            ? "\n(Answer in \(language.promptName).)" : ""
         let user = (context.isEmpty ? question : "[\(Self.fit(context))]\n\(question)") + nudge
         // One sentence (the owner asked for no yapping, 2026-11-12).
         // Up to two sentences: one was too short to hold a conversation on a topic (owner 2026-11-13 10:05).

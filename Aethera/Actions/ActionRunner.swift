@@ -60,7 +60,7 @@ final class ActionRunner {
             let spoken = intent.arg(0) ?? command
             guard let seconds = TimeParser.duration(spoken) else { return Persona.didNotCatch(l) }
             timers.start(seconds: seconds, language: l)
-            return Persona.timerSet(spoken, l)
+            return Persona.timerSet(spoken, seconds: seconds, l)
 
         case .answer:
             if let exact = SmallTalk.reply(command, l) { return exact }

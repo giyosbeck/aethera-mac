@@ -26,6 +26,24 @@ enum SpokenLanguage: String, Sendable, Codable {
         return detect(text)
     }
 
+    /// The language's name in prompts to the AI ("Answer in …"); Uzbek in the Latin letters its voice reads.
+    var promptName: String {
+        switch self {
+        case .english: "English"
+        case .russian: "Russian"
+        case .uzbek: "Uzbek (Latin letters)"
+        }
+    }
+
+    /// Dates and clock times as this language writes them.
+    var locale: Locale {
+        switch self {
+        case .english: Locale(identifier: "en_GB")
+        case .russian: Locale(identifier: "ru_RU")
+        case .uzbek: Locale(identifier: "uz_Latn_UZ")
+        }
+    }
+
     var bcp47: String {
         switch self {
         case .english: "en-GB"

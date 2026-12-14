@@ -19,8 +19,8 @@ enum LatencySelfTest {
         Case(said: "Set a timer for five minutes", uzbek: false, language: .english, facts: "Timer set for 5 minutes."),
         Case(said: "Кто написал Войну и мир?", uzbek: false, language: .russian, facts: nil),
         Case(said: "Поставь таймер на пять минут", uzbek: false, language: .russian, facts: "Timer set for 5 minutes."),
-        Case(said: "Urush va tinchlikni kim yozgan?", uzbek: true, language: .russian, facts: nil),
-        Case(said: "Besh daqiqaga taymer qo'y", uzbek: true, language: .russian, facts: "Timer set for 5 minutes."),
+        Case(said: "Urush va tinchlikni kim yozgan?", uzbek: true, language: .uzbek, facts: nil),
+        Case(said: "Besh daqiqaga taymer qo'y", uzbek: true, language: .uzbek, facts: "Timer set for 5 minutes."),
     ]
 
     static func run() async {

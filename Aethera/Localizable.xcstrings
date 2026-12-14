@@ -2776,18 +2776,18 @@
         }
       }
     },
-    "Speak and dictate in Uzbek; answers come in Russian or English": {
+    "Speak, dictate and hear answers in Uzbek": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Говорите по-узбекски; ответ — на русском или английском"
+            "value": "Говорите, диктуйте и слушайте ответы на узбекском"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oʻzbekcha gapiring va diktovka qiling; javoblar ruscha yoki inglizcha"
+            "value": "Oʻzbekcha gapiring, diktovka qiling va javob eshiting"
           }
         }
       }

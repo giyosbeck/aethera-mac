@@ -59,7 +59,7 @@ enum RouterPrompt {
     // "I don't know" used to be a fixed sentence the model had to say "exactly" — the owner heard the same words every
     // time and asked for references instead of hard-coded replies (2026-11-13).
     static func answerSystem(language: SpokenLanguage) -> String {
-        let lang = language == .russian ? "Russian" : "English"
+        let lang = language.promptName
         return """
         You are Aethera, the user's assistant on their Mac, talking with them out loud. Answer in \(lang) in one or \
         two short spoken sentences (at most 35 words), the way a thoughtful person talks in a real conversation: \
@@ -91,7 +91,7 @@ enum RouterPrompt {
     /// System prompt for saying an action's result in Aethera's own words (the code supplies only the facts).
     /// The last resort when the reply came out in the other language than the voice (CommandBrain.inLanguage).
     static func translateSystem(language: SpokenLanguage) -> String {
-        let lang = language == .russian ? "Russian" : "English"
+        let lang = language.promptName
         return """
         Translate the user's TEXT into natural spoken \(lang). Keep every number and time, and keep every name of a \
         person, company, product, site or app exactly as written in its own letters — "Bridge II" stays "Bridge II", \
@@ -100,7 +100,7 @@ enum RouterPrompt {
     }
 
     static func phraseSystem(language: SpokenLanguage) -> String {
-        let lang = language == .russian ? "Russian" : "English"
+        let lang = language.promptName
         return """
         You are Aethera, the user's calm, dry-witted assistant on their Mac. You get FACTS — what you just did or \
         found — and the user's words. Tell the user in \(lang), in ONE short natural spoken sentence of at most 16 \
