@@ -9,9 +9,6 @@ enum Voices {
     enum Voice: Hashable, Sendable {
         /// tiny-voca (Apache-2.0), bundled with every build — English only.
         case tinyVoca(TinyVocaSynth.Voice)
-        /// A Piper voice folder in Application Support/Aethera/Voices (scripts/install-voices.sh) — personal builds
-        /// only: sherpa-onnx's text-to-speech carries espeak-ng (GPL-3.0), and release builds leave it out.
-        case piper(String)
         /// Gapiring Edge (CC BY 4.0), bundled with every build — Uzbek only.
         case gapiring
         /// A system voice by name; any voice of the language when that one isn't installed.
@@ -21,20 +18,16 @@ enum Voices {
     static func chain(for language: SpokenLanguage) -> [Voice] {
         switch language {
         case .english: [.tinyVoca(.m2), .apple("Daniel")]
-        case .russian: [.piper("dmitri-ru"), .apple("Milena")]
+        case .russian: [.apple("Milena")]
         case .uzbek: [.gapiring]
         }
     }
 
-    /// On this Mac and allowed in this build. sherpa-onnx exits the process on a bad Piper model, so only voices
-    /// that scripts/install-voices.sh verified (`metadata.ok`) count.
+    /// In this build (the neural voices are bundled; Apple's are the system's).
     static func installed(_ voice: Voice) -> Bool {
         switch voice {
         case .tinyVoca: TinyVocaSynth.bundledDirectory != nil
         case .gapiring: GapiringSynth.bundledDirectory != nil
-        case .piper(let folder):
-            PiperSynth.isAvailable && FileManager.default.fileExists(
-                atPath: PiperSynth.voicesRoot.appendingPathComponent(folder).appendingPathComponent("metadata.ok").path)
         case .apple: true
         }
     }

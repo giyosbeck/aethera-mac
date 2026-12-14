@@ -1,13 +1,12 @@
 import AVFoundation
 
-/// Aethera's voice. Text is rendered to PCM by the language's voice from `Voices` (tiny-voca, Piper, or Apple via
+/// Aethera's voice. Text is rendered to PCM by the language's voice from `Voices` (tiny-voca, Gapiring, or Apple via
 /// `write`) and played through
 /// a `VoiceOutput` — in Aethera mode that is the microphone's engine, so echo cancellation lets the user interrupt.
 /// Sentences are pipelined: the next one renders while the current one plays. `stop()` is immediate.
 @MainActor
 final class Speaker: NSObject {
     private let settings: AppSettings
-    private var piperCache: [String: PiperSynth] = [:]
     /// Gapiring loads once, off the main thread; ~200 MB while loaded, so it goes with `releaseVoices`.
     private var gapiring: Task<GapiringSynth?, Never>?
     /// tiny-voca loads once, off the main thread (~0.6 s); nil inside when its files are missing or broken.
@@ -77,7 +76,6 @@ final class Speaker: NSObject {
         for l in [SpokenLanguage.english, .russian] + (uzbek ? [.uzbek] : []) {
             switch Voices.usable(for: l).first {
             case .tinyVoca: _ = tinyVocaSynth()
-            case .piper(let folder): _ = piperSynth(folder)
             case .gapiring: _ = gapiringSynth()
             case .apple, nil: break
             }
@@ -162,10 +160,6 @@ final class Speaker: NSObject {
                 // The pace is the model's own speed (1.0 = as trained, larger = faster).
                 let samples = await synth.synthesize(sentence, voice: v, speed: Self.pace)
                 return SpeechAudio.buffer(samples, sampleRate: TinyVocaSynth.sampleRate, pause: pause).map(PCMChunk.init)
-            case .piper(let folder):
-                guard let synth = piperSynth(folder) else { continue }
-                let samples = await synth.synthesize(sentence, speed: Self.pace)
-                return SpeechAudio.buffer(samples, sampleRate: synth.sampleRate, pause: pause).map(PCMChunk.init)
             case .gapiring:
                 // Its own pace (no speed input); digits become Uzbek words inside.
                 guard let synth = await gapiringSynth().value else { continue }
@@ -201,13 +195,12 @@ final class Speaker: NSObject {
         }
     }
 
-    /// Lets the neural voices go (tiny-voca ~95 MB, Gapiring ~200 MB, each Piper voice tens of MB); the next sentence
+    /// Lets the neural voices go (tiny-voca ~95 MB, Gapiring ~200 MB); the next sentence
     /// loads them again in well under a second. A sentence being rendered keeps its own reference and finishes.
     func releaseVoices() {
-        guard tinyVoca != nil || gapiring != nil || !piperCache.isEmpty else { return }
+        guard tinyVoca != nil || gapiring != nil else { return }
         tinyVoca = nil
         gapiring = nil
-        piperCache = [:]
         Log.app.notice("voices released")
     }
 
@@ -239,14 +232,6 @@ final class Speaker: NSObject {
         }
         gapiring = task
         return task
-    }
-
-    private func piperSynth(_ folder: String) -> PiperSynth? {
-        if let s = piperCache[folder] { return s }
-        let s = PiperSynth(voiceDir: PiperSynth.voicesRoot.appendingPathComponent(folder, isDirectory: true),
-                           prosody: PiperSynth.chosen[folder])
-        piperCache[folder] = s
-        return s
     }
 
     /// An Apple voice by name (Daniel, Milena), else any voice of that language.

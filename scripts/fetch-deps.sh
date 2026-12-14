@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Downloads pinned native binary dependencies into Vendor/ (gitignored). Re-run safely; skips what exists.
 #   llama.cpp  — LLM inference (router / answers), MIT
-#   sherpa-onnx — wake word + Silero VAD + Piper TTS, Apache-2.0. NOTE: v1.13.8 links espeak-ng (GPL-3.0)
-#                 for Piper phonemes — fine for the personal build, must be replaced before selling.
+#   sherpa-onnx — Silero VAD, Apache-2.0. NOTE: v1.13.8 links espeak-ng (GPL-3.0) for its text-to-speech, which
+#                 Aethera doesn't use: scripts/build.sh ships the no-TTS build (scripts/build-sherpa.sh --no-tts).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 V="$ROOT/Vendor"; mkdir -p "$V"; cd "$V"
@@ -20,4 +20,4 @@ if [ ! -d sherpa-onnx ]; then
   curl -fsSL "https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/$SHERPA/sherpa-onnx/c-api/c-api.h" -o sherpa-onnx/include/c-api.h
 fi
 echo "llama.cpp $LLAMA, sherpa-onnx $SHERPA ready in $V"
-echo "NOTE: builds for other Macs need scripts/build-sherpa.sh --no-tts (sherpa-onnx without espeak-ng)"
+echo "NOTE: scripts/build.sh needs scripts/build-sherpa.sh --no-tts too (sherpa-onnx without espeak-ng)"

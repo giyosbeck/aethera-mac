@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Builds sherpa-onnx (pinned tag) from source and installs the C-API dylibs into Vendor/sherpa-onnx/lib. Aethera uses it
-# for the voice activity detector and the Piper voices. (Until 2026-12-14 it also carried a keyword-spotter patch for
-# the wake word, which is gone.)
+# for the voice activity detector only (the Piper voices went on 2026-12-15; until 2026-12-14 it also carried a
+# keyword-spotter patch for the wake word, which is gone too).
 # Usage: scripts/build-sherpa.sh   (needs cmake; ~10-15 min; build dir in build/sherpa-src, ~1.5 GB, deletable)
 #        scripts/build-sherpa.sh --no-tts → Vendor/sherpa-onnx/lib-notts: the same library without text-to-speech, so
-#        without espeak-ng (GPL-3.0). scripts/release.sh ships that one (no Piper voices in builds given to others).
+#        without espeak-ng (GPL-3.0). scripts/build.sh ships that one in every build; the full one in lib/ is only
+#        what the app links against at build time (and what the unit tests run with).
 set -euo pipefail
 NOTTS=0
 [[ "${1:-}" == "--no-tts" ]] && NOTTS=1

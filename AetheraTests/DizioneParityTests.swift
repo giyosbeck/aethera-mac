@@ -115,15 +115,12 @@ struct DizioneParityTests {
 
 /// One voice per language since the picker went (owner 2026-12-14), all listed in `Voices`.
 struct TinyVocaVoiceTests {
-    @Test("English is tiny-voca M2, Russian Dmitri, Uzbek Gapiring; Apple's voice for English and Russian when theirs aren't on this Mac")
+    @Test("English is tiny-voca M2, Uzbek Gapiring; Apple's voice for English and Russian when theirs aren't on this Mac")
     func defaults() {
         #expect(Voices.usable(for: .english, installed: { _ in true }).first == .tinyVoca(.m2))
-        #expect(Voices.usable(for: .russian, installed: { _ in true }).first == .piper("dmitri-ru"))
         let appleOnly = { (v: Voices.Voice) -> Bool in if case .apple = v { true } else { false } }
         #expect(Voices.usable(for: .english, installed: appleOnly) == [.apple("Daniel")])
         #expect(Voices.usable(for: .russian, installed: appleOnly) == [.apple("Milena")])
-        // A release build has no Piper (espeak-ng is GPL and left out): Russian must still have a voice.
-        #expect(!Voices.usable(for: .russian, installed: { $0 != .piper("dmitri-ru") }).isEmpty)
         // Uzbek has Gapiring only: macOS has no Uzbek voice, and Russian or English letters read as Uzbek were
         // gibberish (owner review 2026-12-14) — without Gapiring an Uzbek piece is silent, never misread.
         #expect(Voices.usable(for: .uzbek, installed: { _ in true }) == [.gapiring])

@@ -103,7 +103,8 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   parity scripts).
 - Engines (in-process, embedded dylibs/frameworks; licences in THIRD_PARTY_NOTICES.md): tinyasr + tinylid (Telegram's
   STT and spoken-language ID, Rust), llama.cpp (only Qwen3-Embedding for memory recall), sherpa-onnx + onnxruntime
-  (Silero VAD, Smart Turn; Piper TTS in personal builds), tiny-voca (English voice), mediaremote-adapter (Now Playing).
+  (Silero VAD, Smart Turn), tiny-voca (English voice), Gapiring on that onnxruntime (Uzbek voice), mediaremote-adapter
+  (Now Playing). Piper TTS and its espeak-ng went on 2026-12-15: every build ships sherpa-onnx without TTS.
   The F0 local-LLM benches (MLX / llama.cpp routing) and the Parakeet STT bench were removed on 2026-12-15.
 
 ### Commands
@@ -155,11 +156,11 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   `Speaker.renderUncached`). English = tiny-voca M2 (Apache-2.0, owner 2026-11-17; the Jarvis Piper voice was removed),
   bundled from `models/tiny-voca` (`scripts/install-tiny-voca.sh`); its phonemizer is a Swift port of dizione that
   must stay token-identical to Python — rerun `bench/tinyvoca_parity.py` against a pinned dizione checkout after any
-  change (Whisper read back 20/20 sample replies on 2026-11-17). Russian = Piper
-  Dmitri (CC0) from scripts/install-voices.sh → ~/Library/Application Support/Aethera/Voices — personal build only:
-  Piper needs sherpa-onnx's TTS with espeak-ng (GPL-3.0). Builds for others (scripts/release.sh) use
-  AETHERA_NO_PIPER=1 + Vendor/sherpa-onnx/lib-notts (`scripts/build-sherpa.sh --no-tts`): no espeak, build.sh fails if
-  any `_espeak_`/`espeak-ng` is left; Russian speaks with Apple voices there.
+  change (Whisper read back 20/20 sample replies on 2026-11-17). Russian = Apple's Milena since the Piper Dmitri voice
+  was removed (2026-12-15, owner chose tiny-voca-ru's male voice instead). Every build ships
+  Vendor/sherpa-onnx/lib-notts (`scripts/build-sherpa.sh --no-tts`): no espeak-ng, and build.sh fails if any
+  `_espeak_`/`espeak-ng` is left. The owner's old ~/Library/Application Support/Aethera/Voices (dmitri-ru,
+  espeak-ng-data) is deleted only after a build without Piper is installed.
 - Speech recognition (owner 2026-12-03, after trying them on his iPhone: "swap Aethera's STT for these
   3 models"): Telegram's tinyasr (github.com/dkaraush/tinyasr @ 25cfa0b since 2026-12-14, was 074a327; Rust, GPL-3.0-or-later incl. models;
   an embedded libtinyasr.dylib — static, its Rust std clashed with FluidAudio's text_processing_rs) — en-ru-uk.tzf for Russian/English (langs "en,ru"), uz.tzf for Uzbek ("uz-Latn"; ö ğ ç ş ʼ → o' g' ch sh ').
@@ -226,7 +227,7 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   Stays on the Mac: tinyasr/tinylid, VAD, Smart Turn, TTS, Qwen3-Embedding 0.6B (memory recall, llama.cpp).
 
 ### Known traps
-- sherpa-onnx: `scripts/build-sherpa.sh` rebuilds v1.13.8 from source (`--no-tts` for builds given to others). Its
+- sherpa-onnx: `scripts/build-sherpa.sh` rebuilds v1.13.8 from source (`--no-tts` = what every build ships). Its
   keyword-spotter patch (upstream PR #3994) went with the wake word on 2026-12-14; the prebuilt stays in
   `Vendor/sherpa-onnx/lib.prebuilt`.
 - Disk is tight (~31 GB free on 2026-11-12). Run `scripts/disk-report.sh` before any download; models live only in `models/`
@@ -243,8 +244,7 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
 - Embedded llama.framework / sherpa dylibs must be re-signed inside-out (scripts/build.sh) and the entitlement
   `cs.disable-library-validation` stays while we self-sign — otherwise dyld kills the app at launch
   ("different Team IDs"). build.sh drops it automatically (and adds --timestamp) when it signs with Developer ID.
-- sherpa-onnx EXITS the process on a bad model (e.g. raw Piper ONNX without metadata). Only load voices marked
-  `metadata.ok` by scripts/install-voices.sh.
+- sherpa-onnx EXITS the process on a bad model — check a model's files before handing it to sherpa.
 - macOS Tahoe AppleScript bugs: Mail error −600 / timeouts, Finder `empty trash` hangs → use timeouts, FileManager.
 
 ### Aethera must always know itself (owner 2026-11-13)

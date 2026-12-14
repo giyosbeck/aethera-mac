@@ -50,7 +50,6 @@ enum VoiceSelfTest {
     private static func name(_ voice: Voices.Voice) -> String {
         switch voice {
         case .tinyVoca(let v): v.id
-        case .piper(let folder): "piper:\(folder)"
         case .gapiring: "gapiring:\(GapiringSynth.voice)"
         case .apple(let n): "apple:\(n)"
         }
@@ -62,10 +61,6 @@ enum VoiceSelfTest {
         case .tinyVoca(let v):
             guard let dir = TinyVocaSynth.bundledDirectory, let synth = try? TinyVocaSynth(directory: dir) else { return nil }
             return { text in (await synth.synthesize(text, voice: v, speed: Speaker.pace), TinyVocaSynth.sampleRate) }
-        case .piper(let folder):
-            guard let synth = PiperSynth(voiceDir: PiperSynth.voicesRoot.appendingPathComponent(folder),
-                                         prosody: PiperSynth.chosen[folder]) else { return nil }
-            return { text in (await synth.synthesize(text, speed: Speaker.pace), synth.sampleRate) }
         case .gapiring:
             guard let dir = GapiringSynth.bundledDirectory, let synth = try? GapiringSynth(directory: dir) else { return nil }
             return { text in (await synth.synthesize(text), GapiringSynth.sampleRate) }

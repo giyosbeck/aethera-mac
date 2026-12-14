@@ -42,10 +42,6 @@ enum SelfTest {
             await answers()
             return true
         }
-        if let i = args.firstIndex(of: "--selftest-voice-samples"), args.indices.contains(i + 1) {
-            await voiceSamples(out: URL(fileURLWithPath: args[i + 1]))
-            return true
-        }
         if let i = args.firstIndex(of: "--selftest-doc"), args.indices.contains(i + 2) {
             // A file + questions (|-separated): what the speaking model answers from the computed facts.
             guard let doc = DocumentReader.read(URL(fileURLWithPath: args[i + 1])) else {
@@ -243,10 +239,6 @@ enum SelfTest {
             await VoiceSelfTest.run(out: URL(fileURLWithPath: args[i + 1]))
             return true
         }
-        if args.contains("--selftest-tts") {
-            await tts()
-            return true
-        }
         if args.contains("--selftest-tinyvoca") {
             let value = { (flag: String) in args.firstIndex(of: flag).flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil } }
             TinyVocaSelfTest.run(directory: value("--dir").map { URL(fileURLWithPath: $0) },
@@ -434,28 +426,6 @@ enum SelfTest {
         }
     }
 
-    /// First-sentence synthesis time per installed neural voice (no playback).
-    private static func tts() async {
-        let cases: [(SpokenLanguage, String)] = [
-            (.english, "Done. Timer set for five minutes."),
-            (.russian, "Готово. Таймер на пять минут."),
-        ]
-        for (lang, text) in cases {
-            for case .piper(let folder) in Voices.usable(for: lang) {
-                guard let synth = PiperSynth(voiceDir: PiperSynth.voicesRoot.appendingPathComponent(folder),
-                                             prosody: PiperSynth.chosen[folder]) else {
-                    print("{\"voice\":\"\(folder)\",\"error\":\"load\"}"); continue
-                }
-                _ = await synth.synthesize("Warm up.")
-                let t0 = ContinuousClock.now
-                let pcm = await synth.synthesize(SpeechAudio.sentences(text)[0])
-                let ms = Self.ms(t0.duration(to: .now))
-                let audioS = Double(pcm.count) / synth.sampleRate
-                print("{\"voice\":\"\(folder)\",\"first_sentence_ms\":\(ms),\"audio_s\":\(String(format: "%.2f", audioS))}")
-            }
-        }
-    }
-
     /// Action results phrased by the model: 3 runs per fact to see variety, latency, and whether facts survive.
     static func phrases() async {
         let brain = CommandBrain()
@@ -482,36 +452,6 @@ enum SelfTest {
                 let out = await brain.phrase(facts, userSaid: said, previous: previous, language: l)
                 print("\(ms(t0.duration(to: .now))) ms | \(facts) → \(out)")
                 previous = out
-            }
-        }
-    }
-
-    /// Renders the same two-sentence reply with several prosody settings into WAVs for listening (A/B/C).
-    static func voiceSamples(out: URL) async {
-        try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
-        let variants: [(String, PiperSynth.Prosody?)] = [
-            ("A-current", nil),
-            ("B-natural", .init(noise: 0.6, noiseW: 0.8, length: 1.3)),
-            ("C-calm", .init(noise: 0.667, noiseW: 0.9, length: 1.45)),
-        ]
-        let texts: [(String, String)] = [
-            ("dmitri-ru", "Добрый вечер. В Ташкенте сейчас четыре градуса и облачно, лучше взять куртку."),
-        ]
-        for (folder, text) in texts {
-            for (name, prosody) in variants {
-                guard let synth = PiperSynth(voiceDir: PiperSynth.voicesRoot.appendingPathComponent(folder),
-                                             prosody: prosody) else { continue }
-                var samples: [Float] = []
-                for (i, sentence) in SpeechAudio.sentences(text).enumerated() {
-                    if i > 0 { samples += [Float](repeating: 0, count: Int(0.22 * synth.sampleRate)) }
-                    samples += await synth.synthesize(sentence)
-                }
-                let url = out.appendingPathComponent("\(folder)-\(name).wav")
-                writeWAV(samples, sampleRate: synth.sampleRate, to: url)
-                let seconds = Double(samples.count) / synth.sampleRate
-                let words = text.split(separator: " ").count
-                print("{\"file\":\"\(url.lastPathComponent)\",\"seconds\":\(String(format: "%.2f", seconds)),"
-                    + "\"words_per_s\":\(String(format: "%.2f", Double(words) / seconds))}")
             }
         }
     }

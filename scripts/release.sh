@@ -23,7 +23,7 @@ if ! xcrun notarytool history --keychain-profile "$PROFILE" >/dev/null 2>&1; the
   exit 1
 fi
 
-AETHERA_RELEASE=1 AETHERA_NO_PIPER=1 AETHERA_NO_DEV_KEYS=1 AETHERA_SIGN_IDENTITY="$SIGN" "$ROOT/scripts/build.sh"
+AETHERA_RELEASE=1 AETHERA_NO_DEV_KEYS=1 AETHERA_SIGN_IDENTITY="$SIGN" "$ROOT/scripts/build.sh"
 
 # Paid / per-account developer keys (AI keys: users bring their own) must not travel inside a copy given to others (anyone can read Info.plist): a proxy comes first.
 for key in AetheraBraveSearchKey AetheraTavilyKey AetheraGroqKey AetheraAnthropicKey; do
@@ -32,8 +32,8 @@ for key in AetheraBraveSearchKey AetheraTavilyKey AetheraGroqKey AetheraAnthropi
     exit 1
   fi
 done
-# No Piper: build.sh (AETHERA_NO_PIPER) ships sherpa-onnx without text-to-speech, so without espeak-ng, and fails if
-# any espeak symbol is left. Russian replies use Apple voices in these builds; English is tiny-voca.
+# build.sh ships sherpa-onnx without text-to-speech in every build, so without espeak-ng, and fails if any espeak
+# symbol is left. English is tiny-voca, Uzbek Gapiring, Russian Apple's voice.
 # tinyasr (GPL-3.0) and tinylid are in: Aethera Mac is GPL-3.0 since 2026-12-04 (LICENSE). tinyasr's models ship inside
 # the app (build.sh fails without them: since Parakeet was removed on 2026-12-04 nothing else hears speech).
 # The VAD (Talk can't start without it), Smart Turn and tinylid's model (GPL-3.0 since its commit 3aa39d3) ship inside

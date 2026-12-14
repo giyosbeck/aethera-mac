@@ -217,9 +217,9 @@ SOFTWARE.
 
 ## sherpa-onnx
 
-Speech plumbing (Silero VAD, and in personal builds Piper text-to-speech): https://github.com/k2-fsa/sherpa-onnx
-v1.13.8, built from source by `scripts/build-sherpa.sh` and linked as `libsherpa-onnx-c-api.dylib`. Builds given to
-others use its no-text-to-speech variant, so espeak-ng (GPL-3.0) is not in them. Copyright the sherpa-onnx authors
+Speech plumbing (Silero VAD): https://github.com/k2-fsa/sherpa-onnx v1.13.8, built from source by
+`scripts/build-sherpa.sh` and shipped as `libsherpa-onnx-c-api.dylib` in its no-text-to-speech variant, so espeak-ng
+(GPL-3.0) is not in any build. Copyright the sherpa-onnx authors
 (Next-gen Kaldi). Apache License 2.0 — the full text is at the end of this file.
 
 ## ONNX Runtime

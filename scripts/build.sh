@@ -50,7 +50,6 @@ if [[ "${1:-}" == "--test" ]]; then
   fi
   exit "$rc"
 fi
-# AETHERA_NO_PIPER=1 (scripts/release.sh): no Piper voices (personal voice packs) — see the swap before signing.
 # tinyasr (GPL-3.0) is in every build since 2026-12-04: Aethera Mac is GPL-3.0 (LICENSE). Its models go inside the app
 # (below): nothing else hears speech since Parakeet was removed, so no build leaves without them.
 ASR_MODELS="$HOME/Library/Application Support/Aethera/Models/tinyasr"
@@ -78,10 +77,8 @@ done <<'SUMS'
 f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31 tinyasr/silero_vad.onnx
 0a1d94dd4580a67ba3a38946ff66681e2640bf02e411604410a12b6103896ac9 tinyasr/tinypar.tpar
 SUMS
-EXTRA=()
-[[ -n "${AETHERA_NO_PIPER:-}" ]] && EXTRA=('SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) AETHERA_NO_PIPER')
 xcodebuild -project Aethera.xcodeproj -scheme Aethera -configuration Release -derivedDataPath "$DD" build \
-  ${EXTRA[@]+"${EXTRA[@]}"} 2>&1 | grep -E "error:|warning: .*Aethera/|BUILD (SUCCEEDED|FAILED)" | tail -40
+  2>&1 | grep -E "error:|warning: .*Aethera/|BUILD (SUCCEEDED|FAILED)" | tail -40
 APP="$DD/Build/Products/Release/Aethera.app"
 CRED="$ROOT/credentials"
 if [[ -f "$CRED" ]]; then
@@ -135,19 +132,19 @@ else
   echo "signing: local self-signed identity (no Developer ID Application certificate in the Keychain)"
 fi
 # Sign inside-out: embedded frameworks/dylibs first (they arrive with their vendors' signatures), then the app.
-if [[ -n "${AETHERA_NO_PIPER:-}" ]]; then
-  NOTTS="$ROOT/Vendor/sherpa-onnx/lib-notts/libsherpa-onnx-c-api.dylib"
-  [[ -f "$NOTTS" ]] || { echo "error: no $NOTTS — run scripts/build-sherpa.sh --no-tts first" >&2; exit 1; }
-  cp "$NOTTS" "$APP/Contents/Frameworks/libsherpa-onnx-c-api.dylib"
-  # espeak-ng's own symbols and its data path (not "eSpeaker" in FluidAudio/sherpa speaker names). grep -c reads
-  # everything: grep -q would quit early and, under pipefail, turn the check off.
-  HITS=$( { for f in "$APP/Contents/MacOS/Aethera" "$APP"/Contents/Frameworks/*.dylib; do nm -a "$f" 2>/dev/null; strings "$f"; done; } \
-    | grep -cE '_espeak_|espeak_ng|espeak-ng' || true)
-  if [[ "$HITS" -gt 0 ]]; then
-    echo "error: espeak-ng is still in this no-Piper build ($HITS hits)" >&2; exit 1
-  fi
-  echo "no Piper: espeak-ng left out"
+# sherpa-onnx without text-to-speech in every build since the Piper voices went (2026-12-15): Aethera only uses its
+# voice activity detector, and its TTS carries espeak-ng (GPL-3.0). Same v1.13.8 C API, swapped in after linking.
+NOTTS="$ROOT/Vendor/sherpa-onnx/lib-notts/libsherpa-onnx-c-api.dylib"
+[[ -f "$NOTTS" ]] || { echo "error: no $NOTTS — run scripts/build-sherpa.sh --no-tts first" >&2; exit 1; }
+cp "$NOTTS" "$APP/Contents/Frameworks/libsherpa-onnx-c-api.dylib"
+# espeak-ng's own symbols and its data path (not "eSpeaker" in FluidAudio/sherpa speaker names). grep -c reads
+# everything: grep -q would quit early and, under pipefail, turn the check off.
+HITS=$( { for f in "$APP/Contents/MacOS/Aethera" "$APP"/Contents/Frameworks/*.dylib; do nm -a "$f" 2>/dev/null; strings "$f"; done; } \
+  | grep -cE '_espeak_|espeak_ng|espeak-ng' || true)
+if [[ "$HITS" -gt 0 ]]; then
+  echo "error: espeak-ng is still in this build ($HITS hits)" >&2; exit 1
 fi
+echo "sherpa-onnx without TTS: espeak-ng left out"
 for item in "$APP"/Contents/Frameworks/*; do
   codesign "${SIGN_FLAGS[@]}" -s "$SIGN" "$item"
 done
