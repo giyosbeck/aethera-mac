@@ -239,6 +239,10 @@ enum SelfTest {
             await LatencySelfTest.run()
             return true
         }
+        if let i = args.firstIndex(of: "--selftest-voices"), args.indices.contains(i + 1) {
+            await VoiceSelfTest.run(out: URL(fileURLWithPath: args[i + 1]))
+            return true
+        }
         if args.contains("--selftest-tts") {
             await tts()
             return true

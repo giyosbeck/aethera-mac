@@ -8,6 +8,8 @@ import AVFoundation
 final class Speaker: NSObject {
     private let settings: AppSettings
     private var piperCache: [String: PiperSynth] = [:]
+    /// Gapiring loads once, off the main thread; ~200 MB while loaded, so it goes with `releaseVoices`.
+    private var gapiring: Task<GapiringSynth?, Never>?
     /// tiny-voca loads once, off the main thread (~0.6 s); nil inside when its files are missing or broken.
     private var tinyVoca: Task<TinyVocaSynth?, Never>?
     private let renderer = AVSpeechSynthesizer()
@@ -36,15 +38,17 @@ final class Speaker: NSObject {
     }
 
     func say(_ text: String, language: SpokenLanguage) async {
-        // Uzbek pieces (a file name, a quoted line) are not spoken: no voice here speaks Uzbek, and reading it with the
-        // Russian voice in Cyrillic went on 2026-12-14 (owner review). UzbekText.pieces marks them.
+        // Uzbek pieces (a quoted message, a file name) are read by the Uzbek voice (owner 2026-12-15; until then they
+        // were skipped) — in Latin letters, the only ones it reads. UzbekText.pieces marks them.
         let pieces = UzbekText.pieces(text)
         guard pieces.contains(where: \.uzbek) else {
             await speak(text, language: language)
             return
         }
-        for p in pieces where !p.uzbek {
-            await speak(p.text, language: language)
+        let stops = interruptions
+        for p in pieces {
+            guard interruptions == stops else { return }   // "stop" in the middle ends the whole reply
+            await speak(p.uzbek ? UzbekText.latin(p.text) : p.text, language: p.uzbek ? .uzbek : language)
         }
     }
 
@@ -58,7 +62,7 @@ final class Speaker: NSObject {
             switch Voices.usable(for: l).first {
             case .tinyVoca: _ = tinyVocaSynth()
             case .piper(let folder): _ = piperSynth(folder)
-            case .apple, nil: break
+            case .gapiring, .apple, nil: break
             }
         }
     }
@@ -145,6 +149,11 @@ final class Speaker: NSObject {
                 guard let synth = piperSynth(folder) else { continue }
                 let samples = await synth.synthesize(sentence, speed: Self.pace)
                 return SpeechAudio.buffer(samples, sampleRate: synth.sampleRate, pause: pause).map(PCMChunk.init)
+            case .gapiring:
+                // Its own pace (no speed input); digits become Uzbek words inside.
+                guard let synth = await gapiringSynth().value else { continue }
+                let samples = await synth.synthesize(sentence)
+                return SpeechAudio.buffer(samples, sampleRate: GapiringSynth.sampleRate, pause: pause).map(PCMChunk.init)
             case .apple(let name):
                 let u = AVSpeechUtterance(string: sentence)
                 u.voice = Self.appleVoice(named: name, language: language)
@@ -175,11 +184,12 @@ final class Speaker: NSObject {
         }
     }
 
-    /// Lets the neural voices go (tiny-voca ~95 MB, each Piper voice tens of MB); the next sentence loads them again
-    /// in well under a second. A sentence being rendered keeps its own reference and finishes.
+    /// Lets the neural voices go (tiny-voca ~95 MB, Gapiring ~200 MB, each Piper voice tens of MB); the next sentence
+    /// loads them again in well under a second. A sentence being rendered keeps its own reference and finishes.
     func releaseVoices() {
-        guard tinyVoca != nil || !piperCache.isEmpty else { return }
+        guard tinyVoca != nil || gapiring != nil || !piperCache.isEmpty else { return }
         tinyVoca = nil
+        gapiring = nil
         piperCache = [:]
         Log.app.notice("voices released")
     }
@@ -196,6 +206,21 @@ final class Speaker: NSObject {
             }
         }
         tinyVoca = task
+        return task
+    }
+
+    private func gapiringSynth() -> Task<GapiringSynth?, Never> {
+        if let gapiring { return gapiring }
+        let task = Task.detached(priority: .userInitiated) { () -> GapiringSynth? in
+            guard let dir = GapiringSynth.bundledDirectory else { return nil }
+            do {
+                return try GapiringSynth(directory: dir)
+            } catch {
+                Log.app.error("Gapiring did not load (Uzbek is not spoken): \(String(describing: error), privacy: .public)")
+                return nil
+            }
+        }
+        gapiring = task
         return task
     }
 

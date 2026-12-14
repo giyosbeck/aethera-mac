@@ -178,6 +178,19 @@ if [[ -f "$TV/model.onnx" && -f "$TV/phonemizer/g2p.bin" ]]; then
 else
   echo "tiny-voca: not installed (scripts/install-tiny-voca.sh) — English falls back to Apple voices"
 fi
+# Uzbek voice: Gapiring Edge (model CC BY 4.0, runtime MIT) when scripts/install-gapiring.sh has put it in models/ —
+# the graphs, the tokenizer, the m1 voice and the LICENSE. ~120 MB.
+GP="$ROOT/models/gapiring"
+if [[ -f "$GP/flow_lm_main_int8.onnx" && -f "$GP/voices/m1.bin" ]]; then
+  OUT="$APP/Contents/Resources/gapiring"
+  rm -rf "$OUT"
+  mkdir -p "$OUT/voices"
+  cp "$GP"/bundle.json "$GP"/tokenizer.json "$GP"/*.onnx "$GP"/LICENSE "$OUT/"
+  cp "$GP/voices/m1.bin" "$OUT/voices/"
+  echo "gapiring: bundled ($(du -sh "$OUT" | cut -f1))"
+else
+  echo "gapiring: not installed (scripts/install-gapiring.sh) — Uzbek is not spoken"
+fi
 # Speech recognition: tinyasr's models (GPL-3.0, with their LICENSE) inside the app, so every Mac hears — not only one
 # that ran scripts/build-tinyasr.sh (ModelPaths.tinyasr prefers this folder). Data only; sealed by the signature below.
 ASR_OUT="$APP/Contents/Resources/tinyasr"

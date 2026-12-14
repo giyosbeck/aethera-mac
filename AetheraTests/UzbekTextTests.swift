@@ -20,7 +20,7 @@ struct UzbekTextTests {
         #expect(!UzbekText.isUzbek(text))
     }
 
-    @Test("'Saida wrote: <Uzbek>' — the lead-in is spoken in the reply language, the Uzbek message is marked to skip")
+    @Test("'Saida wrote: <Uzbek>' — the lead-in is spoken in the reply language, the Uzbek message by the Uzbek voice")
     func pieces() {
         let p = UzbekText.pieces("Saida wrote: Salom dada, qachon kelasiz?")
         #expect(p.count == 2 && !p[0].uzbek && p[1].uzbek)

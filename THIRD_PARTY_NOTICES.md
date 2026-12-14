@@ -48,6 +48,33 @@ Source: https://huggingface.co/n4ze3m/tiny-voca (revision d94d2a0) — the Engli
 `shorter` from https://github.com/n4ze3m/tiny-voca `src/tiny_voca/infer.py`. Training audio is synthetic
 (Qwen3-TTS); no recording of a real speaker. Apache License 2.0, Copyright (c) 2026 Muhammed Nazeem.
 
+## Gapiring
+
+Gapiring by Gapi (https://gapi.uz), an adaptation of Kyutai Pocket TTS (https://huggingface.co/kyutai/pocket-tts),
+CC BY 4.0 — the Uzbek voice: the Gapiring Edge v2 model files, the m1 voice and the tokenizer from
+https://github.com/Islomov49/gapiring-ios (tag 0.2.0, `Sources/Gapiring/Model`), bundled unchanged in
+`Contents/Resources/gapiring`. Licence: https://creativecommons.org/licenses/by/4.0/
+
+`Aethera/Voice/Gapiring/` adapts the package's Swift runtime (`Engine.swift`, `Speech.swift`, `Tokenizer.swift`),
+moved onto the onnxruntime C API; `AetheraTests/Fixtures/gapiring/` are its reference cases. MIT License:
+
+```
+Copyright (c) 2026 Gapi (https://gapi.uz)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
 ## dizione
 
 Source: https://github.com/n4ze3m/dizione (commit 8cd889e) — `Aethera/Speech/Dizione/*.swift` is a Swift port of

@@ -1,8 +1,9 @@
 import Foundation
 
-/// Language of what the user said — decides the reply language and voice.
+/// Language of what the user said — decides the reply language and voice. Uzbek (since 2026-12-15) is spoken by its
+/// own voice; `detect` never returns it — `UzbekText` decides what is Uzbek.
 enum SpokenLanguage: String, Sendable, Codable {
-    case english, russian
+    case english, russian, uzbek
 
     /// Russian if Cyrillic letters dominate; mixed "Напомни про meeting" counts as Russian.
     static func detect(_ text: String) -> SpokenLanguage {
@@ -25,7 +26,13 @@ enum SpokenLanguage: String, Sendable, Codable {
         return detect(text)
     }
 
-    var bcp47: String { self == .russian ? "ru-RU" : "en-GB" }
+    var bcp47: String {
+        switch self {
+        case .english: "en-GB"
+        case .russian: "ru-RU"
+        case .uzbek: "uz-UZ"
+        }
+    }
 }
 
 /// The wake phrase as Parakeet heard it: "Aethera" since 2026-11-14 (owner: "not Aethera — call it by the project's

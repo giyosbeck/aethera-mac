@@ -38,6 +38,7 @@ scripts/build-tinyasr.sh       # Telegram's speech recognition + its models
 scripts/build-tinylid.sh       # Telegram's language identification
 scripts/install-models.sh      # VAD, end-of-turn, embeddings
 scripts/install-tiny-voca.sh   # English voice
+scripts/install-gapiring.sh    # Uzbek voice (Gapiring Edge)
 scripts/build.sh               # signed Release build in build/DD/Build/Products/Release/Aethera.app
 scripts/build.sh --test        # unit tests
 ```

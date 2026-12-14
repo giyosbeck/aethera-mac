@@ -64,6 +64,37 @@ enum UzbekText {
         return hits >= 2 || (hits >= 1 && suffixes >= 1) || suffixes >= 3
     }
 
+    /// Uzbek in Cyrillic letters → Latin (the 1995 alphabet), the only letters the Uzbek voice reads; text without
+    /// Cyrillic comes back as it was. "е" is "ye" at the start of a word and after a vowel, "ц" "ts" after a vowel.
+    static func latin(_ text: String) -> String {
+        guard text.unicodeScalars.contains(where: { (0x0400...0x04FF).contains($0.value) }) else { return text }
+        let vowels = "аеёиоуэюяўaeiou"
+        var out = ""
+        var previous: Character?
+        for ch in text {
+            let lower = Character(ch.lowercased())
+            let afterVowel = previous.map { vowels.contains(Character($0.lowercased())) } ?? false
+            let wordStart = previous.map { !$0.isLetter } ?? true
+            var latin: String
+            switch lower {
+            case "е": latin = wordStart || afterVowel ? "ye" : "e"
+            case "ц": latin = afterVowel ? "ts" : "s"
+            default: latin = cyrillicLetters[lower] ?? String(ch)
+            }
+            if ch.isUppercase, let first = latin.first { latin = first.uppercased() + latin.dropFirst() }
+            out += latin
+            previous = ch
+        }
+        return out
+    }
+
+    private static let cyrillicLetters: [Character: String] = [
+        "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "ё": "yo", "ж": "j", "з": "z", "и": "i", "й": "y", "к": "k",
+        "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u", "ф": "f", "х": "x",
+        "ч": "ch", "ш": "sh", "щ": "sh", "ъ": "'", "ь": "", "ы": "i", "э": "e", "ю": "yu", "я": "ya", "ў": "o'",
+        "қ": "q", "ғ": "g'", "ҳ": "h",
+    ]
+
     /// oʻ, o’, o` → o' (all the apostrophes people type).
     static func normalizedApostrophes(_ s: String) -> String {
         s.replacingOccurrences(of: #"[ʻʼ’‘`]"#, with: "'", options: .regularExpression)
