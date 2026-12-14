@@ -67,7 +67,7 @@ enum WindowSnapshots {
             for appearance in [NSAppearance.Name.aqua, .darkAqua] {
                 let name = "onboarding-\(step)-\(appearance == .aqua ? "light" : "dark").png"
                 await snapshot(view, appearance: appearance, to: dir.appendingPathComponent(name),
-                               size: Tokens.Window.onboarding)
+                               size: Tokens.Window.onboarding, settle: step == .cloud ? .seconds(3) : .milliseconds(700))
             }
         }
     }
@@ -106,15 +106,16 @@ enum WindowSnapshots {
         try? await log?.append(dictation)
     }
 
+    /// `settle`: how long the view gets to load before the picture (the AI step reads the Keychain first).
     private static func snapshot(_ view: some View, appearance: NSAppearance.Name, to url: URL,
-                                 size: CGSize = Tokens.Window.main) async {
+                                 size: CGSize = Tokens.Window.main, settle: Duration = .milliseconds(700)) async {
         let window = NSWindow(contentRect: CGRect(origin: CGPoint(x: -4000, y: -4000), size: size),
                               styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
         window.appearance = NSAppearance(named: appearance)
         let host = NSHostingView(rootView: view)
         window.contentView = host
         window.orderFrontRegardless()
-        try? await Task.sleep(for: .milliseconds(700))
+        try? await Task.sleep(for: settle)
         host.layoutSubtreeIfNeeded()
         guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { return }
         host.cacheDisplay(in: host.bounds, to: rep)

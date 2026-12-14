@@ -79,11 +79,13 @@ struct AIProviderForm: View {
                     Button("Remove my key") { remove() }
                 }
             }
-        } else if state != .loading {
+        }
+        // In use on the key built into this copy: your own key can still replace it.
+        if state != .loading, !inUse || (!ownKey && provider != .custom) {
             HStack {
                 SecureField(provider.keyPrefix.isEmpty ? String(localized: "Paste your API key")
                             : String(localized: "Paste your API key (\(provider.keyPrefix)…)"), text: $draft)
-                Button(useSaved ? String(localized: "Use this service") : String(localized: "Save")) { save() }
+                Button(useSaved && !inUse ? String(localized: "Use this service") : String(localized: "Save")) { save() }
                     .disabled(!canSave)
             }
             if let page = provider.keysPage {
@@ -100,7 +102,7 @@ struct AIProviderForm: View {
     private var canSave: Bool {
         guard state != .checking else { return false }
         if provider == .custom { return LLMConfig.parseBase(base) != nil }
-        if useSaved { return true }
+        if useSaved { return !inUse }
         let key = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         return key.count > 8 && key.hasPrefix(provider.keyPrefix)
     }

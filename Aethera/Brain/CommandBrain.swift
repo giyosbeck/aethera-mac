@@ -19,10 +19,10 @@ actor CommandBrain {
 
     /// One request to the connected AI; failures are logged by kind only (never the text — it may be private).
     private func ask(_ system: String, _ user: String, key: String, maxTokens: Int, timeout: Duration = .seconds(20),
-                     stop: (@Sendable (String) -> Bool)? = nil) async throws -> String {
+                     stop: (@Sendable (String) -> Bool)? = nil, keepPartial: Bool = false) async throws -> String {
         do {
             return try await LLMClient.shared.complete(system: system, user: user, maxTokens: maxTokens,
-                                                       timeout: timeout, stop: stop)
+                                                       timeout: timeout, stop: stop, keepPartial: keepPartial)
         } catch let e as LLMError {
             Log.assistant.error("AI \(key, privacy: .public) failed: \(e.kind, privacy: .public)")
             throw e
@@ -243,7 +243,7 @@ actor CommandBrain {
                               stop: { text in
             first.offer(Self.cleanAnswer(Self.plain(text)))
             return Self.twoSentencesDone(text)
-        })
+        }, keepPartial: true)
         let text = Self.cleanAnswer(Self.plain(r))
         guard !text.isEmpty else { throw LLMError.empty }
         return await inLanguage(text, language)

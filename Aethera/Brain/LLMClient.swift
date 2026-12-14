@@ -21,7 +21,8 @@ actor LLMClient {
     /// One reply. `stop` sees the text so far after every piece; true ends the stream there. `timeout` covers the
     /// whole reply. Throws `LLMError` (or CancellationError when the caller is cancelled — the user spoke again).
     func complete(system: String, user: String, maxTokens: Int, timeout: Duration = .seconds(30),
-                  config: LLMConfig? = nil, stop: (@Sendable (String) -> Bool)? = nil) async throws -> String {
+                  config: LLMConfig? = nil, stop: (@Sendable (String) -> Bool)? = nil,
+                  keepPartial: Bool = false) async throws -> String {
         guard let config = config ?? LLMConfig.current(defaults: defaults) else { throw LLMError.notConnected }
         let remembered = shapeKey(config)
         let shapes = LLMWire.shapes(config.provider.wire)
@@ -31,7 +32,8 @@ actor LLMClient {
             let body = LLMWire.body(wire: config.provider.wire, model: config.model, system: system, user: user,
                                     maxTokens: maxTokens, shape: shape)
             do {
-                let text = try await retryingOnce { try await self.stream(config, body: body, timeout: timeout, stop: stop) }
+                let text = try await retryingOnce { try await self.stream(config, body: body, timeout: timeout, stop: stop,
+                                                                                  keepPartial: keepPartial) }
                 if shape != first { defaults.set(shape, forKey: remembered) }
                 return text
             } catch let e as LLMError {
@@ -74,7 +76,7 @@ actor LLMClient {
     }
 
     private func stream(_ config: LLMConfig, body: [String: Any], timeout: Duration,
-                        stop: (@Sendable (String) -> Bool)?) async throws -> String {
+                        stop: (@Sendable (String) -> Bool)?, keepPartial: Bool) async throws -> String {
         var req = LLMWire.request(config, path: LLMWire.chatPath(config.provider.wire))
         req.httpMethod = "POST"
         req.setValue("application/json", forHTTPHeaderField: "content-type")
@@ -116,9 +118,10 @@ actor LLMClient {
             return try await withTaskCancellationHandler { try await mapped { try await work.value } }
                 onCancel: { work.cancel() }
         } catch {
-            // A streaming caller may already have spoken the first sentence: a retry would start a different reply and
-            // an error line would be cut against it. What arrived is the reply (never when the user cut in).
-            if stop != nil, !Task.isCancelled, !(error is CancellationError) || timedOut.isSet,
+            // `keepPartial`: the caller may already have spoken the first sentence — a retry would start a different
+            // reply and an error line would be cut against it, so what arrived is the reply (never when the user cut
+            // in). Everyone else (a half JSON route, a half digest) gets the error.
+            if keepPartial, !Task.isCancelled, !(error is CancellationError) || timedOut.isSet,
                !partial.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return partial.value }
             if timedOut.isSet { throw LLMError.timeout }
             throw error

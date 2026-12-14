@@ -96,8 +96,9 @@ struct LLMTests {
         #expect(LLMConfig.keyName(.custom, base: b) == "llm.key.custom.http://localhost:11434")
         #expect(LLMConfig.keyName(.custom, base: URL(string: "https://localhost:11434/v1"))
                 != LLMConfig.keyName(.custom, base: b))
-        // Plain http only on this Mac or the local network: a key never crosses the internet in clear text.
-        #expect(LLMConfig.parseBase("http://localhost:1234/v1") != nil && LLMConfig.parseBase("http://studio.local:1234/v1") != nil)
+        // Plain http only on this Mac: a key never travels a network in clear text, not even the local one.
+        #expect(LLMConfig.parseBase("http://localhost:1234/v1") != nil && LLMConfig.parseBase("http://127.0.0.1:1234/v1") != nil)
+        #expect(LLMConfig.parseBase("http://studio.local:1234/v1") == nil && LLMConfig.parseBase("https://studio.local/v1") != nil)
         #expect(LLMConfig.parseBase("http://example.com/v1") == nil && LLMConfig.parseBase("ftp://x") == nil)
         #expect(LLMConfig.keyName(.anthropic) == "llm.key.anthropic")
         let gemini = Data(#"[{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}]"#.utf8)

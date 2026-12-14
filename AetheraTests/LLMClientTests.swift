@@ -98,8 +98,18 @@ struct LLMClientTests {
         let (c, _) = client()
         StubLLMServer.reset([.init(pieces: [StubLLMServer.text("Paris is the capital.")], stall: true)])
         let text = try await c.complete(system: "s", user: "u", maxTokens: 50, timeout: .milliseconds(600),
-                                        config: config, stop: { _ in false })
+                                        config: config, stop: { _ in false }, keepPartial: true)
         #expect(text == "Paris is the capital." && StubLLMServer.requests == 1)
+    }
+
+    @Test("A route cut off mid-JSON is an error, not a silent 'answer' — only the speaking caller keeps partial text")
+    func halfRouteThrows() async {
+        let (c, _) = client()
+        StubLLMServer.reset([.init(pieces: [StubLLMServer.text("{\"t\":\"timer_")], stall: true)])
+        await #expect(throws: LLMError.timeout) {
+            try await c.complete(system: "s", user: "u", maxTokens: 50, timeout: .milliseconds(600), config: config,
+                                 stop: { LLMWire.jsonObject(in: $0) != nil })
+        }
     }
 
     @Test("Without a streaming caller a stalled reply is a timeout, not half a digest")

@@ -139,13 +139,13 @@ struct LLMConfig: Sendable, Equatable {
         return defaults.string(forKey: baseDefault).flatMap(parseBase)
     }
 
-    /// An https address, or plain http only on this Mac or the local network (LM Studio, Ollama) — a key never
-    /// crosses the internet in clear text.
+    /// An https address, or plain http only on this Mac (LM Studio, Ollama) — a key never travels a network in
+    /// clear text, not even the local one.
     nonisolated static func parseBase(_ text: String) -> URL? {
         let trimmed = text.trimmingCharacters(in: .whitespaces)
         guard let url = URL(string: trimmed), let host = url.host?.lowercased(), !host.isEmpty else { return nil }
         if url.scheme == "https" { return url }
-        let local = ["localhost", "127.0.0.1", "::1", "[::1]"].contains(host) || host.hasSuffix(".local")
+        let local = ["localhost", "127.0.0.1", "::1", "[::1]"].contains(host)
         return url.scheme == "http" && local ? url : nil
     }
 
