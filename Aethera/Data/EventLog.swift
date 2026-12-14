@@ -46,7 +46,7 @@ actor EventLog {
     }
 
     static func defaultURL() -> URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        AppPaths.support
             .appendingPathComponent("Aethera/aethera.sqlite")
     }
 

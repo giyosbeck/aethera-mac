@@ -89,6 +89,11 @@ targets:
         OTHER_LDFLAGS: "-lsherpa-onnx-c-api -lonnxruntime -ltinyasr -ltinylid"
         LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        # The tests run inside a Debug build (the app hosts them): its own bundle id keeps them out of the owner's
+        # settings domain. TestHost stops a test host that is the owner's app.
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: uz.aethera.mac.debug
   AetheraTests:
     type: bundle.unit-test
     platform: macOS

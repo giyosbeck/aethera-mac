@@ -26,7 +26,7 @@ enum LegacyCleanup {
     static func shouldRun(bundlePath: String, arguments: [String], environment: [String: String],
                           defaults: UserDefaults) -> Bool {
         bundlePath.hasPrefix("/Applications/") && !arguments.contains { $0.hasPrefix("--selftest") }
-            && environment["XCTestConfigurationFilePath"] == nil && !defaults.bool(forKey: doneKey)
+            && !TestHost.runsTests(environment) && !defaults.bool(forKey: doneKey)
     }
 
     /// The clean-up itself; tests pass their own defaults and stand-ins for the Keychain. Done only when every secret

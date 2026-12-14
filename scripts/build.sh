@@ -11,10 +11,44 @@ nm -gU "$ROOT/Vendor/tinyasr/lib/libtinyasr.dylib" | grep -q '_tinyasr_set_para$
   || { echo "error: Vendor/tinyasr is older than scripts/build-tinyasr.sh's commit — run scripts/build-tinyasr.sh" >&2; exit 1; }
 [[ -f "$ROOT/Vendor/tinylid/lib/libtinylid.dylib" ]] || { echo "error: no Vendor/tinylid — run scripts/build-tinylid.sh first" >&2; exit 1; }
 DD="$ROOT/build/DD"
+# The owner's settings (one hash per key, never a value) and databases' modification times: the tests run inside the
+# app, and a run must leave them exactly as they were (Aethera/Core/TestHost.swift).
+owner_state() {
+  defaults export uz.aethera.mac - 2>/dev/null | python3 -c '
+import hashlib, plistlib, sys
+raw = sys.stdin.buffer.read()
+for k, v in sorted(plistlib.loads(raw).items() if raw else []):
+    print("setting", k, hashlib.sha256(plistlib.dumps(v)).hexdigest()[:12])'
+  local data="$HOME/Library/Application Support/Aethera" f
+  for f in aethera.sqlite aethera.sqlite-wal memory.sqlite memory.sqlite-wal; do
+    [[ -e "$data/$f" ]] && echo "file $f $(stat -f %m "$data/$f")"
+  done
+  return 0
+}
 if [[ "${1:-}" == "--test" ]]; then
+  before=$(owner_state)
+  set +e
   xcodebuild -project Aethera.xcodeproj -scheme Aethera -configuration Debug -derivedDataPath "$DD" \
     -destination 'platform=macOS' test 2>&1 | grep -E "error:|warning: .*Aethera/|Test (Suite|case)|✔|✘|passed|failed|TEST (SUCCEEDED|FAILED)" | tail -60
-  exit "${PIPESTATUS[0]}"
+  rc=${PIPESTATUS[0]}
+  set -e
+  after=$(owner_state)
+  if [[ "$before" != "$after" ]]; then
+    # The installed Aethera, if it runs, writes them too (a dictation during the run did, 2026-12-15): then the
+    # change can't be pinned on the tests — say so loudly with its own latest log rows (time, kind, app; no text).
+    if pgrep -qf '/Applications/Aethera.app/Contents/MacOS/Aethera'; then
+      echo "warning: the owner's settings or databases changed during the test run while the installed Aethera ran:" >&2
+      diff <(echo "$before") <(echo "$after") | sed 's/^/warning:   /' >&2 || true
+      sqlite3 -readonly "file:$HOME/Library/Application Support/Aethera/aethera.sqlite?mode=ro" \
+        "select datetime(ts,'unixepoch','localtime'), kind, app from events order by ts desc limit 3" 2>/dev/null \
+        | sed 's/^/warning:   its latest log row: /' >&2
+    else
+      echo "error: the test run changed the owner's settings or databases (names and times only):" >&2
+      diff <(echo "$before") <(echo "$after") >&2 || true
+      rc=1
+    fi
+  fi
+  exit "$rc"
 fi
 # AETHERA_NO_PIPER=1 (scripts/release.sh): no Piper voices (personal voice packs) — see the swap before signing.
 # tinyasr (GPL-3.0) is in every build since 2026-12-04: Aethera Mac is GPL-3.0 (LICENSE). Its models go inside the app

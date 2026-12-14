@@ -6,7 +6,7 @@ import Foundation
 /// Matching is whole-word and case-insensitive, so "aetera" never touches "aeterane".
 enum Vocabulary {
     static var fileURL: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        AppPaths.support
             .appendingPathComponent("Aethera/vocabulary.json")
     }
 

@@ -255,7 +255,7 @@ enum ShelfStore {
     nonisolated(unsafe) static var persists = true
 
     static var url: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        AppPaths.support
             .appendingPathComponent("Aethera/shelf.json")
     }
 

@@ -126,8 +126,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Unit tests load the app as their host; don't open windows or ask for permissions there.
-        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        // Unit tests load the app as their host: start nothing there (no windows, permissions, models, migrations),
+        // and never host them in the owner's settings domain (TestHost).
+        guard !TestHost.isActive else {
+            if let problem = TestHost.problem(bundleID: Bundle.main.bundleIdentifier) { fatalError(problem) }
+            return
+        }
         quitOnTerm()
         if CommandLine.arguments.contains(where: { $0.hasPrefix("--selftest") }) {
             Task {
