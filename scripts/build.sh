@@ -26,6 +26,16 @@ MODELS="$HOME/Library/Application Support/Aethera/Models"
 for f in silero_vad.onnx smart-turn-v3.2-cpu.onnx tinylid/tinylid.bin; do
   [[ -f "$MODELS/$f" ]] || { echo "error: no $MODELS/$f — run scripts/install-models.sh and scripts/build-tinylid.sh first" >&2; exit 1; }
 done
+# Pinned bytes, checked against upstream on 2026-12-14 (sherpa-onnx asr-models release digest, the Hugging Face file
+# install-models.sh pins, tinylid.bin.gz at 5fea3f0): a file changed in Application Support is never signed into a build.
+while read -r sum f; do
+  echo "$sum  $MODELS/$f" | shasum -a 256 -c - >/dev/null 2>&1 \
+    || { echo "error: $MODELS/$f does not match its pinned checksum" >&2; exit 1; }
+done <<'SUMS'
+9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6 silero_vad.onnx
+2bb026316b14a660486a75b1733cd3fbab8c2fd0314dc9af7be49f8cca967e4f smart-turn-v3.2-cpu.onnx
+866dcbc28e0c02df2ef06bed564d0b94ccb7c680baa835fcc3f06ab01e7c123b tinylid/tinylid.bin
+SUMS
 EXTRA=()
 [[ -n "${AETHERA_NO_PIPER:-}" ]] && EXTRA=('SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) AETHERA_NO_PIPER')
 xcodebuild -project Aethera.xcodeproj -scheme Aethera -configuration Release -derivedDataPath "$DD" build \

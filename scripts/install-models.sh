@@ -10,7 +10,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$HOME/Library/Application Support/Aethera/Models"; mkdir -p "$DEST"
 "$ROOT/scripts/disk-report.sh" >/dev/null
 VAD="$DEST/silero_vad.onnx"
-[ -f "$VAD" ] || curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx -o "$VAD"
+if [ ! -f "$VAD" ]; then
+  curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx -o "$VAD.part"
+  echo "9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6  $VAD.part" | shasum -a 256 -c - >/dev/null \
+    && mv "$VAD.part" "$VAD" || { rm -f "$VAD.part"; echo "silero_vad checksum mismatch"; exit 1; }
+fi
 TURN="$DEST/smart-turn-v3.2-cpu.onnx"
 if [ ! -f "$TURN" ]; then
   curl -fsSL https://huggingface.co/pipecat-ai/smart-turn-v3/resolve/main/smart-turn-v3.2-cpu.onnx -o "$TURN.part"
