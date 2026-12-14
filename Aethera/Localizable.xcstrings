@@ -3576,22 +3576,6 @@
         }
       }
     },
-    "neural": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "нейронный"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "neyron"
-          }
-        }
-      }
-    },
     "notch": {
       "localizations": {
         "ru": {

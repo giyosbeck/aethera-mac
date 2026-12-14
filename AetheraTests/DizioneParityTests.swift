@@ -113,14 +113,17 @@ struct DizioneParityTests {
     }
 }
 
-/// The English voice is tiny-voca when it ships with the app; one voice per language since the picker went.
+/// One voice per language since the picker went (owner 2026-12-14), all listed in `Voices`.
 struct TinyVocaVoiceTests {
-    @Test("English default is tiny-voca M2 when bundled; Apple (or Piper) otherwise")
+    @Test("English is tiny-voca M2 and Russian Dmitri; Apple's voice when those aren't on this Mac, so none is silent")
     func defaults() {
-        #expect(VoiceCatalog.defaultID(for: .english, tinyVoca: true) == "tinyvoca:m2")
-        #expect(VoiceCatalog.defaultID(for: .english, tinyVoca: false)?.hasPrefix("tinyvoca:") != true)
-        #expect(VoiceCatalog.defaultID(for: .russian, tinyVoca: true)?.hasPrefix("tinyvoca:") != true)
-        #expect(VoiceCatalog.tinyVocaVoices(for: .english, installed: true).map(\.id) == ["tinyvoca:m2", "tinyvoca:f2"])
+        #expect(Voices.usable(for: .english, installed: { _ in true }).first == .tinyVoca(.m2))
+        #expect(Voices.usable(for: .russian, installed: { _ in true }).first == .piper("dmitri-ru"))
+        let appleOnly = { (v: Voices.Voice) -> Bool in if case .apple = v { true } else { false } }
+        #expect(Voices.usable(for: .english, installed: appleOnly) == [.apple("Daniel")])
+        #expect(Voices.usable(for: .russian, installed: appleOnly) == [.apple("Milena")])
+        // A release build has no Piper (espeak-ng is GPL and left out): Russian must still have a voice.
+        #expect(!Voices.usable(for: .russian, installed: { $0 != .piper("dmitri-ru") }).isEmpty)
     }
 
     @Test("A sentence without a final mark gets one (without it tiny-voca cuts the last word off)")

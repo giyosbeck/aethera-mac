@@ -9,14 +9,6 @@ final class TinyVocaSynth: @unchecked Sendable {
     enum Voice: Int64, CaseIterable, Sendable {
         case f2 = 0, m2 = 1
         var id: String { self == .m2 ? "tinyvoca:m2" : "tinyvoca:f2" }
-        var name: String { self == .m2 ? "Tiny Voca M2" : "Tiny Voca F2" }
-        init?(id: String) {
-            switch id {
-            case "tinyvoca:m2": self = .m2
-            case "tinyvoca:f2": self = .f2
-            default: return nil
-            }
-        }
     }
 
     static let sampleRate = 24_000.0

@@ -437,18 +437,17 @@ enum SelfTest {
             (.russian, "Готово. Таймер на пять минут."),
         ]
         for (lang, text) in cases {
-            for v in VoiceCatalog.piperVoices(for: lang) {
-                guard let folder = v.piperFolder,
-                      let synth = PiperSynth(voiceDir: PiperSynth.voicesRoot.appendingPathComponent(folder),
+            for case .piper(let folder) in Voices.usable(for: lang) {
+                guard let synth = PiperSynth(voiceDir: PiperSynth.voicesRoot.appendingPathComponent(folder),
                                              prosody: PiperSynth.chosen[folder]) else {
-                    print("{\"voice\":\"\(v.id)\",\"error\":\"load\"}"); continue
+                    print("{\"voice\":\"\(folder)\",\"error\":\"load\"}"); continue
                 }
                 _ = await synth.synthesize("Warm up.")
                 let t0 = ContinuousClock.now
                 let pcm = await synth.synthesize(SpeechAudio.sentences(text)[0])
                 let ms = Self.ms(t0.duration(to: .now))
                 let audioS = Double(pcm.count) / synth.sampleRate
-                print("{\"voice\":\"\(v.id)\",\"first_sentence_ms\":\(ms),\"audio_s\":\(String(format: "%.2f", audioS))}")
+                print("{\"voice\":\"\(folder)\",\"first_sentence_ms\":\(ms),\"audio_s\":\(String(format: "%.2f", audioS))}")
             }
         }
     }

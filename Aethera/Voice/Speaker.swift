@@ -1,7 +1,7 @@
 import AVFoundation
 
-/// Aethera's voice. Text is rendered to PCM (tiny-voca for English, Piper neural voices, or Apple voices via `write`)
-/// and played through
+/// Aethera's voice. Text is rendered to PCM by the language's voice from `Voices` (tiny-voca, Piper, or Apple via
+/// `write`) and played through
 /// a `VoiceOutput` — in Aethera mode that is the microphone's engine, so echo cancellation lets the user interrupt.
 /// Sentences are pipelined: the next one renders while the current one plays. `stop()` is immediate.
 @MainActor
@@ -40,39 +40,33 @@ final class Speaker: NSObject {
         // Russian voice in Cyrillic went on 2026-12-14 (owner review). UzbekText.pieces marks them.
         let pieces = UzbekText.pieces(text)
         guard pieces.contains(where: \.uzbek) else {
-            await speak(text, voiceID: voiceID(for: language), language: language)
+            await speak(text, language: language)
             return
         }
         for p in pieces where !p.uzbek {
-            await speak(p.text, voiceID: voiceID(for: language), language: language)
+            await speak(p.text, language: language)
         }
-    }
-
-    /// One voice per language (the picker went on 2026-12-14): tiny-voca M2 for English, Dmitri for Russian when the
-    /// personal voice pack is installed, else Apple's.
-    private func voiceID(for language: SpokenLanguage) -> String? {
-        VoiceCatalog.defaultID(for: language)
     }
 
     /// Speaking pace (1.0 = the voice's own speed). The owner's 0.86 for everyone since the pace slider went
     /// (2026-12-14); 1.0 sounded "so fast, robotic" to him.
     static let pace: Float = 0.86
 
-    /// Loads Piper models and pre-renders the fixed short replies (called when Aethera turns on).
+    /// Loads each language's neural voice (called when Aethera turns on).
     func warmUp() {
         for l in [SpokenLanguage.english, .russian] {
-            let id = voiceID(for: l)
-            if let folder = id.flatMap({ VoiceOption(id: $0, name: "", detail: "").piperFolder }) {
-                _ = piperSynth(folder)
+            switch Voices.usable(for: l).first {
+            case .tinyVoca: _ = tinyVocaSynth()
+            case .piper(let folder): _ = piperSynth(folder)
+            case .apple, nil: break
             }
-            if id.flatMap(TinyVocaSynth.Voice.init(id:)) != nil { _ = tinyVocaSynth() }
         }
     }
 
     /// Renders short lines ahead of time so they play instantly (the model-written "I'm listening" variants).
     func prerender(_ lines: [String], language: SpokenLanguage) async {
-        let id = voiceID(for: language)
-        for line in lines { _ = await render(line, id, language, first: true) }
+        let voices = Voices.usable(for: language)
+        for line in lines { _ = await render(line, voices, language, first: true) }
     }
 
     /// Counts stops from outside (barge-in, "stop") — a reply spoken in parts must not go on after one.
@@ -103,7 +97,8 @@ final class Speaker: NSObject {
         return standalone
     }
 
-    private func speak(_ text: String, voiceID: String?, language: SpokenLanguage) async {
+    private func speak(_ text: String, language: SpokenLanguage) async {
+        let voices = Voices.usable(for: language)
         halt()
         let gen = generation
         isSpeaking = true
@@ -112,22 +107,22 @@ final class Speaker: NSObject {
         let sentences = SpeechAudio.sentences(text)
         let target = output
         target.setVolume(1)
-        var next: Task<PCMChunk?, Never>? = Task { await render(sentences[0], voiceID, language, first: true) }
+        var next: Task<PCMChunk?, Never>? = Task { await render(sentences[0], voices, language, first: true) }
         for i in sentences.indices {
             let buf = await next?.value
             next = i + 1 < sentences.count
-                ? Task { await render(sentences[i + 1], voiceID, language, first: false) } : nil
+                ? Task { await render(sentences[i + 1], voices, language, first: false) } : nil
             guard gen == generation else { return }
             guard let buf else { continue }
             await target.play(buf)
         }
     }
 
-    private func render(_ sentence: String, _ voiceID: String?, _ language: SpokenLanguage,
+    private func render(_ sentence: String, _ voices: [Voices.Voice], _ language: SpokenLanguage,
                         first: Bool) async -> PCMChunk? {
-        let key = "\(voiceID ?? "-")|\(sentence)"
+        let key = "\(voices.first.map { "\($0)" } ?? "-")|\(sentence)"
         if first, let hit = phraseCache[key] { return hit }
-        let chunk = await renderUncached(sentence, voiceID, language, first: first)
+        let chunk = await renderUncached(sentence, voices, language, first: first)
         if first, let chunk, sentence.split(separator: " ").count <= 10 {
             if phraseCache.count >= 64 { phraseCache.removeAll() }
             phraseCache[key] = chunk
@@ -135,24 +130,30 @@ final class Speaker: NSObject {
         return chunk
     }
 
-    private func renderUncached(_ sentence: String, _ voiceID: String?, _ language: SpokenLanguage,
+    /// The first voice in `voices` that loads speaks the sentence (`Voices` keeps the order).
+    private func renderUncached(_ sentence: String, _ voices: [Voices.Voice], _ language: SpokenLanguage,
                                 first: Bool) async -> PCMChunk? {
         let pause = first ? 0 : Self.sentencePause
-        if let voice = voiceID.flatMap(TinyVocaSynth.Voice.init(id:)), let synth = await tinyVocaSynth().value {
-            // The pace is the model's own speed (1.0 = as trained, larger = faster).
-            let samples = await synth.synthesize(sentence, voice: voice, speed: Self.pace)
-            return SpeechAudio.buffer(samples, sampleRate: TinyVocaSynth.sampleRate, pause: pause).map(PCMChunk.init)
+        for voice in voices {
+            switch voice {
+            case .tinyVoca(let v):
+                guard let synth = await tinyVocaSynth().value else { continue }
+                // The pace is the model's own speed (1.0 = as trained, larger = faster).
+                let samples = await synth.synthesize(sentence, voice: v, speed: Self.pace)
+                return SpeechAudio.buffer(samples, sampleRate: TinyVocaSynth.sampleRate, pause: pause).map(PCMChunk.init)
+            case .piper(let folder):
+                guard let synth = piperSynth(folder) else { continue }
+                let samples = await synth.synthesize(sentence, speed: Self.pace)
+                return SpeechAudio.buffer(samples, sampleRate: synth.sampleRate, pause: pause).map(PCMChunk.init)
+            case .apple(let name):
+                let u = AVSpeechUtterance(string: sentence)
+                u.voice = Self.appleVoice(named: name, language: language)
+                u.rate = AVSpeechUtteranceDefaultSpeechRate * Self.pace
+                let parts = await renderApple(u)
+                return SpeechAudio.join(parts.map(\.buffer), pause: pause).map(PCMChunk.init)
+            }
         }
-        if let folder = voiceID.flatMap({ VoiceOption(id: $0, name: "", detail: "").piperFolder }),
-           let synth = piperSynth(folder) {
-            let samples = await synth.synthesize(sentence, speed: Self.pace)
-            return SpeechAudio.buffer(samples, sampleRate: synth.sampleRate, pause: pause).map(PCMChunk.init)
-        }
-        let u = AVSpeechUtterance(string: sentence)
-        u.voice = Self.voice(id: voiceID, language: language)
-        u.rate = AVSpeechUtteranceDefaultSpeechRate * Self.pace
-        let parts = await renderApple(u)
-        return SpeechAudio.join(parts.map(\.buffer), pause: pause).map(PCMChunk.init)
+        return nil
     }
 
     /// Apple voices rendered to buffers (not spoken directly) so they go through the echo-cancelled engine too.
@@ -206,11 +207,9 @@ final class Speaker: NSObject {
         return s
     }
 
-    /// An Apple voice by id, else Daniel (en-GB) / Milena (ru-RU), else any voice of that language.
-    static func voice(id: String?, language: SpokenLanguage) -> AVSpeechSynthesisVoice? {
-        if let id, let v = AVSpeechSynthesisVoice(identifier: id) { return v }
-        let preferred = language == .russian ? "Milena" : "Daniel"
-        return AVSpeechSynthesisVoice.speechVoices().first { $0.name == preferred && $0.language == language.bcp47 }
+    /// An Apple voice by name (Daniel, Milena), else any voice of that language.
+    static func appleVoice(named name: String, language: SpokenLanguage) -> AVSpeechSynthesisVoice? {
+        AVSpeechSynthesisVoice.speechVoices().first { $0.name == name && $0.language == language.bcp47 }
             ?? AVSpeechSynthesisVoice(language: language.bcp47)
     }
 }
