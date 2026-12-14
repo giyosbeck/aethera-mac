@@ -99,12 +99,15 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   centre. Menu-bar item only for settings. SwiftUI inside the panel; AppKit for the panel and hotkeys.
   No continuous animation/timers at idle — waveform renders only while listening.
   References: DynamicNotchKit (MIT), NotchDrop (MIT) — OK to reuse; boring.notch is GPL-3.0 — read only, never copy.
-- No Python / Node / Electron / sidecar servers in the shipped app. Python is allowed only in `bench/` (F0 measurements).
-- Engines (Swift packages, in-process): tinyasr + tinylid (Telegram's STT and spoken-language ID, Rust, embedded
-  dylibs), mlx-swift OR llama.cpp (decided in F0), sherpa-onnx (Silero VAD, Piper TTS), MCP Swift SDK.
+- No Python / Node / Electron / sidecar servers in the shipped app. Python is allowed only in `bench/` (measurement and
+  parity scripts).
+- Engines (in-process, embedded dylibs/frameworks; licences in THIRD_PARTY_NOTICES.md): tinyasr + tinylid (Telegram's
+  STT and spoken-language ID, Rust), llama.cpp (only Qwen3-Embedding for memory recall), sherpa-onnx + onnxruntime
+  (Silero VAD, Smart Turn; Piper TTS in personal builds), tiny-voca (English voice), mediaremote-adapter (Now Playing).
+  The F0 local-LLM benches (MLX / llama.cpp routing) and the Parakeet STT bench were removed on 2026-12-15.
 
 ### Commands
-- Bench env: `uv venv bench/.venv --python 3.13 && uv pip install -p bench/.venv mlx-lm`
+- Bench env (parity scripts): `uv venv bench/.venv --python 3.13`
 - Disk check: `scripts/disk-report.sh`
 - Build: `scripts/build.sh` (Release, signed) · Test: `scripts/build.sh --test` · Latency: `Aethera --selftest-latency [--cold-only]`
 - Release for other Macs: `scripts/release.sh` → notarized `build/release/Aethera-<ver>-<build>.dmg`. Needs, once, from the
@@ -112,10 +115,15 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   certificate in this Keychain and `xcrun notarytool store-credentials aethera-notary`. The account EXISTS; only the
   certificate was missing (EAS keeps the App Store certs in the cloud). Mac App Store is not an option (sandbox).
 - Install on this Mac only after the owner says "install": quit the app, replace /Applications/Aethera.app with the build.
+- Updates (owner 2026-12-14, Q3 option A): only release builds carry the feed (`AETHERA_RELEASE=1` from release.sh →
+  Info.plist `AetheraUpdateFeed`); they check at launch and every 12 h and install by themselves at a quiet moment
+  (10 min without input, Aethera idle, no timer running) — no button, no switch. A personal build has no feed and is
+  never replaced. Login item: turned on once, at the installed copy's first launch, not on a Mac that already used
+  Aethera.
 
 ### Domain rules
 - Latency target: ≤1 s from end of speech to reply start (1.5 s max). Every feature is measured against it.
-- Resource budget: idle ≤60 MB RAM and 0% CPU with Jarvis off; ~2 GB with Jarvis on; peak ~4.5 GB. No `mlock`,
+- Resource budget: idle ≤60 MB RAM and 0% CPU between conversations; ~2 GB during one; peak ~4.5 GB. No `mlock`,
   never raise `iogpu.wired_limit_mb`. Models unload on memory pressure.
 - Languages: Russian + English (no Uzbek for now).
 - Licences: Aethera Mac is GPL-3.0 since 2026-12-04 (`LICENSE`, owner's choice so every build carries tinyasr), so
@@ -134,7 +142,9 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   summaries). Only a small core profile goes into the cached prompt; everything else is retrieved on demand
   (FTS5 + small embeddings) within the 1 s budget. Every remembered fact keeps its source and date; "forget X" works.
 
-- Voices: English = tiny-voca M2 (default) / F2 (Apache-2.0, owner 2026-11-17; the Jarvis Piper voice was removed),
+- Voices: one per language, all listed in `Aethera/Voice/Voices.swift` with their fallbacks (owner 2026-12-14: the
+  picker went; pace 0.86 for everyone). A new voice = change that list (a new kind of engine = one case + one branch in
+  `Speaker.renderUncached`). English = tiny-voca M2 (Apache-2.0, owner 2026-11-17; the Jarvis Piper voice was removed),
   bundled from `models/tiny-voca` (`scripts/install-tiny-voca.sh`); its phonemizer is a Swift port of dizione that
   must stay token-identical to Python — rerun `bench/tinyvoca_parity.py` against a pinned dizione checkout after any
   change (Whisper read back 20/20 sample replies on 2026-11-17). Russian = Piper
@@ -203,6 +213,8 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   (`Persona.aiTrouble`); rule-routed commands still work. Each user brings their own key (Keychain); a personal build
   may carry the developer's key from `credentials` (ANTHROPIC_API_KEY / GROQ_API_KEY), release.sh refuses one.
   Request "shapes" (thinking off / effort low / bare) are tried in order on 400 and remembered per model.
+  Default (owner 2026-12-15: "Sonnet 5.5 medium is enough", no Opus by itself): Claude Sonnet 5.5 at effort medium,
+  thinking off (`between_tools`) for the voice's speed; other Claude models keep effort low; a saved pick wins.
   Stays on the Mac: tinyasr/tinylid, VAD, Smart Turn, TTS, Qwen3-Embedding 0.6B (memory recall, llama.cpp).
 
 ### Known traps
@@ -211,8 +223,15 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   `Vendor/sherpa-onnx/lib.prebuilt`.
 - Disk is tight (~31 GB free on 2026-11-12). Run `scripts/disk-report.sh` before any download; models live only in `models/`
   (gitignored). Tell the owner before anything would drop free space under 15 GB.
-- System python is 3.15 — MLX has no wheels; use the uv 3.13 venv in `bench/`.
-- llama.cpp prompt-cache reuse for Qwen3.5 hybrid (DeltaNet) models is fragile — verify, don't assume.
+- System python is 3.15; use the uv 3.13 venv in `bench/`.
+- The test host is the app itself (`AetheraTests` run inside Aethera.app, with the real Keychain): a test-host init
+  once wrote `dictation.key` into the owner's prefs and migrated his live aethera.sqlite (2026-12-14). Since
+  2026-12-15 (`TestHost`): under tests the app starts nothing, data files go to a throwaway folder (`AppPaths.support`
+  — new data paths use it), the Debug build has its own bundle id (`uz.aethera.mac.debug`) so `.standard` is not his
+  domain, a test host with his bundle id stops before the first test, and `scripts/build.sh --test` fails when his
+  settings or databases changed during the run (if the installed Aethera ran meanwhile, it may be the writer).
+  Still: never write UserDefaults in an initializer, and gate one-time migrations/clean-ups to the installed
+  /Applications copy (`LegacyCleanup.shouldRun`). Self-tests (`--selftest-*`) are the real app on real data.
 - Embedded llama.framework / sherpa dylibs must be re-signed inside-out (scripts/build.sh) and the entitlement
   `cs.disable-library-validation` stays while we self-sign — otherwise dyld kills the app at launch
   ("different Team IDs"). build.sh drops it automatically (and adds --timestamp) when it signs with Developer ID.
@@ -227,10 +246,11 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   write those subjects for a human ("send Telegram messages after a spoken yes"), not for the diff.
 
 ### Onboarding is never forgotten (owner 2026-11-14)
-- Every feature that needs access, a connection, a sign-in or voice teaching shows up in onboarding
-  (`Aethera/Onboarding/`): ask for the permission there, connect or open the sign-in page (he signs in himself),
-  teach the voice there. New step = new `Step` raw number, placed by declaration order; snapshot it with
-  `--selftest-window DIR` (onboarding-*.png, light).
+- Every feature that needs access, a connection or a sign-in shows up in onboarding (`Aethera/Onboarding/`): ask
+  for the permission there, connect or open the sign-in page (he signs in himself). Since 2026-12-14 it is five steps
+  (language, permissions, AI, dictation key with a try-it box, talking in the notch) plus the screen step when there
+  are several displays. New step = new `Step` raw number, placed by declaration order — never a number in
+  `OnboardingModel.retired`; snapshot it with `--selftest-window DIR` (onboarding-*.png, light).
 - Defaults follow his decisions: no wake word (removed 2026-12-14) — the notch "Talk to Aethera" and fn are the way in.
 
 ## Night work 2026-11-13 (owner asleep, full autonomy: "do all of them and more")
@@ -333,7 +353,8 @@ after each. Never send messages / delete real files while testing (temp dirs onl
       (`UzbekNumbers`), then `RuleRouter.uzbek` (timer, music, volume, "X ni och") or the AI router as said — the
       router prompt and the action guard (`Intent.guarded`) know Uzbek verbs; stop/quiet/bye words are in
       `Conversation`. Router 29/29 (9 by rules, was 12 after reading); `--selftest-latency` with Opus, median of 3:
-      "Besh daqiqaga taymer qo'y" 4.44 → 1.34 s (Russian 1.32), Uzbek question 3.78 → 2.41 s.
+      "Besh daqiqaga taymer qo'y" 4.44 → 1.34 s (Russian 1.32), Uzbek question 3.78 → 2.41 s. With Sonnet 5.5
+      medium (the default since 2026-12-15), median of 3: 1.08 s (Russian 0.69), Uzbek question 2.35 s.
       Eval: `--selftest-router bench/router_tests_uz.json --uzbek` 35/40 (direct Uzbek was 1/12);
       `--selftest-dictation-auto DIR [--voice]`. Kotib ~0.76 s on ≤4 s commands.
 - [x] tinyasr speech recognition (2026-12-03 personal build; 2026-12-04 every build, app GPL-3.0, Kotib removed):

@@ -1,8 +1,8 @@
 # Aethera Mac
 
-A voice assistant for macOS. Say "Aethera" (or hold the dictation key) and talk in Uzbek,
-Russian or English: it opens apps and sites, dictates text, plays music, sets timers and makes
-dashboards from your files. Its UI lives in the MacBook notch.
+A voice assistant for macOS. Click "Talk to Aethera" in the notch and speak Uzbek, Russian or English — it opens
+apps and sites, plays music, sets timers and makes dashboards from your spreadsheets, and answers in Russian or
+English. Hold fn (or a key you choose) to dictate text into any app. Its UI lives in the MacBook notch.
 
 Your voice is heard on the Mac: speech recognition and spoken-language identification use Telegram's open on-device
 models. Understanding and answers come from the AI service you connect in Settings → AI (Claude, ChatGPT, Gemini,
@@ -17,7 +17,8 @@ Groq or any OpenAI-compatible server), which receives what a request needs.
 | Commands and replies | The AI service you connect in Settings → AI: Claude (Anthropic), ChatGPT (OpenAI), Gemini, Groq or any OpenAI-compatible server — your own API key |
 | Memory search by meaning | Qwen3-Embedding 0.6B (GGUF) through [llama.cpp](https://github.com/ggml-org/llama.cpp), on the Mac |
 | Voice activity, end of turn | Silero VAD through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), [Smart Turn](https://github.com/pipecat-ai/smart-turn) v3.2 — both bundled in the app |
-| English voice | tiny-voca; Russian uses Apple voices (or Piper in a personal build) |
+| Voice | tiny-voca for English; Apple's voice for Russian (Piper in a personal build) — one voice per language, listed in `Aethera/Voice/Voices.swift` |
+| Now Playing in the notch | [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter), bundled in the app |
 
 Full list with licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
@@ -41,8 +42,10 @@ scripts/build.sh               # signed Release build in build/DD/Build/Products
 scripts/build.sh --test        # unit tests
 ```
 
-Optional keys (Telegram app ID, Google sign-in for Gmail, web search) go in a `credentials` file at the repo root;
-copy [credentials.example](credentials.example). Without them those features stay off.
+A `credentials` file at the repo root (copy [credentials.example](credentials.example)) is optional: a personal
+build can carry your own AI key from it (`ANTHROPIC_API_KEY` or `GROQ_API_KEY`), and `AETHERA_RELEASE_REPO` names the
+public repo that release builds update from. `scripts/release.sh` makes a notarized `.dmg` with no keys inside (it
+refuses a build that carries one); only those release builds check for updates and install them at a quiet moment.
 
 ## Licence
 
