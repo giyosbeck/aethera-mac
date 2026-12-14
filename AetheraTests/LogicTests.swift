@@ -927,7 +927,7 @@ struct SettingsSearchTests {
             .appendingPathComponent("Aethera/Settings")
         let files = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
             .filter { $0.pathExtension == "swift" }
-        let pattern = try Regex(#"(?:Toggle|Picker|LabeledContent|Section|row)\("([^"\\]+)""#)
+        let pattern = try Regex(#"(?:Toggle|Picker|LabeledContent|Section|PermissionRow)\("([^"\\]+)""#)
         return try files.flatMap { url in
             try String(contentsOf: url, encoding: .utf8).matches(of: pattern).map { String($0.output[1].substring ?? "") }
         }

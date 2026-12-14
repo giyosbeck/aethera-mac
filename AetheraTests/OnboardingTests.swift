@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import Aethera
 
-/// Onboarding: the tour shows the steps that matter now (the wake word and its voice lesson went on 2026-12-14),
-/// and never gets stuck on a step that is hidden or gone.
+/// Onboarding: five steps since 2026-12-14 (owner review) — hello and language, permissions, the AI, the dictation key,
+/// talking — and the tour never gets stuck on a step that is hidden or gone.
 @MainActor
 @Suite("Onboarding")
 struct OnboardingTests {
@@ -13,11 +13,12 @@ struct OnboardingTests {
         return (OnboardingModel(defaults: defaults), defaults, suite)
     }
 
-    @Test("Language, the AI and how to talk to Aethera are part of the tour; every step has its own number")
+    @Test("Five steps in the owner's order — the screen choice only with two or more displays; every step has its own number")
     func steps() throws {
         let (m, d, suite) = try fresh()
         defer { d.removePersistentDomain(forName: suite) }
-        #expect(m.steps.contains(.language) && m.steps.contains(.cloud) && m.steps.contains(.listening))
+        let five: [OnboardingModel.Step] = [.welcome, .permissions, .cloud, .dictation, .talk]
+        #expect(m.steps == (m.displays.count > 1 ? [.welcome, .permissions, .cloud, .dictation, .screen, .talk] : five))
         #expect(Set(OnboardingModel.Step.allCases.map(\.rawValue)).count == OnboardingModel.Step.allCases.count)
     }
 
@@ -38,7 +39,9 @@ struct OnboardingTests {
             d.set(old, forKey: "onboarding.step")
             #expect(OnboardingModel(defaults: d).step == next)
         }
-        #expect(Set(OnboardingModel.retired.keys) == [4, 7, 10, 11, 13])
+        #expect(Set(OnboardingModel.retired.keys) == [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 13])
+        // New steps take new numbers (14 and up); a retired number never comes back.
+        #expect(OnboardingModel.Step.allCases.allSatisfy { OnboardingModel.retired[$0.rawValue] == nil })
     }
 
     @Test("The step is remembered across launches, in its own defaults")

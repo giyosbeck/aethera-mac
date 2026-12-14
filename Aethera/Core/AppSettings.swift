@@ -80,6 +80,12 @@ final class AppSettings {
 
     @ObservationIgnored var onDictationKey: (() -> Void)?
 
+    /// Before the choice existed (2026-12-14): the hands-free switch as stored, and unset it was on — so a Mac that
+    /// already finished the tour keeps its double tap; a new install starts with hold fn.
+    nonisolated static func earlierDictationKey(handsFree: Bool?, installed: Bool) -> DictationKeyMode {
+        (handsFree ?? installed) ? .fnDoubleTap : .fnHold
+    }
+
     /// The key that dictates, as shown: "fn", "Right ⌥", "⌃⌥D".
     var dictationKeyLabel: String {
         dictationKey == .custom ? dictationShortcut?.label ?? "fn" : "fn"
@@ -218,11 +224,9 @@ final class AppSettings {
         echoCancellation = defaults.object(forKey: "jarvis.echoCancellation") as? Bool ?? true
         // Raw by default since 2026-12-14: the words stay on this Mac unless the user picks a level that uses the AI.
         dictationPolish = DictationPolish(rawValue: defaults.string(forKey: "dictation.polish") ?? "") ?? .raw
-        let key = DictationKeyMode(rawValue: defaults.string(forKey: "dictation.key") ?? "")
-            ?? (defaults.object(forKey: "dictation.handsFree") as? Bool == true ? .fnDoubleTap : .fnHold)
-        // Kept, so the old switch can be cleaned away (LegacyCleanup) without losing the choice it made.
-        defaults.set(key.rawValue, forKey: "dictation.key")
-        dictationKey = key
+        dictationKey = DictationKeyMode(rawValue: defaults.string(forKey: "dictation.key") ?? "")
+            ?? Self.earlierDictationKey(handsFree: defaults.object(forKey: "dictation.handsFree") as? Bool,
+                                        installed: defaults.bool(forKey: "onboarding.completed"))
         dictationShortcut = defaults.data(forKey: "dictation.shortcut")
             .flatMap { try? JSONDecoder().decode(DictationShortcut.self, from: $0) }
         dictationMutesMac = defaults.object(forKey: SystemMute.enabledKey) as? Bool ?? true

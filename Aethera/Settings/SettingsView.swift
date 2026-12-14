@@ -68,29 +68,11 @@ struct GeneralTab: View {
     let onPlacementChange: () -> Void
     let onShowOnboarding: () -> Void
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
-    @State private var interfaceLanguage = InterfaceLanguage.current
 
     var body: some View {
         Form {
             Section {
-                Picker("Interface language", selection: $interfaceLanguage) {
-                    ForEach(InterfaceLanguage.allCases) { language in
-                        if language == .system {
-                            Text("System").tag(language)
-                        } else {
-                            Text(verbatim: language.endonym).tag(language)
-                        }
-                    }
-                }
-                .onChange(of: interfaceLanguage) { _, language in language.apply() }
-                if interfaceLanguage != InterfaceLanguage.atLaunch {
-                    HStack {
-                        Text("Restart Aethera to use the new language.")
-                            .font(Tokens.Text.caption).foregroundStyle(.secondary)
-                        Spacer()
-                        Button("Restart Aethera") { AppRelauncher.relaunch() }
-                    }
-                }
+                InterfaceLanguagePicker()
             }
             Section {
                 Toggle("Open Aethera at login", isOn: $launchAtLogin)
@@ -134,38 +116,8 @@ struct GeneralTab: View {
 }
 
 private struct PermissionsTab: View {
-    @State private var mic = Permissions.microphoneGranted
-    @State private var ax = Permissions.accessibilityGranted
-    @State private var fn = FnKeyUsage.current
-    private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
-
     var body: some View {
-        Form {
-            row("Microphone", ok: mic, action: SystemLinks.openMicrophone)
-            row("Accessibility", ok: ax, action: SystemLinks.openAccessibility)
-            LabeledContent("fn key action") {
-                HStack {
-                    StatusPill(text: fn?.label ?? String(localized: "Unknown"), kind: fn == .doNothing ? .ok : .needed)
-                    if fn != .doNothing { Button("Open Keyboard settings", action: SystemLinks.openKeyboard) }
-                }
-            }
-        }
-        .formStyle(.grouped)
-        .onReceive(tick) { _ in
-            mic = Permissions.microphoneGranted
-            ax = Permissions.accessibilityGranted
-            fn = FnKeyUsage.current
-        }
-    }
-
-    private func row(_ title: LocalizedStringKey, ok: Bool, action: @escaping () -> Void) -> some View {
-        LabeledContent(title) {
-            HStack {
-                StatusPill(text: ok ? String(localized: "Allowed") : String(localized: "Not allowed"),
-                           kind: ok ? .ok : .needed)
-                if !ok { Button("Open settings", action: action) }
-            }
-        }
+        Form { PermissionList() }.formStyle(.grouped)
     }
 }
 

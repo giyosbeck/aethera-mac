@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 /// The language of Aethera's menus, windows and notch (Settings → General). Separate from what Aethera speaks
 /// (`AppSettings.AssistantLanguage`). macOS reads it from this app's own `AppleLanguages` at launch, so a change
@@ -55,6 +56,33 @@ enum InterfaceLanguage: String, CaseIterable, Identifiable, Sendable {
             UserDefaults.standard.set(list, forKey: Self.key)
         } else {
             UserDefaults.standard.removeObject(forKey: Self.key)
+        }
+    }
+}
+
+/// The interface language (Settings → General and the welcome tour). A change applies after a restart; the tour
+/// carries on at the same step.
+struct InterfaceLanguagePicker: View {
+    @State private var interfaceLanguage = InterfaceLanguage.current
+
+    var body: some View {
+        Picker("Interface language", selection: $interfaceLanguage) {
+            ForEach(InterfaceLanguage.allCases) { language in
+                if language == .system {
+                    Text("System").tag(language)
+                } else {
+                    Text(verbatim: language.endonym).tag(language)
+                }
+            }
+        }
+        .onChange(of: interfaceLanguage) { _, language in language.apply() }
+        if interfaceLanguage != InterfaceLanguage.atLaunch {
+            HStack {
+                Text("Restart Aethera to use the new language.")
+                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button("Restart Aethera") { AppRelauncher.relaunch() }
+            }
         }
     }
 }

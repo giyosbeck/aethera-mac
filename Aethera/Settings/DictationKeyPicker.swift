@@ -6,6 +6,8 @@ import SwiftUI
 /// user's own key, recorded here.
 struct DictationKeyPicker: View {
     @Bindable var settings: AppSettings
+    @State private var fn = FnKeyUsage.current
+    private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
         Picker("Dictation key", selection: $settings.dictationKey) {
@@ -16,6 +18,16 @@ struct DictationKeyPicker: View {
         }
         Text(hint).font(Tokens.Text.caption).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
+        if settings.dictationKeyLabel == "fn" {
+            // macOS also reacts to fn unless "Press 🌐 key to" is "Do Nothing".
+            LabeledContent("fn key action") {
+                HStack {
+                    StatusPill(text: fn?.label ?? String(localized: "Unknown"), kind: fn == .doNothing ? .ok : .needed)
+                    if fn != .doNothing { Button("Open Keyboard settings", action: SystemLinks.openKeyboard) }
+                }
+            }
+            .onReceive(tick) { _ in fn = FnKeyUsage.current }
+        }
     }
 
     private var hint: String {

@@ -12,6 +12,11 @@ enum SystemLinks {
         open("x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
     }
 
+    /// Privacy & Security → Automation: where Music, Spotify, Finder and the browsers are allowed or not.
+    static func openAutomation() {
+        open("x-apple.systempreferences:com.apple.preference.security?Privacy_Automation")
+    }
+
     static func openKeyboard() {
         open("x-apple.systempreferences:com.apple.Keyboard-Settings.extension")
     }

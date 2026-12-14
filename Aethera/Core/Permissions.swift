@@ -19,4 +19,16 @@ enum Permissions {
         let key = "AXTrustedCheckOptionPrompt"  // value of kAXTrustedCheckOptionPrompt (a non-Sendable global)
         _ = AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
     }
+
+    private static var promptedAccessibility = false
+
+    /// Adds Aethera to the Accessibility list with the system prompt — only once per launch, so the dialog doesn't
+    /// pop up again every time the button is pressed — and opens the list.
+    static func askAccessibility() {
+        if !promptedAccessibility {
+            promptedAccessibility = true
+            requestAccessibility()
+        }
+        SystemLinks.openAccessibility()
+    }
 }

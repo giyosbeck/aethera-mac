@@ -1,28 +1,28 @@
 import AppKit
 import Observation
 
-/// First-run flow. Permission states are polled once a second only while the window is open — the user grants
-/// Accessibility in System Settings, and the step must turn green the moment they do.
+/// First-run flow: five steps since 2026-12-14 (owner review) — hello and language, permissions, the AI, the dictation
+/// key, talking in the notch — plus the screen choice when there are two or more displays. The displays are polled
+/// once a second only while the window is open.
 @MainActor
 @Observable
 final class OnboardingModel {
     /// Raw values are stored ("onboarding.step"), so a new step gets a new number — its place is the declaration order.
     enum Step: Int, CaseIterable {
-        // `cloud` (12) is "Connect an AI" since 2026-12-14 — nothing is understood without it, so it comes early.
-        case welcome = 0, microphone = 1, accessibility = 2, fnKey = 3, language = 8, cloud = 12,
-             listening = 9, screen = 5, ready = 6
+        case welcome = 0, permissions = 14, cloud = 12, dictation = 15, screen = 5, talk = 16
     }
 
-    /// Steps that are gone, and the step that came after them — a tour stored on one carries on there instead of
-    /// starting over. Their numbers are never used again: location 4, personal 11, connect 10, call notes 13,
-    /// voice lesson 7.
-    static let retired: [Int: Step] = [4: .listening, 11: .listening, 10: .screen, 13: .screen, 7: .screen]
+    /// Steps that are gone, and where a tour stored on one carries on instead of starting over. Their numbers are
+    /// never used again: location 4, personal 11, connect 10, call notes 13, voice lesson 7; and on 2026-12-14
+    /// microphone 1 and accessibility 2 (now permissions), fn key 3 (now dictation), language 8 (now in welcome;
+    /// carries on at the AI), listening 9 and ready 6 (now talk).
+    static let retired: [Int: Step] = [
+        4: .talk, 11: .talk, 10: .screen, 13: .screen, 7: .screen,
+        1: .permissions, 2: .permissions, 3: .dictation, 8: .cloud, 9: .talk, 6: .talk,
+    ]
 
     private let defaults: UserDefaults
     private(set) var step: Step
-    private(set) var micGranted = Permissions.microphoneGranted
-    private(set) var axGranted = Permissions.accessibilityGranted
-    private(set) var fnUsage = FnKeyUsage.current
     private(set) var displays = DisplayInfo.current()
     private var timer: Timer?
 
@@ -63,24 +63,6 @@ final class OnboardingModel {
         defaults.set(s.rawValue, forKey: "onboarding.step")
     }
 
-    /// Adds Aethera to the Accessibility list with the system prompt — only once per launch, so the dialog
-    /// doesn't pop up again every time the button is pressed.
-    private var promptedAccessibility = false
-    func openAccessibility() {
-        if !promptedAccessibility {
-            promptedAccessibility = true
-            Permissions.requestAccessibility()
-        }
-        SystemLinks.openAccessibility()
-    }
-
-    func requestMicrophone() {
-        Task {
-            _ = await Permissions.requestMicrophone()
-            refresh()
-        }
-    }
-
     func startPolling() {
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
@@ -94,9 +76,6 @@ final class OnboardingModel {
     }
 
     func refresh() {
-        micGranted = Permissions.microphoneGranted
-        axGranted = Permissions.accessibilityGranted
-        fnUsage = FnKeyUsage.current
         displays = DisplayInfo.current()
     }
 }

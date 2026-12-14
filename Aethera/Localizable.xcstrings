@@ -357,22 +357,6 @@
         }
       }
     },
-    "Aethera talks, dictates and answers in this language, and still reads messages and pages in any language. Change it any time by voice (“switch to Russian”) or with the language button in the notch.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera говорит, диктует и отвечает на этом языке, а сообщения и страницы читает на любом. Сменить можно в любой момент голосом («переключись на английский») или кнопкой языка в вырезе."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera shu tilda gapiradi, diktovka qiladi va javob beradi, xabar va sahifalarni esa istalgan tilda oʻqiydi. Istalgan payt ovoz bilan (“ruschaga oʻt”) yoki notch’dagi til tugmasi bilan almashtiring."
-          }
-        }
-      }
-    },
     "Aethera window": {
       "localizations": {
         "ru": {
@@ -440,22 +424,6 @@
         }
       }
     },
-    "Allow microphone": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Разрешить микрофон"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mikrofonga ruxsat berish"
-          }
-        }
-      }
-    },
     "Allowed": {
       "localizations": {
         "ru": {
@@ -472,18 +440,18 @@
         }
       }
     },
-    "Already switched on? Press Restart Aethera — macOS applies it after a restart. Still red: select Aethera in the list, press “−”, restart, and switch it on again.": {
+    "Already switched on? Restart Aethera — macOS applies it after a restart.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Уже включено? Нажмите «Перезапустить Aethera» — macOS применит это после перезапуска. Всё ещё красное: выберите Aethera в списке, нажмите «−», перезапустите и включите снова."
+            "value": "Уже включили? Перезапустите Aethera — macOS применяет это после перезапуска."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allaqachon yoqilganmi? “Aethera’ni qayta ishga tushirish”ni bosing — macOS buni qayta ishga tushgach qoʻllaydi. Hali ham qizil boʻlsa: roʻyxatda Aethera’ni tanlang, “−” ni bosing, qayta ishga tushiring va yana yoqing."
+            "value": "Allaqachon yoqdingizmi? Aethera’ni qayta ishga tushiring — macOS buni qayta ishga tushirilgandan keyin qoʻllaydi."
           }
         }
       }
@@ -952,22 +920,6 @@
         }
       }
     },
-    "Dictate (hold fn): “Hello Aethera, this is my first dictation.”": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Диктовка (удерживайте fn): «Привет, Aethera, это моя первая диктовка»."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diktovka (fn ni bosib turing): “Salom Aethera, bu mening birinchi diktovkam.”"
-          }
-        }
-      }
-    },
     "Dictation key": {
       "localizations": {
         "ru": {
@@ -1416,22 +1368,6 @@
         }
       }
     },
-    "Hold fn, speak, let go: the words are typed where you are. Tap fn twice to keep talking hands-free — fn again to finish, Esc to cancel. ⌃⌘V types your last dictation again. Set System Settings → Keyboard → “Press 🌐 key to” → Do Nothing, so macOS doesn't open emoji or its own dictation on fn.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Удерживайте fn, говорите, отпустите — слова появятся там, где вы находитесь. Нажмите fn дважды, чтобы говорить без рук: fn ещё раз — закончить, Esc — отменить. ⌃⌘V вводит последнюю диктовку снова. В Системные настройки → Клавиатура → «Нажатие клавиши 🌐» выберите «Ничего не делать», чтобы macOS не открывала эмодзи или свою диктовку по fn."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "fn ni bosib turing, gapiring, qoʻyib yuboring — soʻzlar turgan joyingizga yoziladi. Qoʻllarsiz gapirish uchun fn ni ikki marta bosing — tugatish uchun yana fn, bekor qilish uchun Esc. ⌃⌘V oxirgi diktovkani qayta yozadi. macOS fn bosilganda emoji yoki oʻz diktovkasini ochmasligi uchun Tizim sozlamalari → Klaviatura → “🌐 tugmasi bosilganda” → “Hech narsa qilmaslik”ni tanlang."
-          }
-        }
-      }
-    },
     "How you like Aethera": {
       "localizations": {
         "ru": {
@@ -1448,18 +1384,18 @@
         }
       }
     },
-    "How you talk to Aethera": {
+    "Asked the first time you use them": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Как вы говорите с Aethera"
+            "value": "Спрашиваются при первом использовании"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aethera bilan qanday gaplashasiz"
+            "value": "Birinchi ishlatganingizda soʻraladi"
           }
         }
       }
@@ -1736,22 +1672,6 @@
         }
       }
     },
-    "Music and video step aside while you watch them; the notch moves only when something changes.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Музыка и видео уходят из выреза, пока вы их смотрите; вырез двигается, только когда что-то меняется."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Musiqa va video ularni koʻrayotganingizda notch’dan chetga chiqadi; notch faqat nimadir oʻzgarganda harakatlanadi."
-          }
-        }
-      }
-    },
     "Mute the Mac while you dictate": {
       "localizations": {
         "ru": {
@@ -1768,18 +1688,18 @@
         }
       }
     },
-    "Needed to notice the fn key and to type your words into any app. Turn Aethera on in the list that opens.": {
+    "To notice the dictation key and type your words into any app.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нужен, чтобы замечать клавишу fn и вводить ваши слова в любое приложение. Включите Aethera в открывшемся списке."
+            "value": "Чтобы замечать клавишу диктовки и вводить ваши слова в любое приложение."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "fn tugmasini sezish va soʻzlaringizni istalgan ilovaga yozish uchun kerak. Ochilgan roʻyxatda Aethera’ni yoqing."
+            "value": "Diktovka tugmasini sezish va soʻzlaringizni istalgan ilovaga yozish uchun."
           }
         }
       }
@@ -1912,22 +1832,6 @@
         }
       }
     },
-    "Not allowed": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не разрешено"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ruxsat yoʻq"
-          }
-        }
-      }
-    },
     "Not allowed yet": {
       "localizations": {
         "ru": {
@@ -2052,22 +1956,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hali hech narsa eslab qolinmagan"
-          }
-        }
-      }
-    },
-    "Now: %@": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сейчас: %@"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hozir: %@"
           }
         }
       }
@@ -2392,34 +2280,18 @@
         }
       }
     },
-    "Press “Talk to Aethera” in the notch and ask for something. To dictate, click into any text field, hold fn, speak and release. Aethera remembers what matters from your talks — see or forget it in its window → Memory.": {
+    "Press “Talk to Aethera” in the notch and ask for something; the microphone closes again when the conversation ends. Aethera remembers what matters from your talks — see or forget it in its window → Memory.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нажмите «Спросить Aethera» в вырезе и попросите что-нибудь. Чтобы диктовать, щёлкните в любое текстовое поле, удерживайте fn, говорите и отпустите. Aethera запоминает важное из разговоров — смотрите или забывайте это в её окне → Память."
+            "value": "Нажмите «Спросить Aethera» в вырезе и попросите что-нибудь; после разговора микрофон снова закрывается. Aethera запоминает важное из разговоров — смотрите или забывайте это в её окне → Память."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notch’dagi “Aethera’ga ayting” tugmasini bosing va biror narsa soʻrang. Diktovka uchun istalgan matn maydoniga bosing, fn ni bosib turib gapiring va qoʻyib yuboring. Aethera suhbatlardagi muhim narsalarni eslab qoladi — ularni oynasidagi Xotira boʻlimida koʻring yoki unuttiring."
-          }
-        }
-      }
-    },
-    "Press “Talk to Aethera” in the notch and speak — the microphone closes again when the conversation ends. Hold fn to dictate into any text field.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нажмите «Спросить Aethera» в вырезе и говорите — после разговора микрофон снова закроется. Удерживайте fn, чтобы диктовать в любое текстовое поле."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notch’dagi “Aethera’ga ayting” tugmasini bosing va gapiring — suhbat tugagach mikrofon yana yopiladi. Istalgan matn maydoniga diktovka qilish uchun fn ni bosib turing."
+            "value": "Notch’dagi “Aethera’ga ayting” tugmasini bosing va biror narsa soʻrang; suhbat tugagach mikrofon yana yopiladi. Aethera suhbatlardagi muhim narsalarni eslab qoladi — ularni oynasidagi Xotira boʻlimida koʻring yoki unuttiring."
           }
         }
       }
@@ -2461,13 +2333,13 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Как есть — ровно то, что услышано, ничего не уходит с этого Mac"
+            "value": "Как есть — ровно как услышано, не покидает Mac"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xom — eshitilganining oʻzi, hech narsa bu Mac’dan chiqmaydi"
+            "value": "Xom — eshitilganicha, Mac’dan chiqmaydi"
           }
         }
       }
@@ -2872,22 +2744,6 @@
         }
       }
     },
-    "Set to Do Nothing": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Выбрано «Ничего не делать»"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Hech narsa qilmaslik” tanlangan"
-          }
-        }
-      }
-    },
     "Settings → About → Install": {
       "localizations": {
         "ru": {
@@ -3288,18 +3144,18 @@
         }
       }
     },
-    "The fn key": {
+    "Dictate anywhere": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Клавиша fn"
+            "value": "Диктуйте где угодно"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "fn tugmasi"
+            "value": "Istalgan joyda diktovka"
           }
         }
       }
@@ -3448,18 +3304,18 @@
         }
       }
     },
-    "Used only while you hold fn or talk to Aethera from the notch — closed the rest of the time.": {
+    "Only while you dictate or talk to Aethera.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Используется, только пока вы удерживаете fn или говорите с Aethera из выреза, — в остальное время закрыт."
+            "value": "Только пока вы диктуете или говорите с Aethera."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faqat fn ni bosib turganingizda yoki notch’dan Aethera bilan gaplashganingizda ishlaydi — qolgan vaqtda yopiq."
+            "value": "Faqat diktovka qilayotganingizda yoki Aethera bilan gaplashayotganingizda."
           }
         }
       }
@@ -3768,38 +3624,6 @@
         }
       }
     },
-    "You're ready": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Всё готово"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hammasi tayyor"
-          }
-        }
-      }
-    },
-    "Your language": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ваш язык"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tilingiz"
-          }
-        }
-      }
-    },
     "built-in": {
       "localizations": {
         "ru": {
@@ -3908,22 +3732,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "notch"
-          }
-        }
-      }
-    },
-    "unknown": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "неизвестно"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "nomaʼlum"
           }
         }
       }
@@ -4507,18 +4315,18 @@
         }
       }
     },
-    "Your assistant lives in the notch. Press “Talk to Aethera” there and say what you need, or hold fn to dictate into any app. Your voice is heard on this Mac; the AI you connect next understands it and answers.": {
+    "Your assistant lives in the notch: press “Talk to Aethera” there and say what you need, or dictate into any app. Your voice is heard on this Mac; the AI you connect understands it and answers.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш ассистент живёт в вырезе экрана. Нажмите там «Спросить Aethera» и скажите, что нужно, или удерживайте fn, чтобы диктовать в любое приложение. Голос распознаётся на этом Mac; понимает и отвечает ИИ, который вы подключите дальше."
+            "value": "Ваш ассистент живёт в вырезе экрана: нажмите там «Спросить Aethera» и скажите, что нужно, или диктуйте в любое приложение. Голос распознаётся на этом Mac; понимает и отвечает ИИ, который вы подключите."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yordamchingiz notch’da yashaydi. U yerdagi “Aethera’ga ayting” tugmasini bosing va kerakli narsani ayting yoki istalgan ilovaga diktovka uchun fn ni bosib turing. Ovozingiz shu Mac’da eshitiladi; keyingi qadamda ulaydigan AI’ingiz uni tushunib, javob beradi."
+            "value": "Yordamchingiz notch’da yashaydi: u yerdagi “Aethera’ga ayting” tugmasini bosing va kerakli narsani ayting yoki istalgan ilovaga diktovka qiling. Ovozingiz shu Mac’da eshitiladi; siz ulaydigan AI uni tushunib, javob beradi."
           }
         }
       }
@@ -4535,6 +4343,198 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ s da javob berdi"
+          }
+        }
+      }
+    },
+    "Aethera needs the microphone and Accessibility to dictate and talk. macOS asks for the others the first time you use them.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera нужны микрофон и универсальный доступ, чтобы диктовать и разговаривать. Остальное macOS спросит при первом использовании."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktovka va suhbat uchun Aethera’ga mikrofon va maxsus imkoniyatlar kerak. Qolganlarini macOS birinchi ishlatganingizda soʻraydi."
+          }
+        }
+      }
+    },
+    "Pick your key and how much the text is cleaned up, then try it in the box below: click it, hold the key, speak and let go.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите клавишу и степень обработки текста, затем попробуйте в поле ниже: щёлкните в него, удерживайте клавишу, говорите и отпустите."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugmani va matn qanchalik tozalanishini tanlang, keyin pastdagi maydonda sinab koʻring: unga bosing, tugmani bosib turib gapiring va qoʻyib yuboring."
+          }
+        }
+      }
+    },
+    "Try it here": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попробуйте здесь"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shu yerda sinab koʻring"
+          }
+        }
+      }
+    },
+    "Music and Spotify": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Музыка и Spotify"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music va Spotify"
+          }
+        }
+      }
+    },
+    "Show and control what's playing.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывать и управлять тем, что играет."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nima ijro etilayotganini koʻrsatish va boshqarish."
+          }
+        }
+      }
+    },
+    "Safari and Chrome": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari и Chrome"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safari va Chrome"
+          }
+        }
+      }
+    },
+    "Play and full screen for a YouTube video in front.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пауза и полный экран для видео YouTube."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube video: pauza va toʻliq ekran."
+          }
+        }
+      }
+    },
+    "Finder": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder"
+          }
+        }
+      }
+    },
+    "A dashboard from the file selected in Finder.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дашборд из файла, выбранного в Finder."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder’da tanlangan fayldan dashboard."
+          }
+        }
+      }
+    },
+    "Documents folder": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Папка «Документы»"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hujjatlar papkasi"
+          }
+        }
+      }
+    },
+    "Dashboards are saved in Documents → Aethera.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дашборды хранятся в «Документах»."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dashboardlar Hujjatlar papkasida saqlanadi."
+          }
+        }
+      }
+    },
+    "Open Privacy & Security": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть «Конфиденциальность и безопасность»"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Maxfiylik va xavfsizlik»ni ochish"
           }
         }
       }

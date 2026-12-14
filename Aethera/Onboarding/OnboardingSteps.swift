@@ -39,3 +39,23 @@ struct LanguageChoice: View {
     }
 }
 
+
+/// Onboarding → Dictate anywhere: a box to try the dictation key in, without leaving the tour.
+struct DictationTryBox: View {
+    @State private var text = ""
+
+    var body: some View {
+        TextEditor(text: $text)
+            .font(Tokens.Text.body)
+            .frame(height: 64)
+            .padding(Tokens.Space.xs)
+            .background(Tokens.AppColor.card, in: RoundedRectangle(cornerRadius: Tokens.Space.s))
+            .overlay(RoundedRectangle(cornerRadius: Tokens.Space.s).stroke(Tokens.AppColor.border))
+            .overlay(alignment: .topLeading) {
+                if text.isEmpty {
+                    Text("Try it here").font(Tokens.Text.body).foregroundStyle(.secondary)
+                        .padding(Tokens.Space.s).allowsHitTesting(false)
+                }
+            }
+    }
+}

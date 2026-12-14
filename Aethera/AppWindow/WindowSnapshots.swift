@@ -47,15 +47,15 @@ enum WindowSnapshots {
         print("{\"window_snapshots\":\"\(dir.path)\"}")
     }
 
-    /// The onboarding steps changed on 2026-11-14 (language, listening, voice lesson, connect, ready), with throw-away
-    /// settings; Uzbek picked so the reply picker shows too.
+    /// Every onboarding step (five since 2026-12-14, the screen step forced on), with throw-away settings; Uzbek picked
+    /// so the reply picker shows too.
     private static func renderTour(to dir: URL) async {
         let suite = "aethera.snapshots.tour.\(UUID())"
         guard let defaults = UserDefaults(suiteName: suite) else { return }
         defer { defaults.removePersistentDomain(forName: suite) }
         let settings = AppSettings(defaults: defaults)
         settings.language = .uzbek
-        for step in [OnboardingModel.Step.welcome, .microphone, .fnKey, .language, .listening, .cloud, .ready] {
+        for step in OnboardingModel.Step.allCases {
             defaults.set(step.rawValue, forKey: "onboarding.step")
             let model = OnboardingModel(defaults: defaults)
             let view = OnboardingView(model: model, settings: settings, placement: PlacementStore(defaults: defaults),

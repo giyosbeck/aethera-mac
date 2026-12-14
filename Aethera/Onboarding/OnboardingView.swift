@@ -29,86 +29,46 @@ struct OnboardingView: View {
         switch model.step {
         case .welcome:
             OnboardingStep(title: "Welcome to Aethera",
-                           text: "Your assistant lives in the notch. Press “Talk to Aethera” there and say what you need, or hold fn to dictate into any app. Your voice is heard on this Mac; the AI you connect next understands it and answers.") {
-                AppIconBadge(size: 96)
-            }
-        case .microphone:
-            OnboardingStep(symbol: "mic.fill", title: "Microphone",
-                           text: "Used only while you hold fn or talk to Aethera from the notch — closed the rest of the time.") {
-                StatusPill(text: model.micGranted ? String(localized: "Allowed") : String(localized: "Not allowed yet"), kind: model.micGranted ? .ok : .needed)
-            } actions: {
-                if !model.micGranted {
-                    Button("Allow microphone") { model.requestMicrophone() }.buttonStyle(BrandButtonStyle())
-                    Button("Open settings") { SystemLinks.openMicrophone() }.buttonStyle(BrandButtonStyle(variant: .secondary))
+                           text: "Your assistant lives in the notch: press “Talk to Aethera” there and say what you need, or dictate into any app. Your voice is heard on this Mac; the AI you connect understands it and answers.") {
+                VStack(spacing: Tokens.Space.m) {
+                    InterfaceLanguagePicker().fixedSize()
+                    LanguageChoice(settings: settings)
                 }
             }
-        case .accessibility:
-            OnboardingStep(symbol: "hand.raised.fill", title: "Accessibility",
-                           text: "Needed to notice the fn key and to type your words into any app. Turn Aethera on in the list that opens.") {
-                StatusPill(text: model.axGranted ? String(localized: "Allowed") : String(localized: "Not allowed yet"), kind: model.axGranted ? .ok : .needed)
-            } actions: {
-                if !model.axGranted {
-                    Button("Open settings") { model.openAccessibility() }.buttonStyle(BrandButtonStyle())
-                    Button("Restart Aethera") { AppRelauncher.relaunch() }.buttonStyle(BrandButtonStyle(variant: .secondary))
-                }
-            }
-            if !model.axGranted {
-                Text("Already switched on? Press Restart Aethera — macOS applies it after a restart. Still red: select Aethera in the list, press “−”, restart, and switch it on again.")
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    .frame(maxWidth: 440)
-            }
-        case .fnKey:
-            OnboardingStep(symbol: "globe", title: "The fn key",
-                           text: "Hold fn, speak, let go: the words are typed where you are. Tap fn twice to keep talking hands-free — fn again to finish, Esc to cancel. ⌃⌘V types your last dictation again. Set System Settings → Keyboard → “Press 🌐 key to” → Do Nothing, so macOS doesn't open emoji or its own dictation on fn.") {
-                let ok = model.fnUsage == .doNothing
-                StatusPill(text: ok ? String(localized: "Set to Do Nothing")
-                           : String(localized: "Now: \(model.fnUsage?.label ?? String(localized: "unknown"))"),
-                           kind: ok ? .ok : .needed)
-                DictationKeyPicker(settings: settings)
-                Toggle("Mute the Mac while you dictate", isOn: $settings.dictationMutesMac)
-                    .toggleStyle(.switch)
-            } actions: {
-                if model.fnUsage != .doNothing {
-                    Button("Open Keyboard settings") { SystemLinks.openKeyboard() }.buttonStyle(BrandButtonStyle())
-                }
-            }
-        case .language:
-            OnboardingStep(symbol: "character.bubble.fill", title: "Your language",
-                           text: "Aethera talks, dictates and answers in this language, and still reads messages and pages in any language. Change it any time by voice (“switch to Russian”) or with the language button in the notch.") {
-                LanguageChoice(settings: settings)
-            }
-        case .listening:
-            OnboardingStep(symbol: "waveform", title: "How you talk to Aethera",
-                           text: "Press “Talk to Aethera” in the notch and speak — the microphone closes again when the conversation ends. Hold fn to dictate into any text field.") {
-                EmptyView()
+        case .permissions:
+            OnboardingStep(symbol: "lock.shield.fill", title: "Permissions",
+                           text: "Aethera needs the microphone and Accessibility to dictate and talk. macOS asks for the others the first time you use them.") {
+                PermissionList()
             }
         case .cloud:
             OnboardingStep(symbol: "sparkles", title: "Connect an AI",
                            text: "Aethera understands you and answers with an AI service you choose — Claude, ChatGPT, Gemini, Groq or another. Pick one and paste its API key; the steps are below. You can change it any time in Settings → AI.") {
                 AIProviderForm()
             }
+        case .dictation:
+            OnboardingStep(symbol: "keyboard", title: "Dictate anywhere",
+                           text: "Pick your key and how much the text is cleaned up, then try it in the box below: click it, hold the key, speak and let go.") {
+                VStack(alignment: .leading, spacing: Tokens.Space.s) {
+                    DictationKeyPicker(settings: settings)
+                    Picker("Clean-up", selection: $settings.dictationPolish) {
+                        ForEach(AppSettings.DictationPolish.allCases) { Text($0.title).tag($0) }
+                    }
+                    Toggle("Mute the Mac while you dictate", isOn: $settings.dictationMutesMac)
+                    DictationTryBox()
+                }
+            }
         case .screen:
             OnboardingStep(symbol: "display.2", title: "Which screen?",
                            text: "You have more than one display. Pick where Aethera should appear — it follows when monitors connect or disconnect.") {
                 ScreenChoiceList(displays: model.displays, placement: placement, onChange: onPlacementChange)
             }
-        case .ready:
-            OnboardingStep(symbol: "checkmark.seal.fill", title: "You're ready",
-                           text: "Press “Talk to Aethera” in the notch and ask for something. To dictate, click into any text field, hold fn, speak and release. Aethera remembers what matters from your talks — see or forget it in its window → Memory.") {
-                VStack(spacing: Tokens.Space.s) {
+        case .talk:
+            OnboardingStep(symbol: "waveform", title: "Talk to Aethera",
+                           text: "Press “Talk to Aethera” in the notch and ask for something; the microphone closes again when the conversation ends. Aethera remembers what matters from your talks — see or forget it in its window → Memory.") {
+                VStack(spacing: Tokens.Space.m) {
                     StatusPill(text: String(localized: "Talk: “What's my day?”"), kind: .info)
-                    StatusPill(text: String(localized: "Dictate (hold fn): “Hello Aethera, this is my first dictation.”"),
-                               kind: .info)
-                    if UpdateCenter.shared.isConfigured {
-                        // Asked, not assumed (Coucou asks first too): a check reaches GitHub once at launch.
-                        Toggle("Check for updates when Aethera opens", isOn: $settings.checkForUpdates)
-                            .toggleStyle(.switch)
-                    }
-                    // Smart notch (owner 2026-12-14): on by default, explained once here and in Settings → General.
-                    Toggle("Smart notch", isOn: $settings.smartNotch).toggleStyle(.switch)
-                    Text("Music and video step aside while you watch them; the notch moves only when something changes.")
-                        .font(Tokens.Text.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Toggle("Conversation mode — keep listening after each answer until you go quiet", isOn: $settings.followUp)
+                        .toggleStyle(.switch)
                 }
             }
         }

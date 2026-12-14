@@ -39,7 +39,7 @@ struct DictationKeyTests {
         #expect(combo.isDown(eventKeyCode: kVK_F5, flags: 0) == nil)
     }
 
-    @Test("Hold fn is the default; the old hands-free switch carries over, and is kept so it can be cleaned away")
+    @Test("A new install holds fn; an existing one keeps what the old hands-free switch did (on unless turned off), and nothing is written until the user chooses")
     @MainActor func migration() throws {
         func settings(_ setUp: (UserDefaults) -> Void) throws -> (AppSettings, UserDefaults) {
             let defaults = try #require(UserDefaults(suiteName: "dictation-key-\(UUID())"))
@@ -48,7 +48,15 @@ struct DictationKeyTests {
         }
         let (fresh, freshDefaults) = try settings { _ in }
         #expect(fresh.dictationKey == .fnHold)
-        #expect(freshDefaults.string(forKey: "dictation.key") == "fnHold")
+        // Reading settings writes nothing: the test host is the app, and its `.standard` is the owner's real settings.
+        #expect(freshDefaults.string(forKey: "dictation.key") == nil)
+        let (existing, _) = try settings { $0.set(true, forKey: "onboarding.completed") }
+        #expect(existing.dictationKey == .fnDoubleTap)
+        let (turnedOff, _) = try settings {
+            $0.set(true, forKey: "onboarding.completed")
+            $0.set(false, forKey: "dictation.handsFree")
+        }
+        #expect(turnedOff.dictationKey == .fnHold)
         let (on, _) = try settings { $0.set(true, forKey: "dictation.handsFree") }
         #expect(on.dictationKey == .fnDoubleTap)
         let (off, _) = try settings { $0.set(false, forKey: "dictation.handsFree") }
