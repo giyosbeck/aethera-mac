@@ -15,10 +15,8 @@ enum SelfTest {
     static func runIfRequested() async -> Bool {
         let args = CommandLine.arguments
         if let i = args.firstIndex(of: "--selftest-router"), args.indices.contains(i + 1) {
-            // --uzbek ru|en: each utterance is Uzbek — read by the AI into that language first, as a voice turn does.
-            let uzbek = args.firstIndex(of: "--uzbek").flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil }
-                .map { $0 == "en" ? SpokenLanguage.english : .russian }
-            await router(file: URL(fileURLWithPath: args[i + 1]), uzbekInto: uzbek ?? (args.contains("--uzbek") ? .english : nil))
+            // --uzbek: each utterance is a heard Uzbek turn — number words to digits, then routed as said.
+            await router(file: URL(fileURLWithPath: args[i + 1]), uzbek: args.contains("--uzbek"))
             return true
         }
         if args.contains("--selftest-edit") {
@@ -331,7 +329,7 @@ enum SelfTest {
         return needles.allSatisfy { n in n.split(separator: "|").contains { blob.contains($0.lowercased()) } }
     }
 
-    private static func router(file: URL, uzbekInto: SpokenLanguage? = nil) async {
+    private static func router(file: URL, uzbek: Bool = false) async {
         let brain = CommandBrain()
         let loadStart = ContinuousClock.now
         do { try await brain.prepare() } catch { print("{\"error\":\"prepare: \(error)\"}"); return }
@@ -343,29 +341,15 @@ enum SelfTest {
         var ok = 0, rules = 0
         var times: [Int] = []
         for c in cases {
-            var text = c.utt
-            var reading: UzbekCommand.Reading?
-            var readMs = 0
-            if let target = uzbekInto {
-                let t0 = ContinuousClock.now
-                _ = target  // the reading is always English now; the flag only switches Uzbek mode on
-                reading = await brain.readUzbek(c.utt)
-                readMs = ms(t0.duration(to: .now))
-                text = reading?.command ?? c.utt
-            }
+            let text = uzbek ? UzbekNumbers.digits(in: c.utt) : c.utt  // as AssistantTurns does with a heard Uzbek turn
             guard let r = try? await brain.route(text) else { continue }
-            let intent = UzbekCommand.withPayload(r.intent, reading?.payload)
+            let intent = r.intent
             let pass = passes(intent, tool: c.tool, needles: c.needles)
             ok += pass ? 1 : 0
             rules += r.viaRules ? 1 : 0
-            times.append(r.milliseconds + readMs)
+            times.append(r.milliseconds)
             var line: [String: Any] = ["utt": c.utt, "tool": intent.tool.rawValue, "args": intent.args,
                                        "ok": pass, "ms": r.milliseconds, "rules": r.viaRules]
-            if uzbekInto != nil {
-                line["read"] = reading?.command ?? "-"
-                line["payload"] = reading?.payload ?? "-"
-                line["read_ms"] = readMs
-            }
             if let d = try? JSONSerialization.data(withJSONObject: line), let s = String(data: d, encoding: .utf8) {
                 print(s)
             }

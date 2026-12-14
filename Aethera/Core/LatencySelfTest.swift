@@ -1,8 +1,8 @@
 import Foundation
 
 /// Where a reply's time goes after the transcript is ready. Runs the live stages headless against the connected AI,
-/// nothing executed or spoken: Uzbek reading → route (rules / AI) → answer's first sentence and full answer, or an
-/// action result phrased. Two passes: cold (the connection opened inside the turn) and warm (prewarmed, as the notch
+/// nothing executed or spoken: route (rules / AI; Uzbek as said, number words as digits) → answer's first sentence
+/// and full answer, or an action result phrased. Two passes: cold (the connection opened inside the turn) and warm (prewarmed, as the notch
 /// hover and Talk do). The AI is the one in Settings, or AETHERA_LLM_PROVIDER / AETHERA_LLM_MODEL.
 ///   Aethera --selftest-latency
 enum LatencySelfTest {
@@ -42,14 +42,7 @@ enum LatencySelfTest {
     private static func measure(_ c: Case, brain: CommandBrain) async -> [String: Any] {
         var row: [String: Any] = [:]
         let t0 = ContinuousClock.now
-        var command = c.said
-        if c.uzbek {
-            let u0 = ContinuousClock.now
-            let reading = await brain.readUzbek(c.said)
-            row["uzbek_ms"] = SelfTest.ms(u0.duration(to: .now))
-            command = reading?.command ?? c.said
-            row["read_as"] = command
-        }
+        let command = c.uzbek ? UzbekNumbers.digits(in: c.said) : c.said  // as AssistantTurns does
         let r0 = ContinuousClock.now
         let routed = try? await brain.route(command)
         row["route_ms"] = SelfTest.ms(r0.duration(to: .now))

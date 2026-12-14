@@ -2,38 +2,10 @@ import Foundation
 import Testing
 @testable import Aethera
 
-/// Uzbek voice commands (owner 2026-11-14: speak Uzbek, get the reply in Russian or English). The local router knew
-/// 1 of 12 Uzbek commands; read into English by the 4B it gets 35 of 40 (bench/router_tests_uz.json). Code keeps the
-/// owner's own Uzbek words for anything that is sent or written, and turns number words into digits itself.
+/// Uzbek voice commands (owner 2026-11-14: speak Uzbek, get the reply in Russian or English). Since 2026-12-14 the
+/// request goes to the rules and the AI as said (bench/router_tests_uz.json); code turns number words into digits.
 @Suite("Uzbek commands")
 struct UzbekCommandTests {
-    @Test("The reading is two lines; the words to send are kept only if he really said them")
-    func parse() {
-        let said = "Akmalga telegramda yoz: soat 8 da qo'ng'iroq qilamiz"
-        let r = UzbekCommand.parse("COMMAND: Message Akmal on Telegram: we'll call at 8\nTEXT: soat 8 da qo'ng'iroq qilamiz",
-                                   original: said)
-        #expect(r == .init(command: "Message Akmal on Telegram: we'll call at 8", payload: "soat 8 da qo'ng'iroq qilamiz"))
-        // The model made up words he never said: the command stays, the made-up text is dropped.
-        let invented = UzbekCommand.parse("COMMAND: Message Akmal\nTEXT: ertaga uchrashamiz", original: said)
-        #expect(invented?.payload == nil)
-        #expect(UzbekCommand.parse("command: Turn the music off\ntext: NONE", original: "Musiqani o'chir")?.payload == nil)
-        #expect(UzbekCommand.parse("I don't know", original: said) == nil)  // no command line: nothing to route
-    }
-
-    @Test("Apostrophe spellings of oʻ/gʻ don't break the 'did he say it' check")
-    func apostrophes() {
-        #expect(UzbekCommand.saidIn("Sardorga yubor: ertaga ofisda boʻlaman", "ertaga ofisda bo'laman"))
-        #expect(!UzbekCommand.saidIn("Sardorga yubor: ertaga ofisda bo'laman", "kechqurun kelaman"))
-    }
-
-    @Test("No command left takes his Uzbek words as its text, so an intent stays as it was read")
-    func payloadSlots() {
-        let music = Intent(tool: .musicControl, args: ["pause"])
-        #expect(UzbekCommand.withPayload(music, "musiqani") == music)
-        let open = Intent(tool: .browserOpen, args: ["youtube.com"])
-        #expect(UzbekCommand.withPayload(open, "yutubni och") == open)
-    }
-
     @Test("Number words become digits in code, endings kept; ordinary words that start like numbers stay")
     func numbers() {
         #expect(UzbekNumbers.digits(in: "Soat oltida eslat") == "Soat 6da eslat")
@@ -75,5 +47,72 @@ struct UzbekWordsGateTests {
     func listShips() {
         #expect(UzbekText.vocabulary.count > 500)
         #expect(UzbekText.vocabulary.contains("och"))
+    }
+}
+
+/// Uzbek quick commands need no AI request since the reading into English went (2026-12-14): exact arguments, because
+/// the bench's substring needles would pass "YouTubeni" for "youtube" too.
+@Suite("Uzbek rules")
+struct UzbekRuleTests {
+    @Test("A timer gets one duration in English words TimeParser reads; a time of day or two units go to the AI")
+    func timer() {
+        #expect(RuleRouter.route("5 daqiqaga taymer qo'y") == Intent(tool: .timerSet, args: ["5 minutes"]))
+        #expect(RuleRouter.route("10 daqiqalik taymer qo'y") == Intent(tool: .timerSet, args: ["10 minutes"]))
+        #expect(RuleRouter.route("1 soatga taymer qo'y") == Intent(tool: .timerSet, args: ["1 hour"]))
+        #expect(TimeParser.duration("5 minutes") == 300)
+        #expect(TimeParser.duration("1 hour") == 3600)
+        #expect(RuleRouter.route("Soat 6da taymer qo'y") == nil)
+        #expect(RuleRouter.route("1 soat 30 daqiqaga taymer qo'y") == nil)
+    }
+
+    @Test("Music words act on the player; a bare 'no' (yo'q / yoq) never starts music")
+    func music() {
+        #expect(RuleRouter.route("Musiqani to'xtat") == Intent(tool: .musicControl, args: ["pause"]))
+        #expect(RuleRouter.route("Musiqani toʻxtat") == Intent(tool: .musicControl, args: ["pause"]))  // oʻ spelling
+        #expect(RuleRouter.route("Musiqani yoq") == Intent(tool: .musicControl, args: ["play"]))
+        #expect(RuleRouter.route("Keyingi qo'shiqqa o't") == Intent(tool: .musicControl, args: ["next"]))
+        #expect(RuleRouter.route("Yo'q") == nil)
+        #expect(RuleRouter.route("Yoq") == nil)
+    }
+
+    @Test("'Ovozni o'chir' mutes the Mac — it is not a music pause")
+    func volume() {
+        #expect(RuleRouter.route("Ovozni balandroq qil") == Intent(tool: .volumeSet, args: ["up"]))
+        #expect(RuleRouter.route("Ovozni pasaytir") == Intent(tool: .volumeSet, args: ["down"]))
+        #expect(RuleRouter.route("Ovozni o'chir") == Intent(tool: .volumeSet, args: ["mute"]))
+        #expect(RuleRouter.route("Ovozni 30 ga qo'y") == Intent(tool: .volumeSet, args: ["30"]))
+    }
+
+    @Test("'X ni och' opens X without its case ending; files, 'buni' and 'close the tab' go to the AI")
+    func open() {
+        #expect(RuleRouter.route("YouTubeni och") == Intent(tool: .browserOpen, args: ["YouTube"]))
+        #expect(RuleRouter.route("Instagramni oching") == Intent(tool: .browserOpen, args: ["Instagram"]))
+        #expect(RuleRouter.route("Geminini och") == Intent(tool: .browserOpen, args: ["Gemini"]))
+        #expect(RuleRouter.route("Google Chrome'ni och") == Intent(tool: .browserOpen, args: ["Google Chrome"]))
+        #expect(RuleRouter.route("Yo'q, YouTubeni och") == Intent(tool: .browserOpen, args: ["YouTube"]))
+        #expect(RuleRouter.route("Buni och") == nil)
+        #expect(RuleRouter.route("Hisobot faylini och") == nil)
+        #expect(RuleRouter.route("Bu tabni yop") == nil)
+    }
+
+    @Test("Stop, quiet and goodbye in Uzbek still end the reply or the talk — they used to arrive as English")
+    func conversationWords() {
+        #expect(Conversation.isStop("To'xta"))
+        #expect(Conversation.isStop("Kutib tur"))
+        #expect(!Conversation.isStop("Musiqani to'xtat"))  // the music, not Aethera
+        #expect(Conversation.isDismiss("Jim bo'l"))
+        #expect(Conversation.isClosing("Rahmat, bo'ldi"))
+        #expect(Conversation.isClosing("Xo'p, rahmat"))
+        #expect(!Conversation.isClosing("Yo'q, YouTubeni och"))
+    }
+
+    @Test("An AI route that acts needs an Uzbek verb for that kind of action, as in English and Russian")
+    func guard_() {
+        #expect(Intent(tool: .appControl, args: ["quit", "Telegram"]).guarded(for: "Telegramni yop").tool == .appControl)
+        #expect(Intent(tool: .webSearch, args: ["dollar kursi"]).guarded(for: "Internetdan dollar kursini top").tool
+            == .webSearch)
+        #expect(Intent(tool: .browserOpen, args: ["telegram"]).guarded(for: "Telegram haqida gapirib ber").tool == .answer)
+        #expect(Intent(tool: .browserOpen, args: ["safari"]).guarded(for: "Qaysi dasturlar ochiq").tool == .answer)
+        #expect(Intent(tool: .webSearch, args: ["movies"]).guarded(for: "What are the top movies?").tool == .answer)
     }
 }

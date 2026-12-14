@@ -191,7 +191,7 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   hears ru/en, so Mixed dictation loses them (words alone kept them; voice never took one word as Uzbek).
 
 - AI over the API (owner 2026-12-14, replaces the 2026-11-15 local-first cloud tier): every model call — routing,
-  answers, phrasing, Uzbek reading, memory digests — goes to the provider (Notes summaries, research and the web agent
+  answers, phrasing, memory digests — goes to the provider (Notes summaries, research and the web agent
   were removed on 2026-12-14)
   chosen in Settings → AI (`LLMClient`: Anthropic Messages or OpenAI-compatible chat/completions; Groq, Gemini,
   OpenRouter, LM Studio, Ollama via base URL). Owner chose "everything to the API", incl. messages/mail/memory/screen
@@ -325,6 +325,11 @@ after each. Never send messages / delete real files while testing (temp dirs onl
       (`UzbekText.mostlyUzbek`, word list `Aethera/Resources/uzbek-words.txt`) — past RU/EN turns 58/60 kept, Uzbek
       27/28. The 4B reads Uzbek into English (`UzbekCommand`, number words → digits in code) → normal router; words to
       send/note stay Uzbek (checked to be in what he said). Reply language: Settings → Aethera → Uzbek (Russian default).
+      Since 2026-12-14 (owner review: one AI request) there is no reading step: number words → digits
+      (`UzbekNumbers`), then `RuleRouter.uzbek` (timer, music, volume, "X ni och") or the AI router as said — the
+      router prompt and the action guard (`Intent.guarded`) know Uzbek verbs; stop/quiet/bye words are in
+      `Conversation`. Router 29/29 (9 by rules, was 12 after reading); `--selftest-latency` with Opus, median of 3:
+      "Besh daqiqaga taymer qo'y" 4.44 → 1.34 s (Russian 1.32), Uzbek question 3.78 → 2.41 s.
       Eval: `--selftest-router bench/router_tests_uz.json --uzbek` 35/40 (direct Uzbek was 1/12);
       `--selftest-dictation-auto DIR [--voice]`. Kotib ~0.76 s on ≤4 s commands.
 - [x] tinyasr speech recognition (2026-12-03 personal build; 2026-12-04 every build, app GPL-3.0, Kotib removed):

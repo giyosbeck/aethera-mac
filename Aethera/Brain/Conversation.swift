@@ -3,10 +3,10 @@ import Foundation
 /// Rules for the follow-up window, from the owner's first real session (2026-11-12): saying "пока", "ничего не
 /// надо", "gone", "bye" kept getting long answers and reopened the window — an endless chat he couldn't stop.
 enum Conversation {
-    private static let closingWords = #"thanks|thank you( very much)?|thx|bye|goodbye|good bye|see you( later)?|good ?night|that'?s all|that is all|that'?s it|nothing( else)?|never ?mind|stop|stop it|enough|no thanks|no thank you|no|nope|gone|cancel|спасибо|пока|до свидания|до встречи|спокойной ночи|ничего( не надо)?|не надо|хватит|всё|все|стоп|отбой|отмена|нет|бай|бай-бай|байбай|paka|poka|poka-poka|xayr|hayr|ko'rishguncha"#
+    private static let closingWords = #"thanks|thank you( very much)?|thx|bye|goodbye|good bye|see you( later)?|good ?night|that'?s all|that is all|that'?s it|nothing( else)?|never ?mind|stop|stop it|enough|no thanks|no thank you|no|nope|gone|cancel|спасибо|пока|до свидания|до встречи|спокойной ночи|ничего( не надо)?|не надо|хватит|всё|все|стоп|отбой|отмена|нет|бай|бай-бай|байбай|paka|poka|poka-poka|xayr|hayr|ko'rishguncha|rahmat|katta rahmat|tashakkur|xayr|ko['ʻ’]rishguncha|bo['ʻ’]ldi|hech narsa|kerak emas|hammasi shu"#
     /// Words that may surround a closing without changing it: "Okay, stop it, bye", "Ладно, спасибо, сэр".
     /// "окей"/"ок" are here because Parakeet sometimes writes the owner's English "okay, bye" in Cyrillic.
-    private static let fillerWords = #"ok|okay|okej|okey|alright|all right|so|well|then|now|for now|it|sir|please|aethera|ethera|jarvis|um+|uh+|er+|hmm+|bro|dude|buddy|aka|окей|ок|ладно|хорошо|ну|тогда|сэр|пожалуйста|этера|айсера|джарвис|эм+|э+|ммм*|бро|братан|ака"#
+    private static let fillerWords = #"ok|okay|okej|okey|alright|all right|so|well|then|now|for now|it|sir|please|aethera|ethera|jarvis|um+|uh+|er+|hmm+|bro|dude|buddy|aka|окей|ок|ладно|хорошо|ну|тогда|сэр|пожалуйста|этера|айсера|джарвис|эм+|э+|ммм*|бро|братан|ака|ha|xo['ʻ’]p|mayli|yaxshi|bo['ʻ’]pti|endi|iltimos"#
     private static func wholeUtterance(of words: String) -> NSRegularExpression {
         let sep = #"[\s,.!?-]+"#
         return try! NSRegularExpression(
@@ -113,9 +113,9 @@ enum Conversation {
     // Two kinds of "stop" (sosoj92/jarvis-assistant-vocal, MIT): pause = be quiet and keep listening, the user is about
     // to say something else; dismiss = be quiet and end the conversation, no reply.
     private static let stopRE = wholeUtterance(
-        of: #"stop|stop it|wait|hold on|one sec(ond)?|hang on|стоп|подожди|погоди|секунду|секундочку|тсс"#)
+        of: #"stop|stop it|wait|hold on|one sec(ond)?|hang on|стоп|подожди|погоди|секунду|секундочку|тсс|to['ʻ’]xta(t|ng|gin)?|kut(ing|ib tur(ing)?)?|shoshma(ng)?"#)
     private static let dismissRE = wholeUtterance(
-        of: #"shut up|be quiet|quiet|silence|enough|that'?s enough|замолчи|молчи|тихо|хватит|достаточно"#)
+        of: #"shut up|be quiet|quiet|silence|enough|that'?s enough|замолчи|молчи|тихо|хватит|достаточно|jim( bo['ʻ’]l(ing)?)?|bas|yetar(li)?|yetadi"#)
 
     /// "Stop", "wait", "подожди" — silence Aethera now, drop pending answers, keep listening (actions already done stay done).
     static func isStop(_ text: String) -> Bool { matches(stopRE, text) }

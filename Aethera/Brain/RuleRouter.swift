@@ -10,6 +10,7 @@ enum RuleRouter {
             .trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
         if let music = music(s) { return Intent(tool: .musicControl, args: [music]) }
         if let timer = timer(s) { return Intent(tool: .timerSet, args: [timer]) }
+        if let uzbek = uzbek(raw) { return uzbek }
         if let section = appWindow(s) { return Intent(tool: .appWindow, args: [section]) }
         // "Open / close your browser", "not my browser": Aethera has no browser of its own (since 2026-12-14) — a reply,
         // never a search for "your browser" or a quit of the owner's browser (it quit his and then opened google.com,
@@ -144,6 +145,55 @@ enum RuleRouter {
         else { return nil }
         let r = s.range(of: #"(for|на)\s+(.+)$"#, options: .regularExpression)
         return r.map { String(s[$0]).replacingOccurrences(of: #"^(for|на)\s+"#, with: "", options: .regularExpression) }
+    }
+
+    /// Uzbek quick commands — timer, music, volume and "X ni och" — with no AI request (owner 2026-12-14: Uzbek is no
+    /// longer read into English first; everything else in Uzbek goes to the AI as said). Uzbek puts the verb last, and
+    /// number words are digits by now (UzbekNumbers, AssistantTurns).
+    static func uzbek(_ raw: String) -> Intent? {
+        let said = UzbekText.normalizedApostrophes(raw).trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
+            .replacingOccurrences(of: #"^(?i)((ha|yo'q|yoq|xo'p|mayli|iltimos|endi)[\s,.!]+)+"#, with: "",
+                                  options: .regularExpression)
+        let s = said.lowercased()
+        func has(_ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
+        let ending = #"(ing|gin)?$"#
+        let music: [(String, String)] = [
+            (#"^(musiqa|qo'shiq)(ni)? (to'xtat|o'chir)"# + ending + "|^pauza$", "pause"),
+            (#"^(musiqa|qo'shiq)(ni)? (yoq|qo'y|davom ettir)"# + ending, "play"),
+            (#"^keyingi( (qo'shiq|trek)(qa|ga)?)?( o't(kaz)?(ing|gin)?)?$"#, "next"),
+            (#"^oldingi( (qo'shiq|trek)(qa|ga)?)?( (o't|qayt)(ing|gin)?)?$"#, "previous"),
+        ]
+        if let action = music.first(where: { has($0.0) })?.1 { return Intent(tool: .musicControl, args: [action]) }
+        // "5 daqiqaga taymer qo'y": one number and unit, given to TimeParser in English (it knows no Uzbek units).
+        // "Soat 6 da" is a time of day (the unit comes first) and "1 soat 30 daqiqa" two units: the AI reads those.
+        if has(#"\btaymer"#) {
+            let units = s.matches(of: #/(\d+)\s*(soniya|sekund|daqiqa|minut|soat)/#)
+            guard units.count == 1, let m = units.first, let n = Int(m.output.1) else { return nil }
+            let unit = ["soniya": "second", "sekund": "second", "daqiqa": "minute", "minut": "minute"][String(m.output.2)]
+                ?? "hour"
+            return Intent(tool: .timerSet, args: ["\(n) \(unit)\(n == 1 ? "" : "s")"])
+        }
+        let volume: [(String, String)] = [
+            (#"^(ovoz(ni)? (balandroq|ko'tar|kuchaytir)|balandroq)( qil)?"# + ending, "up"),
+            (#"^(ovoz(ni)? (pastroq|pasaytir|kamaytir)|pastroq)( qil)?"# + ending, "down"),
+            (#"^ovoz(ni)? o'chir"# + ending, "mute"),
+            (#"^ovoz(ni)? yoq"# + ending, "unmute"),
+        ]
+        if let action = volume.first(where: { has($0.0) })?.1 { return Intent(tool: .volumeSet, args: [action]) }
+        if let m = s.firstMatch(of: #/^ovoz(?:ni)? (\d{1,3})(?: foiz)?(?: ?ga)?(?: (?:qil|qo'y)(?:ing|gin)?)?$/#) {
+            return Intent(tool: .volumeSet, args: [String(m.output.1)])
+        }
+        // "YouTubeni och", "Google Chrome'ni oching": the name without its case ending. A file, folder or note, "buni"
+        // (this) and long phrases go to the AI. A name ending in "ni" said without the ending ("Gemini och") would lose
+        // it here — the runner then searches for "Gemi" rather than guessing a domain.
+        guard let m = said.firstMatch(of: #/^(?i)(.+?)'?ni och(?:ing|gin|ib ber)?$/#) else { return nil }
+        let name = String(m.output.1).trimmingCharacters(in: .whitespaces)
+        let lower = name.lowercased()
+        guard name.count >= 2, name.split(separator: " ").count <= 3,
+              lower.range(of: #"\b(fayl|papka|jild|hujjat|eslatma|qayd)"#, options: .regularExpression) == nil,
+              lower.range(of: #"^(bu|u|shu|o'sha)$"#, options: .regularExpression) == nil
+        else { return nil }
+        return Intent(tool: .browserOpen, args: [name])
     }
 
     /// "Open YouTube", "открой инстаграм", "open github.com in Chrome" → the target. Files/notes/apps are not sites.

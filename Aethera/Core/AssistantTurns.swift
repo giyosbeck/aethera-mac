@@ -84,21 +84,12 @@ extension AssistantController {
                                           said: command.isEmpty ? rawText : command, session: context.language)
         if !typed, Self.outsideMode(settings.language, said: command) { outside = true }
         entry.transcript = rawText
-        // Uzbek (owner 2026-11-14): the AI reads it into English for everything below — yes/no, routing, answers —
-        // the reply comes in the language he chose, and the words to send or note stay in his Uzbek.
-        var uzbekSaid: String?
-        var uzbekPayload: String?
-        if uzbek, !command.isEmpty {
-            if let reading = await brain.readUzbek(command) {
-                uzbekSaid = command
-                uzbekPayload = reading.payload
-                command = reading.command
-                hits.append("uzbek")
-                Log.assistant.notice("uzbek turn read (payload kept: \(reading.payload != nil))")
-            }
-        }
+        // Uzbek (owner 2026-11-14): the request goes on in his Uzbek — the rules know the quick commands, the AI the
+        // rest, in one request (the separate reading into English went on 2026-12-14: it cost ~1 s a command). Number
+        // words become digits in code first; the reply comes in the language he chose.
+        if uzbek { command = UzbekNumbers.digits(in: command) }
         // "Switch to Russian" / "o'zbekchaga o't": the language changes before anything else is done with the words.
-        if let target = voiceSwitch ?? LanguageSwitch.target(command) ?? uzbekSaid.flatMap(LanguageSwitch.target) {
+        if let target = voiceSwitch ?? LanguageSwitch.target(command) {
             let (spoken, reply) = switchLanguage(to: target)
             await say(spoken, language: reply, entry: &entry, from: endpointAt)
             return true
@@ -243,7 +234,6 @@ extension AssistantController {
                 return true
             }
         }
-        intent = UzbekCommand.withPayload(intent, uzbekPayload)  // an Uzbek message goes out in Uzbek
         entry.routeMs = SelfTest.ms(routeStart.duration(to: .now))
         entry.intent = Self.json(intent)
         // Remember the site and query for follow-ups. The router gives "youtube.com" (no scheme → no host), so resolve
