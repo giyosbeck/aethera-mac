@@ -21,7 +21,8 @@ enum LLMWire {
                                     "messages": [["role": "user", "content": user]]]
             switch shape {
             case 0: b["thinking"] = ["type": "disabled"]; b["output_config"] = ["effort": "low"]  // Haiku 5.5, Opus 5
-            case 1: b["thinking"] = ["type": "between_tools"]; b["output_config"] = ["effort": "low"]  // Sonnet 5.5
+            // Sonnet 5.5, the default: medium effort (owner 2026-12-15), thinking still off for the voice's speed.
+            case 1: b["thinking"] = ["type": "between_tools"]; b["output_config"] = ["effort": "medium"]
             case 2: b["output_config"] = ["effort": "low"]  // Opus 5.5: thinking can't be turned off
             default: break  // older models: no effort
             }

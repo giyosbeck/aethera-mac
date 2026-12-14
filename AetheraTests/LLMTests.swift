@@ -48,6 +48,13 @@ struct LLMTests {
         #expect(a0["system"] as? String == "SYS")
         // Reasoning tokens count against the cap: a 60-token cap left answers empty, so it never goes under 1024.
         #expect(a0["max_tokens"] as? Int == 1024)
+        // Sonnet 5.5 (the default) runs at medium effort with thinking off; the shapes other models land on stay low,
+        // so picking Opus or Haiku never raises its spend by itself.
+        let a1 = LLMWire.body(wire: .anthropic, model: "m", system: "s", user: "u", maxTokens: 60, shape: 1)
+        #expect((a1["thinking"] as? [String: String])?["type"] == "between_tools")
+        #expect((a1["output_config"] as? [String: String])?["effort"] == "medium")
+        let a2 = LLMWire.body(wire: .anthropic, model: "m", system: "s", user: "u", maxTokens: 60, shape: 2)
+        #expect(a2["thinking"] == nil && (a2["output_config"] as? [String: String])?["effort"] == "low")
         let a3 = LLMWire.body(wire: .anthropic, model: "m", system: "s", user: "u", maxTokens: 2000, shape: 3)
         #expect(a3["thinking"] == nil && a3["output_config"] == nil && a3["max_tokens"] as? Int == 2000)
         let o0 = LLMWire.body(wire: .openai, model: "m", system: "SYS", user: "U", maxTokens: 60, shape: 0)
@@ -78,7 +85,11 @@ struct LLMTests {
         let data = Data(#"{"data":[{"id":"text-embedding-3-small"},{"id":"gpt-4o-mini"},{"id":"tts-1"},{"id":"gpt-5-mini"},{"id":"whisper-1"}]}"#.utf8)
         #expect(LLMWire.modelIDs(from: data) == ["gpt-5-mini", "gpt-4o-mini"])
         #expect(LLMConfig.preferred(in: ["gpt-4o-mini", "gpt-5-mini"], for: .openai) == "gpt-5-mini")
-        #expect(LLMConfig.preferred(in: ["claude-haiku-5-5", "claude-opus-5-5"], for: .anthropic) == "claude-opus-5-5")
+        // Owner 2026-12-15: Sonnet 5.5 by default, never Opus unless the user picks it.
+        #expect(LLMConfig.preferred(in: ["claude-opus-5-5", "claude-haiku-5-5", "claude-sonnet-5-5"],
+                                    for: .anthropic) == "claude-sonnet-5-5")
+        #expect(LLMConfig.preferred(in: ["claude-opus-5-5", "claude-haiku-5-5"], for: .anthropic) == "claude-haiku-5-5")
+        #expect(LLMConfig.preferred(in: ["claude-opus-5-5"], for: .anthropic) == nil)
         #expect(LLMConfig.preferred(in: ["x"], for: .custom) == nil)
     }
 
@@ -126,7 +137,7 @@ struct LLMTests {
         #expect(LLMConfig.chosenProvider(defaults: d, env: [:]) == .openai)
         #expect(LLMConfig.chosenProvider(defaults: d, env: ["AETHERA_LLM_PROVIDER": "groq"]) == .groq)
         #expect(LLMConfig.model(for: .openai, defaults: d, env: [:]) == nil)  // no guessed id: the user picks
-        #expect(LLMConfig.model(for: .anthropic, defaults: d, env: [:]) == "claude-opus-5-5")
+        #expect(LLMConfig.model(for: .anthropic, defaults: d, env: [:]) == "claude-sonnet-5-5")
         d.set("claude-haiku-5-5", forKey: LLMConfig.modelDefault(.anthropic))
         #expect(LLMConfig.model(for: .anthropic, defaults: d, env: [:]) == "claude-haiku-5-5")
         #expect(LLMConfig.base(for: .custom, defaults: d) == nil)

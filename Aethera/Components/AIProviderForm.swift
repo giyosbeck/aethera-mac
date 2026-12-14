@@ -287,8 +287,8 @@ struct AIProviderForm: View {
         case .anthropic:
             String(localized: """
                 How: open console.anthropic.com and sign in → Billing: add credit (a Claude Pro subscription doesn't \
-                include the API) → API keys → Create key → copy it, paste it here, Save, then pick a model. Haiku is \
-                the fastest and cheapest, Opus the smartest.
+                include the API) → API keys → Create key → copy it, paste it here, Save, then pick a model. Sonnet is \
+                the default and enough for everyday use; Haiku is faster and cheaper, Opus smarter but twice the price.
                 """)
         case .openai:
             String(localized: """

@@ -52,10 +52,11 @@ enum LLMProvider: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// Picked from the provider's own model list when the user hasn't chosen: the first id that contains one of these,
-    /// in this order. Nothing matches → the user picks.
+    /// in this order. Nothing matches → the user picks. Claude: Sonnet 5.5, never Opus by itself (owner 2026-12-15:
+    /// "Sonnet 5.5 medium is enough" — Opus costs twice as much); anyone can still pick Opus in Settings → AI.
     var preferredModels: [String] {
         switch self {
-        case .anthropic: ["claude-opus-5-5", "claude-opus", "claude-sonnet"]
+        case .anthropic: ["claude-sonnet-5-5", "claude-sonnet", "claude-haiku"]
         case .openai: ["gpt-5-mini", "gpt-5", "gpt-4.1-mini", "gpt-4o-mini"]
         case .gemini: ["gemini-2.5-flash", "flash"]
         case .groq: ["openai/gpt-oss-20b", "gpt-oss", "llama"]
@@ -66,7 +67,7 @@ enum LLMProvider: String, CaseIterable, Identifiable, Sendable {
     /// Used before the user picks one: only where the id is known to exist (the others wait for the model list).
     var defaultModel: String? {
         switch self {
-        case .anthropic: "claude-opus-5-5"
+        case .anthropic: "claude-sonnet-5-5"
         case .groq: "openai/gpt-oss-20b"
         default: nil
         }

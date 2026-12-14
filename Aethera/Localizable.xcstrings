@@ -3819,18 +3819,18 @@
         }
       }
     },
-    "How: open console.anthropic.com and sign in → Billing: add credit (a Claude Pro subscription doesn't include the API) → API keys → Create key → copy it, paste it here, Save, then pick a model. Haiku is the fastest and cheapest, Opus the smartest.": {
+    "How: open console.anthropic.com and sign in → Billing: add credit (a Claude Pro subscription doesn't include the API) → API keys → Create key → copy it, paste it here, Save, then pick a model. Sonnet is the default and enough for everyday use; Haiku is faster and cheaper, Opus smarter but twice the price.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Как: откройте console.anthropic.com и войдите → Billing: пополните баланс (подписка Claude Pro не включает API) → API keys → Create key → скопируйте ключ, вставьте сюда, «Сохранить», затем выберите модель. Haiku — самая быстрая и дешёвая, Opus — самая умная."
+            "value": "Как: откройте console.anthropic.com и войдите → Billing: пополните баланс (подписка Claude Pro не включает API) → API keys → Create key → скопируйте ключ, вставьте сюда, «Сохранить», затем выберите модель. По умолчанию Sonnet — её хватает на каждый день; Haiku быстрее и дешевле, Opus умнее, но вдвое дороже."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qanday: console.anthropic.com ni oching va kiring → Billing: hisobni toʻldiring (Claude Pro obunasiga API kirmaydi) → API keys → Create key → kalitni nusxalang, shu yerga qoʻying, “Saqlash”, soʻng modelni tanlang. Haiku — eng tez va arzon, Opus — eng aqlli."
+            "value": "Qanday: console.anthropic.com ni oching va kiring → Billing: hisobni toʻldiring (Claude Pro obunasiga API kirmaydi) → API keys → Create key → kalitni nusxalang, shu yerga qoʻying, “Saqlash”, soʻng modelni tanlang. Standart model — Sonnet, har kungi ish uchun yetarli; Haiku tezroq va arzonroq, Opus aqlliroq, lekin ikki baravar qimmat."
           }
         }
       }
