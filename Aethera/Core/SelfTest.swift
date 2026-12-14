@@ -329,15 +329,6 @@ enum SelfTest {
         return needles.allSatisfy { n in n.split(separator: "|").contains { blob.contains($0.lowercased()) } }
     }
 
-    /// A reply the Uzbek voice can say as it stands: no Cyrillic, no common English word, nothing the app would
-    /// still translate, and at least one word Uzbek by the word list, oʻ/gʻ or an ending. (An English line with no
-    /// common word in it — "Opening Telegram." — would pass; the AI's English answers always have some.)
-    nonisolated static func readsUzbek(_ reply: String) -> Bool {
-        let words = UzbekText.normalizedApostrophes(reply.lowercased()).split { !$0.isLetter && $0 != "'" }
-        return !reply.unicodeScalars.contains { (0x0400...0x04FF).contains($0.value) }
-            && !CommandBrain.needsTranslation(reply, to: .uzbek) && CommandBrain.englishWords(reply) == 0
-            && (UzbekText.isUzbek(reply) || words.contains { UzbekText.uzbekWord(String($0)) })
-    }
 
     /// What ActionRunner would hand `phrase` for a routed case, without doing it (no app quits, no volume change):
     /// the runner's own Persona lines where it uses them, ComputerActions' English facts where those answer.
@@ -386,7 +377,7 @@ enum SelfTest {
                     ? ((try? await brain.answer(text, language: .uzbek, context: AssistantController.nowLine())) ?? "")
                     : await brain.phrase(sampleFacts(intent, command: text, .uzbek), userSaid: text, previous: "",
                                          language: .uzbek)
-                let replyOK = readsUzbek(reply)
+                let replyOK = CommandBrain.readsUzbek(reply)
                 line["reply"] = reply
                 line["reply_ok"] = replyOK
                 pass = pass && replyOK
@@ -482,7 +473,7 @@ enum SelfTest {
             ("Timer set for 10 minutes.", "Set a timer for ten minutes", .english),
             ("Заряд 84%, заряжается.", "Сколько заряда?", .russian),
         ]
-        for l in [SpokenLanguage.english, .russian] {
+        for l in [SpokenLanguage.english, .russian, .uzbek] {
             for kind in [Persona.Line.ack, .goodbye] {
                 let t0 = ContinuousClock.now
                 let v = await brain.variants(Persona.facts(kind), userSaid: kind == .ack ? "Aethera" : "Thanks, bye",

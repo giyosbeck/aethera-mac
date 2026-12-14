@@ -37,7 +37,8 @@ final class ActionRunner {
             }
             if !AppLauncher.wantsWebsite(command), !SiteResolver.isKnownSite(target),
                let name = AppLauncher.knownAppName(target) {
-                return Persona.notFound("the \(name) app on this Mac", l)
+                return Persona.notFound(Persona.pick(l, ru: "приложение \(name) на этом Mac",
+                                                     uz: "bu Macʼdagi \(name) ilovasi", en: "the \(name) app on this Mac"), l)
             }
             guard let url = SiteResolver.url(for: intent.arg(0) ?? command) else { return Persona.failed(l) }
             BrowserOpener.open(url, in: SiteResolver.browser(in: command))

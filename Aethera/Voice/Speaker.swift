@@ -49,8 +49,13 @@ final class Speaker: NSObject {
     /// pieces — a quoted message, a file name, or a whole Uzbek reply — go to the Uzbek voice in Latin letters, the
     /// only ones it reads; in an Uzbek reply a Russian quote keeps the Russian voice and the rest stays Uzbek.
     /// Neighbours for the same voice are joined, so a reply is cut only where the voice changes.
+    /// Outside an Uzbek reply a piece must be plainly Uzbek — mostly Uzbek words, or its own letters (oʻ ў қ ғ ҳ) —
+    /// so "I called O'Brien today." stays English (review 2026-12-15).
     nonisolated static func voiced(_ text: String, language: SpokenLanguage) -> [(text: String, language: SpokenLanguage)] {
-        let pieces = UzbekText.sentences(text)
+        let pieces = UzbekText.sentences(text).map { p in
+            (text: p.text, uzbek: p.uzbek && (language == .uzbek || UzbekText.mostlyUzbek(p.text)
+                || p.text.range(of: "[ʻўқғҳЎҚҒҲ]", options: .regularExpression) != nil))
+        }
         guard language == .uzbek || pieces.contains(where: \.uzbek) else { return [(text, language)] }
         var parts: [(text: String, language: SpokenLanguage)] = []
         for p in pieces {

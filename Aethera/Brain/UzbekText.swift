@@ -9,6 +9,9 @@ enum UzbekText {
         "edi", "keyin", "ham", "lekin", "salom", "rahmat", "iltimos", "qanday", "nima", "qachon", "qayerda", "nega",
         "yaxshi", "endi", "hozir", "bugun", "ertaga", "kecha", "kelasiz", "keling", "boring", "ishlar", "qilib", "qildim",
         "bo'ladi", "boladi", "mumkin", "assalomu", "alaykum", "aka", "opa", "dada", "oyi", "xop", "xo'p", "ha",
+        // Aethera's own short Uzbek lines ("Labbay, eshitaman.", "Xayr, koʻrishguncha!") — 2026-12-15.
+        "labbay", "eshitaman", "tinglayman", "xayr", "ko'rishguncha", "ko'rishamiz", "gapiring", "marhamat", "tayyor",
+        "albatta", "mayli", "bajarildi", "ochildi",
         "ҳа", "салом", "раҳмат", "қандай", "нима", "қачон", "яхши", "ҳозир", "бугун", "эртага", "керак", "учун", "билан",
     ]
 
@@ -111,12 +114,16 @@ enum UzbekText {
 
     /// The same pieces one by one, not joined: in an Uzbek reply a Russian quote next to an unmarked Uzbek sentence
     /// still gets its own voice (`Speaker.voiced`).
+    /// A sentence ends at a mark followed by a space or the end of the text — never inside "16:04", "2.5" or
+    /// "1.500.000", which the Uzbek voice must get whole to say as numbers (review 2026-12-15: "o'n olti: to'rt").
     static func sentences(_ text: String) -> [(text: String, uzbek: Bool)] {
         var out: [(text: String, uzbek: Bool)] = []
         var current = ""
-        for ch in text {
+        let chars = Array(text)
+        for (i, ch) in chars.enumerated() {
             current.append(ch)
-            if ".!?…:\n".contains(ch) {
+            let ends = i + 1 == chars.count || chars[i + 1].isWhitespace
+            if ch == "\n" || (".!?…:".contains(ch) && ends) {
                 let piece = current.trimmingCharacters(in: .whitespaces)
                 if !piece.isEmpty { out.append((piece, isUzbek(piece))) }
                 current = ""

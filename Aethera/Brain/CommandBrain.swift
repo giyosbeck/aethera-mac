@@ -43,21 +43,34 @@ actor CommandBrain {
             if Self.keepsFacts(text, of: facts), !Self.needsTranslation(text, to: language),
                Speculator.key(text) != Speculator.key(previous) { return text }
         }
-        return await inLanguage(facts, language)
+        // Facts from code are often English without a common English word ("Sound muted."): in Uzbek they are
+        // translated unless they already read as Uzbek — never English in the Uzbek voice (review 2026-12-15).
+        return await inLanguage(facts, language, force: language == .uzbek && !Self.readsUzbek(facts))
     }
 
     /// The words always match the voice (owner 2026-11-14: English text read by the Russian voice). Model-written text
     /// in the other language is translated; if the translation can't be trusted (language, numbers), the original
     /// stays. Never for message texts read out word for word — those don't come through here.
-    func inLanguage(_ text: String, _ language: SpokenLanguage) async -> String {
-        guard Self.needsTranslation(text, to: language),
+    func inLanguage(_ text: String, _ language: SpokenLanguage, force: Bool = false) async -> String {
+        guard force || Self.needsTranslation(text, to: language),
               let out = await digest(system: RouterPrompt.translateSystem(language: language),
                                      key: "translate.\(language.rawValue)", text: text,
                                      maxTokens: min(240, text.count + 40)) else { return text }
         let t = Self.clean(out)
         // Names stay as written: a company named with an English word and "II" came back translated (self-test 2026-11-14).
         let names = Self.keyWords(text).allSatisfy { t.lowercased().contains($0) }
-        return !Self.needsTranslation(t, to: language) && Self.sameNumbers(t, text) && names ? t : text
+        let fits = force ? Self.readsUzbek(t) : !Self.needsTranslation(t, to: language)
+        return fits && Self.sameNumbers(t, text) && names ? t : text
+    }
+
+    /// A line the Uzbek voice can say as it stands: no Cyrillic, no common English word, nothing `needsTranslation`
+    /// flags, and at least one word Uzbek by the word list, oʻ/gʻ or an ending. (An English line with no common word
+    /// and an Uzbek-looking one — "Opening YouTube." — still passes.)
+    nonisolated static func readsUzbek(_ text: String) -> Bool {
+        let words = UzbekText.normalizedApostrophes(text.lowercased()).split { !$0.isLetter && $0 != "'" }
+        return !text.unicodeScalars.contains { (0x0400...0x04FF).contains($0.value) }
+            && !needsTranslation(text, to: .uzbek) && englishWords(text) == 0
+            && (UzbekText.isUzbek(text) || words.contains { UzbekText.uzbekWord(String($0)) })
     }
 
     /// Letters in the other language than the voice's (a bare number or "OK" is fine either way).
@@ -117,13 +130,17 @@ actor CommandBrain {
     /// instruction read out), Russian goodbyes in English, "мадам" for the owner, "Goodbye, sir, sir.".
     nonisolated static func acceptableLine(_ line: String, language: SpokenLanguage) -> Bool {
         let words = line.split(separator: " ").map { $0.lowercased().trimmingCharacters(in: .punctuationCharacters) }
-        guard (1...8).contains(words.count), SpokenLanguage.detect(line) == language,
-              keepsFacts(line, of: "") else { return false }
+        // `detect` never says Uzbek: an Uzbek line is judged by reading as Uzbek (review 2026-12-15 — no Uzbek line
+        // ever got in, and every launch spent its requests for nothing).
+        let rightLanguage = language == .uzbek ? readsUzbek(line) : SpokenLanguage.detect(line) == language
+        guard (1...8).contains(words.count), rightLanguage, keepsFacts(line, of: "") else { return false }
         let banned = ["morning", "afternoon", "evening", "night", "утр", "вечер", "ночи", "ночь", "день",
                       "madam", "miss", "lady", "мадам", "мисс", "девушк", "farewell", "acknowledg", "brief", "warm",
                       "words", "уходите", "устал", "boy", "дорог",
                       // "Have a safe journey, sir." for "Thank you, bye" — he was at home (owner 14:28).
-                      "journey", "trip", "travel", "flight", "пути", "поездк", "путешеств", "полёт", "полет"]
+                      "journey", "trip", "travel", "flight", "пути", "поездк", "путешеств", "полёт", "полет",
+                      // Uzbek: "xayrli tun/kech/tong" by the clock, "janob"/"xonim" (no "sir"), "oq yoʻl"/"safar".
+                      "xayrli", "janob", "xonim", "taqsir", "safar", "oq yo'l", "oq yoʻl"]
         let lower = line.lowercased()
         guard !banned.contains(where: lower.contains), !lower.contains("good day") else { return false }
         // Russian lines in Cyrillic only ("Я вас слушаю, sir." — the 2B mixed alphabets).
@@ -167,7 +184,7 @@ actor CommandBrain {
         // Nor may it claim one the facts don't: "full screened your video and started playing it" for "Window is full
         // screen." (owner 2026-11-13 11:29).
         let claims = [["play", "включ", "воспроизв"], ["start", "запуст"], ["sent", "send", "отправ", "yubor"],
-                      ["delet", "удал", "o'chir"], ["moved", "перемест"], ["opened", "откр"]]
+                      ["delet", "удал", "o'chirib tashla"], ["moved", "перемест"], ["opened", "откр"]]
         guard claims.allSatisfy({ !has(lower, $0) || has(factsLower, $0) }) else { return false }
         // No promises the facts don't contain ("…so I'll search the cloud instead" — invented, 2B, 2026-11-13).
         // "I'll remind you" for "Reminder set" is fine: the promised verb must already be in the facts.
@@ -181,9 +198,14 @@ actor CommandBrain {
         return !hasNegation(factsLower) || hasNegation(lower)
     }
 
+    /// Uzbek too: "emas", "yoʻq", "hech", and a verb with the -ma- of negation ("topilmadi", "ishlamayapti",
+    /// "olmayman") — "Telegram topilmadi" for "Couldn't find Telegram" was refused (review 2026-12-15). A word read
+    /// as negated by mistake only costs a rejected wording when the facts are negated; it never lets one through.
     nonisolated static func hasNegation(_ s: String) -> Bool {
-        let w = Set(s.split { !$0.isLetter && $0 != "'" }.map(String.init))
-        return s.contains("n't") || !w.isDisjoint(with: ["no", "not", "never", "не", "нет", "ни"])
+        let w = Set(UzbekText.normalizedApostrophes(s.lowercased()).split { !$0.isLetter && $0 != "'" }.map(String.init))
+        let uzbekVerb = #"^[a-z']{2,}ma(di|dim|ding|dik|dingiz|dilar|y|ydi|yman|ysan|ysiz|ymiz|ydilar|yapti|yapman|yapsiz|gan|ganman|s|sdan|slik|sin|ng|nglar|gin)$"#
+        return s.contains("n't") || !w.isDisjoint(with: ["no", "not", "never", "не", "нет", "ни", "emas", "yo'q", "yoq", "hech"])
+            || w.contains { $0.range(of: uzbekVerb, options: .regularExpression) != nil }
     }
 
     /// Names that carry the meaning: capitalised words and sites (youtube.com → youtube).

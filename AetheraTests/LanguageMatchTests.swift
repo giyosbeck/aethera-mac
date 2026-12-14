@@ -48,6 +48,14 @@ struct LanguageMatchTests {
         #expect(Speaker.voiced("Салом, дўстим!", language: .uzbek).map(\.text) == ["Salom, do'stim!"])
         // A whole Uzbek reply stays one part, so its sentences are rendered back to back.
         #expect(Speaker.voiced("Pauza. Keyingi trek qoʻyildi.", language: .uzbek).count == 1)
+        // Times, decimals and grouped numbers reach the number reader whole (review: "o'n olti: to'rt").
+        let numbers = "Hozir soat 16:04. Narx 2.5 foizga oshdi, jami 1.500.000 soʻm. Uchrashuv 14:00–15:30."
+        let said = Speaker.voiced(numbers, language: .uzbek)
+        #expect(said.count == 1 && said[0].text == numbers)
+        let words = UzbekNumbers.spoken(said[0].text)
+        #expect(!words.contains(where: \.isNumber) && !words.contains(":") && words.contains("ikki yarim"), "\(words)")
+        // Outside an Uzbek reply only plainly Uzbek pieces get the Uzbek voice: an Irish name is not Uzbek.
+        #expect(Speaker.voiced("I called O'Brien today.", language: .english).map(\.language) == [.english])
     }
 
     @Test("Every line said from code has its own Uzbek: an English line in the Uzbek voice comes out as gibberish")
@@ -78,13 +86,14 @@ struct LanguageMatchTests {
 
     @Test("The router gate's Uzbek-reply check passes Uzbek and fails what the Uzbek voice can't say as it stands")
     func readsUzbek() {
-        #expect(SelfTest.readsUzbek("Taymer 5 daqiqaga qoʻyildi."))
-        #expect(SelfTest.readsUzbek("Batareya 84 foiz, quvvatlanmoqda."))
-        #expect(SelfTest.readsUzbek("Musiqa pauzada, tinchlik qaror topdi."))  // the gate's own first misses
-        #expect(SelfTest.readsUzbek("Diskingizda 494 GB dan 112 GB boʻsh joy qolgan."))
-        #expect(!SelfTest.readsUzbek("Timer set for 5 minutes."))  // English facts that weren't put into Uzbek
-        #expect(!SelfTest.readsUzbek("Таймер на 5 минут."))
-        #expect(!SelfTest.readsUzbek(""))
+        #expect(CommandBrain.readsUzbek("Taymer 5 daqiqaga qoʻyildi."))
+        #expect(CommandBrain.readsUzbek("Batareya 84 foiz, quvvatlanmoqda."))
+        #expect(CommandBrain.readsUzbek("Musiqa pauzada, tinchlik qaror topdi."))  // the gate's own first misses
+        #expect(CommandBrain.readsUzbek("Diskingizda 494 GB dan 112 GB boʻsh joy qolgan."))
+        #expect(!CommandBrain.readsUzbek("Timer set for 5 minutes."))  // English facts that weren't put into Uzbek
+        #expect(!CommandBrain.readsUzbek("Таймер на 5 минут."))
+        #expect(!CommandBrain.readsUzbek(""))
+        #expect(UzbekNumbers.spoken("0.125") == "nol butun mingdan " + UzbekNumbers.spoken("125"))
         let quit = Intent(tool: .appControl, args: ["quit", "Telegram"])
         #expect(SelfTest.sampleFacts(quit, command: "Telegramni yop", .uzbek) == "Quitting Telegram.")
     }
@@ -99,6 +108,22 @@ struct LanguageMatchTests {
         #expect(!AssistantController.outsideMode(.russian, said: "YouTube"))  // one word: too little to judge
         #expect(LanguageSwitch.notUnderstood(.russian, reply: .russian).contains("русский"))
         #expect(LanguageSwitch.notUnderstood(.uzbek, reply: .russian).contains("узбекский"))
+    }
+
+    @Test("Uzbek lines and wordings are judged as Uzbek: negation by -ma-, oʻchir as turn off, instant lines get in")
+    func uzbekFactCheck() {
+        #expect(CommandBrain.keepsFacts("Telegram ishlamayapti.", of: "Telegram isn't running."))
+        #expect(CommandBrain.keepsFacts("Telegram topilmadi.", of: "Couldn't find Telegram."))
+        #expect(CommandBrain.keepsFacts("Safari yopilmadi.", of: "Safari didn't quit."))
+        #expect(CommandBrain.keepsFacts("Ovoz oʻchirildi.", of: "Sound muted."))
+        #expect(!CommandBrain.keepsFacts("Telegram ishlayapti.", of: "Telegram isn't running."))  // the "not" lost
+        #expect(!CommandBrain.keepsFacts("Fayl oʻchirib tashlandi.", of: "Opened report.pdf."))  // a delete claimed
+        #expect(CommandBrain.acceptableLine("Labbay, eshitaman.", language: .uzbek))
+        #expect(CommandBrain.acceptableLine("Xayr, koʻrishguncha!", language: .uzbek))
+        #expect(!CommandBrain.acceptableLine("Xayrli tun!", language: .uzbek))  // by the clock, wrong half the day
+        #expect(!CommandBrain.acceptableLine("I'm listening.", language: .uzbek))
+        #expect(!CommandBrain.acceptableLine("Слушаю.", language: .uzbek))
+        #expect(!CommandBrain.readsUzbek("Sound muted.") && !CommandBrain.readsUzbek("Quitting Safari."))  // get translated
     }
 
     @Test("English facts told in Russian keep their meaning; claims the facts don't make are still refused")

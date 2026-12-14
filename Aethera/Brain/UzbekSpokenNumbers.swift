@@ -14,7 +14,7 @@ extension UzbekNumbers {
     private static let spokenEndings = ["lardan", "larda", "gacha", "ning", "dagi", "dan", "lar", "lik", "da", "ga", "ni", "ta"]
     private static let spokenEnding = "(?:\\s?-?(" + spokenEndings.joined(separator: "|") + ")(?![\\p{L}'ʻʼ’]))?"
     /// A number: grouped thousands (1 500 000, 1,500,000) or digits with at most one decimal part.
-    private static let spokenNumber = "\\d{1,3}(?:[ \u{00A0}\u{202F}.,]\\d{3})+(?![\\d.,])|\\d+(?:[.,]\\d+)?"
+    private static let spokenNumber = "[1-9]\\d{0,2}(?:[ \u{00A0}\u{202F}.,]\\d{3})+(?![\\d.,])|\\d+(?:[.,]\\d+)?"
 
     /// Every number in `text` in words; text without digits comes back as it was.
     static func spoken(_ text: String) -> String {
@@ -80,11 +80,15 @@ extension UzbekNumbers {
     /// "2,5" → "ikki yarim"; "3,14" → "uch butun yuzdan o'n to'rt"; "1,500" and "1 500 000" are grouped thousands.
     private static func decimal(_ s: String) -> String {
         let parts = s.split(whereSeparator: { !$0.isNumber }).map(String.init)
-        guard parts.count == 2, let whole = Int(parts[0]), let fraction = Int(parts[1]), parts[1].count < 3 else {
+        guard parts.count == 2, let whole = Int(parts[0]), let fraction = Int(parts[1]) else {
             return words(Int(parts.joined()) ?? 0)
         }
         if parts[1] == "5" { return words(whole) + " yarim" }
-        let denominator = parts[1].count == 1 ? "o'ndan" : "yuzdan"
+        // 0.125 is "nol butun mingdan bir yuz yigirma besh", not 125 (review 2026-12-15); longer fractions digit by digit.
+        guard parts[1].count <= 3 else {
+            return words(whole) + " butun " + parts[1].map { words(Int(String($0)) ?? 0) }.joined(separator: " ")
+        }
+        let denominator = ["o'ndan", "yuzdan", "mingdan"][parts[1].count - 1]
         return words(whole) + " butun " + denominator + " " + words(fraction)
     }
 
