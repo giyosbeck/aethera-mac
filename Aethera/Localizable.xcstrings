@@ -389,18 +389,18 @@
         }
       }
     },
-    "After a conversation Aethera keeps what matters: facts about you and your work, how you want it to answer, what's going on. Each needs your own words as proof; see or forget them in the Aethera window → Memory. Off: only what you ask it to remember.": {
+    "After a conversation Aethera keeps what matters: facts about you and your work, how you want it to answer, what's going on. Each needs your own words as proof; see or forget them in the Aethera window → Memory. Off: Aethera learns nothing new.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "После разговора Aethera сохраняет важное: факты о вас и вашей работе, как вы хотите, чтобы она отвечала, что происходит. Для каждого нужны ваши собственные слова как подтверждение; смотрите или забывайте их в окне Aethera → Память. Выкл.: только то, что вы просите запомнить."
+            "value": "После разговора Aethera сохраняет важное: факты о вас и вашей работе, как вы хотите, чтобы она отвечала, что происходит. Для каждого нужны ваши собственные слова как подтверждение; смотрите или забывайте их в окне Aethera → Память. Выкл.: Aethera ничего нового не запоминает."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suhbatdan keyin Aethera muhim narsalarni saqlaydi: siz va ishingiz haqidagi faktlar, qanday javob berishini istashingiz, nimalar boʻlayotgani. Har biriga dalil sifatida oʻz soʻzlaringiz kerak; ularni Aethera oynasi → Xotira boʻlimida koʻring yoki unuttiring. Oʻchiq: faqat eslab qolishni soʻraganingiz."
+            "value": "Suhbatdan keyin Aethera muhim narsalarni saqlaydi: siz va ishingiz haqidagi faktlar, qanday javob berishini istashingiz, nimalar boʻlayotgani. Har biriga dalil sifatida oʻz soʻzlaringiz kerak; ularni Aethera oynasi → Xotira boʻlimida koʻring yoki unuttiring. Oʻchiq: Aethera yangi narsa oʻrganmaydi."
           }
         }
       }
@@ -536,34 +536,18 @@
         }
       }
     },
-    "Audio clips": {
+    "Aethera never keeps audio. Your dictations, conversations and memory stay as text on this Mac.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Аудиофрагменты"
+            "value": "Aethera никогда не сохраняет звук. Ваши диктовки, разговоры и память хранятся текстом на этом Mac."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Audio parchalar"
-          }
-        }
-      }
-    },
-    "Audio, transcripts, timings and outcomes — used to analyse usage and train Aethera on your voice.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Аудио, расшифровки, тайминги и результаты — для анализа и обучения Aethera вашему голосу."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio, matnlar, vaqtlar va natijalar — tahlil va Aethera’ni ovozingizga oʻrgatish uchun."
+            "value": "Aethera hech qachon ovozni saqlamaydi. Diktovkalaringiz, suhbatlaringiz va xotira shu Mac’da matn sifatida qoladi."
           }
         }
       }
@@ -628,22 +612,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Miya"
-          }
-        }
-      }
-    },
-    "Calmer": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Спокойнее"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sokinroq"
           }
         }
       }
@@ -772,22 +740,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tozalash"
-          }
-        }
-      }
-    },
-    "Collection": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сбор данных"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maʼlumot yigʻish"
           }
         }
       }
@@ -968,22 +920,6 @@
         }
       }
     },
-    "Default (%@)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "По умолчанию (%@)"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standart (%@)"
-          }
-        }
-      }
-    },
     "Delete": {
       "localizations": {
         "ru": {
@@ -996,54 +932,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oʻchirish"
-          }
-        }
-      }
-    },
-    "Delete all recorded audio?": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Удалить всё записанное аудио?"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Barcha yozilgan audio oʻchirilsinmi?"
-          }
-        }
-      }
-    },
-    "Delete audio": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Удалить аудио"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audioni oʻchirish"
-          }
-        }
-      }
-    },
-    "Delete recorded audio…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Удалить записанное аудио…"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yozilgan audioni oʻchirish…"
           }
         }
       }
@@ -1224,38 +1112,6 @@
         }
       }
     },
-    "English neural voices: Tiny Voca M2 (default) and F2, built in. Russian: the personal voice pack (scripts/install-voices.sh). Better Apple voices: System Settings → Accessibility → Spoken Content → System voice → Manage Voices → Enhanced/Premium.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Английские нейроголоса: Tiny Voca M2 (по умолчанию) и F2, встроены. Русские: личный пакет голосов (scripts/install-voices.sh). Голоса Apple получше: Системные настройки → Универсальный доступ → Устный контент → Системный голос → Управлять голосами → Улучшенные/Премиум."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inglizcha neyron ovozlar: Tiny Voca M2 (standart) va F2, ichiga oʻrnatilgan. Ruscha: shaxsiy ovozlar toʻplami (scripts/install-voices.sh). Yaxshiroq Apple ovozlari: Tizim sozlamalari → Maxsus imkoniyatlar → Ogʻzaki kontent → Tizim ovozi → Ovozlarni boshqarish → Enhanced/Premium."
-          }
-        }
-      }
-    },
-    "Everything (personal)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Всё (личный режим)"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hammasi (shaxsiy)"
-          }
-        }
-      }
-    },
     "Fast — quickest replies": {
       "localizations": {
         "ru": {
@@ -1268,22 +1124,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tezkor — eng tez javoblar"
-          }
-        }
-      }
-    },
-    "Faster": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Быстрее"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tezroq"
           }
         }
       }
@@ -1736,22 +1576,6 @@
         }
       }
     },
-    "Minimal": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Минимум"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Minimal"
-          }
-        }
-      }
-    },
     "Mixed — detects each time (slower)": {
       "localizations": {
         "ru": {
@@ -2168,22 +1992,6 @@
         }
       }
     },
-    "Only timings and errors. No audio, no text.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Только тайминги и ошибки. Без аудио и текста."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Faqat vaqtlar va xatolar. Audio va matnsiz."
-          }
-        }
-      }
-    },
     "Open": {
       "localizations": {
         "ru": {
@@ -2248,22 +2056,6 @@
         }
       }
     },
-    "Open data folder": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открыть папку данных"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maʼlumotlar jildini ochish"
-          }
-        }
-      }
-    },
     "Open settings": {
       "localizations": {
         "ru": {
@@ -2308,22 +2100,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Boshqa ilovalar Sozlamalardagi darajadan foydalanadi — hozir “%@”."
-          }
-        }
-      }
-    },
-    "Pace": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Темп"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Surʼat"
           }
         }
       }
@@ -2420,22 +2196,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rejalar"
-          }
-        }
-      }
-    },
-    "Play": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Прослушать"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eshitish"
           }
         }
       }
@@ -3320,22 +3080,6 @@
         }
       }
     },
-    "Storage on this Mac": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Хранилище на этом Mac"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shu Mac’dagi xotira"
-          }
-        }
-      }
-    },
     "System": {
       "localizations": {
         "ru": {
@@ -3460,22 +3204,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oʻylayapman…"
-          }
-        }
-      }
-    },
-    "This cannot be undone. Transcripts and timings stay.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Это нельзя отменить. Расшифровки и тайминги останутся."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Buni qaytarib boʻlmaydi. Matnlar va vaqtlar qoladi."
           }
         }
       }
@@ -3608,22 +3336,6 @@
         }
       }
     },
-    "Used": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Занято"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Band"
-          }
-        }
-      }
-    },
     "Used only while you hold fn or talk to Aethera from the notch — closed the rest of the time.": {
       "localizations": {
         "ru": {
@@ -3748,38 +3460,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Versiya va minnatdorchilik"
-          }
-        }
-      }
-    },
-    "Voice": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Голос"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovoz"
-          }
-        }
-      }
-    },
-    "Voice and pace": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Голос и темп"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ovoz va surʼat"
           }
         }
       }

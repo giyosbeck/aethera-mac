@@ -1,9 +1,8 @@
 import Foundation
 
 /// Uzbek in texts, everywhere (owner 2026-11-13: "my Telegram chats are mostly in Uzbek — support Uzbek for texts
-/// everywhere; not for talking or dictation"). Aethera has English and Russian voices only, so Uzbek text is read with
-/// the Russian voice after Latin → Cyrillic (Uzbek's own Cyrillic letters mapped to the closest Russian sounds) — read
-/// as Latin with the English voice it was gibberish.
+/// everywhere; not for talking or dictation"). Aethera has English and Russian voices only, so Uzbek pieces of a reply
+/// are not spoken (owner review 2026-12-14; read as Latin with the English voice it was gibberish).
 enum UzbekText {
     private static let words: Set = [
         "va", "bu", "u", "men", "sen", "siz", "biz", "ular", "uchun", "bilan", "emas", "kerak", "bor", "yo'q", "yoq",
@@ -63,28 +62,6 @@ enum UzbekText {
         let hits = tokens.filter { words.contains($0) }.count
         let suffixes = tokens.filter { $0.range(of: #"(ning|larni|lari|dagi|ingiz|miz|siz|yapti|moqda|gan|dim)$"#, options: .regularExpression) != nil && $0.count > 4 }.count
         return hits >= 2 || (hits >= 1 && suffixes >= 1) || suffixes >= 3
-    }
-
-    /// Latin Uzbek → Cyrillic the Russian voice can say; Uzbek-only Cyrillic letters → their closest Russian sound.
-    static func forRussianVoice(_ text: String) -> String {
-        var t = normalizedApostrophes(text)
-        let pairs: [(String, String)] = [
-            ("o'", "о"), ("O'", "О"), ("g'", "г"), ("G'", "Г"), ("sh", "ш"), ("Sh", "Ш"), ("SH", "Ш"), ("ch", "ч"),
-            ("Ch", "Ч"), ("CH", "Ч"), ("ng", "нг"), ("ya", "я"), ("Ya", "Я"), ("yo", "ё"), ("Yo", "Ё"), ("yu", "ю"),
-            ("Yu", "Ю"), ("ye", "е"), ("Ye", "Е"), ("ts", "ц"), ("'", ""),
-        ]
-        for (a, b) in pairs { t = t.replacingOccurrences(of: a, with: b) }
-        let single: [Character: String] = [
-            "a": "а", "b": "б", "d": "д", "e": "е", "f": "ф", "g": "г", "h": "х", "i": "и", "j": "дж", "k": "к", "l": "л",
-            "m": "м", "n": "н", "o": "о", "p": "п", "q": "к", "r": "р", "s": "с", "t": "т", "u": "у", "v": "в", "x": "х",
-            "y": "й", "z": "з", "c": "к", "w": "в",
-            "ў": "у", "қ": "к", "ғ": "г", "ҳ": "х", "Ў": "У", "Қ": "К", "Ғ": "Г", "Ҳ": "Х",
-        ]
-        return t.map { ch -> String in
-            if let s = single[ch] { return s }
-            if ch.isUppercase, let s = single[Character(ch.lowercased())] { return s.prefix(1).uppercased() + s.dropFirst() }
-            return String(ch)
-        }.joined()
     }
 
     /// oʻ, o’, o` → o' (all the apostrophes people type).

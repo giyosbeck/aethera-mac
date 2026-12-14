@@ -234,8 +234,7 @@ final class DictationController {
         let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
         var entry = EventLog.Entry(kind: "dictation", app: app, transcript: "", output: typedBefore, audioMs: audioMs,
                                    sttMs: 0, insertMs: 0, totalMs: 0, confidence: 0,
-                                   audioFile: settings.dataLevel.keepsAudio && audioMs >= 300
-                                       ? AudioArchive.save(whole, sampleRate: AudioRecorder.sampleRate) : nil)
+                                   audioFile: nil)  // no audio is ever kept (2026-12-14)
         guard samples.count * 1000 / Int(AudioRecorder.sampleRate) >= 300 else {
             // Everything was typed during pauses — only the tail of silence is left.
             if typedBefore.isEmpty { report(.idle); return }
@@ -329,10 +328,6 @@ final class DictationController {
     private func write(_ entry: EventLog.Entry, from releasedAt: ContinuousClock.Instant) async {
         var e = entry
         e.totalMs = ms(releasedAt.duration(to: .now))
-        if !settings.dataLevel.keepsText {
-            e.transcript = ""
-            e.output = ""
-        }
         try? await log?.append(e)
     }
 

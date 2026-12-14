@@ -6,7 +6,6 @@ struct SettingsView: View {
     let placement: PlacementStore
     let onPlacementChange: () -> Void
     let onShowOnboarding: () -> Void
-    let speaker: Speaker
     /// Opens a page of the Aethera window (search results for things that live there).
     var onOpenWindow: (AppSection) -> Void = { _ in }
     @State private var tab: SettingsTab = .general
@@ -51,7 +50,7 @@ struct SettingsView: View {
             GeneralTab(settings: settings, placement: placement, onPlacementChange: onPlacementChange,
                        onShowOnboarding: onShowOnboarding)
                 .tabItem { Label("General", systemImage: "gearshape") }.tag(SettingsTab.general)
-            AssistantTab(settings: settings, speaker: speaker)
+            AssistantTab(settings: settings)
                 .tabItem { Label("Aethera", systemImage: "waveform.circle") }.tag(SettingsTab.aethera)
             PermissionsTab()
                 .tabItem { Label("Permissions", systemImage: "lock.shield") }.tag(SettingsTab.permissions)
@@ -175,45 +174,22 @@ private struct PermissionsTab: View {
 
 private struct DataTab: View {
     @Bindable var settings: AppSettings
-    @State private var stats = DataStats.snapshot()
-    @State private var confirmDelete = false
 
     var body: some View {
         Form {
             Section("What Aethera records") {
-                Picker("Collection", selection: $settings.dataLevel) {
-                    ForEach(DataCollectionLevel.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.radioGroup)
-                Text(settings.dataLevel.detail).font(Tokens.Text.caption).foregroundStyle(.secondary)
+                Text("Aethera never keeps audio. Your dictations, conversations and memory stay as text on this Mac.")
+                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
                 Toggle("Remember automatically", isOn: $settings.autoMemory)
                 Text("""
                     After a conversation Aethera keeps what matters: facts about you and your work, how you want it \
                     to answer, what's going on. Each needs your own words as proof; see or forget them in the \
-                    Aethera window → Memory. Off: only what you ask it to remember.
+                    Aethera window → Memory. Off: Aethera learns nothing new.
                     """)
                     .font(Tokens.Text.caption).foregroundStyle(.secondary)
             }
-            Section("Storage on this Mac") {
-                LabeledContent("Used") { Text(ByteCountFormatter.string(fromByteCount: stats.bytes, countStyle: .file)) }
-                LabeledContent("Audio clips") { Text(verbatim: "\(stats.audioClips)") }
-                HStack {
-                    Button("Open data folder") { NSWorkspace.shared.open(DataStats.folder) }
-                    Spacer()
-                    Button("Delete recorded audio…", role: .destructive) { confirmDelete = true }
-                }
-            }
         }
         .formStyle(.grouped)
-        .onAppear { stats = DataStats.snapshot() }
-        .confirmationDialog("Delete all recorded audio?", isPresented: $confirmDelete) {
-            Button("Delete audio", role: .destructive) {
-                try? DataStats.deleteAudio()
-                stats = DataStats.snapshot()
-            }
-        } message: {
-            Text("This cannot be undone. Transcripts and timings stay.")
-        }
     }
 }
 

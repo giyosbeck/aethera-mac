@@ -5,47 +5,15 @@ import Testing
 @MainActor
 @Suite("AppSettings")
 struct AppSettingsTests {
-    @Test("Personal phase defaults to collecting everything (owner decision), and the choice persists")
-    func defaultsAndPersistence() throws {
+    @Test("Finishing the tour is remembered across launches, or onboarding would reopen every time")
+    func onboardingPersists() throws {
         let suite = "aethera.tests.\(UUID())"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let a = AppSettings(defaults: defaults)
-        #expect(a.dataLevel == .full)
         #expect(!a.onboardingCompleted)
-        a.dataLevel = .minimal
         a.onboardingCompleted = true
-        let b = AppSettings(defaults: defaults)
-        #expect(b.dataLevel == .minimal)
-        #expect(b.onboardingCompleted)
-    }
-
-    @Test("Minimal mode keeps neither audio nor text — the switch the commercial version relies on")
-    func minimalKeepsNothingPersonal() {
-        #expect(!DataCollectionLevel.minimal.keepsAudio)
-        #expect(!DataCollectionLevel.minimal.keepsText)
-        #expect(DataCollectionLevel.full.keepsAudio && DataCollectionLevel.full.keepsText)
-    }
-}
-
-@Suite("DataStats")
-struct DataStatsTests {
-    @Test("Storage shown to the owner counts all files and audio clips; deleting audio keeps the log")
-    func countsAndDeletesAudioOnly() throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("aethera-data-\(UUID())")
-        defer { try? FileManager.default.removeItem(at: root) }
-        let audio = root.appendingPathComponent("audio")
-        try FileManager.default.createDirectory(at: audio, withIntermediateDirectories: true)
-        try Data(repeating: 1, count: 1000).write(to: audio.appendingPathComponent("1.m4a"))
-        try Data(repeating: 1, count: 500).write(to: audio.appendingPathComponent("2.m4a"))
-        try Data(repeating: 1, count: 200).write(to: root.appendingPathComponent("aethera.sqlite"))
-        let before = DataStats.snapshot(of: root)
-        #expect(before.bytes == 1700)
-        #expect(before.audioClips == 2)
-        try DataStats.deleteAudio(in: root)
-        let after = DataStats.snapshot(of: root)
-        #expect(after.audioClips == 0)
-        #expect(after.bytes == 200)
+        #expect(AppSettings(defaults: defaults).onboardingCompleted)
     }
 }
 

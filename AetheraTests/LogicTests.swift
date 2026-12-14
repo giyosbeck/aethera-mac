@@ -411,11 +411,6 @@ struct MemoryM2Tests {
         await m.addRound(user: "today", reply: "b", at: day.addingTimeInterval(60))
         #expect(await m.rounds(from: day, to: day.addingTimeInterval(86_400)).map(\.user) == ["today"])
     }
-
-    @Test("Audio deletion never leaves the archive folder")
-    func audioPaths() {
-        #expect(AudioArchive.delete(["../memory.sqlite", "/etc/hosts", "..", ""]) == 0)
-    }
 }
 
 @Suite("Vocabulary")

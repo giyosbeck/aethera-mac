@@ -1,41 +1,13 @@
 import Foundation
 import Observation
 
-/// How much the app records. Personal phase = everything useful for analysis/training (owner decision 2026-11-12);
-/// the commercial version will default to minimal — the switch exists from day one.
-enum DataCollectionLevel: String, CaseIterable, Identifiable, Sendable {
-    case full, minimal
-    var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .full: String(localized: "Everything (personal)")
-        case .minimal: String(localized: "Minimal")
-        }
-    }
-
-    var detail: String {
-        switch self {
-        case .full: String(localized: "Audio, transcripts, timings and outcomes — used to analyse usage and train Aethera on your voice.")
-        case .minimal: String(localized: "Only timings and errors. No audio, no text.")
-        }
-    }
-
-    var keepsAudio: Bool { self == .full }
-    var keepsText: Bool { self == .full }
-}
-
 @MainActor
 @Observable
 final class AppSettings {
     private let defaults: UserDefaults
 
-    var dataLevel: DataCollectionLevel {
-        didSet { defaults.set(dataLevel.rawValue, forKey: "data.level") }
-    }
-
     /// Auto memory (owner 2026-11-14): after a conversation Aethera keeps what matters — facts about him, how he wants
-    /// it to behave, what's going on. Off: only what he asks it to remember.
+    /// it to behave, what's going on. Off: it learns nothing new.
     var autoMemory: Bool {
         didSet { defaults.set(autoMemory, forKey: "memory.auto") }
     }
@@ -219,23 +191,8 @@ final class AppSettings {
     /// compiles it once), which must not land on the first press.
     @ObservationIgnored var onLanguage: ((AssistantLanguage) -> Void)?
 
-    /// Speaking pace: 1.0 = the voice's natural speed. Default 0.88 — the owner found 1.0 "so fast, robotic".
-    var speechRate: Double {
-        didSet { defaults.set(speechRate, forKey: "voice.pace") }
-    }
-
-    /// AVSpeechSynthesisVoice identifiers; nil = default (Daniel en-GB / Milena ru-RU).
-    var voiceEN: String? {
-        didSet { defaults.set(voiceEN, forKey: "voice.en") }
-    }
-
-    var voiceRU: String? {
-        didSet { defaults.set(voiceRU, forKey: "voice.ru") }
-    }
-
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        dataLevel = DataCollectionLevel(rawValue: defaults.string(forKey: "data.level") ?? "") ?? .full
         autoMemory = defaults.object(forKey: "memory.auto") as? Bool ?? true
         smartNotch = defaults.object(forKey: NotchContextWatcher.smartKey) as? Bool ?? true
         onboardingCompleted = defaults.bool(forKey: "onboarding.completed")
@@ -252,10 +209,5 @@ final class AppSettings {
             ?? (defaults.string(forKey: "dictation.language") == "uzbek" ? .uzbek : .automatic)
         uzbekReply = UzbekReply(rawValue: defaults.string(forKey: "uzbek.reply") ?? "") ?? .russian
         powerMode = PowerMode(rawValue: defaults.string(forKey: "power.mode") ?? "") ?? .auto
-        // "voice.pace" (2026-11-13): 1.0 = the chosen voice's own pace. The old "voice.rate" (0.88) meant something
-        // else — sherpa ignored the voice's pace whenever it wasn't 1.0 — so it is not carried over.
-        speechRate = defaults.object(forKey: "voice.pace") as? Double ?? 1.0
-        voiceEN = defaults.string(forKey: "voice.en")
-        voiceRU = defaults.string(forKey: "voice.ru")
     }
 }

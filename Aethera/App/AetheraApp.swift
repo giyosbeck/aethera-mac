@@ -15,7 +15,6 @@ struct AetheraApp: App {
             SettingsView(settings: delegate.settings, placement: delegate.placement,
                          onPlacementChange: { delegate.placementChanged() },
                          onShowOnboarding: { delegate.showOnboarding() },
-                         speaker: delegate.speaker,
                          onOpenWindow: { delegate.openWindow($0) })
         }
     }

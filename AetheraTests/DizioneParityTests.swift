@@ -113,21 +113,13 @@ struct DizioneParityTests {
     }
 }
 
-/// The English voice is tiny-voca when it ships with the app, and a missing voice never reaches a loader.
+/// The English voice is tiny-voca when it ships with the app; one voice per language since the picker went.
 struct TinyVocaVoiceTests {
     @Test("English default is tiny-voca M2 when bundled; Apple (or Piper) otherwise")
     func defaults() {
         #expect(VoiceCatalog.defaultID(for: .english, tinyVoca: true) == "tinyvoca:m2")
         #expect(VoiceCatalog.defaultID(for: .english, tinyVoca: false)?.hasPrefix("tinyvoca:") != true)
         #expect(VoiceCatalog.defaultID(for: .russian, tinyVoca: true)?.hasPrefix("tinyvoca:") != true)
-    }
-
-    @Test("A saved tiny-voca voice is kept only while its files are there, and only for English")
-    func resolve() {
-        #expect(VoiceCatalog.resolve("tinyvoca:f2", for: .english, tinyVoca: true) == "tinyvoca:f2")
-        #expect(VoiceCatalog.resolve("tinyvoca:f2", for: .english, tinyVoca: false)?.hasPrefix("tinyvoca:") != true)
-        #expect(VoiceCatalog.resolve("tinyvoca:m2", for: .russian, tinyVoca: true)?.hasPrefix("tinyvoca:") != true)
-        #expect(VoiceCatalog.resolve("tinyvoca:x9", for: .english, tinyVoca: true) == "tinyvoca:m2")
         #expect(VoiceCatalog.tinyVocaVoices(for: .english, installed: true).map(\.id) == ["tinyvoca:m2", "tinyvoca:f2"])
     }
 

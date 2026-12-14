@@ -1,10 +1,8 @@
-import AVFoundation
 import SwiftUI
 
-/// Settings → Aethera: conversation mode, echo cancellation, Uzbek replies, power mode and the voice picker.
+/// Settings → Aethera: conversation mode, echo cancellation, Uzbek replies and the power mode.
 struct AssistantTab: View {
     @Bindable var settings: AppSettings
-    let speaker: Speaker
 
     var body: some View {
         Form {
@@ -40,48 +38,7 @@ struct AssistantTab: View {
                     """)
                     .font(Tokens.Text.caption).foregroundStyle(.secondary)
             }
-            Section("Voice") {
-                LabeledContent("Pace") {
-                    Slider(value: $settings.speechRate, in: 0.7...1.1, step: 0.02) {
-                        EmptyView()
-                    } minimumValueLabel: { Text("Calmer").font(Tokens.Text.caption) }
-                      maximumValueLabel: { Text("Faster").font(Tokens.Text.caption) }
-                }
-                voicePicker("English", language: .english, selection: $settings.voiceEN,
-                            sample: "Good evening. Your reminder is set.")
-                voicePicker("Russian", language: .russian, selection: $settings.voiceRU,
-                            sample: "Добрый вечер. Напоминание готово.")
-                Text("""
-                    English neural voices: Tiny Voca M2 (default) and F2, built in. Russian: the personal voice pack \
-                    (scripts/install-voices.sh). Better Apple voices: System Settings → Accessibility → Spoken \
-                    Content → System voice → Manage Voices → Enhanced/Premium.
-                    """)
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
-            }
         }
         .formStyle(.grouped)
-    }
-
-    private func voicePicker(_ title: LocalizedStringKey, language: SpokenLanguage, selection: Binding<String?>,
-                             sample: String) -> some View {
-        HStack {
-            Picker(title, selection: selection) {
-                Text("Default (\(defaultName(language)))").tag(String?.none)
-                ForEach(VoiceCatalog.neuralVoices(for: language)) { v in
-                    Text(verbatim: "\(v.name) · \(v.detail)").tag(String?.some(v.id))
-                }
-                ForEach(Speaker.choices(for: language), id: \.identifier) { v in
-                    Text(verbatim: "\(v.name) · Apple\(v.quality == .enhanced || v.quality == .premium ? " HQ" : "")")
-                        .tag(String?.some(v.identifier))
-                }
-            }
-            Button("Play") { speaker.preview(sample, voiceID: selection.wrappedValue, language: language) }
-        }
-    }
-
-    private func defaultName(_ language: SpokenLanguage) -> String {
-        if let id = VoiceCatalog.defaultID(for: language),
-           let v = VoiceCatalog.neuralVoices(for: language).first(where: { $0.id == id }) { return v.name }
-        return language == .russian ? "Milena" : "Daniel"
     }
 }

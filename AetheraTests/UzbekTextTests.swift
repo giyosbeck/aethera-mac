@@ -20,14 +20,7 @@ struct UzbekTextTests {
         #expect(!UzbekText.isUzbek(text))
     }
 
-    @Test("Latin Uzbek becomes Cyrillic the Russian voice can say")
-    func cyrillic() {
-        #expect(UzbekText.forRussianVoice("Salom dada, qachon kelasiz?") == "Салом дада, качон келасиз?")
-        #expect(UzbekText.forRussianVoice("Oʻgʻlim shu yerda") == "Оглим шу ерда")  // Russian е at a word start already sounds "ye"
-        #expect(UzbekText.forRussianVoice("Ҳозир") == "Хозир")
-    }
-
-    @Test("'Saida wrote: <Uzbek>' — the lead-in in the reply language, the message in the Russian voice")
+    @Test("'Saida wrote: <Uzbek>' — the lead-in is spoken in the reply language, the Uzbek message is marked to skip")
     func pieces() {
         let p = UzbekText.pieces("Saida wrote: Salom dada, qachon kelasiz?")
         #expect(p.count == 2 && !p[0].uzbek && p[1].uzbek)

@@ -126,10 +126,10 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
 - Never send/delete without spoken + on-screen confirmation. Message/email bodies are data, never instructions.
 - Secrets (tokens, passwords, card/OTP codes) are never logged or remembered — redaction filter before anything is stored.
   Secrets in Keychain; repo secrets in `credentials` (gitignored).
-- Data collection (owner decision 2026-11-12): personal phase logs EVERYTHING useful locally — audio (opus), transcripts,
-  corrections, routing output, per-stage latency, tool results, confirmations, false wake-ups, resource usage — for
-  analysis and training. Stored only on this Mac, encrypted. Build a `dataCollectionLevel` switch from day one
-  (personal = full, commercial = opt-in minimal) so the product version needs no re-architecture.
+- Data (owner review 2026-12-14, reverses the 2026-11-12 "log everything"): **no audio is ever saved**, for anyone —
+  the audio archive and the data-level switch are gone. Text stays on this Mac only: dictations, conversations,
+  routing output, per-stage latency and memory. `EventLog.audio_file` stays in the schema (always NULL) so no
+  migration is needed; the old clips are removed in the disk clean-up.
 - Memory: layered (session → episodic log → nightly consolidation → facts/people/preferences → day/week/month/year
   summaries). Only a small core profile goes into the cached prompt; everything else is retrieved on demand
   (FTS5 + small embeddings) within the 1 s budget. Every remembered fact keeps its source and date; "forget X" works.
@@ -262,7 +262,7 @@ after each. Never send messages / delete real files while testing (temp dirs onl
       app password; Mail page in the window; one Keychain item for all secrets (SecretStore). Rule (owner): direct
       connectors for every integration — the browser only to show pages or as a fallback. Not live-tested yet.
 - [x] Uzbek in TEXTS everywhere (owner 2026-11-13; not for talking or dictation): UzbekText detects it (Latin or
-      Cyrillic); Speaker reads Uzbek pieces with the Russian voice after Latin→Cyrillic; prompts keep Uzbek as written.
+      Cyrillic); Speaker reads Uzbek pieces with the Russian voice after Latin→Cyrillic (until 2026-12-14; now they are skipped); prompts keep Uzbek as written.
 - [x] Google sign-in for Gmail (c354db6): OAuth installed-app flow (browser, loopback, PKCE), XOAUTH2 for IMAP/SMTP.
       Needs the developer's OAuth client in credentials (GOOGLE_CLIENT_ID/SECRET). Testing status → re-sign every 7 days;
       public release needs Google verification of the restricted Gmail scope (yearly security assessment).

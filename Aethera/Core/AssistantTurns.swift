@@ -51,9 +51,7 @@ extension AssistantController {
         var entry = EventLog.Entry(kind: typed ? "typed" : "jarvis",
                                    app: NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
                                    transcript: "", output: "", audioMs: samples.count / 16, sttMs: 0, insertMs: 0,
-                                   totalMs: 0, confidence: 0,
-                                   audioFile: !typed && settings.dataLevel.keepsAudio
-                                       ? AudioArchive.save(samples, sampleRate: AudioRecorder.sampleRate) : nil)
+                                   totalMs: 0, confidence: 0, audioFile: nil)  // no audio is ever kept (2026-12-14)
         var hits: [String] = []
         // Aethera's words as the mic could hear them now (it may still be talking, or have just stopped).
         let spokenNow = speaker.isSpeaking ? speaker.currentText
@@ -407,7 +405,6 @@ extension AssistantController {
         entry.reply = reply
         if let intent { entry.intent = intent }
         entry.totalMs = SelfTest.ms(endpointAt.duration(to: .now))
-        if !settings.dataLevel.keepsText { entry.transcript = ""; entry.reply = nil }
         let e = entry
         Task { try? await log?.append(e) }
         guard reply != nil else { return }

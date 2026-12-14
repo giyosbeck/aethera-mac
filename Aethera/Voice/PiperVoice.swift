@@ -142,31 +142,11 @@ enum VoiceCatalog {
         return [TinyVocaSynth.Voice.m2, .f2].map { VoiceOption(id: $0.id, name: $0.name, detail: String(localized: "neural")) }
     }
 
-    /// Every neural voice for the language: tiny-voca, then the personal Piper voices.
-    static func neuralVoices(for language: SpokenLanguage) -> [VoiceOption] {
-        tinyVocaVoices(for: language) + piperVoices(for: language)
-    }
-
-    /// Default when the user hasn't picked: tiny-voca M2 for English, Dmitri for Russian, else any neural voice,
-    /// else Apple (nil).
+    /// The voice for a language: tiny-voca M2 for English, Dmitri for Russian, else any neural voice, else Apple (nil).
     static func defaultID(for language: SpokenLanguage,
                           tinyVoca: Bool = TinyVocaSynth.bundledDirectory != nil) -> String? {
         if let m2 = tinyVocaVoices(for: language, installed: tinyVoca).first { return m2.id }
         let piper = piperVoices(for: language)
         return piper.first { $0.id == "piper:dmitri-ru" }?.id ?? piper.first?.id
-    }
-
-    /// The saved voice if it can still be used, else the default: a Piper voice whose folder is gone (the Aethera
-    /// voice was removed on 2026-11-17) must never reach sherpa-onnx, which exits the process on a missing model;
-    /// a tiny-voca voice is only kept for English while its files are in the app.
-    static func resolve(_ saved: String?, for language: SpokenLanguage,
-                        tinyVoca: Bool = TinyVocaSynth.bundledDirectory != nil) -> String? {
-        guard let saved else { return defaultID(for: language, tinyVoca: tinyVoca) }
-        if saved.hasPrefix("tinyvoca:") {
-            return tinyVocaVoices(for: language, installed: tinyVoca).contains { $0.id == saved }
-                ? saved : defaultID(for: language, tinyVoca: tinyVoca)
-        }
-        guard saved.hasPrefix("piper:") else { return saved }
-        return piperVoices(for: language).contains { $0.id == saved } ? saved : defaultID(for: language, tinyVoca: tinyVoca)
     }
 }

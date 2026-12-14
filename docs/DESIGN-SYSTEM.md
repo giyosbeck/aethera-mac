@@ -52,7 +52,6 @@ colours, sizes or fonts. New token → add it here and in `Tokens.swift` first, 
 | 2 | `NotchWidget` | `Notch/NotchHomeView.swift` | Rounded panel inside the home view |
 | 3 | `NotchView` | `Notch/NotchView.swift` | State → content mapping for the notch |
 | 1 | `AetheraAvatar` | `Components/Avatar/AetheraAvatar.swift` | Aethera's character (lapis glass "A", paper eyes, redline mouth): moods sleeping · idle · listening · thinking · speaking · happy · error from `AvatarMood.resolve` (`Notch/AvatarMood.swift`); redraws on `AvatarSchedule`; drawn by `AvatarPainter` from an `AvatarPose` |
-| 1 | `AetheraGlyph` | `Components/AetheraGlyph.swift` | The AE mark with simple moods — kept for non-notch use; the notch now uses `AetheraAvatar` |
 | 1 | `MessageBubble` | `Components/AppCard.swift` | One side of a conversation (owner: lapis, right; Aethera: left) |
 | 2 | `AppCard` (`fill:`) | `Components/AppCard.swift` | Rounded panel on a page of the Aethera window |
 | 2 | `PageHeader` | `Components/AppCard.swift` | Page title + subtitle + trailing buttons |

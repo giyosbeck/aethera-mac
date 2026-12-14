@@ -36,31 +36,32 @@ final class Speaker: NSObject {
     }
 
     func say(_ text: String, language: SpokenLanguage) async {
-        // Uzbek pieces (a Telegram message, a mail) are read with the Russian voice in Cyrillic — see UzbekText.
+        // Uzbek pieces (a file name, a quoted line) are not spoken: no voice here speaks Uzbek, and reading it with the
+        // Russian voice in Cyrillic went on 2026-12-14 (owner review). UzbekText.pieces marks them.
         let pieces = UzbekText.pieces(text)
         guard pieces.contains(where: \.uzbek) else {
             await speak(text, voiceID: voiceID(for: language), language: language)
             return
         }
-        for p in pieces {
-            let l: SpokenLanguage = p.uzbek ? .russian : language
-            await speak(p.uzbek ? UzbekText.forRussianVoice(p.text) : p.text, voiceID: voiceID(for: l), language: l)
+        for p in pieces where !p.uzbek {
+            await speak(p.text, voiceID: voiceID(for: language), language: language)
         }
     }
 
+    /// One voice per language (the picker went on 2026-12-14): tiny-voca M2 for English, Dmitri for Russian when the
+    /// personal voice pack is installed, else Apple's.
     private func voiceID(for language: SpokenLanguage) -> String? {
-        VoiceCatalog.resolve(language == .russian ? settings.voiceRU : settings.voiceEN, for: language)
+        VoiceCatalog.defaultID(for: language)
     }
 
-    /// Settings "Play" button: any voice, any text.
-    func preview(_ text: String, voiceID: String?, language: SpokenLanguage) {
-        Task { await speak(text, voiceID: VoiceCatalog.resolve(voiceID, for: language), language: language) }
-    }
+    /// Speaking pace (1.0 = the voice's own speed). The owner's 0.86 for everyone since the pace slider went
+    /// (2026-12-14); 1.0 sounded "so fast, robotic" to him.
+    static let pace: Float = 0.86
 
     /// Loads Piper models and pre-renders the fixed short replies (called when Aethera turns on).
     func warmUp() {
         for l in [SpokenLanguage.english, .russian] {
-            let id = VoiceCatalog.resolve(l == .russian ? settings.voiceRU : settings.voiceEN, for: l)
+            let id = voiceID(for: l)
             if let folder = id.flatMap({ VoiceOption(id: $0, name: "", detail: "").piperFolder }) {
                 _ = piperSynth(folder)
             }
@@ -70,7 +71,7 @@ final class Speaker: NSObject {
 
     /// Renders short lines ahead of time so they play instantly (the model-written "I'm listening" variants).
     func prerender(_ lines: [String], language: SpokenLanguage) async {
-        let id = VoiceCatalog.resolve(language == .russian ? settings.voiceRU : settings.voiceEN, for: language)
+        let id = voiceID(for: language)
         for line in lines { _ = await render(line, id, language, first: true) }
     }
 
@@ -124,7 +125,7 @@ final class Speaker: NSObject {
 
     private func render(_ sentence: String, _ voiceID: String?, _ language: SpokenLanguage,
                         first: Bool) async -> PCMChunk? {
-        let key = "\(voiceID ?? "-")|\(settings.speechRate)|\(sentence)"
+        let key = "\(voiceID ?? "-")|\(sentence)"
         if first, let hit = phraseCache[key] { return hit }
         let chunk = await renderUncached(sentence, voiceID, language, first: first)
         if first, let chunk, sentence.split(separator: " ").count <= 10 {
@@ -138,18 +139,18 @@ final class Speaker: NSObject {
                                 first: Bool) async -> PCMChunk? {
         let pause = first ? 0 : Self.sentencePause
         if let voice = voiceID.flatMap(TinyVocaSynth.Voice.init(id:)), let synth = await tinyVocaSynth().value {
-            // The pace slider is the model's own speed (1.0 = as trained, larger = faster).
-            let samples = await synth.synthesize(sentence, voice: voice, speed: Float(settings.speechRate))
+            // The pace is the model's own speed (1.0 = as trained, larger = faster).
+            let samples = await synth.synthesize(sentence, voice: voice, speed: Self.pace)
             return SpeechAudio.buffer(samples, sampleRate: TinyVocaSynth.sampleRate, pause: pause).map(PCMChunk.init)
         }
         if let folder = voiceID.flatMap({ VoiceOption(id: $0, name: "", detail: "").piperFolder }),
            let synth = piperSynth(folder) {
-            let samples = await synth.synthesize(sentence, speed: Float(settings.speechRate))
+            let samples = await synth.synthesize(sentence, speed: Self.pace)
             return SpeechAudio.buffer(samples, sampleRate: synth.sampleRate, pause: pause).map(PCMChunk.init)
         }
         let u = AVSpeechUtterance(string: sentence)
         u.voice = Self.voice(id: voiceID, language: language)
-        u.rate = AVSpeechUtteranceDefaultSpeechRate * Float(settings.speechRate)
+        u.rate = AVSpeechUtteranceDefaultSpeechRate * Self.pace
         let parts = await renderApple(u)
         return SpeechAudio.join(parts.map(\.buffer), pause: pause).map(PCMChunk.init)
     }
@@ -205,22 +206,11 @@ final class Speaker: NSObject {
         return s
     }
 
-    /// The saved Apple voice, else Daniel (en-GB) / Milena (ru-RU), else any voice of that language.
+    /// An Apple voice by id, else Daniel (en-GB) / Milena (ru-RU), else any voice of that language.
     static func voice(id: String?, language: SpokenLanguage) -> AVSpeechSynthesisVoice? {
         if let id, let v = AVSpeechSynthesisVoice(identifier: id) { return v }
         let preferred = language == .russian ? "Milena" : "Daniel"
         return AVSpeechSynthesisVoice.speechVoices().first { $0.name == preferred && $0.language == language.bcp47 }
             ?? AVSpeechSynthesisVoice(language: language.bcp47)
-    }
-
-    /// Apple voices offered in Settings for one language (best quality first).
-    static func choices(for language: SpokenLanguage) -> [AVSpeechSynthesisVoice] {
-        let prefix = language == .russian ? "ru" : "en"
-        let voices = AVSpeechSynthesisVoice.speechVoices().filter { v in
-            v.language.hasPrefix(prefix) && !v.voiceTraits.contains(.isNoveltyVoice)
-        }
-        return voices.sorted { a, b in
-            a.quality.rawValue != b.quality.rawValue ? a.quality.rawValue > b.quality.rawValue : a.name < b.name
-        }
     }
 }

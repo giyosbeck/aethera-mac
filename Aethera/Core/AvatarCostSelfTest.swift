@@ -59,8 +59,6 @@ enum AvatarCostSelfTest {
         await measure("closed notch, asleep", seconds, settle: 5)
         host(NotchView(model: model { $0.state = .thinking }, home: home))
         await measure("open, thinking (control: 12 fps)", short)
-        host(HStack { AetheraGlyph(mood: .thinking) }.padding().background(Tokens.Color.notch))
-        await measure("old AE glyph, thinking (before)", short)
         panel.orderOut(nil)
         if let i = args.firstIndex(of: "--out"), args.indices.contains(i + 1) {
             try? rows.joined(separator: "\n").write(toFile: args[i + 1], atomically: true, encoding: .utf8)
