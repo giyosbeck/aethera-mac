@@ -1,8 +1,8 @@
 import Foundation
 import SQLite3
 
-/// Append-only local log of every interaction (owner decision: personal phase collects everything useful for
-/// analysis and training). One row per dictation/command with per-stage timings. Lives only on this Mac.
+/// Append-only local log of every interaction: text and per-stage timings, one row per dictation/command. Lives only
+/// on this Mac. No audio since 2026-12-14 (owner review): `audio_file` stays in the schema, always NULL.
 /// Secrets never reach here: TextInserter refuses secure fields, and nothing from the clipboard is stored.
 actor EventLog {
     struct Entry: Sendable, Equatable {
@@ -41,6 +41,8 @@ actor EventLog {
         for column in ["route_ms INTEGER", "intent TEXT", "reply TEXT"] {
             sqlite3_exec(handle, "ALTER TABLE events ADD COLUMN \(column)", nil, nil, nil)
         }
+        // The recorded clips were deleted (2026-12-14): their old paths would point at nothing.
+        sqlite3_exec(handle, "UPDATE events SET audio_file = NULL WHERE audio_file IS NOT NULL", nil, nil, nil)
     }
 
     static func defaultURL() -> URL {
@@ -66,7 +68,7 @@ actor EventLog {
         sqlite3_bind_int(stmt, 6, Int32(e.audioMs)); sqlite3_bind_int(stmt, 7, Int32(e.sttMs))
         sqlite3_bind_int(stmt, 8, Int32(e.insertMs)); sqlite3_bind_int(stmt, 9, Int32(e.totalMs))
         sqlite3_bind_double(stmt, 10, e.confidence)
-        text(11, e.audioFile); text(12, e.error)
+        text(11, nil); text(12, e.error)  // never a clip path: no audio is kept
         sqlite3_bind_int(stmt, 13, Int32(e.routeMs)); text(14, e.intent); text(15, e.reply)
         guard sqlite3_step(stmt) == SQLITE_DONE else { throw LogError.write }
     }

@@ -1,4 +1,5 @@
 import Foundation
+import SQLite3
 import Testing
 @testable import Aethera
 
@@ -241,7 +242,7 @@ struct EventLogTests {
         let log = try EventLog(url: url)
         let a = EventLog.Entry(kind: "dictation", app: "com.apple.Notes", transcript: "ээ привет", output: "Привет",
                                audioMs: 1200, sttMs: 90, insertMs: 180, totalMs: 300, confidence: 0.9,
-                               audioFile: "1.m4a", error: nil)
+                               audioFile: nil, error: nil)
         var b = a
         b.transcript = "second"; b.app = nil; b.error = "secure_input"
         try await log.append(a)
@@ -250,6 +251,29 @@ struct EventLogTests {
         #expect(rows.count == 2)
         #expect(rows[0] == b)
         #expect(rows[1] == a)
+    }
+
+    @Test("Old rows keep their text but lose the path of a deleted clip, and a new row never stores one")
+    func noClipPaths() async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("aethera-\(UUID()).sqlite")
+        defer { try? FileManager.default.removeItem(at: url) }
+        // A row as builds before 2026-12-14 wrote it, with a clip that no longer exists.
+        _ = try EventLog(url: url)
+        var db: OpaquePointer?
+        #expect(sqlite3_open(url.path, &db) == SQLITE_OK)
+        sqlite3_exec(db, """
+            INSERT INTO events(ts,kind,transcript,output,audio_ms,stt_ms,insert_ms,total_ms,confidence,audio_file)
+            VALUES(1,'dictation','old words','Old words',900,80,100,250,0.9,'audio/1.m4a')
+            """, nil, nil, nil)
+        sqlite3_close(db)
+        let log = try EventLog(url: url)
+        let old = try #require(try await log.recent(limit: 1).first)
+        #expect(old.audioFile == nil)
+        #expect(old.output == "Old words")
+        var fresh = old
+        fresh.audioFile = "audio/2.m4a"
+        try await log.append(fresh)
+        #expect(try await log.recent(limit: 1).first?.audioFile == nil)
     }
 }
 
