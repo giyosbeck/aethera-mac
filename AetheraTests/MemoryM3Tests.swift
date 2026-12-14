@@ -91,6 +91,30 @@ struct MeaningStoreTests {
     }
 }
 
+/// The meaning index is built after a conversation — the mic is closed then (`.off`) since the wake word went.
+@MainActor
+struct MeaningIndexTests {
+    @Test("Memory work runs whenever no conversation is open: .off is the normal quiet state, not only .idle")
+    func quietPhases() {
+        #expect(AssistantController.quiet(.off))
+        #expect(AssistantController.quiet(.idle))
+        #expect(!AssistantController.quiet(.session))
+    }
+
+    @Test("Facts without a meaning get one; nothing is indexed while a conversation is open")
+    func indexes() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("aethera-idx-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let memory = try MemoryStore(url: dir.appendingPathComponent("m.sqlite"))
+        for fact in ["Works on Aethera", "Prefers short answers", "Lives in Tashkent"] { _ = try await memory.save(fact) }
+        let vector: (String) async throws -> [Float] = { _ in Embedder.normalized([1, 0, 0]) }
+        #expect(await AssistantController.indexMeanings(in: memory, keepGoing: { false }, embed: vector) == 0)
+        #expect(await memory.unvectored().count == 3)
+        #expect(await AssistantController.indexMeanings(in: memory, keepGoing: { true }, embed: vector) == 3)
+        #expect(await memory.unvectored().isEmpty)
+    }
+}
+
 /// Dictation punctuation: the model may add marks and capitals, never change a word.
 struct PunctuationTests {
     @Test("Same words in the same order pass; a changed, dropped or added word fails")

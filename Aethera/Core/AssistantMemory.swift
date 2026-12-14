@@ -9,6 +9,11 @@ extension AssistantController {
     /// How far back missing days/weeks are filled in (e.g. after the Mac was off for a few days).
     static let consolidationDays = 7
 
+    /// Background memory work (summaries, facts, meaning vectors) runs whenever no conversation is open. Since the wake
+    /// word went (2026-12-14) the mic closes after every conversation, so the quiet state is `.off`: the meaning index,
+    /// which waited for `.idle`, stopped being built and the embedder stayed loaded after a recall.
+    static func quiet(_ phase: Phase) -> Bool { phase != .session }
+
     func scheduleConsolidation() {
         guard memory != nil else { return }
         consolidationTask?.cancel()
@@ -17,7 +22,7 @@ extension AssistantController {
             try? await Task.sleep(for: Self.rollingDelay)
             // Not in a conversation — mic open or closed: with listening off the mic closes after each talk, and the
             // pass never ran then (owner 2026-11-14, Memory page empty).
-            guard let self, !Task.isCancelled, self.phase != .session else { return }
+            guard let self, !Task.isCancelled, Self.quiet(self.phase) else { return }
             await self.summarizeEarlier(now: .now)
             // …and the lasting facts from this conversation, so "remember" works without saying it (owner
             // 2026-11-13: "memory should work automatically" — the nightly pass alone left it empty all day).
@@ -25,7 +30,7 @@ extension AssistantController {
             await self.indexMeanings()
             // …then the nightly work for past days.
             try? await Task.sleep(for: Self.consolidationDelay - Self.rollingDelay)
-            guard !Task.isCancelled, self.phase != .session else { return }
+            guard !Task.isCancelled, Self.quiet(self.phase) else { return }
             await self.consolidate(now: .now)
         }
     }
@@ -85,18 +90,27 @@ extension AssistantController {
     /// freed until the next conversation.
     func indexMeanings() async {
         guard let memory, Embedder.available else { return }
+        let done = await Self.indexMeanings(in: memory, keepGoing: { Self.quiet(self.phase) },
+                                            embed: { try await Embedder.shared.embed($0) })
+        if Self.quiet(phase) { await Embedder.shared.unload() }  // a conversation that opened meanwhile keeps it
+        if done > 0 { Log.assistant.notice("memory: \(done) meanings indexed") }
+    }
+
+    /// Embeds what has no vector yet, 32 at a time, while `keepGoing()` holds; stops at the first failure. Returns how
+    /// many were indexed.
+    static func indexMeanings(in memory: MemoryStore, keepGoing: () -> Bool,
+                              embed: (String) async throws -> [Float]) async -> Int {
         var done = 0
-        while !Task.isCancelled, phase == .idle {
+        while !Task.isCancelled, keepGoing() {
             let batch = await memory.unvectored(limit: 32)
             guard !batch.isEmpty else { break }
             for item in batch {
-                guard !Task.isCancelled, let v = try? await Embedder.shared.embed(item.text) else { return }
+                guard !Task.isCancelled, let v = try? await embed(item.text) else { return done }
                 await memory.setVector(v, kind: item.kind, ref: item.ref)
                 done += 1
             }
         }
-        if phase == .idle { await Embedder.shared.unload() }
-        if done > 0 { Log.assistant.notice("memory: \(done) meanings indexed") }
+        return done
     }
 
     /// Past months without a summary, from their day summaries (folded chunk by chunk — a month can be long).
