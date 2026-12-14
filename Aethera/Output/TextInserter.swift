@@ -23,6 +23,9 @@ enum TextInserter {
     static let syntheticMark: Int64 = 0x4145_5448  // "AETH"
 
     static func insert(_ text: String) async throws {
+        // Line breaks only into an app that takes them, judged now — the app in front may have changed while the
+        // words were punctuated (a break in a terminal can run a command).
+        let text = DictationParagraphs.fitted(text, for: NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
         guard AXIsProcessTrusted() else { throw Failure.notTrusted }
         guard !IsSecureEventInputEnabled() else { throw Failure.secureInput }
         let pb = NSPasteboard.general

@@ -194,12 +194,12 @@ struct ParagraphBreakTests {
         #expect(TinyASR.paragraphs([w("\n\n"), w("One.")]) == "One.")
     }
 
-    @Test("Terminals and code editors never get a break, whatever dictation level the user set for them")
+    @Test("Only apps known to take breaks get them — terminals, code editors and unknown apps never do, whatever dictation level the user set")
     @MainActor func codeApps() {
         let stt = Transcriber.Output(text: "ls -la. Then cd home.", confidence: 1, seconds: 0,
                                      paragraphs: "ls -la.\n\nThen cd home.")
         for app in ["com.apple.Terminal", "com.googlecode.iterm2", "com.apple.dt.Xcode", "com.microsoft.VSCode",
-                    "com.todesktop.230313mzl4w4u92", "com.jetbrains.intellij", "dev.zed.Zed"] {
+                    "com.todesktop.230313mzl4w4u92", "com.jetbrains.intellij", "dev.zed.Zed", "io.some.new-terminal"] {
             #expect(DictationParagraphs.text(stt, in: app) == "ls -la. Then cd home.", "\(app)")
         }
         // The level table is the user's to edit; the rule does not read it.
@@ -208,6 +208,14 @@ struct ParagraphBreakTests {
         #expect(DictationParagraphs.text(stt, in: "com.apple.Terminal") == "ls -la. Then cd home.")
         #expect(DictationParagraphs.text(stt, in: "com.apple.Notes") == "ls -la.\n\nThen cd home.")
         #expect(DictationParagraphs.text(stt, in: nil) == "ls -la. Then cd home.")
+    }
+
+    @Test("Right before the paste: breaks become spaces unless the app in front takes them (it may have changed meanwhile)")
+    func fitted() {
+        #expect(DictationParagraphs.fitted("echo one.\n\nrm -rf x\n", for: "com.apple.Terminal") == "echo one. rm -rf x ")
+        #expect(DictationParagraphs.fitted("One.\r\nTwo.", for: nil) == "One. Two.")
+        #expect(DictationParagraphs.fitted("One.\n\nTwo.", for: "com.apple.Notes") == "One.\n\nTwo.")
+        #expect(DictationParagraphs.fitted("No breaks.", for: "com.apple.Terminal") == "No breaks.")
     }
 
     @Test("Each paragraph keeps the break after it, so leveled pieces join back the same way")
