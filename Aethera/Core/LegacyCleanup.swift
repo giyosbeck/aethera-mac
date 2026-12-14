@@ -6,6 +6,9 @@ import Foundation
 /// Never logs a value.
 enum LegacyCleanup {
     static let doneKey = "legacy.cleaned.2026-12-14"
+    static let attemptsKey = "legacy.cleaned.attempts"
+    /// A Keychain the user keeps refusing isn't asked at every launch forever.
+    static let maxAttempts = 3
 
     /// The wake word, the voice lesson, the data level, the old voice picks, the update switch, the smart-notch
     /// switch. "dictation.handsFree" stays: it still says which dictation key an existing install had chosen.
@@ -26,13 +29,25 @@ enum LegacyCleanup {
             && environment["XCTestConfigurationFilePath"] == nil && !defaults.bool(forKey: doneKey)
     }
 
-    /// The clean-up itself; tests pass their own defaults and stand-ins for the Keychain.
-    static func run(defaults: UserDefaults, removeSecrets: ([String]) -> Void, deleteKeychainItem: (String) -> Void) {
+    /// The clean-up itself; tests pass their own defaults and stand-ins for the Keychain. Done only when every secret
+    /// is really gone; otherwise it tries again at the next launch, up to `maxAttempts`.
+    static func run(defaults: UserDefaults, removeSecrets: ([String]) -> Bool, deleteKeychainItem: (String) -> Bool) {
         retiredDefaults.forEach(defaults.removeObject(forKey:))
-        removeSecrets(retiredSecrets)
-        retiredKeychainItems.forEach(deleteKeychainItem)
+        let secretsGone = removeSecrets(retiredSecrets)
+        let itemsGone = retiredKeychainItems.map(deleteKeychainItem).allSatisfy { $0 }
+        let attempts = defaults.integer(forKey: attemptsKey) + 1
+        guard secretsGone && itemsGone || attempts >= maxAttempts else {
+            defaults.set(attempts, forKey: attemptsKey)
+            Log.app.error("legacy clean-up: the Keychain refused (attempt \(attempts)) — trying again next launch")
+            return
+        }
         defaults.set(true, forKey: doneKey)
-        Log.app.notice("legacy clean-up done: \(retiredDefaults.count) settings, \(retiredKeychainItems.count) Keychain items")
+        defaults.removeObject(forKey: attemptsKey)
+        if secretsGone && itemsGone {
+            Log.app.notice("legacy clean-up done: \(retiredDefaults.count) settings, \(retiredKeychainItems.count) Keychain items")
+        } else {
+            Log.app.error("legacy clean-up: gave up after \(attempts) attempts — old Telegram/Gmail secrets may remain in the Keychain")
+        }
     }
 
     /// At launch, off the main thread (the Keychain can wait on the user).

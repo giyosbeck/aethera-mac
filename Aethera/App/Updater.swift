@@ -72,7 +72,9 @@ enum Updater {
         defer { _ = run("/usr/bin/hdiutil", ["detach", mount.path, "-force"]) }
         let newApp = mount.appendingPathComponent("Aethera.app")
         guard FileManager.default.fileExists(atPath: newApp.path) else { throw Failure.noApp }
-        guard signedBySameTeam(newApp) else { throw Failure.signature }
+        // Same team AND the same app: another app of the same developer never replaces Aethera.
+        guard signedBySameTeam(newApp), Bundle(url: newApp)?.bundleIdentifier == Bundle.main.bundleIdentifier
+        else { throw Failure.signature }
         guard run("/usr/sbin/spctl", ["--assess", "--type", "execute", newApp.path]) == 0 else { throw Failure.gatekeeper }
         let installed = Bundle.main.bundleURL
         let staged = installed.deletingLastPathComponent().appendingPathComponent(".Aethera-update.app")

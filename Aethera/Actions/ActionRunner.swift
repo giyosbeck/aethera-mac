@@ -15,8 +15,9 @@ final class ActionRunner {
         do { return try await brain.answer(question, language: l, context: context) } catch { return Persona.aiTrouble(error, l) }
     }
 
+    /// `heardUzbek`: the request was heard in Uzbek (texts Aethera writes may be Uzbek; replies are never spoken in it).
     func run(_ intent: Intent, command: String, language l: SpokenLanguage,
-             answerContext: String? = nil) async -> String {
+             answerContext: String? = nil, heardUzbek: Bool = false) async -> String {
         switch intent.tool {
         case .browserOpen:
             // "Open my downloads" reaches here through the "open …" rule — a folder, not a website.
@@ -86,8 +87,9 @@ final class ActionRunner {
         case .dashboardMake:
             let spoken = intent.arg(0) ?? command
             guard let url = await DocumentLocator.locate(spoken) else { return Persona.whichFile(l) }
+            let language = DashboardMaker.Language.of(request: spoken, reply: l, heardUzbek: heardUzbek)
             guard let made = await Task.detached(operation: {
-                DocumentReader.read(url).flatMap { DashboardMaker.make($0) }
+                DocumentReader.read(url).flatMap { DashboardMaker.make($0, language: language) }
             }).value else {
                 return "\(url.lastPathComponent) has no table to make a dashboard from — it needs an Excel or CSV file."
             }

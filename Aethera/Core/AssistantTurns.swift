@@ -287,7 +287,7 @@ extension AssistantController {
         } else {
             // Actions are never cancelled — even if the user has already said something else. The runner returns
             // plain facts; the model says them in its own words (owner: "give a reference, don't hard-code").
-            let facts = await runner.run(intent, command: command, language: language)
+            let facts = await runner.run(intent, command: command, language: language, heardUzbek: uzbek)
             if id <= supersededThrough {
                 reply = facts
             } else {

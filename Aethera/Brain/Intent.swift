@@ -31,7 +31,7 @@ enum Tool: String, CaseIterable, Codable, Sendable {
         case .appControl: "Quit, hide or switch to a running app. args: [quit|hide|switch, app name]"
         case .fileQuery: "Count, list, size or newest files of a folder. args: [count|list|size|recent, folder]"
         case .documentRead: "Answer about a Word, Excel, PowerPoint, PDF or CSV file (what is in it, totals, summary). args: [question with the file name]"
-        case .appWindow: "Open the Aethera window (conversations, dictations, files, memory, skills). args: [section]"
+        case .appWindow: "Open the Aethera window (conversations, dictations, dashboards, memory, skills). args: [section]"
         case .dashboardMake: "Make a dashboard (key numbers, chart, table) from an Excel or CSV file and open it. args: [file words]"
         case .answer: "Answer a general question in words (no app action). args: [question]"
         }

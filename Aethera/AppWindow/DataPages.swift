@@ -125,7 +125,7 @@ struct DictationsPage: View {
 }
 
 /// Dashboards Aethera made, newest first.
-struct FilesPage: View {
+struct DashboardsPage: View {
     let state: AppWindowState
 
     private func row(_ url: URL, symbol: String) -> some View {
@@ -146,7 +146,7 @@ struct FilesPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Tokens.Space.l) {
-                PageHeader(title: "Files",
+                PageHeader(title: "Dashboards",
                            subtitle: "Ask about any Word, Excel, PDF or CSV file — “what's the total in the sales Excel?”") {
                     Button("Show folder") { NSWorkspace.shared.open(DashboardMaker.folder) }
                 }

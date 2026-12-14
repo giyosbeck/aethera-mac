@@ -1144,18 +1144,18 @@
         }
       }
     },
-    "Files": {
+    "Dashboards": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Файлы"
+            "value": "Дашборды"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fayllar"
+            "value": "Dashboardlar"
           }
         }
       }
@@ -1715,7 +1715,7 @@
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hali dashbordlar yoʻq"
+            "value": "Hali dashboardlar yoʻq"
           }
         }
       }
@@ -2499,7 +2499,7 @@
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "“Aethera, savdodan dashbord yasa” deng."
+            "value": "“Aethera, savdodan dashboard yasa” deng."
           }
         }
       }

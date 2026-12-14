@@ -26,7 +26,8 @@ struct AppWindowTests {
     @Test("'Open the Aethera app' and friends open the window at the right page", arguments: [
         ("open aethera", "conversations"), ("open the aethera app", "conversations"),
         ("show my conversations", "conversations"), ("open my dictations", "dictations"),
-        ("открой окно aethera", "conversations"),
+        ("открой окно aethera", "conversations"), ("show my dashboards", "dashboards"),
+        ("покажи мои дашборды", "dashboards"),
     ])
     func voice(_ said: String, _ section: String) {
         #expect(RuleRouter.route(said) == Intent(tool: .appWindow, args: [section]))

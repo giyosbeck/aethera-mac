@@ -34,7 +34,8 @@ struct LegacyCleanupTests {
         d.set(true, forKey: "onboarding.completed")
         var secrets: [String] = []
         var items: [String] = []
-        LegacyCleanup.run(defaults: d, removeSecrets: { secrets = $0 }, deleteKeychainItem: { items.append($0) })
+        LegacyCleanup.run(defaults: d, removeSecrets: { secrets = $0; return true },
+                          deleteKeychainItem: { items.append($0); return true })
         #expect(LegacyCleanup.retiredDefaults.allSatisfy { d.object(forKey: $0) == nil })
         #expect(d.string(forKey: "assistant.language") == "uzbek")
         #expect(d.object(forKey: "dictation.handsFree") as? Bool == false)
@@ -43,6 +44,21 @@ struct LegacyCleanupTests {
         #expect(Set(secrets) == ["telegram.api_id", "telegram.api_hash", "telegram.db_key", "gmail.app_password",
                                  "google.refresh_token"])
         #expect(items == LegacyCleanup.retiredKeychainItems)
+    }
+
+    @Test("A Keychain that refuses leaves the clean-up undone: tried again next launch, given up after three tries")
+    func retries() throws {
+        let d = try suite()
+        LegacyCleanup.run(defaults: d, removeSecrets: { _ in false }, deleteKeychainItem: { _ in true })
+        #expect(!d.bool(forKey: LegacyCleanup.doneKey))
+        LegacyCleanup.run(defaults: d, removeSecrets: { _ in true }, deleteKeychainItem: { $0 != "telegram" })
+        #expect(!d.bool(forKey: LegacyCleanup.doneKey))
+        LegacyCleanup.run(defaults: d, removeSecrets: { _ in false }, deleteKeychainItem: { _ in false })
+        #expect(d.bool(forKey: LegacyCleanup.doneKey))  // third try: stop asking
+        #expect(d.object(forKey: LegacyCleanup.attemptsKey) == nil)
+        let ok = try suite()
+        LegacyCleanup.run(defaults: ok, removeSecrets: { _ in true }, deleteKeychainItem: { _ in true })
+        #expect(ok.bool(forKey: LegacyCleanup.doneKey))
     }
 
     @Test("The one secret item keeps the AI keys; nothing is rewritten when there is nothing to remove or it couldn't be read")

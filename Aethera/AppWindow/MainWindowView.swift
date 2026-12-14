@@ -21,7 +21,7 @@ struct MainWindowView: View {
         switch state.section {
         case .conversations: ConversationsPage(store: state.conversations)
         case .dictations: DictationsPage(state: state)
-        case .files: FilesPage(state: state)
+        case .dashboards: DashboardsPage(state: state)
         case .memory: MemoryPage(state: state)
         case .skills: SkillsPage()
         }

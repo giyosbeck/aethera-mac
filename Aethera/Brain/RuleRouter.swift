@@ -102,11 +102,12 @@ enum RuleRouter {
     /// Without a separator ("to/about/что/чтобы/про") the model decides; without a time the turn asks "when?".
     /// "Open the Aethera app", "show my conversations", "открой окно Aethera" → which section of the window.
     static func appWindow(_ s: String) -> String? {
-        guard s.range(of: #"^(please )?(open|show)( me)? (the |my |your )?(aethera|jarvis'?s?)( app| window| application)?$|^(open|show)( me)? (the |my )?(conversations|conversation history|chat history|dictations|memories|skills)( window| page)?$|^(открой|покажи) (окно |приложение )?(aethera|аэтера|джарвиса?)$|^(открой|покажи) (мои |наши )?(разговоры|переписку|диктовки|историю разговоров)"#,
+        guard s.range(of: #"^(please )?(open|show)( me)? (the |my |your )?(aethera|jarvis'?s?)( app| window| application)?$|^(open|show)( me)? (the |my )?(conversations|conversation history|chat history|dictations|memories|skills|dashboards)( window| page)?$|^(открой|покажи) (окно |приложение )?(aethera|аэтера|джарвиса?)$|^(открой|покажи) (мои |наши )?(разговоры|переписку|диктовки|историю разговоров|дашборды)"#,
                       options: .regularExpression) != nil else { return nil }
         if s.range(of: #"dictation|диктовк"#, options: .regularExpression) != nil { return "dictations" }
         if s.range(of: #"memor"#, options: .regularExpression) != nil { return "memory" }
         if s.range(of: #"skill"#, options: .regularExpression) != nil { return "skills" }
+        if s.range(of: #"dashboards|дашборды"#, options: .regularExpression) != nil { return "dashboards" }
         return "conversations"
     }
 

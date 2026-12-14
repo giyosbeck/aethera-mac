@@ -2,7 +2,7 @@ import AppKit
 
 /// The sections of the Aethera window, in sidebar order.
 enum AppSection: String, CaseIterable, Identifiable, Sendable {
-    case conversations, dictations, files, memory, skills
+    case conversations, dictations, dashboards, memory, skills
 
     var id: Self { self }
 
@@ -10,7 +10,7 @@ enum AppSection: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .conversations: String(localized: "Conversations")
         case .dictations: String(localized: "Dictations")
-        case .files: String(localized: "Files")
+        case .dashboards: String(localized: "Dashboards")
         case .memory: String(localized: "Memory")
         case .skills: String(localized: "Skills")
         }
@@ -20,7 +20,7 @@ enum AppSection: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .conversations: "bubble.left.and.bubble.right"
         case .dictations: "mic"
-        case .files: "chart.bar.doc.horizontal"
+        case .dashboards: "chart.bar.doc.horizontal"
         case .memory: "brain"
         case .skills: "sparkles"
         }

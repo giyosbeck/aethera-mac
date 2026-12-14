@@ -12,11 +12,15 @@ struct TableStats: Sendable, Equatable {
         let max: Double
         /// Different values (for text columns: "12 different clients").
         let distinct: Int
+        /// Dates ("2026-11-01", "01.11.2026") or named as a date ("Sana", "Дата") — a time line, never a group to chart
+        /// (the 2026-12-14 sample chart was drawn by date, not by branch).
+        let dated: Bool
         var average: Double { count > 0 ? sum / Double(count) : 0 }
         /// Numbers worth adding up — an ID, year, phone or code column is numeric but its total means nothing.
         var summable: Bool {
-            numeric && name.range(of: #"^(id|no\.?|#|№|n|year|год|код|code|phone|телефон|tel|zip|index|индекс|inn|инн|stir)$|\b(id|year|phone)\b"#,
-                                  options: [.regularExpression, .caseInsensitive]) == nil
+            numeric && !dated
+                && name.range(of: #"^(id|no\.?|#|№|n|year|год|код|code|phone|телефон|tel|zip|index|индекс|inn|инн|stir)$|\b(id|year|phone)\b"#,
+                              options: [.regularExpression, .caseInsensitive]) == nil
         }
     }
 
@@ -33,11 +37,19 @@ struct TableStats: Sendable, Equatable {
             let values = cells.compactMap(TableStats.number)
             let filled = cells.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.count
             let numeric = !values.isEmpty && Double(values.count) >= 0.8 * Double(max(filled, 1))
+            let dates = cells.filter { $0.range(of: Self.datePattern, options: .regularExpression) != nil }.count
+            let dated = (filled > 0 && Double(dates) >= 0.8 * Double(filled))
+                || head[i].range(of: Self.dateName, options: [.regularExpression, .caseInsensitive]) != nil
             return Column(name: head[i].isEmpty ? "Column \(i + 1)" : head[i], numeric: numeric,
                           count: values.count, sum: values.reduce(0, +), min: values.min() ?? 0, max: values.max() ?? 0,
-                          distinct: Set(cells).count)
+                          distinct: Set(cells).count, dated: dated)
         }
     }
+
+    /// 2026-11-01, 2026/11/01, 01.11.2026, 1/11/26 — optionally with a time after.
+    static let datePattern = #"^\s*(\d{4}[-./]\d{1,2}[-./]\d{1,2}|\d{1,2}[-./]\d{1,2}[-./]\d{2,4})([ T]\d{1,2}:\d{2}.*)?\s*$"#
+    /// Excel keeps dates as day numbers (45962), so the name has to say it.
+    static let dateName = #"^\s*(date|дата|sana|datum|time|время|vaqt|sana va vaqt|дата и время)\s*$"#
 
     /// "1 200 000", "1,200.50", "12%", "$300" → a number; text → nil.
     static func number(_ s: String) -> Double? {
@@ -91,9 +103,16 @@ struct TableStats: Sendable, Equatable {
         return all.filter(isMoney) + all.filter { !isMoney($0) }
     }
 
-    /// Text columns whose values repeat (client, product, region) — a date or name per row is not a group.
+    /// Text columns whose values repeat (branch, product, client) — a date or a name per row is not a group. Fewest
+    /// groups first (5 branches before 40 clients); a two-value column (yes/no) only after the others.
     var categories: [Int] {
-        columns.indices.filter { !columns[$0].numeric && columns[$0].distinct > 1 && columns[$0].distinct < rows.count }
+        columns.indices
+            .filter { !columns[$0].numeric && !columns[$0].dated && columns[$0].distinct > 1 && columns[$0].distinct < rows.count }
+            .sorted { a, b in
+                let ka = (columns[a].distinct < 3 ? 1 : 0, columns[a].distinct, a)
+                let kb = (columns[b].distinct < 3 ? 1 : 0, columns[b].distinct, b)
+                return ka < kb
+            }
     }
 
     /// The main chart: money (or the first number) by the first group column.

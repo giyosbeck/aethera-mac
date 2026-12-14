@@ -63,8 +63,10 @@ enum SelfTest {
             return true
         }
         if let i = args.firstIndex(of: "--selftest-dashboard"), args.indices.contains(i + 2) {
+            // Optional third argument: en | ru | uz (the page's language).
+            let language = args.indices.contains(i + 3) ? DashboardMaker.Language(rawValue: args[i + 3]) ?? .english : .english
             let made = DocumentReader.read(URL(fileURLWithPath: args[i + 1]))
-                .flatMap { DashboardMaker.make($0, in: URL(fileURLWithPath: args[i + 2])) }
+                .flatMap { DashboardMaker.make($0, language: language, in: URL(fileURLWithPath: args[i + 2])) }
             print("{\"dashboard\":\(json(made?.url.path ?? "none")),\"facts\":\(json(made?.facts ?? ""))}")
             return true
         }

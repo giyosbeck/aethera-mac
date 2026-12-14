@@ -14,12 +14,43 @@ enum DashboardMaker {
         let facts: String
     }
 
-    static func make(_ doc: DocumentReader.Document, in folder: URL = folder) -> Result? {
+    /// The page's words follow the user (owner 2026-12-14): Uzbek when the request was heard or typed in Uzbek (Uzbek
+    /// is fine in texts), otherwise the language Aethera answers in. Column names stay as they are in the file.
+    enum Language: String, Sendable {
+        case english = "en", russian = "ru", uzbek = "uz"
+
+        static func of(request: String, reply: SpokenLanguage, heardUzbek: Bool = false) -> Language {
+            heardUzbek || UzbekText.mostlyUzbek(request) ? .uzbek : reply == .russian ? .russian : .english
+        }
+
+        var rows: String { self == .uzbek ? "qator" : self == .russian ? "всего строк" : "rows" }
+        func total(_ column: String) -> String {
+            self == .uzbek ? "\(column) — jami" : self == .russian ? "\(column) — итого" : "\(column) — total"
+        }
+        func average(_ value: String) -> String {
+            self == .uzbek ? "oʻrtacha \(value)" : self == .russian ? "в среднем \(value)" : "average \(value)"
+        }
+        func by(_ value: String, _ label: String) -> String {
+            self == .uzbek ? "\(label) boʻyicha \(value)" : self == .russian ? "\(value) по «\(label)»" : "\(value) by \(label)"
+        }
+        var data: String { self == .uzbek ? "Maʼlumotlar" : self == .russian ? "Данные" : "Data" }
+        var first100: String {
+            self == .uzbek ? " (birinchi 100 qator)" : self == .russian ? " (первые 100 строк)" : " (first 100 rows)"
+        }
+        func madeFrom(_ file: String, rows: Int) -> String {
+            self == .uzbek ? "Aethera \(file) faylidan yasadi — \(rows) qator"
+                : self == .russian ? "Сделано Aethera из \(file) — строк: \(rows)"
+                : "Made by Aethera from \(file) — \(rows) rows"
+        }
+        var dashboard: String { self == .russian ? "дашборд" : "dashboard" }
+    }
+
+    static func make(_ doc: DocumentReader.Document, language: Language = .english, in folder: URL = folder) -> Result? {
         guard doc.table.count > 1 else { return nil }
         let stats = TableStats(doc.table)
         let numeric = stats.values
         let category = stats.breakdown?.label
-        let html = page(doc.name, stats, numeric: numeric, category: category)
+        let html = page(doc.name, stats, numeric: numeric, category: category, language: language)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let base = (doc.name as NSString).deletingPathExtension
         let url = folder.appendingPathComponent("\(base) — dashboard.html")
@@ -41,12 +72,12 @@ enum DashboardMaker {
             .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
     }
 
-    private static func page(_ name: String, _ s: TableStats, numeric: [Int], category: Int?) -> String {
-        let kpis = ["<div class=k><b>\(s.rows.count)</b><span>rows</span></div>"]
+    private static func page(_ name: String, _ s: TableStats, numeric: [Int], category: Int?, language l: Language) -> String {
+        let kpis = ["<div class=k><b>\(s.rows.count)</b><span>\(l.rows)</span></div>"]
             + numeric.prefix(4).map { i in
                 let c = s.columns[i]
-                return "<div class=k><b>\(esc(TableStats.fmt(c.sum)))</b><span>\(esc(c.name)) — total</span>"
-                    + "<small>average \(esc(TableStats.fmt(c.average)))</small></div>"
+                return "<div class=k><b>\(esc(TableStats.fmt(c.sum)))</b><span>\(esc(l.total(c.name)))</span>"
+                    + "<small>\(esc(l.average(TableStats.fmt(c.average))))</small></div>"
             }
         var chart = ""
         if let c = category, let v = numeric.first {
@@ -58,14 +89,14 @@ enum DashboardMaker {
                     + "<rect x=170 y=\(y + 4) width=\(max(w, 2)) height=20 rx=5 class=bar></rect>"
                     + "<text x=\(178 + w) y=\(y + 19) class=v>\(esc(TableStats.fmt(d.1)))</text>"
             }.joined()
-            chart = "<section><h2>\(esc(s.columns[v].name)) by \(esc(s.columns[c].name))</h2>"
+            chart = "<section><h2>\(esc(l.by(s.columns[v].name, s.columns[c].name)))</h2>"
                 + "<svg viewBox='0 0 820 \(data.count * 30 + 8)' role=img>\(rows)</svg></section>"
         }
         let head = s.header.map { "<th>\(esc($0))</th>" }.joined()
         let body = s.rows.prefix(100).map { r in "<tr>" + r.map { "<td>\(esc($0))</td>" }.joined() + "</tr>" }.joined()
         return """
-        <!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
-        <title>\(esc(name)) — dashboard</title><style>
+        <!doctype html><html lang=\(l.rawValue)><head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+        <title>\(esc(name)) — \(l.dashboard)</title><style>
         :root{--bg:#f6f7fb;--card:#fff;--ink:#11152a;--mute:#5b6075;--line:#e3e6ef;--accent:#14319F}
         @media(prefers-color-scheme:dark){:root{--bg:#0d0f18;--card:#161a28;--ink:#eef0f7;--mute:#9aa0b5;--line:#262b3d;--accent:#8fa8ff}}
         body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,system-ui,sans-serif}
@@ -77,9 +108,9 @@ enum DashboardMaker {
         svg .bar{fill:var(--accent)}svg text{fill:var(--ink);font-size:13px}svg .v{fill:var(--mute)}
         table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
         th{position:sticky;top:0;background:var(--card)}</style></head><body><main>
-        <h1>\(esc((name as NSString).deletingPathExtension))</h1><p class=s>Made by Aethera from \(esc(name)) — \(s.rows.count) rows</p>
+        <h1>\(esc((name as NSString).deletingPathExtension))</h1><p class=s>\(esc(l.madeFrom(name, rows: s.rows.count)))</p>
         <div class=ks>\(kpis.joined())</div>\(chart)
-        <section><h2>Data\(s.rows.count > 100 ? " (first 100 rows)" : "")</h2><table><thead><tr>\(head)</tr></thead><tbody>\(body)</tbody></table></section>
+        <section><h2>\(l.data)\(s.rows.count > 100 ? l.first100 : "")</h2><table><thead><tr>\(head)</tr></thead><tbody>\(body)</tbody></table></section>
         </main></body></html>
         """
     }
