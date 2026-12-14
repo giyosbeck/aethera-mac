@@ -5,7 +5,7 @@ import AppKit
 @MainActor
 enum AppLauncher {
     /// Spoken names whose app isn't found by its file name (Xcode's Simulator lives inside Xcode.app).
-    private static let bundleAliases: [String: String] = [
+    private nonisolated static let bundleAliases: [String: String] = [
         "simulator": "com.apple.iphonesimulator", "ios simulator": "com.apple.iphonesimulator",
         "симулятор": "com.apple.iphonesimulator", "device hub": "com.apple.dt.Devices", "devices": "com.apple.dt.Devices",
         "telegram": "ru.keepcoder.Telegram", "телеграм": "ru.keepcoder.Telegram",
@@ -42,6 +42,12 @@ enum AppLauncher {
 
     /// A name we know as an app ("simulator", "телеграм") — if it isn't installed, say so instead of guessing a
     /// website (there is no iOS Simulator.app on the owner's Mac; it opened simulator.com).
+    /// Whether a spoken name is an app — one of the names above or an installed app ("zoom" for zoom.us). "Close the
+    /// deal with Akmal" is not "quit an app" (owner's test, 2026-12-14): quit, hide and switch need one of these.
+    nonisolated static func isAppName(_ target: String) -> Bool {
+        candidates(target).contains { bundleAliases[$0] != nil || installed[$0] != nil || installedShort.contains($0) }
+    }
+
     static func knownAppName(_ target: String) -> String? {
         candidates(target).first { bundleAliases[$0] != nil }
     }
@@ -67,7 +73,7 @@ enum AppLauncher {
     }
 
     /// Lower-cased app names → bundle URL, from the usual app folders (scanned once).
-    private static let installed: [String: URL] = {
+    private nonisolated static let installed: [String: URL] = {
         let fm = FileManager.default
         let dirs = ["/Applications", "/System/Applications", "/System/Applications/Utilities",
                     NSHomeDirectory() + "/Applications", "/Applications/Xcode.app/Contents/Applications"]
@@ -80,4 +86,9 @@ enum AppLauncher {
         }
         return map
     }()
+
+    /// "zoom.us" is said "Zoom": the part before the first dot of an installed app's name.
+    private nonisolated static let installedShort: Set<String> = Set(installed.keys.compactMap {
+        $0.contains(".") ? $0.split(separator: ".").first.map(String.init) : nil
+    })
 }

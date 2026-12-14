@@ -337,5 +337,23 @@
   "utt": "Исследуй компанию Bridge II",
   "tool": "answer",
   "needles": []
+ },
+ {
+  "utt": "Close the deal with Akmal",
+  "tool": "answer",
+  "needles": []
+ },
+ {
+  "utt": "Закрой сделку с Акмалем",
+  "tool": "answer",
+  "needles": []
+ },
+ {
+  "utt": "Закрой Хром",
+  "tool": "app_control",
+  "needles": [
+   "quit",
+   "chrome|хром"
+  ]
  }
 ]

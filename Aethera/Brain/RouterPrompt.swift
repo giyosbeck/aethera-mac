@@ -28,6 +28,8 @@ enum RouterPrompt {
         a name loses its Uzbek case ending (Safarini → Safari, Akmalga → Akmal).
         - Uzbek verbs: och = open; yop = close/quit; yoq = turn on/play; o'chir = turn off; to'xtat = pause/stop; \
         qidir / top = search/find (on the internet → web search; a file → file search); qo'y = set/put.
+        - app_control only when an app's name follows the verb: closing a deal, a task or a question \
+        ("close the deal", "закрой вопрос", "ishni yopib qo'y") is not an app → "answer".
         - Durations: e.g. "10 min", "30 sec".
         - Sites: short name or domain, e.g. "youtube.com".
         - Music actions are one of: play, pause, next, previous, fullscreen (a YouTube video in or out of full screen).

@@ -27,5 +27,11 @@
  {"utt": "Muhammad telegramda menga nima yozgan", "tool": "answer", "needles": []},
  {"utt": "Oxirgi xatimni o'qib ber", "tool": "answer", "needles": []},
  {"utt": "Juma kuni demo bo'lishini qaydnomaga yozib qo'y", "tool": "answer", "needles": []},
- {"utt": "Bridge II kompaniyasini o'rgan", "tool": "answer", "needles": []}
+ {"utt": "Bridge II kompaniyasini o'rgan", "tool": "answer", "needles": []},
+ {"utt": "Bitimni yopib qo'y", "tool": "answer", "needles": []},
+ {"utt": "Chromeni yop", "tool": "app_control", "needles": ["quit", "chrome"]},
+ {"utt": "Gemini och", "tool": "browser_open", "needles": ["gemini"]},
+ {"utt": "Gemini'ni och", "tool": "browser_open", "needles": ["gemini"]},
+ {"utt": "Safari och", "tool": "browser_open", "needles": ["safari"]},
+ {"utt": "Telegram ni och", "tool": "browser_open", "needles": ["telegram"]}
 ]

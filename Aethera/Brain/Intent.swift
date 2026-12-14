@@ -74,7 +74,9 @@ extension Intent {
         let verbs = [.browserOpen, .webSearch].contains(tool) ? Self.browseVerb
             : tool == .musicControl ? Self.musicVerb : tool == .dashboardMake ? Self.dashboardVerb : Self.actionVerb
         let asked = verbs.firstMatch(in: command, range: NSRange(command.startIndex..., in: command)) != nil
-        return asked ? self : Intent(tool: .answer, args: [command])
+        // Quit / hide / switch act on an app only: "close the deal" routed to app_control is a question.
+        let isApp = tool != .appControl || AppLauncher.isAppName(arg(1) ?? "")
+        return asked && isApp ? self : Intent(tool: .answer, args: [command])
     }
 }
 

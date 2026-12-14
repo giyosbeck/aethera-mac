@@ -89,9 +89,11 @@ enum RuleRouter {
         if has(#"(what'?s in|list|покажи что|что (лежит )?в).*(downloads|documents|desktop|загрузк|документ|рабоч)"#) {
             return Intent(tool: .fileQuery, args: ["list", s])
         }
-        if let app = rest(after: #"^(hide|скрой)\s+"#) { return Intent(tool: .appControl, args: ["hide", app]) }
-        if let app = rest(after: #"^(switch to|переключись на)\s+"#) { return Intent(tool: .appControl, args: ["switch", app]) }
-        if let app = rest(after: #"^(quit|exit|close|закрой|выйди из)\s+"#) { return Intent(tool: .appControl, args: ["quit", app]) }
+        // Only an app's name: "close the deal with Akmal", "закрой сделку" are not apps (they went to quit, 2026-12-14).
+        func app(after p: String) -> String? { rest(after: p).flatMap { AppLauncher.isAppName($0) ? $0 : nil } }
+        if let app = app(after: #"^(hide|скрой)\s+"#) { return Intent(tool: .appControl, args: ["hide", app]) }
+        if let app = app(after: #"^(switch to|переключись на)\s+"#) { return Intent(tool: .appControl, args: ["switch", app]) }
+        if let app = app(after: #"^(quit|exit|close|закрой|выйди из)\s+"#) { return Intent(tool: .appControl, args: ["quit", app]) }
         return nil
     }
 
@@ -183,11 +185,14 @@ enum RuleRouter {
         if let m = s.firstMatch(of: #/^ovoz(?:ni)? (\d{1,3})(?: foiz)?(?: ?ga)?(?: (?:qil|qo'y)(?:ing|gin)?)?$/#) {
             return Intent(tool: .volumeSet, args: [String(m.output.1)])
         }
-        // "YouTubeni och", "Google Chrome'ni oching": the name without its case ending. A file, folder or note, "buni"
-        // (this) and long phrases go to the AI. A name ending in "ni" said without the ending ("Gemini och") would lose
-        // it here — the runner then searches for "Gemi" rather than guessing a domain.
-        guard let m = said.firstMatch(of: #/^(?i)(.+?)'?ni och(?:ing|gin|ib ber)?$/#) else { return nil }
-        let name = String(m.output.1).trimmingCharacters(in: .whitespaces)
+        // "YouTubeni och", "Google Chrome'ni oching", "Telegram ni och": the name without its case ending — but the whole
+        // word first, since the ending is often left out and some names end in "ni" ("Gemini och" is not "Gemi"). A
+        // file, folder or note, "buni" (this) and long phrases go to the AI.
+        guard let m = said.firstMatch(of: #/^(?i)(.+?) och(?:ing|gin|ib ber)?$/#) else { return nil }
+        let whole = String(m.output.1).trimmingCharacters(in: .whitespaces)
+        let bare = whole.replacingOccurrences(of: #"(?i)('| )?ni$"#, with: "", options: .regularExpression)
+        let known = AppLauncher.isAppName(whole) || SiteResolver.isKnownSite(whole)
+        let name = known ? whole : bare.trimmingCharacters(in: .whitespaces)
         let lower = name.lowercased()
         guard name.count >= 2, name.split(separator: " ").count <= 3,
               lower.range(of: #"\b(fayl|papka|jild|hujjat|eslatma|qayd)"#, options: .regularExpression) == nil,

@@ -9,6 +9,7 @@ enum SiteResolver {
         "gmail": "mail.google.com", "почта": "mail.google.com", "почту": "mail.google.com",
         "google": "google.com", "гугл": "google.com", "github": "github.com", "гитхаб": "github.com",
         "chatgpt": "chatgpt.com", "чатгпт": "chatgpt.com", "claude": "claude.ai", "клод": "claude.ai",
+        "gemini": "gemini.google.com",
         "linkedin": "linkedin.com", "facebook": "facebook.com", "twitter": "x.com", "x": "x.com",
         "netflix": "netflix.com", "spotify": "open.spotify.com", "yandex": "ya.ru", "яндекс": "ya.ru",
     ]
