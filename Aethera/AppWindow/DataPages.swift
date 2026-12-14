@@ -17,7 +17,6 @@ struct DictationsPage: View {
                 switch state.dictationTab {
                 case .history: history
                 case .words: WordsEditor()
-                case .snippets: SnippetsEditor()
                 case .styles: AppStylesEditor(settings: state.settings)
                 }
             }
@@ -194,7 +193,7 @@ struct MemoryPage: View {
     var body: some View {
         if state.memories.isEmpty {
             EmptyState(symbol: "brain", title: "Nothing remembered yet",
-                       detail: "Aethera keeps what matters from your conversations — or say “Aethera, remember that…”.")
+                       detail: "Aethera keeps what matters from your conversations.")
         } else {
             List {
                 // Grouped like the profile Aethera keeps in mind (M3): people, work, places, preferences, plans.

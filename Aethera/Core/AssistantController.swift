@@ -124,9 +124,6 @@ final class AssistantController {
     var coreMemories: [String] = []
     /// What he told Aethera about how to behave ("shorter answers"), learned automatically — in every answer.
     var aetheraPrefs: [String] = []
-    /// "Off the record": nothing is logged, archived or remembered until then.
-    var offRecordUntil = Date.distantPast
-    var offRecord: Bool { Date.now < offRecordUntil }
 
     /// Memory M2: consolidation waiting for the Mac to be quiet (see AssistantMemory.swift).
     var consolidationTask: Task<Void, Never>?
@@ -185,9 +182,6 @@ final class AssistantController {
         aetheraPrefs = all.filter { MemoryProfile.topic(of: $0) == .aethera }.prefix(5).map(\.text)
     }
 
-    /// A risky action waiting for the user's yes (Trash, pressing "Send"/"Delete"): runs only on "yes" within 20 s;
-    /// "no" or any other utterance cancels it. Decided in code, never by the model.
-    var pendingConfirmation: (run: @MainActor () async -> String, expires: Date)?
     /// The next utterance is the one that woke Aethera (its first word may be a bent "Jarvis": "Java").
     var wakeTurnPending = false
     /// A keyword-model wake is being confirmed by the transcript.
@@ -218,7 +212,6 @@ final class AssistantController {
             Task { @MainActor in await self?.announce(Persona.timerDone(l), language: l) }
         }
         runner.timers.onChange = { [weak model] ends in model?.timerEnds = ends }
-        model.onConfirm = { [weak self] yes in Task { await self?.answerFromNotch(yes) } }
         model.onTalk = { [weak self] in self?.talkFromNotch() }
         model.onHomeOpened = { [weak self] in
             // Not on Battery: there the models leave after a minute anyway, so a hover would only churn the disk.
@@ -485,7 +478,6 @@ final class AssistantController {
         vad?.reset()
         vadSpeaking = false
         model.card = nil
-        pendingConfirmation = nil
         model.state = .idle
         Log.assistant.notice("session end")
         scheduleConsolidation()
@@ -499,9 +491,7 @@ final class AssistantController {
             try? await Task.sleep(for: .seconds(seconds))
             guard !Task.isCancelled, let self, self.phase == .session else { return }
             let userMidSentence = self.vadSpeaking && Date.now.timeIntervalSince(self.speechSince) < 10
-            // A yes/no question on screen keeps the conversation open until it expires.
-            let asking = self.pendingConfirmation.map { Date.now < $0.expires } ?? false
-            if self.speaker.isSpeaking || self.turnsInFlight > 0 || userMidSentence || self.holdTimer != nil || asking {
+            if self.speaker.isSpeaking || self.turnsInFlight > 0 || userMidSentence || self.holdTimer != nil {
                 self.touchSession(after: 1)  // busy: look again soon, don't grant a whole new window
             } else {
                 self.endSession()
@@ -526,8 +516,6 @@ final class AssistantController {
         if !coreMemories.isEmpty { line += " · The user asked you to remember: " + coreMemories.joined(separator: "; ") }
         if !aetheraPrefs.isEmpty { line += " · How the user wants you to behave — follow it: " + aetheraPrefs.joined(separator: "; ") }
         if !earlierSummary.isEmpty { line += " · Earlier conversations (summary): \(earlierSummary)" }
-        let dictated = DictationHistory.shared.contextLine()
-        if !dictated.isEmpty { line += " · \(dictated)" }
         if !context.history.isEmpty { line += " · Conversation so far: \(context.dialogue)" }
         return line
     }

@@ -87,19 +87,10 @@ enum NotchSnapshots {
             ("4-listening", { $0.state = .listening; $0.levels = (0..<24).map { Float(abs(sin(Double($0) / 3))) } }),
             ("4b-thinking", { $0.state = .thinking }),
             ("4c-said", { $0.state = .result("Timer set for 10 minutes.") }),
-            ("5-confirm-trash", {
-                $0.state = .listening
-                $0.card = .confirm("trash.fill", "Shall I move these 3 files to the Trash?",
-                                   items: ["invoice-old.pdf", "invoice-old (1).pdf", "invoice-draft.docx"])
-            }),
-            ("6-confirm-mail", {
+            ("7-result-files", {
                 $0.state = .result("x")
-                $0.card = .confirm("envelope.fill", "Send an email to Lola Karimova?", detail: "I'm running 10 minutes late")
-            }),
-            ("7-result-tabs", {
-                $0.state = .result("x")
-                $0.card = .result(for: .browserTabs, spoken: "You have four tabs open in Chrome.",
-                                  facts: "4 tabs open in Google Chrome: Inbox (3); YouTube; Aethera docs; Weather.")
+                $0.card = .result(for: .fileQuery, spoken: "You have three PDFs in Downloads.",
+                                  facts: "3 PDFs in Downloads, newest: invoice-old.pdf; contract.pdf; menu.pdf.")
             }),
             ("8-answer", {
                 $0.state = .listening
@@ -111,8 +102,8 @@ enum NotchSnapshots {
             }),
             ("9-problem", {
                 $0.state = .result("x")
-                $0.card = .result(for: .uiClick, spoken: "I couldn't find a Save button in Finder.",
-                                  facts: "Couldn't find Save in Finder.")
+                $0.card = .result(for: .fileFind, spoken: "I couldn't find a file called budget.",
+                                  facts: "Couldn't find budget.")
             }),
         ]
         for (name, setup) in cases {

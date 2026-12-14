@@ -108,7 +108,7 @@ struct GeneralTab: View {
                 Picker("Clean-up", selection: $settings.dictationPolish) {
                     ForEach(AppSettings.DictationPolish.allCases) { Text($0.title).tag($0) }
                 }
-                Text("Per-app levels, your words and snippets: Aethera window → Dictations.")
+                Text("Per-app levels and your words: Aethera window → Dictations.")
                     .font(Tokens.Text.caption).foregroundStyle(.secondary)
                 Picker("Aethera speaks", selection: $settings.language) {
                     ForEach(AppSettings.AssistantLanguage.allCases) { Text($0.title).tag($0) }

@@ -169,14 +169,13 @@ final class NotchModel {
     /// A file is being dragged anywhere on screen — the notch opens on the shelf when it comes near.
     var dragging = false
 
-    /// Wired by the app: the card's Yes/No buttons, the home view's Aethera button and timer cancel.
-    @ObservationIgnored var onConfirm: ((Bool) -> Void)?
-    /// A copy card's Copy button (dictation with no text field).
+    /// Wired by the app: a copy card's Copy button (dictation with no text field), the home view's Aethera button
+    /// and timer cancel.
     @ObservationIgnored var onCopy: ((String) -> Void)?
 
-    /// A card's button: Copy for a copy card; Copy (yes) or Open (no) for a finished note; else Aethera's yes/no.
+    /// A card's button: Copy on a copy card (the only card with a button since the yes/no card went, 2026-12-14).
     func answerCard(_ yes: Bool) {
-        if let card, card.kind == .copy { onCopy?(card.detail ?? "") } else { onConfirm?(yes) }
+        if let card, card.kind == .copy { onCopy?(card.detail ?? "") }
     }
     @ObservationIgnored var onTalk: (() -> Void)?
     /// The home view opened (hover): Talk is likely next, so the models start loading now.
@@ -236,9 +235,9 @@ final class NotchModel {
 
     var isExpanded: Bool { state != .idle || home || peek != nil }
 
-    /// The pointer may click inside: the home view, a card waiting for yes/no, or a copy card.
+    /// The pointer may click inside: the home view or a copy card.
     var isInteractive: Bool {
-        (state == .idle && (home || hasLiveActivity)) || card?.kind == .confirm || card?.kind == .copy
+        (state == .idle && (home || hasLiveActivity)) || card?.kind == .copy
     }
 
     func push(level: Float) {

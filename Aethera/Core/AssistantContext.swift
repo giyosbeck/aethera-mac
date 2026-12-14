@@ -18,12 +18,12 @@ extension AssistantController {
     important details first.
     """
 
-    /// The exchange goes into the live conversation and (unless off the record, secret-looking or screen text) into
-    /// the archive the next launch restores from.
-    func rememberExchange(_ user: String, _ reply: String, archive: Bool = true) {
+    /// The exchange goes into the live conversation and (unless secret-looking) into the archive the next launch
+    /// restores from.
+    func rememberExchange(_ user: String, _ reply: String) {
         context.remember(user, reply)
         // Misheard speech answered with "didn't catch that" teaches the next answer nothing but noise.
-        guard archive, !offRecord, !MemoryStore.looksSecret(user), !Conversation.isForeign(user) else { return }
+        guard !MemoryStore.looksSecret(user), !Conversation.isForeign(user) else { return }
         let memory = self.memory
         Task { await memory?.addRound(user: user, reply: reply) }
     }

@@ -89,12 +89,6 @@ enum SelfTest {
                 let p = await brain.polish(TextCleaner.clean(d))
                 print("{\"polish_ms\":\(ms(t0.duration(to: .now))),\"in\":\"\(d)\",\"out\":\"\(p ?? "(fallback: light)")\"}")
             }
-            let text = "hey can u send me the invoice asap, the client is waiting and we cant ship till its paid"
-            for instruction in ["Make this more formal", "Translate this to Russian", "Shorten this"] {
-                let t0 = ContinuousClock.now
-                let r = await brain.rewrite(text, instruction: instruction) ?? "?"
-                print("{\"rewrite_ms\":\(ms(t0.duration(to: .now))),\"how\":\"\(instruction)\",\"out\":\"\(r)\"}")
-            }
             return true
         }
         if args.contains("--selftest-followups") {
@@ -111,16 +105,6 @@ enum SelfTest {
         }
         if let i = args.firstIndex(of: "--selftest-voice-samples"), args.indices.contains(i + 1) {
             await voiceSamples(out: URL(fileURLWithPath: args[i + 1]))
-            return true
-        }
-        if let i = args.firstIndex(of: "--selftest-ui"), args.indices.contains(i + 1) {
-            // Finds (never presses) a control in the app in front: proves the Accessibility path works.
-            let label = args[i + 1]
-            let (found, app) = await Task { @MainActor in
-                ((await UIControl.find(label))?.title ?? "", UIControl.frontAppName)
-            }.value
-            print("{\"app\":\"\(app)\",\"label\":\"\(args[i + 1])\",\"found\":\"\(found)\","
-                + "\"trusted\":\(AXIsProcessTrusted())}")
             return true
         }
         if let i = args.firstIndex(of: "--selftest-doc"), args.indices.contains(i + 2) {
@@ -143,15 +127,6 @@ enum SelfTest {
             let made = DocumentReader.read(URL(fileURLWithPath: args[i + 1]))
                 .flatMap { DashboardMaker.make($0, in: URL(fileURLWithPath: args[i + 2])) }
             print("{\"dashboard\":\(json(made?.url.path ?? "none")),\"facts\":\(json(made?.facts ?? ""))}")
-            return true
-        }
-        if args.contains("--selftest-screen") {
-            // Reads the front window like "what's on my screen?" — prints only sizes, never the text itself.
-            let r = await Task { @MainActor in await ScreenContext.read() }.value
-            switch r {
-            case .success(let s): print("{\"app\":\"\(s.app)\",\"source\":\"\(s.source)\",\"chars\":\(s.text.count)}")
-            case .failure(let f): print("{\"failure\":\"\(f)\"}")
-            }
             return true
         }
         if args.contains("--selftest-facts") {

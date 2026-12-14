@@ -13,12 +13,6 @@ Source: https://github.com/Louis-CFM/coucou — adapted parts (each file names i
   `NotchBuddy/Sources/App/FlowDictation.swift` (`FlowPaste`).
 - `Aethera/Audio/SystemMute.swift` — from `NotchBuddy/Sources/App/SystemMute.swift` (mute while dictating, restore
   after a crash).
-- `Aethera/Speech/Snippets.swift` — the set-aside snippet marks, from `NotchBuddy/Sources/App/FlowText.swift`.
-- `Aethera/Notes/NoteEcho.swift` — from `NotchBuddy/Sources/App/NoteEcho.swift` (the call's echo filter).
-- `Aethera/Notes/NoteModels.swift` — fragment merging, echo word runs and the transcript build, from
-  `NotchBuddy/Sources/App/NoteModels.swift`.
-- `Aethera/Notes/NoteChannel.swift`, `Aethera/Notes/NoteCapture.swift` — two-channel call capture, from
-  `NotchBuddy/Sources/App/NoteAudio.swift`.
 
 Aethera is independent and not affiliated with or endorsed by Coucou. The Coucou name, the Mochi character, its
 icon and sounds are not used.

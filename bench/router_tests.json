@@ -70,6 +70,18 @@
   ]
  },
  {
+  "utt": "Make the video full screen",
+  "tool": "music_control",
+  "needles": [
+   "fullscreen"
+  ]
+ },
+ {
+  "utt": "Next slide",
+  "tool": "answer",
+  "needles": []
+ },
+ {
   "utt": "Find the file with the Aethera price list",
   "tool": "file_find",
   "needles": [
@@ -153,13 +165,6 @@
   ]
  },
  {
-  "utt": "Minimize the window",
-  "tool": "window_control",
-  "needles": [
-   "minimize"
-  ]
- },
- {
   "utt": "How many files are in my downloads?",
   "tool": "file_query",
   "needles": [
@@ -168,19 +173,12 @@
  },
  {
   "utt": "Delete the old invoices from downloads",
-  "tool": "file_trash",
-  "needles": [
-   "invoice"
-  ]
- },
- {
-  "utt": "Take a screenshot",
-  "tool": "screenshot",
+  "tool": "answer",
   "needles": []
  },
  {
-  "utt": "Что у меня в буфере обмена",
-  "tool": "clipboard_read",
+  "utt": "Take a screenshot",
+  "tool": "answer",
   "needles": []
  },
  {
@@ -199,94 +197,32 @@
  },
  {
   "utt": "Close this tab",
-  "tool": "browser_tabs",
-  "needles": [
-   "close"
-  ]
- },
- {
-  "utt": "Какие вкладки открыты",
-  "tool": "browser_tabs",
-  "needles": [
-   "list"
-  ]
+  "tool": "answer",
+  "needles": []
  },
  {
   "utt": "Click the Save button",
-  "tool": "ui_click",
-  "needles": [
-   "save"
-  ]
- },
- {
-  "utt": "Нажми отправить",
-  "tool": "ui_click",
-  "needles": [
-   "отправить"
-  ]
- },
- {
-  "utt": "Choose export from the file menu",
-  "tool": "ui_click",
-  "needles": [
-   "export"
-  ]
+  "tool": "answer",
+  "needles": []
  },
  {
   "utt": "Remember that my sister's name is Lola",
-  "tool": "memory_save",
-  "needles": [
-   "Lola"
-  ]
- },
- {
-  "utt": "Забудь про машину",
-  "tool": "memory_forget",
-  "needles": [
-   "машин"
-  ]
- },
- {
-  "utt": "What do you know about me?",
-  "tool": "memory_recall",
+  "tool": "answer",
   "needles": []
  },
  {
   "utt": "Type hello, I'll be there at five",
-  "tool": "ui_type",
-  "needles": [
-   "hello"
-  ]
- },
- {
-  "utt": "Нажми энтер",
-  "tool": "ui_key",
-  "needles": [
-   "enter"
-  ]
- },
- {
-  "utt": "Scroll down",
-  "tool": "ui_scroll",
-  "needles": [
-   "down"
-  ]
- },
- {
-  "utt": "Прокрути наверх",
-  "tool": "ui_scroll",
-  "needles": [
-   "top"
-  ]
+  "tool": "answer",
+  "needles": []
  },
  {
   "utt": "What's on my screen?",
-  "tool": "screen_read",
+  "tool": "answer",
   "needles": []
  },
  {
   "utt": "Can you summarize the article I'm reading",
-  "tool": "screen_read",
+  "tool": "answer",
   "needles": []
  },
  {

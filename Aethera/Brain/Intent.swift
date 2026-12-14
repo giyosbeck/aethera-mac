@@ -1,7 +1,8 @@
 import Foundation
 
 /// Every action Aethera can route a spoken command to. The F0 benchmark (bench/router_spec.py, kept as measured) had
-/// a longer list: reminders, calendar, mail, messages, notes, weather, Shortcuts and call notes were removed on 2026-12-14.
+/// a longer list: reminders, calendar, mail, messages, notes, weather, Shortcuts, call notes, research and the web
+/// agent, and the screen, window, tab, clipboard, Trash, memory and dictation-recall commands were removed on 2026-12-14.
 enum Tool: String, CaseIterable, Codable, Sendable {
     case timerSet = "timer_set"
     case browserOpen = "browser_open"
@@ -11,27 +12,10 @@ enum Tool: String, CaseIterable, Codable, Sendable {
     case systemInfo = "system_info"
     case volumeSet = "volume_set"
     case appControl = "app_control"
-    case windowControl = "window_control"
     case fileQuery = "file_query"
-    case fileTrash = "file_trash"
-    case clipboardRead = "clipboard_read"
-    case screenshot
-    case browserTabs = "browser_tabs"
-    case uiClick = "ui_click"
-    case uiType = "ui_type"
-    case uiKey = "ui_key"
-    case uiScroll = "ui_scroll"
-    case screenRead = "screen_read"
-    case textEdit = "text_edit"
-    case dictationRecall = "dictation_recall"
-    case dictationRetype = "dictation_retype"
     case documentRead = "document_read"
     case dashboardMake = "dashboard_make"
     case appWindow = "app_window"
-    case memorySave = "memory_save"
-    case memoryForget = "memory_forget"
-    case memoryRecall = "memory_recall"
-    case offRecord = "off_record"
     case answer
 
     /// One-line description shown to the model in the system prompt.
@@ -40,32 +24,15 @@ enum Tool: String, CaseIterable, Codable, Sendable {
         case .timerSet: "Start a countdown timer. args: [duration]"
         case .browserOpen: "Open a website or app page in the browser. args: [site_or_url]"
         case .webSearch: "Search the web. args: [query]"
-        case .musicControl: "Control music. args: [play|pause|next|previous]"
+        case .musicControl: "Control music and videos. args: [play|pause|next|previous|fullscreen]"
         case .fileFind: "Find a file on the Mac. args: [query]"
         case .systemInfo: "Facts about this Mac, the time and date. args: [battery|disk|apps|front|volume|time|date]"
         case .volumeSet: "Change the sound volume. args: [up|down|mute|unmute|0-100]"
         case .appControl: "Quit, hide or switch to a running app. args: [quit|hide|switch, app name]"
-        case .windowControl: "Change the front window. args: [minimize|fullscreen|exit_fullscreen|close]"
         case .fileQuery: "Count, list, size or newest files of a folder. args: [count|list|size|recent, folder]"
-        case .fileTrash: "Move matching files to the Trash (asks the user first). args: [what, folder]"
-        case .clipboardRead: "Read the text on the clipboard. args: []"
-        case .screenshot: "Take a screenshot to the Desktop. args: []"
-        case .browserTabs: "Browser tabs. args: [list|current|close|switch, tab words]"
-        case .uiClick: "Press a button or menu item in the app in front. args: [label or \"Menu > Item\"]"
-        case .uiType: "Type text into the focused text field. args: [text]"
-        case .uiKey: "Press a keyboard key in the app in front. args: [enter|tab|escape|space|backspace|up|down|left|right]"
-        case .uiScroll: "Scroll the window in front. args: [up|down|top|bottom]"
-        case .screenRead: "Answer about what is on the screen or selected (read, summarise, translate, explain). args: [question]"
-        case .dictationRecall: "Say what the user last dictated (typed by voice with the fn key). args: []"
-        case .dictationRetype: "Type the user's last dictation again at the cursor. args: []"
         case .documentRead: "Answer about a Word, Excel, PowerPoint, PDF or CSV file (what is in it, totals, summary). args: [question with the file name]"
-        case .appWindow: "Open the Aethera window (conversations, browser, dictations, files, memory, skills). args: [section]"
+        case .appWindow: "Open the Aethera window (conversations, dictations, files, memory, skills). args: [section]"
         case .dashboardMake: "Make a dashboard (key numbers, chart, table) from an Excel or CSV file and open it. args: [file words]"
-        case .textEdit: "Rewrite the SELECTED text in place (shorter, more formal, fix grammar, translate to …). args: [instruction]"
-        case .memorySave: "Remember something the user tells you to remember. args: [text]"
-        case .memoryForget: "Forget what you remembered about something. args: [topic]"
-        case .memoryRecall: "Say what you remember (about a topic, or about the user). args: [topic or empty]"
-        case .offRecord: "Stop writing anything down for 10 minutes. args: []"
         case .answer: "Answer a general question in words (no app action). args: [question]"
         }
     }
@@ -75,16 +42,11 @@ extension Intent {
     /// Tools that change something (create, send, set). The 2B router once picked calendar_create "17:00 Open the
     /// requested file" for a complaint about permissions (2026-11-13) — such routes need an explicit action verb.
     var hasSideEffects: Bool {
-        [.timerSet, .fileTrash, .appControl,
-         .windowControl, .volumeSet, .screenshot, .uiClick, .uiType, .uiKey, .uiScroll, .textEdit, .dictationRetype, .dashboardMake,
+        [.timerSet, .appControl, .volumeSet, .dashboardMake,
          // Opening a site or searching acts on the screen too: talking ABOUT my.telegram.org opened Telegram Web
          // (owner 2026-11-13 11:12, "it does things immediately, I was only asking").
          .browserOpen, .webSearch, .musicControl].contains(tool)
     }
-
-    /// Destructive or outward actions: done only after the user says yes, decided here in code — never by the model
-    /// (lesson from the Aethera audit: a model-set "confirmed" flag was bypassed in iliaPas5555's repo).
-    var needsConfirmation: Bool { [.fileTrash].contains(tool) }
 
     private static let actionVerb = try! NSRegularExpression(
         pattern: #"\b(remind|reminder|add|create|schedule|set|book|put|make|send|write|note|timer|wake me|email|mail|message|text|tell|скинь|кинь|пришли|сообщи|delete|remove|trash|run|shortcut|click|press|tap|choose|select|type|scroll|paste|вставь|rewrite|rephrase|shorten|translate|fix|перепиши|сократи|исправь|переведи|сделай|напечатай|набери|прокрути|листай|нажми|кликни|выбери|запусти|quit|close|hide|switch|minimi|full ?screen|volume|louder|quieter|mute|screenshot|напомни|напоминани|добавь|создай|запланируй|поставь|установи|отправь|напиши|запиши|заметк|таймер|разбуди|удали|выкинь|закрой|выйди|скрой|сверни|переключ|громк|тише|звук|скриншот|снимок)"#,
@@ -99,7 +61,7 @@ extension Intent {
         pattern: #"\b(make|create|build|generate|draw|show|сделай|создай|построй|собери|нарисуй|покажи)"#,
         options: [.caseInsensitive])
     private static let musicVerb = try! NSRegularExpression(
-        pattern: #"\b(play|pause|resume|next|skip|previous|music|song|track|включи|выключи|пауз|следующ|предыдущ|музык|песн|трек)"#,
+        pattern: #"\b(play|pause|resume|next|skip|previous|music|song|track|video|full ?screen|включи|выключи|пауз|следующ|предыдущ|музык|песн|трек|видео|весь экран|полноэкран)"#,
         options: [.caseInsensitive])
 
     /// The LLM's route, unless it would act without the user asking for that kind of action — then it becomes a

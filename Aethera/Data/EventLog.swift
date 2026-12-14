@@ -140,31 +140,5 @@ actor EventLog {
         return rows
     }
 
-    /// "Forget X" (M2): deletes every logged event whose transcript or reply contains one of `phrases` (case-insensitive,
-    /// 3+ characters) and returns the names of their archived audio files, so the caller can delete the audio too.
-    func purge(containing phrases: [String]) -> [String] {
-        let terms = phrases.map { $0.lowercased().trimmingCharacters(in: .whitespacesAndNewlines) }.filter { $0.count >= 3 }
-        guard !terms.isEmpty else { return [] }
-        let clause = terms.map { _ in "(instr(lower(transcript), ?) > 0 OR instr(lower(coalesce(reply,'')), ?) > 0)" }
-            .joined(separator: " OR ")
-        let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
-        func run(_ sql: String, _ row: ((OpaquePointer?) -> Void)? = nil) {
-            var stmt: OpaquePointer?
-            guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return }
-            defer { sqlite3_finalize(stmt) }
-            for (i, t) in terms.enumerated() {
-                sqlite3_bind_text(stmt, Int32(2 * i + 1), t, -1, transient)
-                sqlite3_bind_text(stmt, Int32(2 * i + 2), t, -1, transient)
-            }
-            while sqlite3_step(stmt) == SQLITE_ROW { row?(stmt) }
-        }
-        var files: [String] = []
-        run("SELECT audio_file FROM events WHERE audio_file IS NOT NULL AND (\(clause))") { stmt in
-            if let f = sqlite3_column_text(stmt, 0) { files.append(String(cString: f)) }
-        }
-        run("DELETE FROM events WHERE \(clause)")
-        return files
-    }
-
     enum LogError: Error { case open, schema, prepare, write }
 }

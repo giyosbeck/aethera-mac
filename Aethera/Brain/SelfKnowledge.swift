@@ -16,14 +16,16 @@ enum SelfKnowledge {
 
     static let alsoCan = "Besides commands: the user holds fn to dictate into any app (clean-up Raw, Light or "
         + "Polished; double-tap fn = hands-free); the notch shows a player for any media (YouTube too), a file shelf, timers, "
-        + "and every action as a card with Yes/No; you remember conversations for two days and facts the user "
-        + "asks you to remember; you ignore 'Aethera' said by videos; you speak English and Russian; your thinking is the AI "
+        + "and every action as a card; you remember conversations for two days and learn lasting facts from them "
+        + "(the Memory page in the Aethera window shows them and forgets any); you ignore 'Aethera' said by videos; you speak English and Russian; your thinking is the AI "
         + "connected in Settings → AI."
 
     static let limits = "You cannot: make phone calls or record them; see what is in photos or videos; type passwords or card "
         + "details (the user does that part); send messages or emails, read mail, or use the calendar, reminders "
         + "and contacts; tell the weather; buy or pay anything "
-        + "yourself; know live facts (news, prices, scores) or browse the web for an answer; run when the Mac is asleep; read "
+        + "yourself; know live facts (news, prices, scores) or browse the web for an answer; see or read the screen, "
+        + "rewrite selected text, click, type, press keys or scroll for the user, control windows or browser tabs, read "
+        + "the clipboard, take screenshots or delete files; run when the Mac is asleep; read "
         + "old .doc/.xls/.ppt files, scanned PDFs or Excel sheets after the first; edit or save Word/Excel files; "
         + "read more than the first part of a long document."
 
@@ -38,7 +40,7 @@ enum SelfKnowledge {
     /// Skills as a person says them, grouped. A switch without `default`: a new tool doesn't compile until it has a
     /// group, so Aethera can't have a skill it doesn't know about.
     enum Group: CaseIterable {
-        case time, media, web, files, screen, memory, mac
+        case time, media, web, files, mac
 
         func phrase(_ l: SpokenLanguage) -> String {
             let ru = l == .russian
@@ -48,9 +50,6 @@ enum SelfKnowledge {
             case .web: return ru ? "приложения, сайты и поиск в вашем браузере" : "opening apps and sites, and searching in your browser"
             case .files: return ru ? "поиск файлов, чтение Word, Excel и PDF и дашборды из таблиц"
                 : "finding files, reading Word, Excel and PDF files, and dashboards from tables"
-            case .screen: return ru ? "чтение экрана, правка выделенного текста, печать и клики за вас"
-                : "reading your screen, rewriting selected text, typing and clicking for you"
-            case .memory: return ru ? "то, что вы просите запомнить" : "remembering what you tell me"
             case .mac: return ru ? "время, заряд и место на диске" : "the time, battery and disk space"
             }
         }
@@ -63,8 +62,6 @@ enum SelfKnowledge {
         case .media: ["Play music", "Next song", "Pause the video"]
         case .web: ["Open YouTube", "Search the web for flights to Istanbul", "Open Spotify"]
         case .files: ["What's the total in the sales Excel?", "Summarize contract.pdf", "Make a dashboard from sales"]
-        case .screen: ["What's on my screen?", "Make this more formal", "Type it again"]
-        case .memory: ["Remember that my car is parked on level 2", "What do you know about me?", "Where did I park?"]
         case .mac: ["What time is it?", "How much battery is left?", "How much disk space is left?"]
         }
     }
@@ -75,8 +72,6 @@ enum SelfKnowledge {
         case .media: "Music and video"
         case .web: "Apps and the web"
         case .files: "Files"
-        case .screen: "Your screen and text"
-        case .memory: "Memory"
         case .mac: "This Mac"
         }
     }
@@ -87,8 +82,6 @@ enum SelfKnowledge {
         case .media: "play.circle"
         case .web: "globe"
         case .files: "doc.text"
-        case .screen: "text.viewfinder"
-        case .memory: "brain"
         case .mac: "laptopcomputer"
         }
     }
@@ -97,11 +90,8 @@ enum SelfKnowledge {
         switch t {
         case .timerSet: .time
         case .musicControl, .volumeSet: .media
-        case .browserOpen, .webSearch, .browserTabs, .appControl: .web
-        case .fileFind, .fileQuery, .fileTrash, .documentRead, .dashboardMake: .files
-        case .screenRead, .textEdit, .uiClick, .uiType, .uiKey, .uiScroll, .screenshot, .windowControl, .clipboardRead,
-             .dictationRecall, .dictationRetype: .screen
-        case .memorySave, .memoryForget, .memoryRecall, .offRecord: .memory
+        case .browserOpen, .webSearch, .appControl: .web
+        case .fileFind, .fileQuery, .documentRead, .dashboardMake: .files
         case .systemInfo, .appWindow: .mac
         case .answer: nil
         }

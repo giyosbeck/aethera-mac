@@ -20,7 +20,7 @@ colours, sizes or fonts. New token → add it here and in `Tokens.swift` first, 
 | Size | `result` | 440×116 | Notch showing inserted text or an error |
 | Size | `virtualNotch` | 180×30 | Collapsed pill on screens without a notch |
 | Size | `panelMax` | 800×570 | Fixed panel window; the shape animates inside it |
-| AppSize | `statLabel` / `triggerField` | 140 / 200 | Dictations page: app names beside bars; snippet trigger field |
+| AppSize | `statLabel` | 140 | Dictations page: app names beside bars |
 | Size | `home` / `cardWidth` / `cardMaxHeight` | 580×236 / 460 / 300 | Hover home view; cards |
 | Font | `body` / `caption` | 13 medium / 11 regular | Notch text |
 | Motion | `open` / `close` | spring 0.5 / 0.72 · ease (0.45,0,0.2,1) 0.34 s | Island growing / shrinking (NotchView picks by area) |
@@ -43,7 +43,7 @@ colours, sizes or fonts. New token → add it here and in `Tokens.swift` first, 
 | 1 | `WaveformView` | `Components/WaveformView.swift` | Live mic bars; exists only while listening |
 | 1 | `NotchButton` | `Components/NotchButton.swift` | The one button inside the notch: symbol and/or title; plain / primary / danger |
 | 2 | `WakeCalibrationControl` | `Components/WakeCalibrationControl.swift` | "Teach Aethera my voice" (Settings + onboarding) |
-| 2 | `NotchCardView` | `Notch/NotchCardView.swift` | Aethera card: icon, title, detail, rows, Yes/No for a question; Copy for dictated words with no text field |
+| 2 | `NotchCardView` | `Notch/NotchCardView.swift` | Aethera card: icon, title, detail, rows; Copy for dictated words with no text field |
 | 3 | `NotchHomeView` | `Notch/NotchHomeView.swift` | Hover the idle notch: now playing, next event, timers, battery, Talk to Aethera |
 | 3 | `NotchLiveActivity` | `Notch/NotchLiveViews.swift` | Closed notch: running timer, or artwork + `MusicBars` while music plays |
 | 3 | `NotchPeekView` | `Notch/NotchLiveViews.swift` | A few seconds of news under the closed notch: new song (artwork + bars in the ears, title over a quieter artist line), charger |

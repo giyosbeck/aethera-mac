@@ -23,7 +23,7 @@ enum WindowSnapshots {
                                to: dir.appendingPathComponent(name))
             }
         }
-        // The Dictations page's editor tabs (Words and Snippets show this Mac's own files).
+        // The Dictations page's editor tabs (Words shows this Mac's own file).
         state.section = .dictations
         for tab in DictationTab.allCases where tab != .history {
             state.dictationTab = tab

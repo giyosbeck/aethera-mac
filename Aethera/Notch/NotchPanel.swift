@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Borderless, non-activating panel sitting over the notch. It never takes focus, so the text cursor stays in the
 /// user's app (needed for pasting dictation). Mouse events pass through, except while the pointer is over the
-/// visible notch and it has something to click (home view, a yes/no card) — the rest of the big transparent
+/// visible notch and it has something to click (home view, a copy card) — the rest of the big transparent
 /// panel never blocks the menu bar or browser tabs under it.
 /// Which display it lives on comes from `ScreenPlacement` + the owner's saved choice, and is re-evaluated whenever
 /// displays are connected, disconnected or rearranged.

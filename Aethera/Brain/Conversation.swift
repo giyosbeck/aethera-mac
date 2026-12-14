@@ -58,22 +58,6 @@ enum Conversation {
         return letters > 0 && foreign > 0
     }
 
-    private static let ownStuffRE = try! NSRegularExpression(
-        pattern: #"\b(my|mine|do i have|i have|my mac|this mac|downloads?|desktop|folder|files?|images?|photos?|pictures?|videos?|emails?|mails?|messages?|inbox|calendar|meetings?|battery|disk|tabs?|мо[йяеи]|у меня|загрузк\w*|рабоч\w* стол\w*|папк\w*|файл\w*|фото\w*|картин\w*|видео|пис[ьe]м\w*|сообщени\w*|календар\w*|встреч\w*|батаре\w*|вкладк\w*)\b"#,
-        options: [.caseInsensitive])
-
-    /// About the user's own things — files, mail, calendar, this Mac — which the model cannot know without a tool.
-    static func isAboutOwnStuff(_ text: String) -> Bool { matches(ownStuffRE, text) }
-
-    /// A number in the reply that appears nowhere in what it was given: about the user's own things that is invented
-    /// ("You have 32 images" after a count of 115 items — owner 2026-11-13 09:17).
-    static func hasUnsupportedNumber(_ reply: String, evidence: String) -> Bool {
-        func numbers(_ s: String) -> Set<String> {
-            Set(s.components(separatedBy: CharacterSet.decimalDigits.inverted).filter { !$0.isEmpty })
-        }
-        return !numbers(reply).subtracting(numbers(evidence)).isEmpty
-    }
-
     private static let followUpRE = try! NSRegularExpression(
         pattern: #"\b(again|same|it|that|this|them|too|also|another|one more|more|instead|the other|ещ[её]|снова|опять|то же|так же|это|этого|его|её|их|тоже|также|другой|вместо)\b"#,
         options: [.caseInsensitive])
@@ -171,15 +155,6 @@ enum Conversation {
         let words = rest.lowercased().split { !$0.isLetter && $0 != "'" }.filter { !filler.contains(String($0)) }
         return words.count <= 2
     }
-
-    private static let yesRE = wholeUtterance(
-        of: #"yes|yeah|yep|sure|do it|go ahead|confirm|correct|right|да|ага|давай|конечно|подтверждаю|делай|верно|ha|xa|ha ha|xo'p|xop|mayli|albatta|ха|хоп|майли"#)
-    private static let noRE = wholeUtterance(
-        of: #"no|nope|don'?t|do not|cancel|stop|never ?mind|нет|не надо|не нужно|отмена|отмени|стоп|yo'?q|yoq|kerak emas|kerakmas|bekor qil|йўқ|йук|ёк"#)
-
-    /// Answers to "Shall I?" — the confirmation for destructive actions is decided by these, in code.
-    static func isYes(_ text: String) -> Bool { matches(yesRE, text) }
-    static func isNo(_ text: String) -> Bool { matches(noRE, text) }
 
     /// True when what the mic heard is mostly Aethera's own words (residual echo), not the user.
     /// Echo repeats a stretch of what Aethera said, in order. Shared words are not enough: "Why you don't know?" after

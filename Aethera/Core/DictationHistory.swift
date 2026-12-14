@@ -1,8 +1,7 @@
 import Foundation
 
-/// The last few dictations (fn key), so Aethera knows them: "what did I just dictate?", "type it again", "improve this
-/// idea" (owner 2026-11-13: he dictated, asked Aethera what he said, and Aethera had no idea). RAM only — the event log
-/// already keeps dictations by the owner's data setting.
+/// The last few dictations (fn key), for ⌃⌘V "type the last dictation again". RAM only — the event log already keeps
+/// dictations by the owner's data setting. (Asking Aethera about them by voice went on 2026-12-14.)
 @MainActor
 final class DictationHistory {
     struct Item: Equatable {
@@ -21,11 +20,4 @@ final class DictationHistory {
     }
 
     var last: Item? { items.last }
-
-    /// For the answer model: the newest dictation of the last half hour.
-    func contextLine(now: Date = .now) -> String {
-        guard let d = last, now.timeIntervalSince(d.at) < 1800 else { return "" }
-        let age = SessionContext.age(of: d.at, now: now)
-        return "The user's last dictation (\(age.isEmpty ? "just now" : age), typed into \(d.app)): \"\(d.text.prefix(400))\""
-    }
 }

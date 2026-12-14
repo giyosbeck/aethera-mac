@@ -30,14 +30,8 @@ enum AvatarSnapshots {
             ("a10-open-error", 0.12, { $0.state = .error("Microphone access is off.") }),
             ("a11-open-error-card", 1.5, {
                 $0.state = .result("x")
-                $0.card = .result(for: .uiClick, spoken: "I couldn't find a Save button in Finder.",
-                                  facts: "Couldn't find Save in Finder.")
-            }),
-            ("a12-open-confirm-listening", 0.4, {
-                $0.state = .listening
-                $0.levels = (0..<24).map { Float(abs(sin(Double($0) / 4))) * 0.6 }
-                $0.card = .confirm("trash.fill", "Shall I move these 3 files to the Trash?",
-                                   items: ["invoice-old.pdf", "invoice-draft.docx"])
+                $0.card = .result(for: .fileFind, spoken: "I couldn't find a file called budget.",
+                                  facts: "Couldn't find budget.")
             }),
             ("a13-home", 1.0, { $0.home = true }),
             ("a14-no-notch-idle", 1.0, { m in m.hasNotch = false; m.collapsedSize = Tokens.Size.virtualNotch }),

@@ -3,13 +3,12 @@ import SwiftUI
 
 /// The Dictations page's tabs: what was dictated, and what shapes the next dictation.
 enum DictationTab: String, CaseIterable, Identifiable {
-    case history, words, snippets, styles
+    case history, words, styles
     var id: Self { self }
     var title: String {
         switch self {
         case .history: String(localized: "History")
         case .words: String(localized: "Words")
-        case .snippets: String(localized: "Snippets")
         case .styles: String(localized: "App styles")
         }
     }
@@ -44,30 +43,6 @@ struct WordsEditor: View {
                 return h.isEmpty || m.isEmpty ? nil : (h, m)
             }
             Vocabulary.save(Dictionary(pairs, uniquingKeysWith: { a, _ in a }))
-        }
-    }
-}
-
-/// Say a trigger, get a whole text (snippets.json).
-struct SnippetsEditor: View {
-    @State private var snippets = Snippets.load()
-
-    var body: some View {
-        EditorCard(title: "Snippets",
-                   detail: "Say the trigger while dictating — “my address” — and the whole text is typed in its place.",
-                   add: "Add snippet", onAdd: { snippets.append(Snippet(trigger: "", text: "")) }) {
-            ForEach($snippets) { $s in
-                HStack(alignment: .top, spacing: Tokens.Space.s) {
-                    TextField("Trigger (e.g. my signature)", text: $s.trigger).textFieldStyle(.roundedBorder)
-                        .frame(width: Tokens.AppSize.triggerField)
-                    TextField("Text to type", text: $s.text, axis: .vertical).textFieldStyle(.roundedBorder)
-                        .lineLimit(1...4)
-                    RemoveButton { snippets.removeAll { $0.id == s.id } }
-                }
-            }
-        }
-        .onChange(of: snippets) { _, new in
-            Snippets.save(new.filter { !$0.trigger.trimmingCharacters(in: .whitespaces).isEmpty && !$0.text.isEmpty })
         }
     }
 }

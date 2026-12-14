@@ -64,8 +64,6 @@ enum Tokens {
         static let skillCard: CGFloat = 300
         /// App names beside their bars on the Dictations page.
         static let statLabel: CGFloat = 140
-        /// A snippet's trigger field beside its text.
-        static let triggerField: CGFloat = 200
     }
 
     enum Window {

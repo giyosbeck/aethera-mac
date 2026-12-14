@@ -134,7 +134,7 @@ struct DocumentRouteTests {
     func foldersUnchanged() {
         #expect(RuleRouter.route("how many files are in downloads")?.tool == .fileQuery)
         #expect(RuleRouter.route("сколько файлов на рабочем столе")?.tool == .fileQuery)
-        #expect(RuleRouter.route("summarize this document")?.tool == .screenRead)
+        #expect(RuleRouter.route("summarize this document")?.tool != .fileQuery)
     }
 }
 

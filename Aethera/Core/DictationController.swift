@@ -182,15 +182,10 @@ final class DictationController {
         return await Task.detached(priority: .userInitiated) { SpeechEndpointer.containsSpeech(samples) ?? true }.value
     }
 
-    /// The dictation level of the app in front (Raw / Light punctuation / Polished), with snippets: a trigger heard
-    /// is set aside as a mark first, so neither the vocabulary nor the model rewrites the snippet's own text.
+    /// The dictation level of the app in front (Raw / Light punctuation / Polished).
     private func finished(_ heard: String, uzbek: Bool) async -> String {
         let polish = settings.polish(for: NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
-        let set = Snippets.prepare(heard, snippets: Snippets.load())
-        let fallback = Snippets.finish(Vocabulary.apply(TextCleaner.clean(set.text), table: Vocabulary.table()),
-                                       marks: set.marks)
-        let out = await leveled(set.text, polish: polish, uzbek: uzbek)
-        return Snippets.keepsMarks(out, set.marks) ? Snippets.finish(out, marks: set.marks) : fallback
+        return await leveled(heard, polish: polish, uzbek: uzbek)
     }
 
     private func leveled(_ heard: String, polish: AppSettings.DictationPolish, uzbek: Bool) async -> String {

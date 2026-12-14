@@ -17,7 +17,7 @@ extension AssistantController {
             try? await Task.sleep(for: Self.rollingDelay)
             // Not in a conversation — mic open or closed: with listening off the mic closes after each talk, and the
             // pass never ran then (owner 2026-11-14, Memory page empty).
-            guard let self, !Task.isCancelled, self.phase != .session, !self.offRecord else { return }
+            guard let self, !Task.isCancelled, self.phase != .session else { return }
             await self.summarizeEarlier(now: .now)
             // …and the lasting facts from this conversation, so "remember" works without saying it (owner
             // 2026-11-13: "memory should work automatically" — the nightly pass alone left it empty all day).
@@ -25,7 +25,7 @@ extension AssistantController {
             await self.indexMeanings()
             // …then the nightly work for past days.
             try? await Task.sleep(for: Self.consolidationDelay - Self.rollingDelay)
-            guard !Task.isCancelled, self.phase != .session, !self.offRecord else { return }
+            guard !Task.isCancelled, self.phase != .session else { return }
             await self.consolidate(now: .now)
         }
     }

@@ -44,88 +44,16 @@ enum RuleRouter {
             let t = s[r.upperBound...].trimmingCharacters(in: .whitespaces)
             return t.isEmpty ? nil : t.replacingOccurrences(of: #"\s+(app|приложение)$"#, with: "", options: .regularExpression)
         }
-        if has(#"(screenshot|screen shot|скриншот|снимок экрана)"#) { return Intent(tool: .screenshot, args: []) }
-        // Presentations: "next slide" / "следующий слайд" is a key, not a question about the screen (owner 13:37).
-        if has(#"^(go to the )?(next|следующ\w*) (slide|слайд)|^(слайд )?вперед$"#) { return Intent(tool: .uiKey, args: ["right"]) }
-        if has(#"^(go to the |go back to the )?(previous|last|предыдущ\w*|прошл\w*) (slide|слайд)|^(слайд )?назад$"#) {
-            return Intent(tool: .uiKey, args: ["left"])
-        }
-        // The last dictation: say it, or type it again.
-        if has(#"^(what did i (just )?(dictate|write|type|say in (the )?dictation)|read (back )?(my|the) (last )?dictation|что я (только что )?(надиктовал|продиктовал|написал голосом)|прочитай (мою )?(последнюю )?диктовку)"#) {
-            return Intent(tool: .dictationRecall, args: [])
-        }
-        if has(#"^((type|paste|insert) (it|that|my (last )?dictation|what i dictated) (again|here)|(вставь|напечатай) (это |мою диктовку |то,? что я надиктовал )?(ещ[её] раз|снова|сюда))"#) {
-            return Intent(tool: .dictationRetype, args: [])
-        }
-        // Edit Mode: rewrite the selected text in place ("make this more formal", "сократи это", "translate this to
-        // Russian"). A plain "translate this" stays a screen question (said aloud).
-        if has(#"^(please )?(make (this|it|that|the (selected )?text|the selection) (more |less |a bit |a little )?(formal|informal|polite|friendly|professional|casual|shorter|longer|clearer|simpler|concise|better|warmer|nicer|kinder|softer|stronger|persuasive|positive)\b|shorten (this|it|that)|rewrite (this|it|that)|rephrase (this|it|that)|fix (the )?(grammar|spelling|typos|mistakes)( in (this|it|that))?|(translate|turn) (this|it|that|the (selected )?text) (in)?to \w+|сократи (это|текст)|перепиши (это|текст)|исправь (ошибки|грамматику|текст|это)|сделай (это|текст) (более |менее )?(формальн|официальн|вежлив|дружелюбн|короче|длиннее|понятнее|проще|лучше|мягче)\w*|переведи (это|текст) на \w+)"#) {
-            return Intent(tool: .textEdit, args: [raw.trimmingCharacters(in: .whitespaces)])
-        }
-        // Screen context: questions about what is on the screen or selected.
-        if has(#"(what'?s|what is) (on|in) (my |the |this )?(screen|window|page)|what am i looking at|(read|summari[sz]e|translate|explain|proofread) (this|the|my)( selected)? (page|screen|text|selection|email|mail|message|article|document|error|code|paragraph|window)|summari[sz]e this|translate this|explain this|what does (this|it|the screen) say|что (у меня )?на экране|что я (сейчас )?вижу|(прочитай|перескажи|переведи|объясни|проверь) (это|экран|страницу|текст|письмо|сообщение|статью|ошибку|код|выделенное)|о ч[её]м (эта |это |этот )?(страница|статья|текст|письмо)"#) {
-            return Intent(tool: .screenRead, args: [raw.trimmingCharacters(in: .whitespaces)])
-        }
-        // Memory (M1).
-        if has(#"(off the record|don'?t record|не записывай|не запоминай это)"#) { return Intent(tool: .offRecord, args: []) }
-        if has(#"(what do you (know|remember) about me|what have i told you|что ты (знаешь|помнишь) (обо|про) (мне|меня))"#) {
-            return Intent(tool: .memoryRecall, args: [""])
-        }
-        if let topic = rest(after: #"^(what did i (say|ask|tell you)( you)? about|what do you remember about|что я (говорил|спрашивал|рассказывал) (про|о)|что ты помнишь (про|о))\s+"#) {
-            return Intent(tool: .memoryRecall, args: [topic])
-        }
-        if let topic = rest(after: #"^(forget|забудь)( that| about| what| про| о| что)?\s+"#) {
-            return Intent(tool: .memoryForget, args: [topic])
-        }
-        let rememberPrefix = #"^(remember|запомни)( that| what| что)?\s*:?\s+"#
-        if has(rememberPrefix) {
-            let original = raw.trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
-            let text = original.replacingOccurrences(of: rememberPrefix, with: "", options: [.regularExpression, .caseInsensitive])
-            if !text.isEmpty { return Intent(tool: .memorySave, args: [text]) }
-        }
-        // Layer 3: press something in the app in front.
-        if let item = rest(after: #"^(choose|select|выбери)\s+"#),
-           let r = item.range(of: #"\s+(from|in) (the )?(.+?) menu$|\s+в меню\s+(.+)$"#, options: .regularExpression) {
-            let menu = item[r].replacingOccurrences(of: #"^\s+(from|in) (the )?|\s+menu$|^\s+в меню\s+"#, with: "",
-                                                     options: .regularExpression)
-            return Intent(tool: .uiClick, args: ["\(menu) > \(item[..<r.lowerBound])"])
-        }
-        if let key = rest(after: #"^(press|hit|нажми)( the| на)?\s+"#).flatMap(UIControl.keyName) {
-            return Intent(tool: .uiKey, args: [key])
-        }
-        if has(#"^(scroll|прокрути|пролистай|листай)\b"#) {
-            let dir = has(#"(to the top|top|наверх|в начало|в самый верх)"#) ? "top"
-                : has(#"(to the bottom|bottom|в конец|в самый низ)"#) ? "bottom"
-                : has(#"\b(up|вверх|выше)\b"#) ? "up" : "down"
-            return Intent(tool: .uiScroll, args: [dir])
-        }
-        let typePrefix = #"^(type|напечатай|набери|впиши)( in| out)?\s*:?\s+"#
-        if has(typePrefix) {
-            // The user's own casing and punctuation are what gets typed.
-            let original = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-            let text = original.replacingOccurrences(of: typePrefix, with: "", options: [.regularExpression, .caseInsensitive])
-            if !text.isEmpty { return Intent(tool: .uiType, args: [text]) }
-        }
-        if let label = rest(after: #"^(click|press|tap|hit|нажми|кликни)( on)?( the| на)?\s+"#) {
-            let clean = label.replacingOccurrences(of: #"\s+(button|кнопку)$|^(button|кнопку)\s+"#, with: "",
-                                                   options: .regularExpression)
-            return Intent(tool: .uiClick, args: [clean])
-        }
-        // Layer 2: browser tabs.
-        if has(#"(close (this |the )?tab|закрой вкладку)"#) { return Intent(tool: .browserTabs, args: ["close", ""]) }
-        if let t = rest(after: #"^(switch to|go to) (the )?tab\s+|^(переключись на|открой) вкладку\s+"#) {
-            return Intent(tool: .browserTabs, args: ["switch", t])
-        }
-        if has(#"((what|which) tabs|list (my |the )?tabs|tabs (are )?open|какие вкладки)"#) {
-            return Intent(tool: .browserTabs, args: ["list", ""])
-        }
-        if has(#"(what page is this|what'?s this page|какая (это )?страница|что за страница)"#) {
-            return Intent(tool: .browserTabs, args: ["current", ""])
-        }
-        // "What is in the buffer" is how Uzbek "bufer" / Russian "буфер" come out read into English: the clipboard,
-        // never the screen (the 4B tipped to screen_read once a tool line was added, 2026-11-17).
-        if has(#"(clipboard|буфер(е|а)? обмена|что я скопировал|what did i copy|^what('?s| is) (in|on) (the |my )?buffer\??$)"#) {
-            return Intent(tool: .clipboardRead, args: [])
+        // Full screen (in or out) is YouTube's own "f" key, under music and video control — the runner says so when no
+        // YouTube video is in front. Windows, tabs, the screen and the clipboard aren't Aethera's any more
+        // (2026-12-14): a reply, never quitting an app called "this window".
+        if has(#"(full ?screen|на весь экран|полноэкранн)"#) { return Intent(tool: .musicControl, args: ["fullscreen"]) }
+        // "…in a new tab / в новой вкладке" is still opening a site, not tab control.
+        let newTab = #"(?!.*\b(new|нов\w*) (tabs?|windows?|вкладк\w*|окн\w*))"#
+        if has(#"(minimi[sz]e|сверни|(what|which) tabs|list (my |the )?tabs|tabs (are )?open|какие вкладки)"#)
+            || has("^" + newTab + #"(close|switch to|go to)\b.*\b(windows?|tabs?)[.!?]*$"#)
+            || has("^" + newTab + #"(закрой|переключись на|открой)\b.*\b(окн[оаи]|вкладк\w*)[.!?]*$"#) {
+            return Intent(tool: .answer, args: [raw.trimmingCharacters(in: .whitespaces)])
         }
         if has(#"\b(battery|заряд|батаре)"#) { return Intent(tool: .systemInfo, args: ["battery"]) }
         // The clock is code: "what's time for now" went to "front app" and the model said "The time is now, sir"
@@ -150,9 +78,6 @@ enum RuleRouter {
             let n = s.filter(\.isNumber)
             return Intent(tool: .volumeSet, args: [n.isEmpty ? "up" : n])
         }
-        if has(#"(minimi[sz]e|сверни)"#) { return Intent(tool: .windowControl, args: ["minimize"]) }
-        if has(#"(full ?screen|на весь экран|полноэкранн)"#) { return Intent(tool: .windowControl, args: ["fullscreen"]) }
-        if has(#"(close (this |the )?window|закрой (это )?окно)"#) { return Intent(tool: .windowControl, args: ["close"]) }
         if has(#"(how many files|сколько файлов)"#) { return Intent(tool: .fileQuery, args: ["count", s]) }
         if has(#"(newest|latest|last|recent|последн|нов\w+) (download|file|загрузк|файл)"#) {
             return Intent(tool: .fileQuery, args: ["recent", s])
@@ -162,9 +87,6 @@ enum RuleRouter {
         }
         if has(#"(what'?s in|list|покажи что|что (лежит )?в).*(downloads|documents|desktop|загрузк|документ|рабоч)"#) {
             return Intent(tool: .fileQuery, args: ["list", s])
-        }
-        if let what = rest(after: #"^(delete|remove|trash|удали|выкинь)\s+"#) {
-            return Intent(tool: .fileTrash, args: [what, what])
         }
         if let app = rest(after: #"^(hide|скрой)\s+"#) { return Intent(tool: .appControl, args: ["hide", app]) }
         if let app = rest(after: #"^(switch to|переключись на)\s+"#) { return Intent(tool: .appControl, args: ["switch", app]) }

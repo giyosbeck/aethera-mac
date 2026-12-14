@@ -26,13 +26,12 @@ struct UzbekCommandTests {
         #expect(!UzbekCommand.saidIn("Sardorga yubor: ertaga ofisda bo'laman", "kechqurun kelaman"))
     }
 
-    @Test("His Uzbek words go where the action reads its text — the fact to remember — nowhere else")
+    @Test("No command left takes his Uzbek words as its text, so an intent stays as it was read")
     func payloadSlots() {
-        let save = UzbekCommand.withPayload(Intent(tool: .memorySave, args: ["the car is on level 2"]), "mashina 2-qavatda")
-        #expect(save.args == ["mashina 2-qavatda"])
         let music = Intent(tool: .musicControl, args: ["pause"])
         #expect(UzbekCommand.withPayload(music, "musiqani") == music)
-        #expect(UzbekCommand.withPayload(save, nil) == save)
+        let open = Intent(tool: .browserOpen, args: ["youtube.com"])
+        #expect(UzbekCommand.withPayload(open, "yutubni och") == open)
     }
 
     @Test("Number words become digits in code, endings kept; ordinary words that start like numbers stay")
@@ -76,11 +75,5 @@ struct UzbekWordsGateTests {
     func listShips() {
         #expect(UzbekText.vocabulary.count > 500)
         #expect(UzbekText.vocabulary.contains("och"))
-    }
-
-    @Test("Short Uzbek answers to 'Shall I?' work without the Uzbek model: ha, xo'p, mayli / yo'q, kerak emas")
-    func yesNo() {
-        for y in ["Ha", "Xo'p", "Mayli", "Albatta", "Ха"] { #expect(Conversation.isYes(y), "\(y)") }
-        for n in ["Yo'q", "Yoq", "Kerak emas", "Bekor qil"] { #expect(Conversation.isNo(n), "\(n)") }
     }
 }

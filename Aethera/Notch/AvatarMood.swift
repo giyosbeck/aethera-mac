@@ -30,7 +30,7 @@ enum AvatarMood: Equatable, Sendable, CaseIterable {
         case .result:
             switch i.card {
             case .result, .copy: return .happy
-            case .answer, .confirm, .problem, nil: return .speaking
+            case .answer, .problem, nil: return .speaking
             }
         case .error, .idle:
             if i.peekMark { return .happy }

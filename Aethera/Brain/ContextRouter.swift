@@ -27,13 +27,6 @@ struct SessionContext: Sendable {
         history = Array(exchanges.suffix(Self.historyLimit))
     }
 
-    /// "Forget X" also leaves the live conversation.
-    mutating func forget(_ phrase: String) {
-        let p = phrase.lowercased()
-        guard p.count >= 3 else { return }
-        history.removeAll { $0.user.lowercased().contains(p) || $0.reply.lowercased().contains(p) }
-    }
-
     var dialogue: String { dialogue(now: .now) }
 
     /// "user: … / you: …" lines, oldest first — given to the model with every question. Exchanges from a while ago
@@ -112,19 +105,6 @@ enum ContextRouter {
         return Intent(tool: .fileQuery, args: [command, folder])
     }
 
-    private static let aboutItRE = try! NSRegularExpression(
-        pattern: #"\b(it|this|that|them|more|again|summari[sz]e|explain|translate|shorter|details?|это|этом|его|её|их|подробнее|ещ[её]|переведи|объясни|перескажи|короче)\b"#,
-        options: [.caseInsensitive])
-
-    /// After "what's on my screen?", "So, summarize it" / "переведи это" is about the same screen (owner 10:02: the
-    /// follow-up was dropped and he had to wake Aethera again).
-    static func screenFollowUp(_ command: String, context: SessionContext) -> Intent? {
-        guard context.lastAction?.intent.tool == .screenRead, command.split(separator: " ").count <= 10,
-              aboutItRE.firstMatch(in: command, range: NSRange(command.startIndex..., in: command)) != nil
-        else { return nil }
-        return Intent(tool: .screenRead, args: [command])
-    }
-
     private static let againRE = try! NSRegularExpression(
         pattern: #"^(and |please )?(do (it|that|this|the same)( one more time| again)?|(do it |same )?again|one more time|same again|the same( again)?|(open|run|play|start) (it|that|this) again|ещ[её] (раз|разок)|снова|опять|сделай (это |так |то же )?(ещ[её] раз|снова|опять)|то же самое|давай ещ[её])( please| пожалуйста)?[.!?]*$"#,
         options: [.caseInsensitive])
@@ -168,7 +148,6 @@ enum ContextRouter {
         if let again = repeatLast(command, context: context) { return again }
         if let fix = correction(command, context: context) { return fix }
         if let narrowed = refineFiles(command, context: context) { return narrowed }
-        if let screen = screenFollowUp(command, context: context) { return screen }
         guard let host = context.lastSite?.host,
               let m = searchRE.firstMatch(in: command, range: NSRange(command.startIndex..., in: command)),
               let r = Range(m.range(at: 4), in: command)

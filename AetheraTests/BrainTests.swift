@@ -364,66 +364,9 @@ struct OwnerSessionTests {
         #expect(RuleRouter.route("Make it louder")?.args == ["up"])
         #expect(RuleRouter.route("Сделай тише")?.args == ["down"])
         #expect(RuleRouter.route("Set volume to 30")?.args == ["30"])
-        #expect(RuleRouter.route("Minimize this window")?.args == ["minimize"])
         #expect(RuleRouter.route("How many files in my downloads folder?")?.tool == .fileQuery)
         #expect(RuleRouter.route("Quit Telegram")?.args == ["quit", "telegram"])
         #expect(RuleRouter.route("Закрой телеграм")?.args == ["quit", "телеграм"])
-        #expect(RuleRouter.route("Delete the invoices in downloads")?.tool == .fileTrash)
-        #expect(RuleRouter.route("Take a screenshot")?.tool == .screenshot)
-        #expect(RuleRouter.route("What's on my clipboard?")?.tool == .clipboardRead)
-        #expect(RuleRouter.route("What is in the buffer")?.tool == .clipboardRead)  // Uzbek "bufer" read into English
-        // Not computer commands
-        #expect(RuleRouter.route("Close the deal with Akmal tomorrow")?.tool != .windowControl)
-    }
-
-    @Test("Trashing needs a yes decided in code; 'no' and 'cancel' refuse")
-    func confirmation() {
-        #expect(Intent(tool: .fileTrash, args: []).needsConfirmation)
-        for y in ["Yes", "yes, do it", "Да", "давай", "Go ahead"] { #expect(Conversation.isYes(y), "\(y)") }
-        for n in ["No", "cancel", "Нет", "не надо", "отмена"] { #expect(Conversation.isNo(n), "\(n)") }
-        #expect(!Conversation.isYes("yes I want to know the weather"))
-    }
-
-    @Test("Trash candidates are only names matching every keyword, in a temp folder")
-    @MainActor func trashCandidates() throws {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("aethera-trash-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: dir) }
-        for n in ["invoice-march.pdf", "invoice-april.pdf", "photo.jpg"] {
-            FileManager.default.createFile(atPath: dir.appendingPathComponent(n).path, contents: Data())
-        }
-        let words = FileFinder.keywords("the invoices")
-        let items = try FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)
-        let hits = items.filter { u in words.allSatisfy { u.lastPathComponent.lowercased().contains($0) } }
-        #expect(words == ["invoices"] || words == ["invoice"])
-        #expect(hits.count <= 2 && !hits.contains { $0.lastPathComponent == "photo.jpg" })
-    }
-
-    @Test("Computer use, layer 2: tabs route by rule; AppleScript text is escaped")
-    func layerTwo() {
-        #expect(RuleRouter.route("Close this tab")?.args == ["close", ""])
-        #expect(RuleRouter.route("Which tabs are open?")?.tool == .browserTabs)
-        #expect(RuleRouter.route("Switch to the tab github")?.args == ["switch", "github"])
-        #expect(ScriptActions.quoted("say \"hi\" \\ ok") == "\"say \\\"hi\\\" \\\\ ok\"")
-    }
-
-    @Test("Computer use, layer 3: 'click X' / menus route by rule; risky labels need a yes")
-    func layerThree() {
-        #expect(RuleRouter.route("Click the Save button")?.args == ["save"])
-        #expect(RuleRouter.route("Нажми кнопку отправить")?.args == ["отправить"])
-        #expect(RuleRouter.route("Choose export from the file menu")?.args == ["file > export"])
-        #expect(UIControl.isRisky("Move to Trash") && UIControl.isRisky("Отправить") && UIControl.isRisky("Send"))
-        #expect(!UIControl.isRisky("Save") && !UIControl.isRisky("New Folder"))
-        #expect(UIControl.score("Export…", "export") == 3)
-        #expect(UIControl.score("Export as PDF…", "export") == 2)
-        #expect(UIControl.score("Print", "export") == 0)
-        // Shortcut glyphs and mnemonics in menu titles are not part of what the user says.
-        #expect(UIControl.score("Save ⌘S", "save") == 3)
-        #expect(UIControl.score("&Open", "open") == 3)
-        // Two equally good matches are ambiguous (a risky press is then refused); a unique best is not.
-        #expect(UIControl.bestIndex(scores: [1, 3, 3])! == (1, true))
-        #expect(UIControl.bestIndex(scores: [2, 3, 1])! == (1, false))
-        #expect(UIControl.bestIndex(scores: [0, 0]) == nil)
     }
 
     @Test("'What did you say?' repeats the last reply")
@@ -548,15 +491,6 @@ struct OwnerFilesTests {
         c.lastAction = (Intent(tool: .fileQuery, args: ["count", "downloads"]), "How many files in downloads?")
         #expect(ContextRouter.route("open the Photos app please now", context: c) == nil)
     }
-
-    @Test("An answer that states a count of the user's things nobody counted is caught")
-    func inventedCountCaught() {
-        let evidence = "Conversation so far: user: \"How much image is there?\" / you: \"You have 115 items.\""
-        #expect(Conversation.isAboutOwnStuff("I was asking for images."))
-        #expect(Conversation.hasUnsupportedNumber("You have 32 images in your Downloads folder.", evidence: evidence))
-        #expect(!Conversation.hasUnsupportedNumber("You have 115 items.", evidence: evidence))
-        #expect(!Conversation.isAboutOwnStuff("How tall is Mount Everest?"))  // general knowledge keeps its numbers
-    }
 }
 
 @Suite("Owner's 2026-11-13 10:02–10:10 session")
@@ -572,15 +506,13 @@ struct OwnerLongTalkTests {
         #expect(d.contains("user: \"And delivery?\"") && !d.contains("(1 min ago)"))
     }
 
-    @Test("After a restart the last exchanges come back from the archive; 'forget' removes them from the live talk")
-    func restoreAndForget() {
+    @Test("After a restart the last exchanges come back from the archive, the newest ones kept")
+    func restore() {
         var c = SessionContext()
         let t = Date.now
         c.restore((0..<12).map { ("q\($0) invoice", "a\($0)", t) })
         #expect(c.history.count == SessionContext.historyLimit)
         #expect(c.history.first?.user == "q4 invoice")
-        c.forget("invoice")
-        #expect(c.history.isEmpty)
     }
 
     @Test("The answer context never outgrows the model's window; time/place and the newest dialogue survive the cut")
@@ -608,16 +540,6 @@ struct OwnerLongTalkTests {
         #expect(c.history.count == 8)
         #expect(c.dialogue.contains("question 11"))
         #expect(c.dialogue.count <= SessionContext.dialogueBudget + 300)
-    }
-
-    @Test("'So, summarize it' after 'what's on my screen?' is about the screen — it was dropped as a fragment")
-    func screenFollowUp() {
-        #expect(!Conversation.isFragment("So, summarize it."))
-        var c = SessionContext()
-        c.lastAction = (Intent(tool: .screenRead, args: ["what's on my screen?"]), "what's on my screen?")
-        #expect(ContextRouter.route("So, summarize it.", context: c)?.tool == .screenRead)
-        #expect(ContextRouter.route("Переведи это", context: c)?.tool == .screenRead)
-        #expect(ContextRouter.route("Open YouTube", context: c) == nil)
     }
 
     @Test("'Um, bye.' ends the conversation instead of getting an answer")
@@ -747,13 +669,6 @@ struct OwnerElevenThirtyTests {
         #expect(!CommandBrain.keepsFacts("I made your YouTube video full screen and started playing it.",
                                          of: "Window is full screen."))
         #expect(CommandBrain.keepsFacts("Your window is full screen now.", of: "Window is full screen."))
-    }
-
-    @Test("'Exit full screen' leaves full screen even when the router said 'fullscreen'")
-    func exitFullScreen() {
-        #expect(ComputerActions.windowAction("fullscreen", command: "Okay, exit full screen") == "exit_fullscreen")
-        #expect(ComputerActions.windowAction("fullscreen", command: "выйди из полноэкранного режима") == "exit_fullscreen")
-        #expect(ComputerActions.windowAction("fullscreen", command: "make it full screen") == "fullscreen")
     }
 
     @Test("Video words send play/full screen to the YouTube player instead of Spotify or the window")

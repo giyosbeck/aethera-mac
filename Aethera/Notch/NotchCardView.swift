@@ -37,15 +37,6 @@ struct NotchCardView: View {
                     .lineLimit(1)
                     .padding(.leading, Tokens.Size.icon + 4 + Tokens.Space.s)
             }
-            if card.kind == .confirm {
-                HStack(spacing: Tokens.Space.s) {
-                    Spacer()
-                    Text("Say yes or no").font(Tokens.Font.caption).foregroundStyle(Tokens.Color.textSecondary)
-                    NotchButton(title: String(localized: "No")) { onAnswer(false) }
-                    NotchButton(title: String(localized: "Yes"), role: .primary) { onAnswer(true) }
-                }
-                .padding(.top, Tokens.Space.xs)
-            }
             if card.kind == .copy {
                 HStack(spacing: Tokens.Space.s) {
                     Spacer()
@@ -59,7 +50,7 @@ struct NotchCardView: View {
 
     private var tint: Color {
         switch card.kind {
-        case .confirm, .copy: Tokens.Color.accent
+        case .copy: Tokens.Color.accent
         case .problem: Tokens.Color.danger
         case .result, .answer: Tokens.Color.good
         }

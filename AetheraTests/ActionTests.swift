@@ -105,36 +105,38 @@ struct ScriptRunnerTests {
     }
 }
 
-@Suite("Typing, keys and scrolling by voice")
-struct TypeKeyScrollTests {
-    @Test("'Type …' keeps the user's own casing and punctuation — that is exactly what lands in the field")
-    func typeKeepsCasing() {
-        #expect(RuleRouter.route("Type Hello, I'll be there at 5.") == Intent(tool: .uiType, args: ["Hello, I'll be there at 5."]))
-        #expect(RuleRouter.route("Напечатай Привет, буду в пять") == Intent(tool: .uiType, args: ["Привет, буду в пять"]))
+@Suite("Screen, window, tab, clipboard, Trash, memory and dictation-recall commands are gone (2026-12-14)")
+struct GoneCommandTests {
+    @Test("Their phrasings never become a look-alike action by rule (a quit, a search, a count, a track skip) — at most a reply")
+    func noLookAlike() {
+        for u in ["Type Hello, I'll be there at 5.", "Напечатай Привет", "Press enter", "нажми энтер", "press save",
+                  "scroll down", "прокрути наверх", "листай", "What's on my screen?", "Что у меня на экране?",
+                  "Summarize this page", "Take a screenshot", "Make this more formal", "Сократи это",
+                  "What did I just dictate?", "Что я только что надиктовал?", "Type it again", "Вставь это ещё раз",
+                  "Close this window", "Minimize the window", "сверни окно", "What tabs are open?", "Close this tab",
+                  "Switch to the GitHub tab", "Close all tabs", "Закрой все вкладки",
+                  "What's in my clipboard?", "Delete the invoices in Downloads", "удали старые файлы",
+                  "Remember that my car is on level 2", "What do you know about me?", "Forget my car",
+                  "Off the record", "Next slide", "следующий слайд"] {
+            let tool = RuleRouter.route(u)?.tool
+            #expect(tool == nil || tool == .answer, "\(u) → \(String(describing: tool))")
+        }
     }
 
-    @Test("'Press Enter' is a key; 'press Save' is still a button — a key name must not swallow button labels")
-    func keysVsButtons() {
-        #expect(RuleRouter.route("Press enter") == Intent(tool: .uiKey, args: ["enter"]))
-        #expect(RuleRouter.route("нажми энтер") == Intent(tool: .uiKey, args: ["enter"]))
-        #expect(RuleRouter.route("press the escape key") == Intent(tool: .uiKey, args: ["escape"]))
-        #expect(RuleRouter.route("press save") == Intent(tool: .uiClick, args: ["save"]))
-        #expect(UIControl.keyName("save") == nil)
+    @Test("A site opened in a new tab or window is still opened — only tab control itself is gone")
+    func newTabStillOpens() {
+        for u in ["Открой ютуб в новой вкладке", "Go to youtube.com in a new tab", "Open GitHub in a new window",
+                  "Открой гугл в новом окне"] {
+            #expect(RuleRouter.route(u)?.tool == .browserOpen, "\(u)")
+        }
     }
 
-    @Test("Scroll direction in both languages, down when unsaid")
-    func scrollDirections() {
-        #expect(RuleRouter.route("scroll down") == Intent(tool: .uiScroll, args: ["down"]))
-        #expect(RuleRouter.route("scroll up a bit") == Intent(tool: .uiScroll, args: ["up"]))
-        #expect(RuleRouter.route("scroll to the bottom") == Intent(tool: .uiScroll, args: ["bottom"]))
-        #expect(RuleRouter.route("прокрути наверх") == Intent(tool: .uiScroll, args: ["top"]))
-        #expect(RuleRouter.route("листай") == Intent(tool: .uiScroll, args: ["down"]))
-    }
-
-    @Test("A model-routed type/scroll survives the side-effect guard only when the user asked for it")
-    func guardKeepsAskedActions() {
-        #expect(Intent(tool: .uiType, args: ["hi"]).guarded(for: "type hi").tool == .uiType)
-        #expect(Intent(tool: .uiScroll, args: ["down"]).guarded(for: "this page is long").tool == .answer)
+    @Test("Full screen stays as the YouTube player's own f key, under music and video — window full screen is gone")
+    func fullscreen() {
+        for u in ["Full screen the video", "make it full screen", "exit full screen", "видео на весь экран"] {
+            #expect(RuleRouter.route(u) == Intent(tool: .musicControl, args: ["fullscreen"]), "\(u)")
+        }
+        #expect(Intent(tool: .musicControl, args: ["fullscreen"]).guarded(for: "full screen please").tool == .musicControl)
     }
 }
 
@@ -146,56 +148,12 @@ struct QuotingTests {
     }
 }
 
-@Suite("Screen context")
-struct ScreenContextTests {
-    @Test("Questions about the screen or the selection route to screen reading, in both languages")
-    func routes() {
-        for u in ["What's on my screen?", "Summarize this page", "translate this", "explain this error",
-                  "What does this say?", "Что у меня на экране?", "Переведи это", "О чём эта статья?"] {
-            #expect(RuleRouter.route(u)?.tool == .screenRead, "\(u)")
-        }
-    }
-
-    @Test("Ordinary questions and screenshots are not screen reading")
-    func notScreen() {
-        #expect(RuleRouter.route("Take a screenshot")?.tool == .screenshot)
-        #expect(RuleRouter.route("What is the capital of France")?.tool != .screenRead)
-    }
-
-    @Test("The model is told where the text is from and not to invent beyond it")
-    @MainActor func contextLine() {
-        let s = ScreenContext.Snapshot(app: "Safari", window: "Invoice", text: "Total 120 000 so'm", source: "window text")
-        let line = ScreenContext.contextLine(s)
-        #expect(line.contains("Safari") && line.contains("Invoice") && line.contains("Total 120 000"))
-        #expect(line.contains("don't invent"))
-    }
-
-    @Test("Screen answers show as an answer card, never kept in memory")
-    func card() {
-        #expect(NotchCard.result(for: .screenRead, spoken: "No, the total is 120 000.", facts: "").kind == .answer)
-    }
-}
-
-@Suite("Edit Mode and dictation polish")
-struct EditModeTests {
-    @Test("Asking to change the selected text routes to Edit Mode, in both languages")
-    func routes() {
-        for u in ["Make this more formal", "shorten this", "fix the grammar in this", "Translate this to Russian",
-                  "Сократи это", "Переведи это на английский", "сделай текст вежливее"] {
-            #expect(RuleRouter.route(u)?.tool == .textEdit, "\(u)")
-        }
-    }
-
-    @Test("'Make it louder' is still the volume — only style words make it an edit")
+@Suite("Dictation polish")
+struct DictationPolishTests {
+    @Test("'Make it louder' is the volume, not a text edit")
     func volumeIsNotEdit() {
         #expect(RuleRouter.route("Make it louder")?.tool == .volumeSet)
         #expect(RuleRouter.route("make it quieter")?.tool == .volumeSet)
-    }
-
-    @Test("Questions about the screen stay screen questions: a plain 'translate this' is said aloud, not typed over")
-    func screenStays() {
-        #expect(RuleRouter.route("translate this")?.tool == .screenRead)
-        #expect(RuleRouter.route("summarize this page")?.tool == .screenRead)
     }
 
     @Test("A polished dictation may drop fillers but never a number, and never balloon or shrink the text")
@@ -216,27 +174,6 @@ struct EditModeTests {
         #expect(a.dictationPolish == .light)
         a.dictationPolish = .polished
         #expect(AppSettings(defaults: defaults).dictationPolish == .polished)
-    }
-}
-
-
-@Suite("Screen reading never hangs")
-struct ScreenTimeoutTests {
-    @Test("A call that never returns is given up after the limit (the screenshot path once waited 68 s)")
-    @MainActor func timesOut() async {
-        let start = Date.now
-        let r: String? = await ScreenContext.within(0.3) {
-            try? await Task.sleep(for: .seconds(30))
-            return "late"
-        }
-        #expect(r == nil)
-        #expect(Date.now.timeIntervalSince(start) < 2)
-    }
-
-    @Test("A quick result comes through unchanged")
-    @MainActor func quick() async {
-        let r: String? = await ScreenContext.within(2) { "text" }
-        #expect(r == "text")
     }
 }
 
@@ -261,24 +198,15 @@ struct OwnerElevenTwelveTests {
 
 @Suite("Dictation memory")
 struct DictationMemoryTests {
-    @Test("Aethera knows the last dictation for half an hour, with where it went")
-    @MainActor func context() {
+    @Test("Only the last few dictations are kept (RAM only), for ⌃⌘V to type the last one again")
+    @MainActor func keepsLastFew() {
         let h = DictationHistory()
         let t = Date(timeIntervalSince1970: 5000)
-        h.add("Order 200 bags of flour by Wednesday", app: "Notes", at: t)
-        #expect(h.contextLine(now: t.addingTimeInterval(60)).contains("Order 200 bags"))
-        #expect(h.contextLine(now: t.addingTimeInterval(60)).contains("Notes"))
-        #expect(h.contextLine(now: t.addingTimeInterval(3600)).isEmpty)
         for i in 0..<9 { h.add("d\(i)", app: "x", at: t) }
         #expect(h.items.count == DictationHistory.keep)
-    }
-
-    @Test("'What did I just dictate?' and 'type it again' route by rule")
-    func rules() {
-        #expect(RuleRouter.route("What did I just dictate?")?.tool == .dictationRecall)
-        #expect(RuleRouter.route("Что я только что надиктовал?")?.tool == .dictationRecall)
-        #expect(RuleRouter.route("Type it again")?.tool == .dictationRetype)
-        #expect(RuleRouter.route("Вставь это ещё раз")?.tool == .dictationRetype)
+        #expect(h.last?.text == "d8")
+        h.add("", app: "x", at: t)
+        #expect(h.last?.text == "d8")  // nothing dictated is not a dictation
     }
 }
 

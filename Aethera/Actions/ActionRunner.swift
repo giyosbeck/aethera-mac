@@ -45,6 +45,11 @@ final class ActionRunner {
 
         case .musicControl:
             let action = intent.arg(0) ?? "play"
+            // Full screen is the YouTube player's own key (moved here from the window commands, 2026-12-14).
+            if action == "fullscreen" {
+                return await ComputerActions.youtubeKey(action)
+                    ?? "Full screen works for a YouTube video open in Chrome or Safari in front."
+            }
             if ComputerActions.mentionsVideo(command), !MediaAdapter.shared.hasMedia,
                let done = await ComputerActions.youtubeKey(action) { return done }
             await MediaControl.send(action, command: command)
@@ -59,45 +64,6 @@ final class ActionRunner {
         case .answer:
             if let exact = SmallTalk.reply(command, l) { return exact }
             return await answered(command, l, context: answerContext ?? AssistantController.nowLine())
-
-        case .dictationRecall:
-            guard let d = DictationHistory.shared.last else { return "Nothing has been dictated since Aethera started." }
-            return "You dictated into \(d.app): \(d.text)"
-        case .dictationRetype:
-            guard let d = DictationHistory.shared.last else { return "Nothing has been dictated since Aethera started." }
-            return await UIControl.type(d.text)
-        case .textEdit:
-            // Edit Mode: the selection, rewritten by the speaking model, typed over the selection (⌘Z undoes it).
-            guard let selected = UIControl.selectedText() else {
-                return "Nothing is selected in \(UIControl.frontAppName); select the text first, then ask."
-            }
-            guard selected.count <= 2500 else { return "That selection is too long; select up to a few paragraphs." }
-            guard let edited = await brain.rewrite(selected, instruction: intent.arg(0) ?? command) else {
-                return "Couldn't rewrite it right now."
-            }
-            if UIControl.selectionIsEditable() {
-                do {
-                    try await TextInserter.insert(edited)
-                    return "Replaced the selected text; Command-Z undoes it. New text: \(edited.prefix(80))."
-                } catch {
-                    return "Couldn't replace the text — it may be a password field."
-                }
-            }
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(edited, forType: .string)
-            return "That text can't be edited here, so the rewritten version is on the clipboard."
-
-        case .screenRead:
-            switch await ScreenContext.read() {
-            case .failure(.needsScreenRecording):
-                return "This app shows no text to read; Screen Recording permission is needed (the request is open)."
-            case .failure:
-                return "Couldn't read anything in \(UIControl.frontAppName)."
-            case .success(let screen):
-                let context = [answerContext ?? AssistantController.nowLine(), ScreenContext.contextLine(screen)]
-                    .joined(separator: " · ")
-                return await answered(intent.arg(0) ?? command, l, context: context)
-            }
 
         case .appWindow:
             guard let window = MainWindowController.shared else { return "The Aethera window isn't ready yet." }
@@ -160,30 +126,7 @@ final class ActionRunner {
             }
         case .volumeSet: return ComputerActions.setVolume(intent.arg(0) ?? command)
         case .appControl: return ComputerActions.app(intent.arg(0) ?? "switch", intent.arg(1) ?? command)
-        case .windowControl:
-            let action = ComputerActions.windowAction(intent.arg(0) ?? "minimize", command: command)
-            if action.hasSuffix("fullscreen"), ComputerActions.mentionsVideo(command),
-               let done = await ComputerActions.youtubeKey("fullscreen") { return done }
-            return ComputerActions.window(action)
         case .fileQuery: return ComputerActions.files(intent.arg(0) ?? command, intent.arg(1) ?? command, command: command)
-        case .clipboardRead: return ComputerActions.clipboard()
-        case .screenshot: return ComputerActions.screenshot()
-        case .fileTrash:
-            return "Moving files to the Trash needs your yes first."  // the turn asks; see AssistantTurns
-
-        case .memorySave, .memoryForget, .memoryRecall, .offRecord:
-            return "Memory commands are handled in the conversation."  // see AssistantTurns.memoryTurn
-        case .uiClick:  // handled in the turn (it may need a yes); direct use presses only harmless labels
-            let label = intent.arg(0) ?? command
-            guard let target = await UIControl.find(label) else { return "Couldn't find \(label) in \(UIControl.frontAppName)." }
-            return UIControl.isRisky(target.title) ? "Pressing \(target.title) needs your yes first."
-                : await UIControl.press(target)
-        case .uiType: return await UIControl.type(intent.arg(0) ?? "")
-        case .uiKey:  // Enter in a chat app sends a message — the turn asks first (see AssistantTurns)
-            return UIControl.pressKey(intent.arg(0) ?? "")
-        case .uiScroll: return UIControl.scroll(intent.arg(0) ?? "down")
-        case .browserTabs:
-            return await ScriptActions.tabs(intent.arg(0) ?? "list", intent.arg(1) ?? command)
         }
     }
 }

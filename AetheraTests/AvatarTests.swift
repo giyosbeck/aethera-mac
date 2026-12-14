@@ -25,13 +25,11 @@ struct AvatarMoodTests {
         #expect(AvatarMood.resolve(I(state: .listening, card: .problem)) == .error)
     }
 
-    @Test("A finished action is happy; a spoken answer or a question keeps it speaking; a question card while the mic is on keeps it listening")
+    @Test("A finished action is happy; a spoken answer keeps it speaking")
     func cards() {
         #expect(AvatarMood.resolve(I(state: .result("x"), card: .result)) == .happy)
         #expect(AvatarMood.resolve(I(state: .result("x"), card: .copy)) == .happy)
         #expect(AvatarMood.resolve(I(state: .result("x"), card: .answer)) == .speaking)
-        #expect(AvatarMood.resolve(I(state: .result("x"), card: .confirm)) == .speaking)
-        #expect(AvatarMood.resolve(I(state: .listening, card: .confirm)) == .listening)
     }
 
     @Test("In the closed notch its own news is happy; nothing going on is idle")

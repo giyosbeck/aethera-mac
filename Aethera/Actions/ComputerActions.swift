@@ -4,8 +4,8 @@ import AudioToolbox
 import CoreAudio
 import IOKit.ps
 
-/// Computer use, layer 1 (owner 2026-11-13: "it should really use the computer"): system facts, volume, apps,
-/// windows, files, clipboard, screenshots — through macOS APIs, no screenshots or vision, each well under 100 ms.
+/// Computer use, layer 1 (owner 2026-11-13: "it should really use the computer"): system facts, volume, apps, the
+/// YouTube player's keys and files — through macOS APIs, no screenshots or vision, each well under 100 ms.
 /// Every function returns plain FACTS; the speaking model words them (see CommandBrain.phrase).
 @MainActor
 enum ComputerActions {
@@ -120,7 +120,7 @@ enum ComputerActions {
         return app.terminate() ? "Quitting \(title)." : "\(title) didn't quit."
     }
 
-    // MARK: - Windows (Accessibility)
+    // MARK: - YouTube player keys
 
     /// "Full screen my YouTube video", "play the video": YouTube's own player keys (f, k) in the browser in front —
     /// window full screen made the whole browser full screen and the video didn't play (owner 2026-11-13 11:29).
@@ -138,48 +138,8 @@ enum ComputerActions {
             : "Switched the YouTube video's full screen."
     }
 
-    /// "Exit full screen", "выйди из полноэкранного" → exit, whatever the router said (it answered "fullscreen").
-    nonisolated static func windowAction(_ routed: String, command: String) -> String {
-        let c = command.lowercased()
-        if c.range(of: #"(exit|leave|get out of|out of|quit|undo|no more|выйди|выйти|убери|сними|отмени) ?(the |из |с )?(full ?screen|полноэкран|полный экран)"#,
-                   options: .regularExpression) != nil { return "exit_fullscreen" }
-        return routed
-    }
-
     nonisolated static func mentionsVideo(_ command: String) -> Bool {
         command.lowercased().range(of: #"(video|youtube|clip|видео|ютуб|ролик)"#, options: .regularExpression) != nil
-    }
-
-    static func window(_ action: String) -> String {
-        guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier else { return "No app in front." }
-        let app = AXUIElementCreateApplication(pid)
-        AXUIElementSetMessagingTimeout(app, 0.5)
-        var value: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(app, kAXFocusedWindowAttribute as CFString, &value) == .success,
-              let win = value, CFGetTypeID(win) == AXUIElementGetTypeID()
-        else { return "No window in front to change." }
-        let window = win as! AXUIElement  // CFTypeID checked above
-        switch action {
-        case "minimize":
-            let r = AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, kCFBooleanTrue)
-            return r == .success ? "Window minimized." : "Couldn't minimize the window."
-        case "fullscreen", "exit_fullscreen", "toggle_fullscreen":
-            var cur: CFTypeRef?
-            AXUIElementCopyAttributeValue(window, "AXFullScreen" as CFString, &cur)
-            let isOn = (cur as? Bool) ?? false
-            // "Full screen" means on, "exit full screen" off — a toggle turned the owner's "exit" into "on" (11:30).
-            let on = action == "fullscreen" ? true : action == "exit_fullscreen" ? false : !isOn
-            if on == isOn { return on ? "The window is already full screen." : "The window is not full screen." }
-            let r = AXUIElementSetAttributeValue(window, "AXFullScreen" as CFString, on ? kCFBooleanTrue : kCFBooleanFalse)
-            return r == .success ? (on ? "Window is full screen." : "Window left full screen.") : "Couldn't change full screen."
-        default:  // close: press the window's close button like a person would (the app may still ask to save)
-            var button: CFTypeRef?
-            guard AXUIElementCopyAttributeValue(window, kAXCloseButtonAttribute as CFString, &button) == .success,
-                  let b = button, CFGetTypeID(b) == AXUIElementGetTypeID()
-            else { return "This window has no close button." }
-            let r = AXUIElementPerformAction(b as! AXUIElement, kAXPressAction as CFString)
-            return r == .success ? "Window closed." : "Couldn't close the window."
-        }
     }
 
     // MARK: - Files
@@ -221,45 +181,5 @@ enum ComputerActions {
             return "\(items.count) \(what) in \(name), newest: " + newest.prefix(5).joined(separator: "; ") + "."
         }
         return "\(items.count) \(what) in \(name)."
-    }
-
-    /// Files in `folder` whose name contains every keyword — what "delete the invoices in Downloads" would trash.
-    static func trashCandidates(_ what: String, _ folderSpoken: String) -> [URL] {
-        let folder = FileFinder.folder(in: folderSpoken) ?? FileFinder.folder(in: what) ?? FileFinder.folder(in: "downloads")!
-        let words = FileFinder.keywords(what)
-        guard !words.isEmpty,
-              let items = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil,
-                                                                       options: [.skipsHiddenFiles])
-        else { return [] }
-        return items.filter { url in words.allSatisfy { url.lastPathComponent.lowercased().contains(FileFinder.stem($0)) } }
-    }
-
-    /// Moves to the Trash (recoverable) — only after the user said yes (see AssistantTurns' confirmation).
-    static func trash(_ urls: [URL]) -> String {
-        var moved = 0
-        for url in urls where (try? FileManager.default.trashItem(at: url, resultingItemURL: nil)) != nil { moved += 1 }
-        return moved == urls.count ? "Moved \(moved) items to the Trash." : "Moved \(moved) of \(urls.count) items to the Trash."
-    }
-
-    // MARK: - Clipboard, screenshot
-
-    static func clipboard() -> String {
-        guard let text = NSPasteboard.general.string(forType: .string), !text.isEmpty else {
-            return "The clipboard has no text."
-        }
-        let short = text.count > 200 ? String(text.prefix(200)) + "…" : text
-        return "Clipboard text: \(short)"
-    }
-
-    static func screenshot() -> String {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
-        let path = NSHomeDirectory() + "/Desktop/Screenshot \(f.string(from: .now)).png"
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-        p.arguments = ["-x", path]
-        do { try p.run(); p.waitUntilExit() } catch { return "Couldn't take a screenshot." }
-        return FileManager.default.fileExists(atPath: path) ? "Screenshot saved to the Desktop."
-            : "Couldn't take a screenshot — screen recording permission may be off."
     }
 }

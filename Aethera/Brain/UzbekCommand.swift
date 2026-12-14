@@ -70,20 +70,10 @@ enum UzbekCommand {
         return p.count >= 2 && norm(original).contains(p)
     }
 
-    /// The Uzbek words go where the action reads its text: what to send (send intents, 2nd), the reminder's title
-    /// (2nd), the note and the fact to remember (1st). Other intents are unchanged.
-    nonisolated static func withPayload(_ intent: Intent, _ payload: String?) -> Intent {
-        guard let payload else { return intent }
-        let slot: Int
-        switch intent.tool {
-        case .memorySave: slot = 0
-        default: return intent
-        }
-        var args = intent.args
-        while args.count <= slot { args.append("") }
-        args[slot] = payload
-        return Intent(tool: intent.tool, args: args)
-    }
+    /// The Uzbek words went where the action read its text (a message, a reminder, a note, a fact to remember). None
+    /// of those commands is left since 2026-12-14, so every intent stays as it is; the translate step itself goes in
+    /// the next phase (one AI request for Uzbek).
+    nonisolated static func withPayload(_ intent: Intent, _ payload: String?) -> Intent { intent }
 }
 
 extension CommandBrain {

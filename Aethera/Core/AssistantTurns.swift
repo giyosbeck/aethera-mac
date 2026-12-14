@@ -57,7 +57,7 @@ extension AssistantController {
                                    app: NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
                                    transcript: "", output: "", audioMs: samples.count / 16, sttMs: 0, insertMs: 0,
                                    totalMs: 0, confidence: 0,
-                                   audioFile: !typed && settings.dataLevel.keepsAudio && !offRecord
+                                   audioFile: !typed && settings.dataLevel.keepsAudio
                                        ? AudioArchive.save(samples, sampleRate: AudioRecorder.sampleRate) : nil)
         var hits: [String] = []
         // Aethera's words as the mic could hear them now (it may still be talking, or have just stopped).
@@ -134,19 +134,6 @@ extension AssistantController {
             Log.assistant.notice("dropped: came from the computer's own audio")
             logTurn(&entry, reply: nil, intent: "dropped:computer", from: endpointAt)
             return false
-        }
-        // A question is waiting for yes/no ("Move 3 files to the Trash?"): decided here, before any other rule — "no"
-        // would otherwise be a goodbye and a lone "yes" a stray word.
-        if let pending = pendingConfirmation {
-            pendingConfirmation = nil
-            if Date.now < pending.expires, Conversation.isYes(command) || Conversation.isNo(command) {
-                let yes = Conversation.isYes(command)
-                let facts = yes ? await pending.run() : "Cancelled — nothing was done."
-                let spoken = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: language)
-                model.card = .settled(yes: yes, facts: facts, spoken: spoken)
-                await say(spoken, language: language, entry: &entry, from: endpointAt)
-                return true
-            }
         }
         if Conversation.isStop(command) {
             // Immediate, not queued: silence now, drop answers still coming. Actions already asked for still run.
@@ -288,81 +275,9 @@ extension AssistantController {
         }
         if intent.tool != .answer { context.lastAction = (intent, routeText) }
 
-        if intent.tool == .fileTrash {
-            // Destructive: list what would go, ask, and act only on a "yes" in the next turn (code, not the model).
-            let what = intent.arg(0) ?? routeText
-            let urls = ComputerActions.trashCandidates(what, intent.arg(1) ?? routeText)
-            let facts: String
-            if urls.isEmpty {
-                facts = "Found nothing matching \(FileFinder.keywords(what).joined(separator: " ")) to move to the Trash."
-            } else {
-                pendingConfirmation = ({ ComputerActions.trash(urls) }, Date.now.addingTimeInterval(20))
-                let names = urls.prefix(3).map(\.lastPathComponent).joined(separator: ", ")
-                facts = "About to move \(urls.count) items to the Trash: \(names). Ask the user to confirm, yes or no?"
-            }
-            let spoken = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: language)
-            showQuestion(spoken, symbol: "trash.fill", items: urls.prefix(4).map(\.lastPathComponent))
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
-            return true
-        }
-
-        if intent.tool == .dictationRecall {
-            // The owner's own words come back unchanged — the model would shorten or reword them.
-            let facts = await runner.run(intent, command: command, language: language)
-            model.card = .result(for: .dictationRecall, spoken: facts, facts: facts)
-            await say(facts, language: SpokenLanguage.detect(facts), entry: &entry, from: endpointAt)
-            return true
-        }
-
-        if [.memorySave, .memoryForget, .memoryRecall, .offRecord].contains(intent.tool) {
-            let facts = await memoryTurn(intent, command: command)
-            let spoken = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: language)
-            rememberExchange(command, spoken)
-            if !showQuestion(spoken, symbol: "brain") {
-                model.card = .result(for: intent.tool, spoken: spoken, facts: facts)
-            }
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
-            return true
-        }
-        if intent.tool == .uiClick {
-            let label = intent.arg(0) ?? routeText
-            let facts: String
-            if let target = await UIControl.find(label) {
-                let risky = UIControl.isRisky(target.title) || UIControl.isRisky(label)
-                if risky, target.ambiguous {
-                    facts = "There is more than one \(target.title) in \(UIControl.frontAppName), so nothing was pressed; "
-                        + "the user can say which one more exactly."
-                } else if risky {
-                    pendingConfirmation = ({ await UIControl.press(target) }, Date.now.addingTimeInterval(20))
-                    facts = "About to press \(target.title) in \(UIControl.frontAppName). Ask the user to confirm, yes or no?"
-                } else {
-                    facts = await UIControl.press(target)
-                }
-            } else {
-                facts = "Couldn't find \(label) in \(UIControl.frontAppName)."
-            }
-            let spoken = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: language)
-            rememberExchange(command, spoken)
-            if !showQuestion(spoken, symbol: "cursorarrow.click") {
-                model.card = .result(for: .uiClick, spoken: spoken, facts: facts)
-            }
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
-            return true
-        }
-        if intent.tool == .uiKey, intent.arg(0) == "enter", UIControl.frontIsMessaging {
-            // Enter in Telegram/Messages/Mail sends what is typed to other people: yes first, decided in code.
-            pendingConfirmation = ({ UIControl.pressKey("enter") }, Date.now.addingTimeInterval(20))
-            let facts = "Pressing Enter in \(UIControl.frontAppName) would send the message. Ask the user to confirm, yes or no?"
-            let spoken = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: language)
-            rememberExchange(command, spoken)
-            showQuestion(spoken, symbol: "return")
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
-            return true
-        }
-
         let reply: String
         var actionFacts = ""
-        if intent.tool == .answer || intent.tool == .screenRead {
+        if intent.tool == .answer {
             guard id > supersededThrough else { return true }  // the user already moved on: don't think about it
             let runner = self.runner
             // Memories that match the question join the context (FTS, ~1 ms); a draft written without them is dropped.
@@ -376,9 +291,9 @@ extension AssistantController {
                 context += " · " + SelfKnowledge.full
             }
             context = CommandBrain.fit(context)
-            // Plain questions are spoken as they are written: the first sentence starts while the second is
-            // generated. Not for questions about the user's own things — those are checked whole first (below).
-            let streams = !typed && intent.tool == .answer && !Conversation.isAboutOwnStuff(command)
+            // Spoken questions are said as they are written: the first sentence starts while the second is generated.
+            // (Questions about the user's own things waited for a whole-answer number check until 2026-12-14.)
+            let streams = !typed
             let brain = self.brain
             let task = Task {
                 if streams {
@@ -395,15 +310,7 @@ extension AssistantController {
             pendingAnswer = (id, task)
             let answered = await task.value
             if pendingAnswer?.id == id { pendingAnswer = nil }
-            if Conversation.isAboutOwnStuff(command),
-               Conversation.hasUnsupportedNumber(answered, evidence: context + " " + command) {
-                // A number about the user's own files/mail/calendar that no tool produced is made up: say so instead.
-                Log.assistant.notice("answer dropped: unchecked number about the user's things")
-                reply = await brain.phrase("That hasn't been checked; offer to check it (for files: ask to count them).",
-                                           userSaid: command, previous: lastSpoken, language: language)
-            } else {
-                reply = answered
-            }
+            reply = answered
         } else {
             // Actions are never cancelled — even if the user has already said something else. The runner returns
             // plain facts; the model says them in its own words (owner: "give a reference, don't hard-code").
@@ -422,7 +329,7 @@ extension AssistantController {
             logTurn(&entry, reply: nil, intent: nil, from: endpointAt)
             return true
         }
-        rememberExchange(command, reply, archive: intent.tool != .screenRead)  // screen text is never kept
+        rememberExchange(command, reply)
         model.card = .result(for: intent.tool, spoken: reply, facts: actionFacts.isEmpty ? reply : actionFacts)
         await say(reply, language: language, entry: &entry, from: endpointAt, turn: id)
         return true
@@ -438,61 +345,6 @@ extension AssistantController {
         let described = Set(i.tool.promptDescription.lowercased().components(separatedBy: CharacterSet.letters.inverted)
             .filter { $0.count >= 3 }.map { String($0.prefix(4)) })
         return words.contains(where: { described.contains(String($0.prefix(4))) }) ? i : Intent(tool: .answer, args: [command])
-    }
-
-    /// remember / forget (asks first) / recall / off the record — facts for the speaking model.
-    private func memoryTurn(_ intent: Intent, command: String) async -> String {
-        guard let memory else { return "Memory isn't available right now." }
-        let arg = (intent.arg(0) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        switch intent.tool {
-        case .offRecord:
-            offRecordUntil = Date.now.addingTimeInterval(600)
-            return "Off the record for 10 minutes: nothing is written down or remembered."
-        case .memorySave:
-            guard !arg.isEmpty else { return "Nothing to remember was said." }
-            if MemoryStore.looksSecret(arg) { return "Not saved: passwords, codes and card numbers are never stored." }
-            switch await Self.remember(arg, kind: "explicit", source: command, memory: memory, brain: brain) {
-            case .known?: return "I already know that: \(arg)."
-            case .saved?:
-                await refreshCoreMemories()
-                return "Saved to memory: \(arg)."
-            case nil: return "Couldn't save that."
-            }
-        case .memoryForget:
-            let found = await memory.search(arg, limit: 10)
-            let rounds = await memory.searchRounds(arg, limit: 20)
-            guard !found.isEmpty || !rounds.isEmpty else { return "Nothing in memory about \(arg)." }
-            let ids = found.map(\.id), roundIDs = rounds.map(\.id)
-            let phrases = [arg] + rounds.map(\.user)
-            pendingConfirmation = ({ [weak self] in
-                let n = await memory.delete(ids: ids) + (await memory.deleteRounds(ids: roundIDs))
-                // M2: the raw log rows, their audio and any diary summary that mentions it go too.
-                _ = await memory.deleteSummaries(mentioning: arg)
-                self?.context.forget(arg)
-                await self?.refreshEarlierSummary()
-                let audio = await self?.log?.purge(containing: phrases) ?? []
-                AudioArchive.delete(audio)
-                await self?.refreshCoreMemories()
-                return "Forgot \(n) things about \(arg)."
-            }, Date.now.addingTimeInterval(20))
-            let sample = found.prefix(2).map(\.text).joined(separator: "; ")
-            return "About to forget \(found.count + rounds.count) things about \(arg)" + (sample.isEmpty ? "" : ": \(sample)")
-                + ". This can't be undone. Ask the user to confirm, yes or no?"
-        default:  // recall
-            if arg.isEmpty {
-                let all = await memory.recent(limit: 8).map(\.text)
-                return all.isEmpty ? "Nothing saved about the user yet; they can say \"remember that…\"."
-                    : "Things the user asked you to remember: " + all.joined(separator: "; ") + "."
-            }
-            let found = await memory.search(arg, limit: 3).map(\.text)
-            let rounds = await memory.searchRounds(arg, limit: 2)
-            let f = DateFormatter()
-            f.dateFormat = "d MMMM"
-            let past = rounds.map { "on \(f.string(from: $0.date)) the user said \"\($0.user)\" and you replied \"\($0.reply)\"" }
-            let diary = await memory.searchSummaries(arg, limit: 2).map { "\($0.kind) of \($0.period): \($0.text)" }
-            let all = found + past + diary
-            return all.isEmpty ? "Nothing in memory about \(arg)." : "About \(arg): " + all.joined(separator: "; ") + "."
-        }
     }
 
     /// Replies of turns up to `id` are no longer wanted; an answer still being written for them is cancelled.
@@ -572,7 +424,7 @@ extension AssistantController {
         entry.totalMs = SelfTest.ms(endpointAt.duration(to: .now))
         if !settings.dataLevel.keepsText { entry.transcript = ""; entry.reply = nil }
         let e = entry
-        if !offRecord { Task { try? await log?.append(e) } }
+        Task { try? await log?.append(e) }
         guard reply != nil else { return }
         Log.assistant.notice("reply after \(e.totalMs) ms (stt \(e.sttMs), route \(e.routeMs)) \(e.output, privacy: .public)")
     }

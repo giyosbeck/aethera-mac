@@ -244,22 +244,6 @@
         }
       }
     },
-    "Add snippet": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Добавить сниппет"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Snippet qoʻshish"
-          }
-        }
-      }
-    },
     "Add word": {
       "localizations": {
         "ru": {
@@ -385,18 +369,18 @@
         }
       }
     },
-    "Aethera keeps what matters from your conversations — or say “Aethera, remember that…”.": {
+    "Aethera keeps what matters from your conversations.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aethera сохраняет важное из ваших разговоров — или скажите «Aethera, запомни, что…»."
+            "value": "Aethera сохраняет важное из ваших разговоров."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aethera suhbatlaringizdan muhimini saqlab qoladi — yoki “Aethera, eslab qol…” deng."
+            "value": "Aethera suhbatlaringizdan muhimini saqlab qoladi."
           }
         }
       }
@@ -2218,22 +2202,6 @@
         }
       }
     },
-    "No": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нет"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yoʻq"
-          }
-        }
-      }
-    },
     "No answer — Aethera may still be loading. Try again.": {
       "localizations": {
         "ru": {
@@ -2762,18 +2730,18 @@
         }
       }
     },
-    "Per-app levels, your words and snippets: Aethera window → Dictations.": {
+    "Per-app levels and your words: Aethera window → Dictations.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Уровни для приложений, ваши слова и сниппеты: окно Aethera → Диктовки."
+            "value": "Уровни для приложений и ваши слова: окно Aethera → Диктовки."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ilovalar boʻyicha daraja, soʻzlaringiz va snippetlar: Aethera oynasi → Diktovkalar."
+            "value": "Ilovalar boʻyicha daraja va soʻzlaringiz: Aethera oynasi → Diktovkalar."
           }
         }
       }
@@ -3274,38 +3242,6 @@
         }
       }
     },
-    "Say the trigger while dictating — “my address” — and the whole text is typed in its place.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Произнесите триггер во время диктовки — «мой адрес» — и вместо него будет введён весь текст."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diktovka paytida trigger soʻzni ayting — “manzilim” — va uning oʻrniga butun matn yoziladi."
-          }
-        }
-      }
-    },
-    "Say yes or no": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скажите «да» или «нет»"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Ha” yoki “yoʻq” deng"
-          }
-        }
-      }
-    },
     "Say “Aethera, make a dashboard from sales”.": {
       "localizations": {
         "ru": {
@@ -3674,22 +3610,6 @@
         }
       }
     },
-    "Snippets": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сниппеты"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Snippetlar"
-          }
-        }
-      }
-    },
     "Speak and dictate in Uzbek; answers come in Russian or English": {
       "localizations": {
         "ru": {
@@ -3962,22 +3882,6 @@
         }
       }
     },
-    "Text to type": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Текст для ввода"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yoziladigan matn"
-          }
-        }
-      }
-    },
     "The display with the menu bar": {
       "localizations": {
         "ru": {
@@ -4054,22 +3958,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Matnga oʻgiryapman…"
-          }
-        }
-      }
-    },
-    "Trigger (e.g. my signature)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Триггер (напр. моя подпись)"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trigger (mas. imzoyim)"
           }
         }
       }
@@ -4592,18 +4480,18 @@
         }
       }
     },
-    "Words, snippets and app styles (Aethera window → Dictations)": {
+    "Words and app styles (Aethera window → Dictations)": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Слова, сниппеты и стили приложений (окно Aethera → Диктовки)"
+            "value": "Слова и стили приложений (окно Aethera → Диктовки)"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soʻzlar, snippetlar va ilova uslublari (Aethera oynasi → Diktovkalar)"
+            "value": "Soʻzlar va ilova uslublari (Aethera oynasi → Diktovkalar)"
           }
         }
       }
@@ -4620,22 +4508,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ish"
-          }
-        }
-      }
-    },
-    "Yes": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Да"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ha"
           }
         }
       }
@@ -5411,18 +5283,18 @@
         }
       }
     },
-    "What you ask Aethera goes to this service: your words, and — when a request needs them — messages, mail, notes, memories and text on your screen. Its own privacy terms apply. Hearing your voice, the wake word, Aethera's voice and memory search stay on this Mac.": {
+    "What you ask Aethera goes to this service: your words, and — when a request needs them — your documents' text and memories. Its own privacy terms apply. Hearing your voice, the wake word, Aethera's voice and memory search stay on this Mac.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "То, о чём вы просите Aethera, уходит этому сервису: ваши слова, а если запрос того требует — сообщения, почта, заметки, воспоминания и текст на экране. Действуют его правила конфиденциальности. Распознавание голоса, слово пробуждения, голос Aethera и поиск по памяти остаются на этом Mac."
+            "value": "То, о чём вы просите Aethera, уходит этому сервису: ваши слова, а если запрос того требует — текст ваших документов и воспоминания. Действуют его правила конфиденциальности. Распознавание голоса, слово пробуждения, голос Aethera и поиск по памяти остаются на этом Mac."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aethera’dan soʻraganingiz shu xizmatga yuboriladi: soʻzlaringiz, soʻrov talab qilsa — xabarlar, pochta, qaydlar, xotiradagilar va ekrandagi matn ham. Uning oʻz maxfiylik shartlari amal qiladi. Ovozingizni eshitish, uygʻotish soʻzi, Aethera ovozi va xotiradan qidirish shu Mac’da qoladi."
+            "value": "Aethera’dan soʻraganingiz shu xizmatga yuboriladi: soʻzlaringiz, soʻrov talab qilsa — hujjatlaringiz matni va xotiradagilar ham. Uning oʻz maxfiylik shartlari amal qiladi. Ovozingizni eshitish, uygʻotish soʻzi, Aethera ovozi va xotiradan qidirish shu Mac’da qoladi."
           }
         }
       }

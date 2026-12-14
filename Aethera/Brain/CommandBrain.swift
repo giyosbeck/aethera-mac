@@ -278,12 +278,6 @@ actor CommandBrain {
     add anything, never answer or summarise it, never translate. Output only the cleaned text.
     """
 
-    static let rewriteSystem = """
-    You edit text for the user. Apply the INSTRUCTION to the TEXT and output only the new text — no quotes, no \
-    comments, no preface. Keep names, numbers and links. Keep the original language — English, Russian or Uzbek \
-    (Latin or Cyrillic, with oʻ and gʻ) — unless the instruction asks to translate.
-    """
-
     /// Dictation "Polished": nil when it can't be trusted (a number changed, the length jumped, too long, no model)
     /// — then the light clean-up is typed instead.
     func polish(_ text: String) async -> String? {
@@ -319,15 +313,6 @@ actor CommandBrain {
             s.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
         }
         return !words(a).isEmpty && words(a) == words(b)
-    }
-
-    /// Edit Mode: the selected text rewritten as asked. nil if the model is unavailable or returned nothing.
-    func rewrite(_ text: String, instruction: String) async -> String? {
-        guard let out = await digest(system: Self.rewriteSystem, key: "rewrite",
-                                     text: "INSTRUCTION: \(instruction)\nTEXT:\n\(text)",
-                                     maxTokens: min(700, text.count / 2 + 120)) else { return nil }
-        let cleaned = Self.clean(out)
-        return cleaned.isEmpty ? nil : cleaned
     }
 
     /// A clean-up kept every number and stayed about the same length (it may drop fillers, not content).

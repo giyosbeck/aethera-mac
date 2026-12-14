@@ -290,28 +290,6 @@ actor MemoryStore {
         sqlite3_step(stmt)
     }
 
-    /// Summaries whose text mentions any of `words` (3+ letters), newest first — few rows, so LIKE is enough.
-    func searchSummaries(_ query: String, limit: Int = 2) -> [Summary] {
-        let words = Self.searchWords(query)
-        guard !words.isEmpty else { return [] }
-        let clause = words.map { _ in "lower(text) LIKE ?" }.joined(separator: " OR ")
-        return summaries("SELECT kind, period, text FROM summaries WHERE \(clause) ORDER BY period DESC LIMIT \(limit)",
-                         words.map { "%\($0)%" })
-    }
-
-    /// "Forget X": summaries that mention X go too (they are rebuilt from what is left on the next consolidation).
-    func deleteSummaries(mentioning phrase: String) -> Int {
-        let p = phrase.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-        guard p.count >= 3 else { return 0 }
-        var stmt: OpaquePointer?
-        guard sqlite3_prepare_v2(db, "DELETE FROM summaries WHERE lower(text) LIKE ?", -1, &stmt, nil) == SQLITE_OK
-        else { return 0 }
-        defer { sqlite3_finalize(stmt) }
-        bind(stmt, 1, "%\(p)%")
-        sqlite3_step(stmt)
-        return Int(sqlite3_changes(db))
-    }
-
     /// Facts already extracted from a round are not extracted again.
     func hasMemory(source: String) -> Bool {
         var stmt: OpaquePointer?
@@ -320,11 +298,6 @@ actor MemoryStore {
         defer { sqlite3_finalize(stmt) }
         bind(stmt, 1, source)
         return sqlite3_step(stmt) == SQLITE_ROW
-    }
-
-    nonisolated static func searchWords(_ text: String) -> [String] {
-        Array(text.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted)
-            .filter { $0.count >= 3 }.prefix(6))
     }
 
     private func summaries(_ sql: String, _ args: [String]) -> [Summary] {

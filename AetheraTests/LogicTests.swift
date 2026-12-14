@@ -342,15 +342,6 @@ struct MemoryTests {
         #expect(MemoryStore.looksSecret("card 4111 1111 1111 1111"))
         #expect(!MemoryStore.looksSecret("my sister's birthday is on 12 May"))
     }
-
-    @Test("Memory commands route by rule and keep the user's capitals")
-    func rules() {
-        #expect(RuleRouter.route("Remember that my sister's name is Lola")?.args == ["my sister's name is Lola"])
-        #expect(RuleRouter.route("Запомни: машина на третьем этаже")?.tool == .memorySave)
-        #expect(RuleRouter.route("Forget about the car")?.args == ["the car"])
-        #expect(RuleRouter.route("What do you know about me?")?.tool == .memoryRecall)
-        #expect(RuleRouter.route("Off the record")?.tool == .offRecord)
-    }
 }
 
 
@@ -400,7 +391,7 @@ struct MemoryM2Tests {
         #expect(Consolidation.pastWeeks(before: now, weeks: 1).map(Consolidation.dayKey) == ["2026-11-02"])
     }
 
-    @Test("Summaries: one per period, searchable, and removed by forget")
+    @Test("Summaries: one per period, the newest text wins")
     func summaries() async throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("m2-\(UUID().uuidString).sqlite")
         defer { try? FileManager.default.removeItem(at: url) }
@@ -408,9 +399,6 @@ struct MemoryM2Tests {
         await m.saveSummary(.init(kind: "day", period: "2026-11-12", text: "Planned the dentist visit."))
         await m.saveSummary(.init(kind: "day", period: "2026-11-12", text: "Planned the dentist visit on Friday."))
         #expect(await m.summary(kind: "day", period: "2026-11-12")?.text == "Planned the dentist visit on Friday.")
-        #expect(await m.searchSummaries("when is the dentist").count == 1)
-        #expect(await m.deleteSummaries(mentioning: "dentist") == 1)
-        #expect(await m.searchSummaries("dentist").isEmpty)
     }
 
     @Test("Rounds are read back per day, so a day summary sees only that day")
@@ -422,23 +410,6 @@ struct MemoryM2Tests {
         await m.addRound(user: "yesterday", reply: "a", at: day.addingTimeInterval(-60))
         await m.addRound(user: "today", reply: "b", at: day.addingTimeInterval(60))
         #expect(await m.rounds(from: day, to: day.addingTimeInterval(86_400)).map(\.user) == ["today"])
-    }
-
-    @Test("Forget also purges the raw event log and names the audio to delete; other events stay")
-    func purgeLog() async throws {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("m2e-\(UUID().uuidString).sqlite")
-        defer { try? FileManager.default.removeItem(at: url) }
-        let log = try EventLog(url: url)
-        func entry(_ t: String, audio: String?) -> EventLog.Entry {
-            EventLog.Entry(kind: "jarvis", app: nil, transcript: t, output: "", audioMs: 0, sttMs: 0, insertMs: 0,
-                           totalMs: 0, confidence: 1, audioFile: audio, error: nil, reply: "noted")
-        }
-        try await log.append(entry("The car is on Level 3", audio: "1.m4a"))
-        try await log.append(entry("open youtube", audio: "2.m4a"))
-        #expect(await log.purge(containing: ["the car"]) == ["1.m4a"])
-        #expect(try await log.recent().map(\.transcript) == ["open youtube"])
-        #expect(await log.purge(containing: ["ab"]).isEmpty)  // too short to mean anything: nothing is purged
-        #expect(try await log.recent().count == 1)
     }
 
     @Test("Audio deletion never leaves the archive folder")
@@ -523,30 +494,29 @@ struct ComputerAudioTests {
 
 @Suite("Notch cards")
 struct NotchCardTests {
-    @Test("A list in the facts becomes rows on the card — tabs, files, mail are read at a glance, not only heard")
+    @Test("A list in the facts becomes rows on the card — files are read at a glance, not only heard")
     func listRows() {
-        let card = NotchCard.result(for: .browserTabs, spoken: "Three tabs are open.",
-                                    facts: "3 tabs open in Google Chrome: Inbox; YouTube; Aethera docs.")
-        #expect(card.items == ["Inbox", "YouTube", "Aethera docs"])
+        let card = NotchCard.result(for: .fileQuery, spoken: "Three PDFs in Downloads.",
+                                    facts: "3 PDFs in Downloads, newest: invoice.pdf; contract.pdf; menu.pdf.")
+        #expect(card.items == ["invoice.pdf", "contract.pdf", "menu.pdf"])
         #expect(card.kind == .result)
-        #expect(card.symbol == "safari.fill")
+        #expect(card.symbol == "folder.fill")
     }
 
     @Test("A plain fact has no rows; a failed action is marked as a problem")
     func plainAndProblem() {
         #expect(NotchCard.items(fromFacts: "Battery at 84%, charging.").isEmpty)
-        #expect(NotchCard.result(for: .uiClick, spoken: "x", facts: "Couldn't find Save in Finder.").kind == .problem)
+        #expect(NotchCard.result(for: .fileFind, spoken: "x", facts: "Couldn't find budget in Downloads.").kind == .problem)
         #expect(NotchCard.result(for: .fileQuery, spoken: "x", facts: "Downloads needs permission first.").kind == .problem)
     }
 
-    @Test("Questions get buttons room; a long list never grows the notch past its maximum")
+    @Test("Rows get room; a long list never grows the notch past its maximum")
     func heights() {
-        let q = NotchCard.confirm("trash.fill", "Move 3 items to the Trash?", items: ["a", "b", "c"])
+        let rows = NotchCard.result(for: .fileQuery, spoken: "x", facts: "3 files in Downloads, newest: a; b; c.")
         let r = NotchCard.result(for: .systemInfo, spoken: "Battery at 84%.", facts: "Battery at 84%.")
-        #expect(q.height > r.height)
-        let huge = NotchCard(kind: .confirm, symbol: "x", title: "t", detail: "d", items: Array(repeating: "row", count: 40))
+        #expect(rows.height > r.height)
+        let huge = NotchCard(kind: .result, symbol: "x", title: "t", detail: "d", items: Array(repeating: "row", count: 40))
         #expect(huge.height <= Tokens.Size.cardMaxHeight)
-        #expect(NotchCard.confirm("x", "t", items: Array(repeating: "row", count: 9)).items.count == 4)
     }
 
     @Test("Words with no text field to go to wait on a card the pointer can click, with room for the Copy button")
@@ -558,25 +528,16 @@ struct NotchCardTests {
         #expect(card.height > plain.height)
         let model = NotchModel()
         var copied: String?
-        var confirmed: Bool?
         model.onCopy = { copied = $0 }
-        model.onConfirm = { confirmed = $0 }
         model.state = .result("x")
         model.card = card
         #expect(model.isInteractive)  // otherwise the click goes through to the app below
         model.answerCard(true)
         #expect(copied == card.detail)
-        #expect(confirmed == nil)  // Copy must never answer a pending Aethera yes/no
         model.state = .listening
         #expect(model.card == nil)  // a new press: the old words don't hang over the listening view
     }
 
-    @Test("After the buttons: yes that worked is a result, a refusal or a failure is shown as such")
-    func settled() {
-        #expect(NotchCard.settled(yes: true, facts: "Sent the email to l@x.uz.", spoken: "Sent.").kind == .result)
-        #expect(NotchCard.settled(yes: false, facts: "Cancelled — nothing was done.", spoken: "Cancelled.").kind == .problem)
-        #expect(NotchCard.settled(yes: true, facts: "Couldn't press Delete.", spoken: "No.").kind == .problem)
-    }
 }
 
 @MainActor
@@ -604,11 +565,11 @@ struct NotchSizeClickTests {
         #expect(!m.home)
     }
 
-    @Test("Only a question card takes clicks while listening; a result card lets them through")
+    @Test("Only a copy card takes clicks while listening; a result card lets them through")
     func cardClicks() {
         let m = NotchModel()
         m.state = .listening
-        m.card = .confirm("trash.fill", "Move it?")
+        m.card = .copy("Send the contract to Lola.")
         #expect(m.isInteractive)
         #expect(m.visibleSize.width == Tokens.Size.cardWidth)
         m.card = .result(for: .systemInfo, spoken: "84%", facts: "Battery at 84%.")
@@ -800,12 +761,6 @@ struct IslandSizeTests {
                         positionAt: .now, id: "t")
         #expect(m.visibleSize == CGSize(width: 185 + Tokens.Size.liveEarMedia, height: 32))  // media: one ear, right
     }
-
-    @Test("'Next slide' presses the right arrow instead of reading the screen (owner 13:37)")
-    func slides() {
-        #expect(RuleRouter.route("Next slide.") == Intent(tool: .uiKey, args: ["right"]))
-        #expect(RuleRouter.route("Предыдущий слайд") == Intent(tool: .uiKey, args: ["left"]))
-    }
 }
 
 /// Media in the closed notch is video too (owner 2026-11-14: "not only music — video too — that's why I say media"):
@@ -874,31 +829,8 @@ struct DictationStatsTests {
     }
 }
 
-@Suite("Snippets and per-app levels")
-struct SnippetTests {
-    private let sig = Snippet(trigger: "my signature", text: "Best regards,\nGiyos")
-
-    @Test("A trigger becomes a mark first, so the clean-up never rewrites the snippet's own text")
-    func marks() {
-        let set = Snippets.prepare("thanks for the call. My signature.", snippets: [sig])
-        #expect(set.text == "thanks for the call. ⟦1⟧")
-        #expect(Snippets.finish(set.text, marks: set.marks) == "thanks for the call. Best regards,\nGiyos")
-    }
-
-    @Test("Triggers match whole words only, any case and separator — «signatures» or «mysignature» don't fire")
-    func wholeWords() {
-        #expect(Snippets.prepare("My-Signature", snippets: [sig]).marks.count == 1)
-        #expect(Snippets.prepare("my signatures", snippets: [sig]).marks.isEmpty)
-        #expect(Snippets.prepare("mysignature", snippets: [sig]).marks.isEmpty)
-    }
-
-    @Test("A rewrite that dropped a mark is not used — the snippet would vanish from what is typed")
-    func lostMark() {
-        let set = Snippets.prepare("send it, my signature", snippets: [sig])
-        #expect(!Snippets.keepsMarks("Send it.", set.marks))
-        #expect(Snippets.keepsMarks("Send it, ⟦1⟧", set.marks))
-    }
-
+@Suite("Per-app dictation levels")
+struct AppLevelTests {
     @Test("Mail is polished and terminals typed as said out of the box; other apps follow the default level")
     @MainActor
     func appLevels() {
@@ -989,7 +921,7 @@ struct SettingsSearchTests {
 
     @Test("Things that live in the Aethera window open that page, not a Settings tab with nothing to change")
     func windowEntries() {
-        #expect(SettingsSearch.results("snippets").first?.window == .dictations)
+        #expect(SettingsSearch.results("vocabulary").first?.window == .dictations)
         #expect(SettingsSearch.results("mute").first?.window == nil)
     }
 
