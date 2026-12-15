@@ -5,23 +5,24 @@ import Foundation
 enum SmallTalk {
     /// "What time is it?" / "Bugun nechanchi sana?" and nothing else → the whole answer, said as it is: the wording is
     /// fixed, so it starts at once instead of after an AI request (owner 2026-12-15: replies come late). Anything more
-    /// in the sentence ("…in London", "how long until…") is not a plain question about the clock: nil.
+    /// in the sentence ("…in London", "how long until…"), or so little that it may be about the last topic ("And the
+    /// time?", "Какое число?"), is not a plain question about the clock: nil.
     static func clock(_ raw: String, _ l: SpokenLanguage, now: Date = .now) -> String? {
         var s = UzbekText.normalizedApostrophes(raw.lowercased())
             .replacingOccurrences(of: #"[.!?,…]+"#, with: " ", options: .regularExpression)
             .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
             .trimmingCharacters(in: .whitespaces)
-        for edge in [#"^((hey|ok|okay|so|and|um|uh|well|please|tell me|(can|could) you tell me|do you know|aethera|ethera|а|ну|так|скажи(те)?|подскажи(те)?|пожалуйста|этера|айсера|xo'sh|xo'p|iltimos|menga|ayt(ing)?|ayting-chi|aytchi) )+"#,
+        for edge in [#"^((hey|hi|ok|okay|so|um|uh|well|please|aethera|ethera|а|ну|так|скажи(те)?|подскажи(те)?|пожалуйста|этера|айсера|xo'sh|xo'p|iltimos|menga|ayt(ing)?|ayting-chi|aytchi) )+"#,
                      #"( (please|aethera|ethera|пожалуйста|этера|айсера|iltimos|ayt(ing)?|ayting-chi|aytchi))+$"#] {
             s = s.replacingOccurrences(of: edge, with: "", options: .regularExpression)
         }
         func all(_ p: String) -> Bool { s.range(of: "^(\(p))$", options: .regularExpression) != nil }
-        let time = #"(what time (is it|it is)|what'?s the (current )?time|what is the (current )?time|the (current )?time|current time)( now| right now)?"#
+        let time = #"(what time (is it|it is)|what'?s the (current )?time|what is the (current )?time|current time|(((can|could) you )?tell me|do you know) (the time|what time it is))( now| right now)?"#
             + #"|который( сейчас)? час( сейчас)?|сколько( сейчас)? (времени|время)( сейчас)?|какое сейчас время|время сейчас"#
             + #"|(hozir )?soat (necha|nechchi|nechi)( bo'ldi| bo'lyapti| bo'lgan)?( hozir)?|(hozir )?vaqt qancha( bo'ldi)?"#
         if all(time) { return Persona.now(now, date: false, l) }
         let date = #"what day is (it|today)( today)?|what date is it( today)?|what'?s (the |today'?s )date( today)?|what is (the |today'?s )date( today)?|today'?s date"#
-            + #"|какое( сегодня)? число( сегодня)?|какой сегодня день( недели)?|какая сегодня дата|сегодня какое число|сегодня какой день( недели)?"#
+            + #"|какое сегодня число|какое число сегодня|какой сегодня день( недели)?|какая сегодня дата|сегодня какое число|сегодня какой день( недели)?"#
             + #"|bugun (nechanchi( sana| chislo| kun)?|qaysi kun|qaysi sana|sana nechchi|haftaning qaysi kuni)|bugungi sana( qaysi| nechchi| qanday)?"#
         return all(date) ? Persona.now(now, date: true, l) : nil
     }

@@ -397,7 +397,8 @@ struct ClockAnswerTests {
     @Test("A question that only mentions time is never answered with the clock here: a wrong answer said quickly is worse")
     func notPlain() {
         for q in ["What time is it in London?", "What time is the meeting?", "What's the time left on my timer?",
-                  "What day is tomorrow?", "How are you?", "Set a timer for 5 minutes",
+                  "And the time?", "The time?",  // asked after "When is the final?": not the clock
+                  "А какое число?", "What day is tomorrow?", "How are you?", "Set a timer for 5 minutes",
                   "Сколько времени займёт дорога?", "Который час в Лондоне?", "Какое число будет завтра?",
                   "Soat nechada uchrashuv bor?", "Londonda soat nechchi?", "Ertaga qaysi kun?", "Qaysi kun?",
                   "Soat nechchida turishim kerak?"] {
@@ -593,6 +594,8 @@ struct StreamedAnswerTests {
             ("Rostdanmi? Ha, shunday", "Rostdanmi?"),
             ("It is called \"War and Peace.\" It came", "It is called \"War and Peace.\""),
             ("It opens at 5 p.m. in the summer. Bring", "It opens at 5 p.m. in the summer."),
+            ("No. The Moon is smaller", "No."),
+            ("It came out in 1869. Tolstoy", "It came out in 1869."),
         ]
         for (text, first) in cases { #expect(CommandBrain.firstSentence(in: text) == first, "\(text)") }
     }
@@ -601,10 +604,29 @@ struct StreamedAnswerTests {
     func notTheEnd() {
         for text in ["Romanni Lev Tolstoy yozgan.",  // nothing follows yet: it may still be "…yozgan.5"
                      "Роман написал Л. Н. Толстой в", "В 1869 г. Толстой", "Это 384 тыс. Километров", "It is 5 p.m. Tashkent",
-                     "Ask Dr. Smith about", "Bu 384.4 ming km", "1. Birinchi", "Hmm… maybe so", "«Кто там?» — спросил",
+                     "Ask Dr. Smith about", "The highest is Mt. Everest", "On Jan. 5 it", "It is No. 5 in", "Try this: 1. Open",
+                     "Около 3 трлн долл. США", "Это оз. Байкал", "Bu 384.4 ming km", "1. Birinchi", "Hmm… maybe so", "«Кто там?» — спросил",
                      "[Now: Monday. Tashkent"] {
             #expect(CommandBrain.firstSentence(in: text) == nil, "\(text)")
         }
+    }
+}
+
+@Suite("A reply spoken in two parts is still one reply")
+struct OwnWordsTests {
+    let reply = "Leo Tolstoy wrote it in the 1860s. It took him about six years to finish."
+
+    @Test("Her own voice running from the first sentence into the rest is an echo, not the user cutting in")
+    func echoAcrossParts() {
+        let words = AssistantController.ownWords(current: "It took him about six years to finish.", last: reply, quietFor: 100)
+        #expect(Conversation.isEcho(heard: "in the 1860s. It took him", spoken: words))
+    }
+
+    @Test("An unprompted line (a timer's) is compared with itself, not with the last reply; after 3 s of quiet nothing is")
+    func others() {
+        #expect(AssistantController.ownWords(current: "Time is up.", last: reply, quietFor: 100) == "Time is up.")
+        #expect(AssistantController.ownWords(current: nil, last: reply, quietFor: 1) == reply)
+        #expect(AssistantController.ownWords(current: nil, last: reply, quietFor: 4) == "")
     }
 }
 

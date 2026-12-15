@@ -61,9 +61,7 @@ extension AssistantController {
                                    totalMs: 0, confidence: 0, audioFile: nil,  // no audio is ever kept (2026-12-14)
                                    holdMs: holdMs)
         var hits: [String] = []
-        // Aethera's words as the mic could hear them now (it may still be talking, or have just stopped).
-        let spokenNow = speaker.isSpeaking ? speaker.currentText
-            : (Date.now.timeIntervalSince(lastSpokenAt) < 3 ? lastSpoken : "")
+        let spokenNow = ownWords
 
         // 1. Words — in parallel with earlier turns, heard in Aethera's language (AssistantLanguage.swift).
         var rawText: String
@@ -242,7 +240,9 @@ extension AssistantController {
         } else {
             // Only the AI can tell a question from a command here, so the answer is started beside the route (the route's
             // request goes first: this task runs at the next await) and dropped if a command was meant.
-            if !typed, RuleRouter.route(routeText) == nil { draft = startAnswer(command, language: language, turn: id) }
+            if !typed, id > supersededThrough, RuleRouter.route(routeText) == nil {
+                draft = startAnswer(command, language: language, turn: id)
+            }
             do {
                 let r = try await brain.route(routeText, previous: Conversation.isFollowUp(routeText)
                                               ? context.lastAction.map { ($0.said, $0.intent) } : nil)
@@ -272,7 +272,10 @@ extension AssistantController {
         let reply: String
         var actionFacts = ""
         if intent.tool == .answer {
-            guard id > supersededThrough else { return true }  // the user already moved on: don't think about it
+            guard id > supersededThrough else {  // the user already moved on: don't think about it
+                if let draft { drop(draft, turn: id) }
+                return true
+            }
             if typed {
                 let answerContext = await fullContext(for: command)
                 let runner = self.runner
@@ -285,7 +288,7 @@ extension AssistantController {
                 // Spoken questions are said as they are written: the first sentence starts while the second is generated.
                 // (Questions about the user's own things waited for a whole-answer number check until 2026-12-14.)
                 let answer = draft ?? startAnswer(command, language: language, turn: id)
-                answer.gate.release { [weak self] s in self?.speakEarly(s, turn: id, language: language) }
+                answer.gate.release { [weak self] s in self?.speakEarly(s, asked: command, turn: id, language: language) }
                 reply = await answer.task.value
             }
             if pendingAnswer?.id == id { pendingAnswer = nil }
@@ -436,11 +439,16 @@ extension AssistantController {
     }
 
     /// Starts speaking an answer's first sentence while the model is still writing the second.
-    func speakEarly(_ sentence: String, turn id: Int, language: SpokenLanguage) {
+    func speakEarly(_ sentence: String, asked question: String, turn id: Int, language: SpokenLanguage) {
         guard id > supersededThrough, phase == .session, earlySpeech == nil, !speaker.isSpeaking else { return }
         model.state = .result(sentence)
-        let speaker = self.speaker
-        earlySpeech = (id, sentence, Task { await speaker.say(sentence, language: language) }, speaker.interruptions)
+        lastSpoken = sentence
+        let playing = Task { () -> ContinuousClock.Instant? in
+            let sound = await speaker.say(sentence, language: language)
+            lastSpokenAt = .now
+            return sound
+        }
+        earlySpeech = (id, question, sentence, playing, speaker.interruptions)
     }
 
     /// What is left to say once `spoken` (the first sentence) has been said.

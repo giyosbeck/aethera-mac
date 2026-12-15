@@ -241,6 +241,15 @@ actor CommandBrain {
         return ends >= 2
     }
 
+    /// Words that end in a full stop without ending the sentence: initials and "p.m.", titles, months, units, and the
+    /// number of a list item ("…: 1. Open Settings"). A real end taken for one of these only waits for the next.
+    private nonisolated static let shortened = #"^["«“(]*((\p{L}\.)+|\d{1,2}\.|("#
+        + "mr|mrs|ms|dr|st|mt|vs|prof|jr|sr|gen|capt|col|sgt|lt|inc|ltd|co|corp|approx|est|dept|"
+        + "jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|"
+        + "тыс|млн|млрд|трлн|руб|долл|коп|ул|пр|пл|обл|оз|ок|кв|им|гг|вв|стр|рис|проф|акад|св|см|напр|"
+        + "янв|февр|фев|апр|авг|сент|окт|нояб|дек|mln|mlrd|trln|akad|koʻch|ko'ch)"
+        + #"\.)$"#
+
     /// The first sentence of a reply still being written, once the next one has begun; nil until then. An API's pieces
     /// cross sentence ends ("…yozgan. U"), so waiting for the text to stop exactly at a full stop nearly always meant
     /// waiting for the whole answer (2026-12-15). "5 p.m.", "Л. Н. Толстой", "1869 г.", "1.5 mln. km" don't end one.
@@ -253,8 +262,8 @@ actor CommandBrain {
             let next = text[end.upperBound]
             guard !next.isLowercase, !"—–-,;:)".contains(next), sentence.contains(where: \.isLetter) else { continue }
             let lastWord = (sentence.split(whereSeparator: \.isWhitespace).last.map(String.init) ?? sentence).lowercased()
-            let short = #"^["«“(]*((\p{L}\.)+|(mr|mrs|ms|dr|st|no|vs|prof|jr|sr|gen|approx|тыс|млн|млрд|трлн|руб|ул|им|гг|вв|стр|проф|акад|св|mln|mlrd|trln|prof|akad)\.)$"#
-            if lastWord.range(of: short, options: .regularExpression) == nil { return sentence }
+            if lastWord == "no.", next.isNumber { continue }  // "No. 5"; "No. The Moon…" is a sentence
+            if lastWord.range(of: shortened, options: .regularExpression) == nil { return sentence }
         }
         return nil
     }
@@ -311,6 +320,11 @@ actor CommandBrain {
         }, keepPartial: true)
         let text = Self.cleanAnswer(Self.plain(r))
         guard !text.isEmpty else { throw LLMError.empty }
+        // A first sentence handed over may be playing already: it stays word for word, only the rest can still change.
+        if let spoken = first.sentence, !Self.needsTranslation(spoken, to: language), text.hasPrefix(spoken) {
+            let rest = text.dropFirst(spoken.count).trimmingCharacters(in: .whitespacesAndNewlines)
+            return rest.isEmpty ? spoken : spoken + " " + (await inLanguage(rest, language))
+        }
         return await inLanguage(text, language)
     }
 
@@ -437,16 +451,19 @@ enum ModelPaths {
 /// comes through here: it is whole by then, and said as a whole.)
 final class FirstSentence: @unchecked Sendable {
     private let lock = NSLock()
-    private var done = false
+    private var found: String?
     private let handler: (@Sendable (String) -> Void)?
+
+    /// The sentence handed over, if one was.
+    var sentence: String? { lock.withLock { found } }
 
     init(_ handler: (@Sendable (String) -> Void)?) { self.handler = handler }
 
     func offer(_ text: String) {
-        guard let handler, !lock.withLock({ done }), let sentence = CommandBrain.firstSentence(in: text) else { return }
+        guard let handler, self.sentence == nil, let sentence = CommandBrain.firstSentence(in: text) else { return }
         let fire: Bool = lock.withLock {
-            if done { return false }
-            done = true
+            if found != nil { return false }
+            found = sentence
             return true
         }
         if fire { handler(sentence) }

@@ -131,9 +131,9 @@ final class AssistantController {
     var typedWaiter: CheckedContinuation<String?, Never>?
     /// The rolling summary of what was said before the last eight exchanges (today, yesterday…), for the answer model.
     var earlierSummary = ""
-    /// The first sentence of an answer already playing while the rest was generated (turn id, text, the playback,
-    /// the speaker's interruption count when it started).
-    var earlySpeech: (id: Int, text: String, task: Task<ContinuousClock.Instant?, Never>, mark: Int)?
+    /// The first sentence of an answer already playing while the rest was generated (turn id, what was asked, the
+    /// sentence, the playback, the speaker's interruption count when it started).
+    var earlySpeech: (id: Int, question: String, text: String, task: Task<ContinuousClock.Instant?, Never>, mark: Int)?
     /// The question whose reply the owner cut off by talking on — his next words are its continuation (14:29: the
     /// second half was answered on its own and the meaning broke).
     var cutOff: (question: String, at: Date)?
@@ -145,8 +145,23 @@ final class AssistantController {
     func noteCutOff() {
         // Never a sentence that was itself a join: the joins snowballed ("Не отправь через Телеграм." got glued to every
         // following sentence, 2026-11-13 19:23).
-        guard let last = context.lastExchange, Date.now.timeIntervalSince(last.at) < 30, last.user != lastJoined else { return }
-        cutOff = (last.user, .now)
+        // An answer's first sentence plays before its question is in the history: it is that question he cut off.
+        let last = context.lastExchange.flatMap { Date.now.timeIntervalSince($0.at) < 30 ? $0.user : nil }
+        guard let question = earlySpeech?.question ?? last, question != lastJoined else { return }
+        cutOff = (question, .now)
+    }
+
+    /// Aethera's words as the mic could hear them now: it is talking, or stopped less than 3 s ago. A reply is spoken in
+    /// parts (its first sentence, then the rest), and an echo can run across two of them: all of it counts.
+    var ownWords: String {
+        Self.ownWords(current: speaker.isSpeaking ? speaker.currentText : nil, last: lastSpoken,
+                      quietFor: Date.now.timeIntervalSince(lastSpokenAt))
+    }
+
+    /// `current`: what the voice is saying, nil when it is quiet.
+    nonisolated static func ownWords(current: String?, last: String, quietFor: TimeInterval) -> String {
+        guard let current else { return quietFor < 3 ? last : "" }
+        return last.contains(current) ? last : current
     }
 
     /// The next words joined with the cut-off question — unless they are a command of their own, a stop or a goodbye.
@@ -530,7 +545,7 @@ final class AssistantController {
     /// coming back through the mic, the user is interrupting: stop the voice (never the actions).
     private func heardPartial(_ text: String) {
         guard phase == .session, speaker.isSpeaking,
-              Conversation.isInterruption(heard: text, spoken: speaker.currentText) else { return }
+              Conversation.isInterruption(heard: text, spoken: ownWords) else { return }
         Log.assistant.notice("barge-in (words)")
         noteCutOff()
         speaker.stop()
