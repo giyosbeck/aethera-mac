@@ -22,6 +22,9 @@ final class AssistantController {
     var power = PowerPolicy.resolve(.auto, onBattery: false, lowPower: false)
     let brain: CommandBrain
     let runner: ActionRunner
+    /// `--selftest-requests`: words given instead of heard, and no AI requests for the instant lines.
+    var heardAs: ((String) -> Heard)?
+    var writesLines = true
     let speaker: Speaker
     let settings: AppSettings
     let log: EventLog?
@@ -54,6 +57,7 @@ final class AssistantController {
     /// Asks the AI for fresh variants of the instant lines and pre-renders them (on every launch and whenever the AI
     /// in Settings changes).
     private func writeLines() async {
+        guard writesLines else { return }
         var written: [String: [String]] = [:]
         // Uzbek lines only for someone who talks Uzbek: two more AI requests at every launch otherwise.
         let uzbek = settings.language.usesUzbek && !Voices.usable(for: .uzbek).isEmpty
@@ -137,6 +141,11 @@ final class AssistantController {
     /// The question whose reply the owner cut off by talking on — his next words are its continuation (14:29: the
     /// second half was answered on its own and the meaning broke).
     var cutOff: (question: String, at: Date)?
+    /// The answer being said now (its first sentence or the whole of it) and the question it belongs to. An action's
+    /// confirmation is not one: it is never cut by the next sentence.
+    var answering: (id: Int, question: String)?
+    /// Turns up to this one were followed by another sentence he meant for Aethera (a "stop" doesn't count).
+    var overtakenThrough = 0
     /// The last sentence made by joining (never cut off and joined again).
     var lastJoined: String?
     nonisolated static let cutOffWindow: TimeInterval = 10
@@ -147,7 +156,12 @@ final class AssistantController {
         // following sentence, 2026-11-13 19:23).
         // An answer's first sentence plays before its question is in the history: it is that question he cut off.
         let last = context.lastExchange.flatMap { Date.now.timeIntervalSince($0.at) < 30 ? $0.user : nil }
-        guard let question = earlySpeech?.question ?? last, question != lastJoined else { return }
+        guard let question = earlySpeech?.question ?? last else { return }
+        setCutOff(question)
+    }
+
+    func setCutOff(_ question: String) {
+        guard question != lastJoined else { return }
         cutOff = (question, .now)
     }
 
@@ -358,7 +372,7 @@ final class AssistantController {
     /// Enters conversation mode.
     func startSession() {
         consolidationTask?.cancel()  // the user comes first: a running summary stops at the next token
-        if Embedder.available { Task.detached(priority: .utility) { try? await Embedder.shared.load() } }  // M3 recall
+        if Embedder.available, heardAs == nil { Task.detached(priority: .utility) { try? await Embedder.shared.load() } }  // M3 recall
         phase = .session
         onSessionStart?()
         model.card = nil

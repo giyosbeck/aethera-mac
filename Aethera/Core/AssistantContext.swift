@@ -22,6 +22,7 @@ extension AssistantController {
     /// restores from.
     func rememberExchange(_ user: String, _ reply: String) {
         context.remember(user, reply)
+        guard heardAs == nil else { return }  // --selftest-requests: one case must not be recalled in the next
         // Misheard speech answered with "didn't catch that" teaches the next answer nothing but noise.
         guard !MemoryStore.looksSecret(user), !Conversation.isForeign(user) else { return }
         let memory = self.memory

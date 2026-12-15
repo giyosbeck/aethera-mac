@@ -104,6 +104,7 @@ struct LanguageMatchTests {
         #expect(!AssistantController.outsideMode(.russian, said: "Открой YouTube, пожалуйста"))  // a brand name is fine
         #expect(AssistantController.outsideMode(.english, said: "Какая погода завтра"))
         #expect(AssistantController.outsideMode(.russian, said: "Ertaga ob-havo qanday bo'ladi"))
+        #expect(!AssistantController.outsideMode(.english, said: "Open Telegram"))  // said the same in Uzbek (2026-12-15)
         #expect(!AssistantController.outsideMode(.automatic, said: "What's the weather like tomorrow"))
         #expect(!AssistantController.outsideMode(.russian, said: "YouTube"))  // one word: too little to judge
         #expect(LanguageSwitch.notUnderstood(.russian, reply: .russian).contains("русский"))

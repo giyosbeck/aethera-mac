@@ -103,13 +103,8 @@ extension AssistantController {
 
         // 2. Is it for Aethera at all?
         if rawText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return false }
-        if let whole = Self.joined(command, cutOff: cutOff) {
-            // He talked over the reply and went on: one question, answered as a whole.
-            cutOff = nil
-            command = whole
-            lastJoined = whole
-            Log.assistant.notice("joined with the question he cut off")
-        }
+        // He talked over the reply and went on: one question, answered as a whole.
+        if let whole = joinedWithCutOff(command) { command = whole }
         if !addressed, !spokenNow.isEmpty, Conversation.isEcho(heard: command, spoken: spokenNow) {
             Log.assistant.notice("dropped: own voice (echo)")
             logTurn(&entry, reply: nil, intent: "dropped:echo", from: endpointAt)
@@ -140,7 +135,7 @@ extension AssistantController {
             endSession()
             return true
         }
-        let routeText = Conversation.core(command)
+        var routeText = Conversation.core(command)
         let ruled = RuleRouter.route(routeText) ?? ContextRouter.route(routeText, context: context)
         // Only in the follow-up window: the first words after Talk, and words that start with Aethera's name, are
         // meant for Aethera — a lone "Hello?" was dropped, nothing answered, and the session closed 8 s later (owner
@@ -159,7 +154,7 @@ extension AssistantController {
             entry.intent = "dropped:outside-language"
             Log.assistant.notice("outside the language mode: \(self.settings.language.rawValue, privacy: .public)")
             await say(LanguageSwitch.notUnderstood(settings.language, reply: language), language: language,
-                      entry: &entry, from: endpointAt)
+                      entry: &entry, from: endpointAt, turn: id)
             return true
         }
         if ruled == nil, Conversation.isForeign(command) {
@@ -170,7 +165,7 @@ extension AssistantController {
             let missed = await brain.phrase(Persona.didNotCatch(context.language ?? language), userSaid: "",
                                             previous: lastSpoken, language: context.language ?? language)
             entry.intent = "dropped:foreign"
-            await say(missed, language: context.language ?? language, entry: &entry, from: endpointAt)
+            await say(missed, language: context.language ?? language, entry: &entry, from: endpointAt, turn: id)
             return true
         }
         // Inside a conversation everything the owner says counts. A text/timing gate ("chat 6 s after the last reply
@@ -179,11 +174,25 @@ extension AssistantController {
         sessionTurns += 1
         context.language = language
         supersede(through: id - 1)
+        overtakenThrough = max(overtakenThrough, id - 1)
         touchSession()
+        // He has gone on: an older answer still being said gives way, or this sentence waits for all of it (8.8 s to the
+        // first sound, owner 2026-12-15). Not for words that could be the voice's own.
+        if !typed, let old = answering, old.id < id, Conversation.isInterruption(heard: command, spoken: ownWords) {
+            Log.assistant.notice("an older answer gives way to the next sentence")
+            setCutOff(old.question)
+            speaker.stop()
+        }
 
         // 3. Act — strictly after the previous turn.
         await previous?.value
         guard typed || phase == .session else { return true }
+        // Two sentences that were one thought: the first one's answer was cut, or never started, on account of this one.
+        if command != lastJoined, let whole = joinedWithCutOff(command) {
+            command = whole
+            routeText = Conversation.core(command)
+        }
+        cutOff = nil
         if command.isEmpty {
             // Just "Aethera" and a pause: acknowledge, keep listening.
             if id > supersededThrough {
@@ -201,23 +210,23 @@ extension AssistantController {
         }
         if let line = Persona.smallTalk(command, language) {
             rememberExchange(command, line)
-            await say(line, language: language, entry: &entry, from: endpointAt)
+            await say(line, language: language, entry: &entry, from: endpointAt, turn: id, answers: command)
             return true
         }
         if Conversation.asksForSkillList(command) {
             let spoken = SelfKnowledge.spokenSkills(language)
             rememberExchange(command, spoken)
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
+            await say(spoken, language: language, entry: &entry, from: endpointAt, turn: id, answers: command)
             return true
         }
         if Conversation.isRepeatRequest(command), !lastSpoken.isEmpty {
-            await say(lastSpoken, language: language, entry: &entry, from: endpointAt)
+            await say(lastSpoken, language: language, entry: &entry, from: endpointAt, turn: id, answers: command)
             return true
         }
         // A plain question about the time or the date is answered from the clock as it is, with no AI request.
         if let now = SmallTalk.clock(command, language) {
             rememberExchange(command, now)
-            await say(now, language: language, entry: &entry, from: endpointAt)
+            await say(now, language: language, entry: &entry, from: endpointAt, turn: id, answers: command)
             return true
         }
         // Greetings and longer questions about now: facts from the clock, never routed (time questions went to
@@ -225,7 +234,7 @@ extension AssistantController {
         if let facts = SmallTalk.reply(command, language) {
             let spoken = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: language)
             rememberExchange(command, spoken)
-            await say(spoken, language: language, entry: &entry, from: endpointAt)
+            await say(spoken, language: language, entry: &entry, from: endpointAt, turn: id, answers: command)
             return true
         }
         if !vadSpeaking { model.state = .thinking }
@@ -254,7 +263,7 @@ extension AssistantController {
             } catch {
                 if let draft { drop(draft, turn: id) }
                 // No AI connected, or it can't be reached: say which, never a guess.
-                await say(Persona.aiTrouble(error, language), language: language, entry: &entry, from: endpointAt)
+                await say(Persona.aiTrouble(error, language), language: language, entry: &entry, from: endpointAt, turn: id)
                 return true
             }
         }
@@ -278,6 +287,8 @@ extension AssistantController {
         if intent.tool == .answer {
             guard id > supersededThrough else {  // the user already moved on: don't think about it
                 if let draft { drop(draft, turn: id) }
+                unanswered(command, heard: "", turn: id)
+                logTurn(&entry, reply: nil, intent: nil, from: endpointAt)
                 return true
             }
             if typed {
@@ -310,15 +321,37 @@ extension AssistantController {
         }
         entry.output = hits.isEmpty ? "" : "spec=" + hits.joined(separator: "+")
         guard id > supersededThrough, typed || phase == .session else {  // typed: no voice session needed
+            let early = earlySpeech?.id == id ? earlySpeech?.text ?? "" : ""
             if earlySpeech?.id == id { earlySpeech = nil }
+            if answering?.id == id { answering = nil }
+            if intent.tool == .answer { unanswered(command, heard: early, turn: id) }
             Log.assistant.notice("reply skipped: superseded")
             logTurn(&entry, reply: nil, intent: nil, from: endpointAt)
             return true
         }
         rememberExchange(command, reply)
         model.card = .result(for: intent.tool, spoken: reply, facts: actionFacts.isEmpty ? reply : actionFacts)
-        await say(reply, language: language, entry: &entry, from: endpointAt, turn: id)
+        await say(reply, language: language, entry: &entry, from: endpointAt, turn: id,
+                  answers: intent.tool == .answer ? command : nil)
         return true
+    }
+
+    /// This sentence and the question he cut off, when they were one thought.
+    private func joinedWithCutOff(_ command: String) -> String? {
+        guard let whole = Self.joined(command, cutOff: cutOff) else { return nil }
+        cutOff = nil
+        lastJoined = whole
+        Log.assistant.notice("joined with the question he cut off")
+        return whole
+    }
+
+    /// A question whose answer gave way to his next sentence: it stays in the conversation, with as much of the answer
+    /// as was heard, and may be the first half of what he says next.
+    /// (Not after "stop" or the end of the conversation: that question is over.)
+    private func unanswered(_ question: String, heard: String, turn id: Int) {
+        guard id <= overtakenThrough else { return }
+        context.remember(question, heard.isEmpty ? "(the user went on talking before the answer)" : heard)
+        setCutOff(question)
     }
 
     /// Everything an answer may lean on: now, the conversation, and the memories that match the question.
@@ -397,8 +430,16 @@ extension AssistantController {
 
     /// Speaks a reply. In the log, total_ms = the user's words taken → the whole reply written; first_sound_ms = his last
     /// word → the first sound, what he really waits (≤ 1 s target).
+    /// `turn`: not said at all once he has gone on to the next sentence. `answers`: the question this is the answer to —
+    /// his next sentence may cut it short; an action's confirmation has none.
     func say(_ text: String, language: SpokenLanguage, entry: inout EventLog.Entry,
-                     from endpointAt: ContinuousClock.Instant, turn: Int? = nil) async {
+                     from endpointAt: ContinuousClock.Instant, turn: Int? = nil, answers question: String? = nil) async {
+        if let turn, turn <= supersededThrough, entry.kind != "typed" {
+            logTurn(&entry, reply: nil, intent: nil, from: endpointAt)
+            return
+        }
+        if let turn, let question { answering = (turn, question) }
+        defer { if let turn, answering?.id == turn { answering = nil } }
         model.state = .result(text)
         let row = logTurn(&entry, reply: text, intent: nil, from: endpointAt)
         lastSpoken = text
@@ -450,6 +491,7 @@ extension AssistantController {
         guard id > supersededThrough, phase == .session, earlySpeech == nil, !speaker.isSpeaking else { return }
         model.state = .result(sentence)
         lastSpoken = sentence
+        answering = (id, question)
         let playing = Task { () -> ContinuousClock.Instant? in
             let sound = await speaker.say(sentence, language: language)
             lastSpokenAt = .now

@@ -18,6 +18,7 @@ extension AssistantController {
     }
 
     func hear(_ samples: [Float], knownText: String?, knownConfidence: Float?) async -> Heard? {
+        if let knownText, let heardAs { return heardAs(knownText) }
         let transcriber = self.transcriber
         let russianEnglish: @Sendable () async -> Transcriber.Output? = {
             if let knownText { return Transcriber.Output(text: knownText, confidence: knownConfidence ?? 1, seconds: 0) }

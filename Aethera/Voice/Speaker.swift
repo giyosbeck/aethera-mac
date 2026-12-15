@@ -36,9 +36,13 @@ final class Speaker: NSObject {
     /// One output for everything instead of the microphone's engine or the standalone one (`--selftest-first-sound`).
     private let fixedOutput: (any VoiceOutput)?
 
-    init(settings: AppSettings, output: (any VoiceOutput)? = nil) {
+    /// Instead of the voices, which a test build doesn't carry.
+    private let fixedVoice: ((String) -> PCMChunk?)?
+
+    init(settings: AppSettings, output: (any VoiceOutput)? = nil, voice: ((String) -> PCMChunk?)? = nil) {
         self.settings = settings
         self.fixedOutput = output
+        self.fixedVoice = voice
         super.init()
     }
 
@@ -183,6 +187,7 @@ final class Speaker: NSObject {
             guard let buf else { continue }
             sound.note()
             await target.play(buf)
+            guard gen == generation else { return false }   // cut: don't wait for the next sentence to be rendered
         }
         return gen == generation
     }
@@ -190,7 +195,7 @@ final class Speaker: NSObject {
     /// Gapiring, loaded, for a first sentence that is not already in the phrase cache — else nil (the whole-sentence
     /// path: other voices render a sentence in a few tens of ms).
     private func streamingVoice(_ sentence: String, _ voices: [Voices.Voice]) async -> GapiringSynth? {
-        guard case .gapiring? = voices.first, cacheKey(sentence, voices, short: false).flatMap({ phraseCache[$0] }) == nil
+        guard fixedVoice == nil, case .gapiring? = voices.first, cacheKey(sentence, voices, short: false).flatMap({ phraseCache[$0] }) == nil
         else { return nil }
         return await gapiringSynth().value
     }
@@ -261,6 +266,7 @@ final class Speaker: NSObject {
     /// The first voice in `voices` that loads speaks the sentence (`Voices` keeps the order).
     private func renderUncached(_ sentence: String, _ voices: [Voices.Voice], _ language: SpokenLanguage,
                                 first: Bool) async -> PCMChunk? {
+        if let fixedVoice { return fixedVoice(sentence) }
         let pause = first ? 0 : Self.sentencePause
         for voice in voices {
             switch voice {

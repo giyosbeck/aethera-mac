@@ -32,10 +32,19 @@ enum UzbekText {
     /// "qilyapsan", "tushunyapsanmi", "shoshilmanglar" weren't recognised, so 2 of his 5 Uzbek questions went to Parakeet.
     private static let ending = #"(larni|lari|larga|lardan|ning|dagi|yapti|yapman|yapsiz|moqda|ganman|gansiz|ganda|sizmi|imiz|ingiz|ibdi|ibman|amiz|ishim|ishi|ishni|chilik|lik|siz|miz)$|^[a-z']{3,}(ni|ga|dan)$|y?ap(man|san|siz|miz|ti|di)(lar)?(mi)?$|(gan|kan|qan)(man|san|siz|miz|lar)?(mi)?$|(dim|ding|dik|dingiz|dilar)(mi)?$|(inglar|manglar|mang|ylik|aylik|moqchi|moqchiman|sinlar)$|(sanmi|manmi|sizmi|dimi|timi)$"#
 
-    /// At least two words, and more than half of them Uzbek by word list, oʻ/gʻ, or ending.
+    /// Words people say in any language. The word list, made from talk about computers, holds them too, and "Open
+    /// Telegram" was turned away in English mode as Uzbek (2026-12-15): they speak for no language.
+    private static let shared = Set("""
+        ai android androids apple app apps business by chat cloud code compose contributor created crm cross disk email expo \
+        filmmakers google gpt ii instagram internet ios ipad iphone iwatch java javascript jayhom jetbrains kotlin language \
+        library link logic machine multserial native netflix open page platform professional python react server sms source \
+        spotify swift swiftui tab telegram test ultra video way web with youtube
+        """.split(separator: " ").map(String.init))
+
+    /// At least two words, and more than half of those that tell languages apart Uzbek by word list, oʻ/gʻ, or ending.
     nonisolated static func mostlyUzbek(_ text: String, lexicon: Set<String> = vocabulary) -> Bool {
-        let w = latinWords(text)
-        guard w.count >= 2 else { return false }
+        let all = latinWords(text), w = all.filter { !shared.contains($0) }
+        guard all.count >= 2, !w.isEmpty else { return false }
         let uzbek = w.filter { isUzbekWord($0, lexicon: lexicon) }
         return Double(uzbek.count) / Double(w.count) > 0.5
     }
