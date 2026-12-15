@@ -1,14 +1,15 @@
 import AppKit
 import os
 
-/// `--selftest-turns [--runs N] [--only CASE] [--first]`: what the user waits for — the end of his words to the first
+/// `--selftest-turns [--runs N] [--only CASE] [--first] [--whole]`: what the user waits for — the end of his words to the first
 /// sound of the reply — through the real conversation code: `AssistantController` with its voice activity detection,
 /// Smart Turn, tinyasr, the router, the connected AI and the voices. Only the two ends are stand-ins: questions read by
 /// Aethera's own voices arrive in real time where the microphone's audio would, and the reply goes to a muted player.
 /// The microphone is never opened, and history and memory live in a throwaway folder (`AppPaths`).
 ///
 /// Turns follow each other inside one conversation; with `--first` every turn opens a new one, which also pays for the
-/// switch to echo cancellation (a stand-in pause, as long as the real switch in the owner's log of 2026-12-15).
+/// switch to echo cancellation (a stand-in pause, as long as the real switch in the owner's log of 2026-12-15). A reply
+/// is stopped once its first sound is known; `--whole` plays it to the end and reports the longest silence inside it.
 @MainActor
 enum TurnLatencySelfTest {
     struct Case {
@@ -43,6 +44,7 @@ enum TurnLatencySelfTest {
         setvbuf(stdout, nil, _IOLBF, 0)
         let value = { (flag: String) in args.firstIndex(of: flag).flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil } }
         let runs = value("--runs").flatMap(Int.init) ?? 3, only = value("--only"), first = args.contains("--first")
+        let whole = args.contains("--whole")
         guard let config = LLMConfig.current() else { print(#"{"error":"no AI connected"}"#); return }
         print(line(["provider": config.provider.rawValue, "model": config.model, "first_turns": first]))
         NSSound(named: "Tink")?.volume = 0  // the conversation's opening sound
@@ -55,13 +57,13 @@ enum TurnLatencySelfTest {
         // One turn nobody counts, with a question of its own (the next ones would lean on its answer): models and
         // connections are loaded by it, as they are after the day's first talk.
         let warmUp = Case(key: "warm-up", mode: .uzbek, voice: .uzbek, said: ["Fransiyaning poytaxti qaysi shahar?"])
-        if let clip = await Clip(warmUp.said[0], voice: .uzbek) { _ = await stage.turn(warmUp, clip, newConversation: true) }
+        if let clip = await Clip(warmUp.said[0], voice: .uzbek) { _ = await stage.turn(warmUp, clip, newConversation: true, whole: false) }
         var firsts: [String: [Int]] = [:]
         for run in 0..<runs {
             for c in chosen {
                 let text = c.said[run % c.said.count]
                 guard let clip = clips[text] else { print(line(["case": c.key, "said": text, "error": "no clip"])); continue }
-                let row = await stage.turn(c, clip, newConversation: first)
+                let row = await stage.turn(c, clip, newConversation: first, whole: whole)
                 print(line(["case": c.key, "run": run + 1, "said": text].merging(row) { a, _ in a }))
                 if let ms = row["first_ms"] as? Int { firsts[c.key, default: []].append(ms) }
             }
@@ -127,7 +129,7 @@ enum TurnLatencySelfTest {
             feeder = Feeder(recorder: recorder)
         }
 
-        func turn(_ c: Case, _ clip: Clip, newConversation: Bool) async -> [String: Any] {
+        func turn(_ c: Case, _ clip: Clip, newConversation: Bool, whole: Bool) async -> [String: Any] {
             settings.language = c.mode
             if newConversation, controller.phase == .session { controller.endSession() }
             if controller.phase != .session {
@@ -148,10 +150,11 @@ enum TurnLatencySelfTest {
             let sound = probe.events.first { $0.at > ended }?.at
             try? await Task.sleep(for: .milliseconds(150))  // an early first sentence has the rest of its turn behind it
             await wait(20) { self.controller.model.state == .result(self.controller.lastSpoken) }
-            controller.speaker.stop()
-            await wait(20) { self.controller.turnsInFlight == 0 }
+            if !whole { controller.speaker.stop() }
+            await wait(40) { self.controller.turnsInFlight == 0 }
             try? await Task.sleep(for: .milliseconds(400))
             var row: [String: Any] = ["endpoint_ms": endpoint]
+            if whole { row["longest_silence_ms"] = silence(since: ended) }
             if spoke, let sound { row["first_ms"] = SelfTest.ms(ended.duration(to: sound)) }
             if let e = try? await log.recent(limit: 1).first {
                 row["heard"] = e.transcript
@@ -164,6 +167,16 @@ enum TurnLatencySelfTest {
                 row["logged_first_ms"] = e.firstSoundMs ?? -1
             }
             return row
+        }
+
+        /// The longest wait between two pieces of one reply: the player had finished one and the next had not come.
+        private func silence(since ended: ContinuousClock.Instant) -> Int {
+            var end: ContinuousClock.Instant?, longest = 0
+            for e in probe.events where e.at > ended {
+                if let end, e.at > end { longest = max(longest, SelfTest.ms(end.duration(to: e.at))) }
+                end = max(e.at, end ?? e.at) + .milliseconds(Int(e.seconds * 1000))
+            }
+            return longest
         }
 
         /// Looks every 2 ms until `done`, at most `seconds`; whether it happened.
