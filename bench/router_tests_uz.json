@@ -33,5 +33,22 @@
  {"utt": "Gemini och", "tool": "browser_open", "needles": ["gemini"]},
  {"utt": "Gemini'ni och", "tool": "browser_open", "needles": ["gemini"]},
  {"utt": "Safari och", "tool": "browser_open", "needles": ["safari"]},
- {"utt": "Telegram ni och", "tool": "browser_open", "needles": ["telegram"]}
+ {"utt": "Telegram ni och", "tool": "browser_open", "needles": ["telegram"]},
+ {"utt": "Muzika qo'yib ber", "tool": "music_control", "needles": ["play"]},
+ {"utt": "Xo'p, gap bunday. Eshit, Spotifyda nimadir qo'yib yubor, ishlab o'tiribman", "tool": "music_control", "needles": ["play"]},
+ {"utt": "Bugun rosa charchadim, mayli, o'zing tanlab birorta ashula qo'yvor", "tool": "music_control", "needles": ["play"]},
+ {"utt": "Bu muzika yoqmadi, boshqasini qo'yaver", "tool": "music_control", "needles": ["next"]},
+ {"utt": "Muzikani to'xtatib tur", "tool": "music_control", "needles": ["pause"]},
+ {"utt": "Ishni boshlaylik, avval menga Safarini ochib bergin", "tool": "app_control|browser_open", "needles": ["safari"]},
+ {"utt": "YouTubega kirib ber", "tool": "browser_open", "needles": ["youtube"]},
+ {"utt": "Internetdan bir qarab ber, yevro kursi qancha ekan", "tool": "web_search", "needles": ["yevro|euro"]},
+ {"utt": "Zvukni sal pasaytirvor", "tool": "volume_set", "needles": ["down"]},
+ {"utt": "Chromeni yopib tashla", "tool": "app_control", "needles": ["quit", "chrome"]},
+ {"utt": "Yarim soatga zasek qil", "tool": "timer_set", "needles": ["30"]},
+ {"utt": "Savdo faylidan dashboard qilib ber", "tool": "dashboard_make", "needles": ["savdo"]},
+ {"utt": "Muzika haqida nima deysan", "tool": "answer", "needles": []},
+ {"utt": "Kecha Telegramni ochib o'tirib uxlab qolibman", "tool": "answer", "needles": []},
+ {"utt": "Bahor degan qo'shiqni qo'y", "tool": "answer", "needles": []},
+ {"utt": "Bahor degan qo'shiqchi bor-ku, o'shani aytyapman", "tool": "answer", "needles": [], "before": "User: Musiqa qo'yib ber You: Mayli, hozir Spotifyni ochib qo'yaman. Qaysi ijrochini xohlaysiz, ayting, topib beraman."},
+ {"utt": "Tong otguncha degan qo'shiq juda chiroyli", "tool": "answer", "needles": [], "before": "User: Musiqa qo'yib ber You: Mayli, hozir Spotifyni ochib qo'yaman. Qaysi ijrochini xohlaysiz, ayting, topib beraman."}
 ]

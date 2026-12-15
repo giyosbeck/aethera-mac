@@ -8,6 +8,8 @@ actor CommandBrain {
         let intent: Intent
         let viaRules: Bool
         let milliseconds: Int
+        /// The action the AI picked that wasn't asked for in so many words (`Intent.guarded`): nothing was done.
+        var held: Tool?
     }
 
     /// Opens the connection ahead of a turn (Aethera on, notch hover, Talk). Throws `LLMError.notConnected` when no AI
@@ -85,12 +87,12 @@ actor CommandBrain {
         return written == .russian || english >= 2 || (english == 1 && words >= 3)
     }
 
-    /// Common English words; two in a line mean English, not an Uzbek line with a name or a loanword in it.
+    /// Common English words (not "his": Uzbek for a feeling); two in a line mean English, not an Uzbek line with a name or a loanword in it.
     private static let englishCommon: Set<String> = [
         "the", "a", "an", "is", "are", "was", "were", "be", "you", "your", "i", "i'm", "it", "it's", "to", "of", "and",
         "in", "on", "for", "with", "that", "this", "can", "can't", "will", "not", "don't", "have", "has", "do", "what",
         "there", "here", "my", "me", "we", "just", "now", "by", "at", "from", "as", "if", "been", "they", "he", "she",
-        "his", "her", "our", "their", "its",
+        "her", "our", "their", "its",
     ]
 
     nonisolated static func englishWords(_ text: String) -> Int {
@@ -290,9 +292,10 @@ actor CommandBrain {
         let r = try await ask(RouterPrompt.system, user, key: "route", maxTokens: 160, timeout: .seconds(12),
                               stop: { LLMWire.jsonObject(in: $0) != nil })
         // No grammar on an API: the first JSON object is taken; anything unusable becomes a question to `answer`.
-        let intent = (LLMWire.jsonObject(in: r).flatMap { Intent.parse(json: $0) } ?? Intent(tool: .answer, args: [command]))
-            .guarded(for: command)
-        return Routed(intent: intent, viaRules: false, milliseconds: Self.ms(since: start))
+        let picked = LLMWire.jsonObject(in: r).flatMap { Intent.parse(json: $0) } ?? Intent(tool: .answer, args: [command])
+        let intent = picked.guarded(for: command)
+        return Routed(intent: intent, viaRules: false, milliseconds: Self.ms(since: start),
+                      held: intent.tool == picked.tool ? nil : picked.tool)
     }
 
     /// One or two spoken sentences in the user's language.

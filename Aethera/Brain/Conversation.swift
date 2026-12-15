@@ -100,11 +100,12 @@ enum Conversation {
     static func isAbilityQuestion(_ text: String) -> Bool { matches(abilityRE, text) }
 
     private static let skillListRE = try! NSRegularExpression(
-        pattern: #"(what (else )?can you do|what are your (skills|abilities|features|commands)|(know|tell me|talk) about your (skills|abilities|features|commands)|(list|show|name) (me )?(all )?your (skills|abilities|features|commands)|(which|what) commands (can i|i can|do you|are there)|what can i (ask|say to|tell) you|что ты (умеешь|можешь)( делать)?|какие (у тебя )?(команды|функции|возможности|умения)|какие команды (я могу|можно|есть)|что (я )?могу (тебе )?(сказать|попросить))"#,
+        pattern: #"(what (else )?can you do|what are your (skills|abilities|features|commands)|(know|tell me|talk) about your (skills|abilities|features|commands)|(list|show|name) (me )?(all )?your (skills|abilities|features|commands)|(which|what) commands (can i|i can|do you|are there)|what can i (ask|say to|tell) you|что ты (умеешь|можешь)( делать)?|какие (у тебя )?(команды|функции|возможности|умения)|какие команды (я могу|можно|есть)|что (я )?могу (тебе )?(сказать|попросить)|nima(lar)?(ni)? (ishlar(ni)? )?(qila olas(an|iz)|qilishni bilas(an|iz)|qo['ʻ’]l(ing|ingiz)dan keladi)|qo['ʻ’]l(ing|ingiz)dan nima(lar)? keladi|(qanday|qaysi) (buyruq|komanda|funksiya|imkoniyat)lar(ing|ingiz)?(ni)? (bor|bilas(an|iz)))"#,
         options: [.caseInsensitive])
 
     /// "Which commands can I use?", "do you know about your skills?" — answered from the tool list in code; the
-    /// model, handed the whole list, cut it and said "I know my limits…" (owner 2026-11-13 14:56).
+    /// model, handed the whole list, cut it and said "I know my limits…" (owner 2026-11-13 14:56). Asked in Uzbek
+    /// (2026-12-15) it still went to the model, which named a skill that had been removed.
     static func asksForSkillList(_ text: String) -> Bool { matches(skillListRE, text) && text.count < 90 }
 
     static func isStray(_ text: String) -> Bool {

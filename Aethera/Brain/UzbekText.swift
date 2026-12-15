@@ -92,6 +92,14 @@ enum UzbekText {
         return out
     }
 
+    /// The AI sometimes slips a Cyrillic look-alike into a Latin word ("plеyer" with a Cyrillic е). It is read aloud
+    /// right either way (`latin`); this puts such a word back into one alphabet and leaves Russian words alone.
+    static func oneAlphabet(_ text: String) -> String {
+        text.split(separator: " ", omittingEmptySubsequences: false).map { word in
+            word.range(of: "[A-Za-z]", options: .regularExpression) == nil ? String(word) : latin(String(word))
+        }.joined(separator: " ")
+    }
+
     private static let cyrillicLetters: [Character: String] = [
         "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "ё": "yo", "ж": "j", "з": "z", "и": "i", "й": "y", "к": "k",
         "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u", "ф": "f", "х": "x",

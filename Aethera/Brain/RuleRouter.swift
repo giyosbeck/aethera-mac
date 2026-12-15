@@ -153,16 +153,19 @@ enum RuleRouter {
     /// number words are digits by now (UzbekNumbers, AssistantTurns).
     static func uzbek(_ raw: String) -> Intent? {
         let said = UzbekText.normalizedApostrophes(raw).trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
-            .replacingOccurrences(of: #"^(?i)((ha|yo'q|yoq|xo'p|mayli|iltimos|endi)[\s,.!]+)+"#, with: "",
-                                  options: .regularExpression)
+            .replacingOccurrences(of: #"^(?i)((ha|yo'q|yoq|xo'p|bo'pti|mayli|qara|iltimos|endi|hozir|menga|bitta)[\s,.!]+)+"#,
+                                  with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"(?i)[\s,]+(menga|iltimos)$"#, with: "", options: .regularExpression)
         let s = said.lowercased()
         func has(_ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
-        let ending = #"(ing|gin)?$"#
+        let ending = UzbekRequest.ending + "$"
+        let song = "(musiqa|muzika|qo'shiq|ashula|trek)"
+        // "Spotifydan muzika qo'y": the player named is the one told (MediaControl reads the whole command).
         let music: [(String, String)] = [
-            (#"^(musiqa|qo'shiq)(ni)? (to'xtat|o'chir)"# + ending + "|^pauza$", "pause"),
-            (#"^(musiqa|qo'shiq)(ni)? (yoq|qo'y|davom ettir)"# + ending, "play"),
-            (#"^keyingi( (qo'shiq|trek)(qa|ga)?)?( o't(kaz)?(ing|gin)?)?$"#, "next"),
-            (#"^oldingi( (qo'shiq|trek)(qa|ga)?)?( (o't|qayt)(ing|gin)?)?$"#, "previous"),
+            ("^(spotifydan )?" + song + "(ni)? (to'xtat|o'chir)" + ending + "|^pauza( qil" + ending + ")?$", "pause"),
+            ("^(spotifydan )?" + song + "(ni)? (yoq|qo'y|davom ettir)" + ending, "play"),
+            ("^keyingi(si)?( " + song + ")?(ni|qa|ga)?( (qo'y|o't|o'tkaz)" + ending + ")?$", "next"),
+            ("^(oldingi|avvalgi)(si)?( " + song + ")?(ni|qa|ga)?( (qo'y|o't|qayt|qaytar)" + ending + ")?$", "previous"),
         ]
         if let action = music.first(where: { has($0.0) })?.1 { return Intent(tool: .musicControl, args: [action]) }
         // "5 daqiqaga taymer qo'y": one number and unit, given to TimeParser in English (it knows no Uzbek units).
@@ -174,26 +177,28 @@ enum RuleRouter {
                 ?? "hour"
             return Intent(tool: .timerSet, args: ["\(n) \(unit)\(n == 1 ? "" : "s")"])
         }
+        let sound = "(ovoz|zvuk|tovush)(i|ni|ini)?"
         let volume: [(String, String)] = [
-            (#"^(ovoz(ni)? (balandroq|ko'tar|kuchaytir)|balandroq)( qil)?"# + ending, "up"),
-            (#"^(ovoz(ni)? (pastroq|pasaytir|kamaytir)|pastroq)( qil)?"# + ending, "down"),
-            (#"^ovoz(ni)? o'chir"# + ending, "mute"),
-            (#"^ovoz(ni)? yoq"# + ending, "unmute"),
+            ("^(" + sound + " )?(sal )?((balandroq|baland) qil|balandroq|ko'tar|kuchaytir|balandlat)" + ending, "up"),
+            ("^(" + sound + " )?(sal )?((pastroq|past) qil|pastroq|pasaytir|kamaytir)" + ending, "down"),
+            ("^" + sound + " o'chir" + ending, "mute"),
+            ("^" + sound + " yoq" + ending, "unmute"),
         ]
         if let action = volume.first(where: { has($0.0) })?.1 { return Intent(tool: .volumeSet, args: [action]) }
         if let m = s.firstMatch(of: #/^ovoz(?:ni)? (\d{1,3})(?: foiz)?(?: ?ga)?(?: (?:qil|qo'y)(?:ing|gin)?)?$/#) {
             return Intent(tool: .volumeSet, args: [String(m.output.1)])
         }
-        // "YouTubeni och", "Google Chrome'ni oching", "Telegram ni och": the name without its case ending — but the whole
+        // "YouTubeni och", "Google Chrome'ni ochvor", "Telegram ni och": the name without its case ending — but the whole
         // word first, since the ending is often left out and some names end in "ni" ("Gemini och" is not "Gemi"). A
         // file, folder or note, "buni" (this) and long phrases go to the AI.
-        guard let m = said.firstMatch(of: #/^(?i)(.+?) och(?:ing|gin|ib ber)?$/#) else { return nil }
-        let whole = String(m.output.1).trimmingCharacters(in: .whitespaces)
+        guard let verb = said.range(of: "(?i) och" + ending, options: .regularExpression) else { return nil }
+        let whole = String(said[..<verb.lowerBound]).trimmingCharacters(in: .whitespaces)
         let bare = whole.replacingOccurrences(of: #"(?i)('| )?ni$"#, with: "", options: .regularExpression)
         let known = AppLauncher.isAppName(whole) || SiteResolver.isKnownSite(whole)
         let name = known ? whole : bare.trimmingCharacters(in: .whitespaces)
         let lower = name.lowercased()
         guard name.count >= 2, name.split(separator: " ").count <= 3,
+              name.range(of: #"[,!?]|\.\s"#, options: .regularExpression) == nil,  // "Boshlaylik, Safarini och"
               lower.range(of: #"\b(fayl|papka|jild|hujjat|eslatma|qayd)"#, options: .regularExpression) == nil,
               lower.range(of: #"^(bu|u|shu|o'sha)$"#, options: .regularExpression) == nil
         else { return nil }

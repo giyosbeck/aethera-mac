@@ -49,31 +49,29 @@ extension Intent {
     }
 
     private static let actionVerb = try! NSRegularExpression(
-        pattern: #"\b(remind|reminder|add|create|schedule|set|book|put|make|send|write|note|timer|wake me|email|mail|message|text|tell|скинь|кинь|пришли|сообщи|delete|remove|trash|run|shortcut|click|press|tap|choose|select|type|scroll|paste|вставь|rewrite|rephrase|shorten|translate|fix|перепиши|сократи|исправь|переведи|сделай|напечатай|набери|прокрути|листай|нажми|кликни|выбери|запусти|quit|close|hide|switch|minimi|full ?screen|volume|louder|quieter|mute|screenshot|напомни|напоминани|добавь|создай|запланируй|поставь|установи|отправь|напиши|запиши|заметк|таймер|разбуди|удали|выкинь|закрой|выйди|скрой|сверни|переключ|громк|тише|звук|скриншот|снимок|taymer|qo['ʻ’]y(ing|gin)?\b|yop(ing|gin)?\b|yashir|ovoz|baland|past(roq|ayt)|o['ʻ’]chir|yoq(ing|gin)?\b)"#,
+        pattern: #"\b(remind|reminder|add|create|schedule|set|book|put|make|send|write|note|timer|wake me|email|mail|message|text|tell|скинь|кинь|пришли|сообщи|delete|remove|trash|run|shortcut|click|press|tap|choose|select|type|scroll|paste|вставь|rewrite|rephrase|shorten|translate|fix|перепиши|сократи|исправь|переведи|сделай|напечатай|набери|прокрути|листай|нажми|кликни|выбери|запусти|quit|close|hide|switch|minimi|full ?screen|volume|louder|quieter|mute|screenshot|напомни|напоминани|добавь|создай|запланируй|поставь|установи|отправь|напиши|запиши|заметк|таймер|разбуди|удали|выкинь|закрой|выйди|скрой|сверни|переключ|громк|тише|звук|скриншот|снимок)"#,
         options: [.caseInsensitive])
 
-    // Uzbek verbs since 2026-12-14, when Uzbek requests stopped being read into English first: verb-final and with
-    // suffixes, so a trailing boundary keeps "ochiq" (open, the adjective) from counting as "och" (open!), and "top"
-    // (find) counts only at the end — "top 10" is English.
     /// Opening a site / searching / music need their own words — one shared list let "you open it … my calendar"
     /// create a calendar event (test, 2026-11-13).
     private static let browseVerb = try! NSRegularExpression(
-        pattern: #"\b(open|launch|go to|show|search|find|google|look up|browse|check|compare|открой|зайди|перейди|покажи|найди|поищи|загугли|запусти|проверь|сравни|узнай|och(ing|gin|ib)?\b|qidir|izla|ko['ʻ’]rsat|top(ing|gin)?[.!?]*$)"#,
+        pattern: #"\b(open|launch|go to|show|search|find|google|look up|browse|check|compare|открой|зайди|перейди|покажи|найди|поищи|загугли|запусти|проверь|сравни|узнай)"#,
         options: [.caseInsensitive])
     private static let dashboardVerb = try! NSRegularExpression(
         pattern: #"\b(make|create|build|generate|draw|show|сделай|создай|построй|собери|нарисуй|покажи)"#,
         options: [.caseInsensitive])
     private static let musicVerb = try! NSRegularExpression(
-        pattern: #"\b(play|pause|resume|next|skip|previous|music|song|track|video|full ?screen|включи|выключи|пауз|следующ|предыдущ|музык|песн|трек|видео|весь экран|полноэкран|musiqa|qo['ʻ’]shiq|keyingi|oldingi|to['ʻ’]xtat|pauza)"#,
+        pattern: #"\b(play|pause|resume|next|skip|previous|music|song|track|video|full ?screen|включи|выключи|пауз|следующ|предыдущ|музык|песн|трек|видео|весь экран|полноэкран)"#,
         options: [.caseInsensitive])
 
     /// The LLM's route, unless it would act without the user asking for that kind of action — then it becomes a
-    /// question.
+    /// question. The lists above are English and Russian; Uzbek requests are known by `UzbekRequest`.
     func guarded(for command: String) -> Intent {
         guard hasSideEffects else { return self }
         let verbs = [.browserOpen, .webSearch].contains(tool) ? Self.browseVerb
             : tool == .musicControl ? Self.musicVerb : tool == .dashboardMake ? Self.dashboardVerb : Self.actionVerb
         let asked = verbs.firstMatch(in: command, range: NSRange(command.startIndex..., in: command)) != nil
+            || UzbekRequest.asks(for: tool, in: command)
         // Quit / hide / switch act on an app only: "close the deal" routed to app_control is a question.
         let isApp = tool != .appControl || AppLauncher.isAppName(arg(1) ?? "")
         return asked && isApp ? self : Intent(tool: .answer, args: [command])

@@ -230,6 +230,7 @@ extension AssistantController {
         }
         if !vadSpeaking { model.state = .thinking }
         let routeStart = ContinuousClock.now
+        let inUzbek = Self.requestInUzbek(heard: uzbek, mode: settings.language)
         var intent: Intent
         var draft: (gate: AnswerDraft, task: Task<String, Never>)?
         if RuleRouter.route(routeText) == nil, Conversation.isAboutAethera(routeText) {
@@ -246,7 +247,10 @@ extension AssistantController {
             do {
                 let r = try await brain.route(routeText, previous: Conversation.isFollowUp(routeText)
                                               ? context.lastAction.map { ($0.said, $0.intent) } : nil)
-                intent = Self.unlessNoise(r.intent, said: routeText, command: command)
+                intent = Self.unlessNoise(r.intent, said: routeText, command: command, uzbek: inUzbek)
+                if let held = r.held ?? (intent.tool == r.intent.tool ? nil : r.intent.tool) {
+                    hits.append("held:" + held.rawValue)  // in the log: an action the AI picked and nobody did
+                }
             } catch {
                 if let draft { drop(draft, turn: id) }
                 // No AI connected, or it can't be reached: say which, never a guess.
@@ -296,7 +300,7 @@ extension AssistantController {
             // Actions are never cancelled — even if the user has already said something else. The runner returns
             // plain facts; the model says them in its own words (owner: "give a reference, don't hard-code").
             let facts = await runner.run(intent, command: command, language: language,
-                                         heardUzbek: Self.requestInUzbek(heard: uzbek, mode: settings.language))
+                                         heardUzbek: inUzbek)
             if id <= supersededThrough {
                 reply = facts
             } else {
@@ -360,8 +364,11 @@ extension AssistantController {
 
     /// Background speech: a 1–3-word Latin fragment that shares no word with the tool the router picked is not a
     /// command ("Tua energetica" → battery, "Jim tagues" → weather, 2026-11-13 19:23) — it becomes an answer, which
-    /// says it didn't catch that. "Quit Chrome" (shares "quit") and Russian commands are untouched.
-    nonisolated static func unlessNoise(_ i: Intent, said: String, command: String) -> Intent {
+    /// says it didn't catch that. "Quit Chrome" (shares "quit") and Russian commands are untouched. So is Uzbek: it
+    /// shares no word with the English descriptions, and "Telegramni yop" was turned into a question (2026-12-15);
+    /// `UzbekRequest` asks for its own words there.
+    nonisolated static func unlessNoise(_ i: Intent, said: String, command: String, uzbek: Bool = false) -> Intent {
+        if uzbek { return i }
         let words = said.lowercased().components(separatedBy: CharacterSet.letters.inverted).filter { $0.count >= 3 }
         guard i.tool != .answer, said.split(separator: " ").count <= 3, RuleRouter.route(said) == nil,
               said.range(of: #"\p{Cyrillic}"#, options: .regularExpression) == nil else { return i }

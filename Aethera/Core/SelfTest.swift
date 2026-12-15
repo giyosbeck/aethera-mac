@@ -10,6 +10,8 @@ enum SelfTest {
         let utt: String
         let tool: String
         let needles: [String]
+        /// The talk so far, for an answer that leans on it (Uzbek reply check).
+        let before: String?
     }
 
     static func runIfRequested() async -> Bool {
@@ -330,13 +332,24 @@ enum SelfTest {
         }
     }
 
-    /// A case passes when the tool matches and every needle (`a|b` = either) is in the arguments — the F0 bench's rule.
+    /// A case passes when the tool (`a|b` = either) matches and every needle (`a|b` too) is in the arguments — the F0 bench's rule.
     static func passes(_ intent: Intent, tool: String, needles: [String]) -> Bool {
-        guard intent.tool.rawValue == tool else { return false }
+        guard tool.split(separator: "|").contains(where: { $0 == intent.tool.rawValue }) else { return false }
         let blob = intent.args.joined(separator: " ").lowercased()
         return needles.allSatisfy { n in n.split(separator: "|").contains { blob.contains($0.lowercased()) } }
     }
 
+
+    /// An Uzbek answer that says it will do something ("hozir qoʻyaman", "topib beraymi?"): an answer does nothing, so
+    /// the user waits for music that never comes (owner's live talk, 2026-12-15). One that gives the command to say is
+    /// honest: "“Musiqa qoʻy” desangiz, qoʻyaman". "Aytib qoʻyaman" is telling, not doing.
+    static func promisesAction(_ reply: String) -> Bool {
+        let does = #"(?<!b )\b(?:qo'y|och|top|qidir|yubor|yop|yoq|o'chir|to'xtat|boshla|tanla|izla|tayyorla|yasa|ko'tar|pasaytir|o'tkaz|almashtir|ishga tushir)(?:ib (?:ber|yubor|qo'y|ko'r))*(?:aman|ayman|yapman|ay|ayin|aymi|ayinmi|dim)\b"#
+        let command = #"["“«][^"”»]*(?:och|yop|qo'y|yoq|qidir|top|to'xtat|ettir|pasaytir|ko'tar|qil|pauza|keyingi(?:si)?|oldingi(?:si)?)(?:ing|gin)?["”»]"#
+        let said = UzbekText.normalizedApostrophes(reply)
+        return said.range(of: "(?i)" + does, options: .regularExpression) != nil
+            && said.range(of: "(?i)" + command, options: .regularExpression) == nil
+    }
 
     /// What ActionRunner would hand `phrase` for a routed case, without doing it (no app quits, no volume change):
     /// the runner's own Persona lines where it uses them, ComputerActions' English facts where those answer.
@@ -374,21 +387,26 @@ enum SelfTest {
         for c in cases {
             let text = uzbek ? UzbekNumbers.digits(in: c.utt) : c.utt  // as AssistantTurns does with a heard Uzbek turn
             guard let r = try? await brain.route(text) else { continue }
-            let intent = r.intent
+            // The same last check as in a conversation: without it the bench passed what was never done live.
+            let intent = AssistantController.unlessNoise(r.intent, said: text, command: text, uzbek: uzbek)
             var pass = passes(intent, tool: c.tool, needles: c.needles)
             var line: [String: Any] = ["utt": c.utt, "tool": intent.tool.rawValue, "args": intent.args,
                                        "ms": r.milliseconds, "rules": r.viaRules]
             if uzbek {
                 // Uzbek is answered in Uzbek (PM 2026-12-15): the reply this turn would be spoken with must read as
                 // Uzbek too — the answer itself, or the action's facts in Aethera's words (the action not done).
+                let context = AssistantController.nowLine() + (c.before.map { " · Conversation so far: " + $0 } ?? "")
                 let reply = intent.tool == .answer
-                    ? ((try? await brain.answer(text, language: .uzbek, context: AssistantController.nowLine())) ?? "")
+                    ? ((try? await brain.answer(text, language: .uzbek, context: context)) ?? "")
                     : await brain.phrase(sampleFacts(intent, command: text, .uzbek), userSaid: text, previous: "",
                                          language: .uzbek)
-                let replyOK = CommandBrain.readsUzbek(reply)
+                let replyOK = CommandBrain.readsUzbek(UzbekText.oneAlphabet(reply))
+                let promise = intent.tool == .answer && promisesAction(reply)
                 line["reply"] = reply
                 line["reply_ok"] = replyOK
-                pass = pass && replyOK
+                if promise { line["promise"] = true }
+                if let held = r.held { line["held"] = held.rawValue }
+                pass = pass && replyOK && !promise
             }
             line["ok"] = pass
             ok += pass ? 1 : 0
