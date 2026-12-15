@@ -7,6 +7,7 @@ enum Tool: String, CaseIterable, Codable, Sendable {
     case timerSet = "timer_set"
     case browserOpen = "browser_open"
     case webSearch = "web_search"
+    case youtubePlay = "youtube_play"
     case musicControl = "music_control"
     case fileFind = "file_find"
     case systemInfo = "system_info"
@@ -17,64 +18,34 @@ enum Tool: String, CaseIterable, Codable, Sendable {
     case dashboardMake = "dashboard_make"
     case appWindow = "app_window"
     case answer
+    case speakLanguage = "speak_language"
+    case endTalk = "end_talk"
+    case noise
+
+    /// Part of the conversation itself: nothing on the Mac is done.
+    var isTalk: Bool { [.answer, .speakLanguage, .endTalk, .noise].contains(self) }
 
     /// One-line description shown to the model in the system prompt.
     var promptDescription: String {
         switch self {
-        case .timerSet: "Start a countdown timer. args: [duration]"
-        case .browserOpen: "Open a website or app page in the browser. args: [site_or_url]"
-        case .webSearch: "Search the web. args: [query]"
-        case .musicControl: "Control music and videos. args: [play|pause|next|previous|fullscreen]"
-        case .fileFind: "Find a file on the Mac. args: [query]"
+        case .timerSet: "Start a countdown timer (it only rings: \"remind me to…\" is answer). args: [duration in digits: 10 min, 45 sec, 1 h 20 min]"
+        case .browserOpen: "Open an app, a website or a folder. args: [its name]"
+        case .webSearch: "Search the web in the user's browser. args: [query]"
+        case .youtubePlay: "Find a song, artist, kind of music or video on YouTube by name or topic and open it. args: [what to find]"
+        case .musicControl: "Control what the player already has: resume, pause, next, previous; a YouTube video's full screen. args: [play|pause|next|previous|fullscreen]"
+        case .fileFind: "Find a file on the Mac. args: [words of its name]"
         case .systemInfo: "Facts about this Mac, the time and date. args: [battery|disk|apps|front|volume|time|date]"
         case .volumeSet: "Change the sound volume. args: [up|down|mute|unmute|0-100]"
-        case .appControl: "Quit, hide or switch to a running app. args: [quit|hide|switch, app name]"
-        case .fileQuery: "Count, list, size or newest files of a folder. args: [count|list|size|recent, folder]"
+        case .appControl: "Quit or hide an app. args: [quit|hide, app name]"
+        case .fileQuery: "Count, list, size or newest files of a folder. args: [count|list|size|recent, Downloads|Documents|Desktop|Pictures|Movies, kind of file if one is named]"
         case .documentRead: "Answer about a Word, Excel, PowerPoint, PDF or CSV file (what is in it, totals, summary). args: [question with the file name]"
-        case .appWindow: "Open the Aethera window (conversations, dictations, dashboards, memory, skills). args: [section]"
-        case .dashboardMake: "Make a dashboard (key numbers, chart, table) from an Excel or CSV file and open it. args: [file words]"
-        case .answer: "Answer a general question in words (no app action). args: [question]"
+        case .appWindow: "Open Aethera's own window. args: [conversations|dictations|dashboards|memory|skills]"
+        case .dashboardMake: "Make a dashboard (key numbers, chart, table) from an Excel or CSV file and open it. args: [words of the file's name or its subject]"
+        case .answer: "Answer in words; nothing is done. args: []"
+        case .speakLanguage: "Listen and talk in another language from now on. args: [russian|english|uzbek|all]"
+        case .endTalk: "The user wants Aethera itself to be quiet, or ends the conversation. args: [quiet|bye]"
+        case .noise: "Background speech or a cut-off piece that means nothing, even read together with the earlier lines. args: []"
         }
-    }
-}
-
-extension Intent {
-    /// Tools that change something (create, send, set). The 2B router once picked calendar_create "17:00 Open the
-    /// requested file" for a complaint about permissions (2026-11-13) — such routes need an explicit action verb.
-    var hasSideEffects: Bool {
-        [.timerSet, .appControl, .volumeSet, .dashboardMake,
-         // Opening a site or searching acts on the screen too: talking ABOUT my.telegram.org opened Telegram Web
-         // (owner 2026-11-13 11:12, "it does things immediately, I was only asking").
-         .browserOpen, .webSearch, .musicControl].contains(tool)
-    }
-
-    private static let actionVerb = try! NSRegularExpression(
-        pattern: #"\b(remind|reminder|add|create|schedule|set|book|put|make|send|write|note|timer|wake me|email|mail|message|text|tell|скинь|кинь|пришли|сообщи|delete|remove|trash|run|shortcut|click|press|tap|choose|select|type|scroll|paste|вставь|rewrite|rephrase|shorten|translate|fix|перепиши|сократи|исправь|переведи|сделай|напечатай|набери|прокрути|листай|нажми|кликни|выбери|запусти|quit|close|hide|switch|minimi|full ?screen|volume|louder|quieter|mute|screenshot|напомни|напоминани|добавь|создай|запланируй|поставь|установи|отправь|напиши|запиши|заметк|таймер|разбуди|удали|выкинь|закрой|выйди|скрой|сверни|переключ|громк|тише|звук|скриншот|снимок)"#,
-        options: [.caseInsensitive])
-
-    /// Opening a site / searching / music need their own words — one shared list let "you open it … my calendar"
-    /// create a calendar event (test, 2026-11-13).
-    private static let browseVerb = try! NSRegularExpression(
-        pattern: #"\b(open|launch|go to|show|search|find|google|look up|browse|check|compare|открой|зайди|перейди|покажи|найди|поищи|загугли|запусти|проверь|сравни|узнай)"#,
-        options: [.caseInsensitive])
-    private static let dashboardVerb = try! NSRegularExpression(
-        pattern: #"\b(make|create|build|generate|draw|show|сделай|создай|построй|собери|нарисуй|покажи)"#,
-        options: [.caseInsensitive])
-    private static let musicVerb = try! NSRegularExpression(
-        pattern: #"\b(play|pause|resume|next|skip|previous|music|song|track|video|full ?screen|включи|выключи|пауз|следующ|предыдущ|музык|песн|трек|видео|весь экран|полноэкран)"#,
-        options: [.caseInsensitive])
-
-    /// The LLM's route, unless it would act without the user asking for that kind of action — then it becomes a
-    /// question. The lists above are English and Russian; Uzbek requests are known by `UzbekRequest`.
-    func guarded(for command: String) -> Intent {
-        guard hasSideEffects else { return self }
-        let verbs = [.browserOpen, .webSearch].contains(tool) ? Self.browseVerb
-            : tool == .musicControl ? Self.musicVerb : tool == .dashboardMake ? Self.dashboardVerb : Self.actionVerb
-        let asked = verbs.firstMatch(in: command, range: NSRange(command.startIndex..., in: command)) != nil
-            || UzbekRequest.asks(for: tool, in: command)
-        // Quit / hide / switch act on an app only: "close the deal" routed to app_control is a question.
-        let isApp = tool != .appControl || AppLauncher.isAppName(arg(1) ?? "")
-        return asked && isApp ? self : Intent(tool: .answer, args: [command])
     }
 }
 
@@ -82,16 +53,24 @@ extension Intent {
 struct Intent: Equatable, Sendable {
     let tool: Tool
     let args: [String]
+    /// What else was asked for in the same sentence, in order ("pause the music and set a timer for 10 minutes").
+    var then: [Intent] = []
 
     func arg(_ i: Int) -> String? { args.indices.contains(i) ? args[i] : nil }
 
-    /// Parses the router's compact JSON `{"t": "...", "a": [...]}`. Returns nil for anything else.
+    /// Parses the router's compact JSON `{"t": "...", "a": [...], "then": {...}}`. Returns nil for anything else.
     static func parse(json: String) -> Intent? {
-        guard let data = json.data(using: .utf8),
-              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let t = obj["t"] as? String, let tool = Tool(rawValue: t)
-        else { return nil }
-        let args = (obj["a"] as? [Any])?.compactMap { $0 as? String } ?? []
-        return Intent(tool: tool, args: args)
+        guard let data = json.data(using: .utf8) else { return nil }
+        let all = list(try? JSONSerialization.jsonObject(with: data))
+        // A sentence with a command in it is that command; the talk around it needs no answer of its own.
+        let actions = all.filter { !$0.tool.isTalk }
+        guard let first = actions.first else { return all.first { $0.tool != .answer && $0.tool != .noise } ?? all.first }
+        return Intent(tool: first.tool, args: first.args, then: Array(actions.dropFirst().prefix(2)))
+    }
+
+    private static func list(_ json: Any?) -> [Intent] {
+        guard let obj = json as? [String: Any], let t = obj["t"] as? String, let tool = Tool(rawValue: t) else { return [] }
+        let args = (obj["a"] as? [Any])?.compactMap { ($0 as? String) ?? ($0 as? NSNumber)?.stringValue } ?? []
+        return [Intent(tool: tool, args: args)] + list(obj["then"])
     }
 }

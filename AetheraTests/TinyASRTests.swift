@@ -71,10 +71,34 @@ struct TinyASRTests {
     @Test("Uzbek mode, tinyasr: English or Russian is outside only when neither text reads as Uzbek")
     func outsideUzbekByWords() {
         let english = Transcriber.Output(text: "What's the weather like tomorrow", confidence: 1, seconds: 0)
-        #expect(AssistantController.saidInRussianOrEnglish(english, uzbek: "Wats the weather like tomorrow"))
-        #expect(!AssistantController.saidInRussianOrEnglish(english, uzbek: "Ertaga ob-havo qanday bo'ladi, menga ayt"))
+        #expect(AssistantController.saidInRussianOrEnglish(english, uzbek: "Wats the weather like tomorrow", voice: nil))
+        #expect(!AssistantController.saidInRussianOrEnglish(english, uzbek: "Ertaga ob-havo qanday bo'ladi, menga ayt", voice: nil))
         let heardNothing = Transcriber.Output(text: "", confidence: 1, seconds: 0)
-        #expect(!AssistantController.saidInRussianOrEnglish(heardNothing, uzbek: nil))
+        #expect(!AssistantController.saidInRussianOrEnglish(heardNothing, uzbek: nil, voice: nil))
+    }
+
+    /// What both models really wrote for everyday Uzbek said by the Uzbek voice: refused until 2026-12-15, because the word
+    /// list knows about 1,000 words.
+    @Test("Uzbek mode: when the voice itself sounds Uzbek, one known word in five is enough", arguments: [
+        ("Visual Studio Code.", "Visual Studio kodini ochib ber."),
+        ("No ever saw also filed on dashboard coliber.", "Noyabr savdosi faylidan dashboard qilib ber."),
+        ("Телеграммный ящик тур, директор Киотте.", "Telegramni yashirib tur, direktor kelyapti."),
+        ("Дельдора Ньёзова.", "Dildora Niyozova."),
+    ])
+    func uzbekVoice(_ russianEnglish: String, _ uzbek: String) {
+        let heard = Transcriber.Output(text: russianEnglish, confidence: 1, seconds: 0)
+        #expect(!AssistantController.saidInRussianOrEnglish(heard, uzbek: uzbek, voice: .uzbek))
+        #expect(AssistantController.saidInRussianOrEnglish(heard, uzbek: uzbek, voice: .english))
+    }
+
+    @Test("Uzbek mode: an accent alone lets no English or Russian in; a short answer to Aethera's question is never refused")
+    func accentAndAnswers() {
+        let english = Transcriber.Output(text: "Open your skills list in the window.", confidence: 1, seconds: 0)
+        #expect(AssistantController.saidInRussianOrEnglish(english, uzbek: "Open more skills list in the window.", voice: .uzbek))
+        let band = Transcriber.Output(text: "Linkin Park.", confidence: 1, seconds: 0)
+        #expect(AssistantController.saidInRussianOrEnglish(band, uzbek: "Linkin Park", voice: .english))
+        #expect(!AssistantController.saidInRussianOrEnglish(band, uzbek: "Linkin Park", voice: .english, answering: true))
+        #expect(AssistantController.saidInRussianOrEnglish(english, uzbek: "Open skils", voice: .english, answering: true))
     }
 
     @Test("Word times count from the caller's first sample: the half-second padding is taken back, never below 0")
@@ -94,14 +118,14 @@ struct TinyASRTests {
     @Test("Uzbek mode, tinyasr: one word is too little to call outside — 'bas' isn't in the word list; two English words are")
     func oneWordReplyStaysUzbek() {
         let cyrillic = Transcriber.Output(text: "Майли.", confidence: 1, seconds: 0)
-        #expect(!AssistantController.saidInRussianOrEnglish(cyrillic, uzbek: "Mayli."))
+        #expect(!AssistantController.saidInRussianOrEnglish(cyrillic, uzbek: "Mayli.", voice: nil))
         let bas = Transcriber.Output(text: "Бас.", confidence: 1, seconds: 0)
-        #expect(!AssistantController.saidInRussianOrEnglish(bas, uzbek: "Bas."))
+        #expect(!AssistantController.saidInRussianOrEnglish(bas, uzbek: "Bas.", voice: nil))
         let english = Transcriber.Output(text: "Stop it now.", confidence: 1, seconds: 0)
-        #expect(AssistantController.saidInRussianOrEnglish(english, uzbek: "Stop it nau."))
+        #expect(AssistantController.saidInRussianOrEnglish(english, uzbek: "Stop it nau.", voice: nil))
         // A one-word Uzbek reply the en-ru model heard as two words still stays Uzbek.
         let split = Transcriber.Output(text: "My lee.", confidence: 1, seconds: 0)
-        #expect(!AssistantController.saidInRussianOrEnglish(split, uzbek: "Mayli."))
+        #expect(!AssistantController.saidInRussianOrEnglish(split, uzbek: "Mayli.", voice: nil))
     }
 
     @Test("Only a clip of up to 3 s that came back empty is heard again (one 'Да' must not vanish); longer is silence or noise")

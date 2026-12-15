@@ -30,6 +30,19 @@ struct RuleRouterTests {
         #expect(RuleRouter.route("Open the note about pricing") == nil)
     }
 
+    /// Each of these was done wrong, at once and with a straight face, because a rule knew some of its words (2026-12-15).
+    @Test("A sentence understood only in part is left to the AI", arguments: [
+        "Set the volume to twenty five percent", "Громкость на семьдесят", "Set a timer for an hour and a half",
+        "Поставь таймер на полтора часа", "Поставь таймер на пять, хотя нет, давай на семь минут",
+        "Open Zoom, sorry, not Zoom, Terminal", "Open visual studio coat", "Открой хабр", "Open your skills list in the window",
+        "Open Safari and set a timer for 5 minutes", "Make a dashboard", "What battery should I buy for an old MacBook?",
+        "Play something calm on YouTube", "Pause the music and open Telegram", "Make Safari full screen",
+        "5 daqiqalik taymerni bekor qil", "Muzikani to'xtat va Telegramni och", "Visual studio kodni och",
+    ])
+    func whole(_ said: String) {
+        #expect(RuleRouter.route(said) == nil)
+    }
+
     @Test("Anything ambiguous (reminders, messages, questions) is left to the model")
     func defersToModel() {
         #expect(RuleRouter.route("Напомни через час позвонить маме") == nil)
@@ -47,6 +60,17 @@ struct TimeParserTests {
         #expect(TimeParser.duration("30 sec") == 30)
         #expect(TimeParser.duration("полчаса") == 1800)
         #expect(TimeParser.duration("a while") == nil)
+        #expect(TimeParser.duration("на минуту") == 60)
+    }
+
+    @Test("Every unit counts, and what isn't understood sets no timer at all: \"1 hour 20 min\" rang after an hour")
+    func wholeDuration() {
+        #expect(TimeParser.duration("1 hour 20 min") == 4800)
+        #expect(TimeParser.duration("1 h 20 min") == 4800)
+        #expect(TimeParser.duration("1.5 hours") == 5400)
+        #expect(TimeParser.duration("2 мин 30 сек") == 150)
+        #expect(TimeParser.duration("полтора часа") == nil)
+        #expect(TimeParser.duration("10") == nil)
     }
 }
 
@@ -58,6 +82,32 @@ struct IntentTests {
                 == Intent(tool: .timerSet, args: ["10 minutes"]))
         #expect(Intent.parse(json: #"{"t":"reminder_create","a":["17:00","call Akmal"]}"#) == nil)  // removed 2026-12-14
         #expect(Intent.parse(json: #"{"t":"launch_rocket","a":[]}"#) == nil)
+        #expect(Intent.parse(json: #"{"t":"volume_set","a":[70]}"#) == Intent(tool: .volumeSet, args: ["70"]))
+    }
+
+    @Test("Two things asked for in one sentence are both done, in order; talk around a command is not a step")
+    func several() {
+        let timer = Intent(tool: .timerSet, args: ["10 min"])
+        #expect(Intent.parse(json: #"{"t":"music_control","a":["pause"],"then":{"t":"timer_set","a":["10 min"]}}"#)
+                == Intent(tool: .musicControl, args: ["pause"], then: [timer]))
+        #expect(Intent.parse(json: #"{"t":"answer","a":[],"then":{"t":"timer_set","a":["10 min"]}}"#) == timer)
+        #expect(Intent.parse(json: #"{"t":"answer","a":[]}"#)?.tool == .answer)
+        // Ending the talk must never swallow the command said with it, nor be run on the Mac as a step of its own.
+        #expect(Intent.parse(json: #"{"t":"timer_set","a":["10 min"],"then":{"t":"end_talk","a":["bye"]}}"#) == timer)
+        #expect(Intent.parse(json: #"{"t":"answer","a":[],"then":{"t":"end_talk","a":["quiet"]}}"#) == Intent(tool: .endTalk, args: ["quiet"]))
+    }
+
+    @Test("The router sees the last exchanges with what was really done, so \"the second one\" or \"again\" means something")
+    func conversationForRouter() {
+        var c = SessionContext()
+        let now = Date(timeIntervalSince1970: 1_000_000)
+        c.remember("Old talk", "Yes.", at: now.addingTimeInterval(-3600))  // an hour ago is another talk
+        c.remember("Set a timer", "For how long?", at: now.addingTimeInterval(-20))
+        c.remember("Open Figma", "Opening Figma.", did: "browser_open", at: now.addingTimeInterval(-10))
+        let seen = c.recent(now: now)
+        #expect(!seen.contains("Old talk"))
+        #expect(seen.contains("For how long?") && seen.contains("did: browser_open"))
+        #expect(SessionContext().recent().isEmpty)
         #expect(Intent.parse(json: "not json") == nil)
     }
 
@@ -224,13 +274,18 @@ struct SessionTests {
 
     @Test("'Open YouTube' then 'search lo-fi' searches YouTube — the owner's example")
     func followUpSearch() {
-        let yt = SessionContext(lastSite: SiteResolver.url(for: "youtube"))
+        var yt = SessionContext(lastSite: SiteResolver.url(for: "youtube"))
+        yt.lastAction = (Intent(tool: .browserOpen, args: ["youtube"]), "Open YouTube")
         #expect(ContextRouter.route("search for lo-fi music", context: yt)
             == Intent(tool: .browserOpen, args: ["https://www.youtube.com/results?search_query=lo-fi%20music"]))
         #expect(ContextRouter.route("найди котиков", context: yt)?.tool == .browserOpen)
         // No site open yet, or an unrelated sentence: the normal router decides.
         #expect(ContextRouter.route("search for lo-fi music", context: SessionContext()) == nil)
         #expect(ContextRouter.route("what time is it", context: yt) == nil)
+        // A file is on the Mac, and once something else was done the site is no longer what he talks about.
+        #expect(ContextRouter.route("find the contract file", context: yt) == nil)
+        yt.lastAction = (Intent(tool: .timerSet, args: ["5 min"]), "Set a timer for 5 minutes")
+        #expect(ContextRouter.route("find a good recipe", context: yt) == nil)
     }
 }
 
@@ -242,14 +297,6 @@ struct OwnerSessionTests {
             #expect(SmallTalk.reply(q, .english) != nil, "\(q)")
         }
         #expect(SmallTalk.reply("What's the day today?", .english) != nil)
-    }
-
-    @Test("A model route that would create something needs the user to ask for an action")
-    func sideEffectGuard() {
-        let junk = Intent(tool: .timerSet, args: ["5 min"])
-        #expect(junk.guarded(for: "So you open it but not request it to my calendar").tool == .answer)
-        #expect(junk.guarded(for: "Set a timer for 5 minutes").tool == .timerSet)
-        #expect(Intent(tool: .systemInfo, args: ["battery"]).guarded(for: "anything").tool == .systemInfo)
     }
 
     @Test("Reusing Aethera's words in a question is not echo; Aethera's sentence coming back in order is")
@@ -319,6 +366,7 @@ struct OwnerSessionTests {
         #expect(Conversation.core("Uh search for Claude.") == "search for Claude.")
         #expect(Conversation.core("And search for Claude.") == "search for Claude.")
         var ctx = SessionContext(lastSite: SiteResolver.url(for: "youtube.com"))
+        ctx.lastAction = (Intent(tool: .browserOpen, args: ["youtube.com"]), "Open YouTube")
         #expect(ctx.lastSite?.host == "youtube.com")  // the router's "youtube.com" must resolve to a site
         #expect(ContextRouter.route(Conversation.core("And search for Claude."), context: ctx)?.args.first?
             .contains("youtube.com/results?search_query=Claude") == true)
@@ -349,7 +397,7 @@ struct OwnerSessionTests {
         #expect(ctx.dialogue.contains("downloads folder"))
         for i in 0..<(SessionContext.historyLimit + 1) { ctx.remember("q\(i)", "a\(i)") }
         #expect(ctx.history.count == SessionContext.historyLimit)
-        #expect(ctx.lastExchange?.user == "q\(SessionContext.historyLimit)")
+        #expect(ctx.history.last?.user == "q\(SessionContext.historyLimit)")
     }
 
     @Test("Computer use, layer 1: everyday phrasings route by rule (no model), EN and RU")
@@ -360,8 +408,7 @@ struct OwnerSessionTests {
         #expect(RuleRouter.route("Make it louder")?.args == ["up"])
         #expect(RuleRouter.route("Сделай тише")?.args == ["down"])
         #expect(RuleRouter.route("Set volume to 30")?.args == ["30"])
-        #expect(RuleRouter.route("How many files in my downloads folder?")?.tool == .fileQuery)
-        #expect(RuleRouter.route("Quit Telegram")?.args == ["quit", "telegram"])
+        #expect(RuleRouter.route("Quit Telegram")?.args == ["quit", "Telegram"])
         #expect(RuleRouter.route("Закрой телеграм")?.args == ["quit", "телеграм"])
     }
 
@@ -432,22 +479,8 @@ struct SmallTalkTests {
     }
 }
 
-@Suite("Speech Aethera can't place")
-struct ForeignTranscriptTests {
-    @Test("Owner 2026-11-13 09:06: Parakeet wrote unplaced speech as Polish and Jarvis invented an answer")
-    func polishGarbageIsNotUnderstood() {
-        #expect(Conversation.isForeign("Ale go protaję się volarma? Oi."))
-        #expect(Conversation.isForeign("Což je to?"))
-    }
-
-    @Test("English and Russian — including ё and Uzbek Cyrillic letters — are never treated as foreign")
-    func ownLanguagesPass() {
-        #expect(!Conversation.isForeign("What model are you using?"))
-        #expect(!Conversation.isForeign("Ещё раз, открой ютуб"))
-        #expect(!Conversation.isForeign("Ҳа, қани"))
-        #expect(!Conversation.isForeign("42"))
-    }
-
+@Suite("What it runs on")
+struct SelfFactsTests {
     @Test("Asked what it runs on, Aethera gets the real models as facts instead of guessing")
     func selfFactsNameTheModels() {
         let f = Persona.selfFacts(ai: "Claude (Anthropic), claude-opus-5-5")
@@ -668,8 +701,6 @@ struct RepeatLastTests {
         #expect(ContextRouter.route("open Telegram", context: c) == nil)
         #expect(ContextRouter.route("again", context: ctx("how are you", Intent(tool: .answer, args: ["x"]))) == nil)
         #expect(RuleRouter.route("open it again please") == nil)  // not a site called "it"
-        #expect(Conversation.isFollowUp("send the same to Ali too"))
-        #expect(!Conversation.isFollowUp("What time is the meeting"))
     }
 }
 
@@ -682,17 +713,6 @@ struct OwnerElevenTests {
         #expect(Conversation.languageSwitch("Speak English please") == nil)  // "please" at the end is not covered
         #expect(Conversation.languageSwitch("speak English") == .english)
         #expect(Conversation.languageSwitch("Говори, что ты думаешь о погоде") == nil)
-    }
-}
-
-@Suite("Each kind of action needs its own words")
-struct GuardKindsTests {
-    @Test("'open' lets a site open but never sets a timer; 'play' plays music but opens nothing")
-    func kinds() {
-        #expect(Intent(tool: .timerSet, args: ["5 min"]).guarded(for: "you open it on my calendar").tool == .answer)
-        #expect(Intent(tool: .browserOpen, args: ["youtube.com"]).guarded(for: "open youtube").tool == .browserOpen)
-        #expect(Intent(tool: .musicControl, args: ["play"]).guarded(for: "play some music").tool == .musicControl)
-        #expect(Intent(tool: .browserOpen, args: ["x.com"]).guarded(for: "play some music").tool == .answer)
     }
 }
 

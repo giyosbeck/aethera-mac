@@ -8,8 +8,6 @@ actor CommandBrain {
         let intent: Intent
         let viaRules: Bool
         let milliseconds: Int
-        /// The action the AI picked that wasn't asked for in so many words (`Intent.guarded`): nothing was done.
-        var held: Tool?
     }
 
     /// Opens the connection ahead of a turn (Aethera on, notch hover, Talk). Throws `LLMError.notConnected` when no AI
@@ -220,7 +218,7 @@ actor CommandBrain {
             if w.contains(".") { keys.append(String(w.lowercased().split(separator: ".").first ?? "")); continue }
             if i > 0, let first = w.first, first.isUppercase { keys.append(w.lowercased()) }
         }
-        return keys.filter { !$0.isEmpty && !["i", "i'm", "i've", "sir"].contains($0) }
+        return keys.filter { !$0.isEmpty && !["i", "i'm", "i've", "sir", "gb"].contains($0) }
     }
 
     /// The answer's context line. The local 2B had a 2048-token window (2,600 characters); an API model has far more,
@@ -278,24 +276,19 @@ actor CommandBrain {
         return lastWord.range(of: #"^([A-Za-z]\.)+$"#, options: .regularExpression) == nil
     }
 
-    /// `previous` — the last command and how it was routed — is shown only for follow-ups ("do it again", "the same
-    /// for tomorrow"): without it the router couldn't know what "it" was (owner 2026-11-13).
-    func route(_ command: String, previous: (said: String, intent: Intent)? = nil) async throws -> Routed {
+    /// `conversation`: the last exchanges (`SessionContext.recent`), so "again", "the second one" or a bare name after a
+    /// question is understood.
+    func route(_ command: String, conversation: String = "") async throws -> Routed {
         let start = ContinuousClock.now
         if let rule = RuleRouter.route(command) {
             return Routed(intent: rule, viaRules: true, milliseconds: Self.ms(since: start))
         }
-        var user = command
-        if let previous {
-            user = "Previous request: \"\(previous.said)\" → \(AssistantController.json(previous.intent))\nNow: \(command)"
-        }
+        let user = (conversation.isEmpty ? "" : conversation + "\n") + "Now: " + command
         let r = try await ask(RouterPrompt.system, user, key: "route", maxTokens: 160, timeout: .seconds(12),
                               stop: { LLMWire.jsonObject(in: $0) != nil })
         // No grammar on an API: the first JSON object is taken; anything unusable becomes a question to `answer`.
-        let picked = LLMWire.jsonObject(in: r).flatMap { Intent.parse(json: $0) } ?? Intent(tool: .answer, args: [command])
-        let intent = picked.guarded(for: command)
-        return Routed(intent: intent, viaRules: false, milliseconds: Self.ms(since: start),
-                      held: intent.tool == picked.tool ? nil : picked.tool)
+        let intent = LLMWire.jsonObject(in: r).flatMap { Intent.parse(json: $0) } ?? Intent(tool: .answer, args: [])
+        return Routed(intent: intent, viaRules: false, milliseconds: Self.ms(since: start))
     }
 
     /// One or two spoken sentences in the user's language.

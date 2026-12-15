@@ -20,6 +20,17 @@ enum LanguageSwitch {
         return nil
     }
 
+    /// The router's argument: what was asked for in words `target` doesn't know.
+    nonisolated static func named(_ language: String) -> AppSettings.AssistantLanguage? {
+        switch language.lowercased() {
+        case "russian": .russian
+        case "english": .english
+        case "uzbek": .uzbek
+        case "all": .automatic
+        default: nil
+        }
+    }
+
     /// Words in another language than the mode's (owner 2026-11-14): only this — no answer, no action. Short, and in the
     /// language the mode speaks.
     nonisolated static func notUnderstood(_ mode: AppSettings.AssistantLanguage, reply: SpokenLanguage) -> String {

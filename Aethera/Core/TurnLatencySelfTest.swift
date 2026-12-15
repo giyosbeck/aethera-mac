@@ -85,6 +85,11 @@ enum TurnLatencySelfTest {
         let samples: [Float]
         let speechEnd: Int
 
+        init(samples: [Float], speechEnd: Int) {
+            self.samples = samples
+            self.speechEnd = speechEnd
+        }
+
         init?(_ text: String, voice: SpokenLanguage) async {
             guard let engine = Voices.usable(for: voice).first, let render = VoiceSelfTest.renderer(engine),
                   let (raw, rate) = await render(text), !raw.isEmpty else { return nil }

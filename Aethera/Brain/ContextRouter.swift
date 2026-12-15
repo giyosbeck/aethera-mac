@@ -8,7 +8,8 @@ struct SessionContext: Sendable {
     var language: SpokenLanguage?
     /// The last few exchanges. One was not enough: "How many files in my Downloads?" → "Yes, count" → "Count for me"
     /// and the model no longer knew what to count (owner: "the context problem feels stupid", 2026-11-13).
-    private(set) var history: [(user: String, reply: String, at: Date)] = []
+    /// `did`: what was really done for it ("volume_set mute"), empty for talk.
+    private(set) var history: [(user: String, reply: String, did: String, at: Date)] = []
     /// The last eight exchanges word for word. Nothing is wiped: older ones live on in the rolling summary and in the
     /// searchable archive (owner 2026-11-13: "Jarvis shouldn't forget — I talk now and continue hours later").
     static let historyLimit = 8
@@ -16,16 +17,22 @@ struct SessionContext: Sendable {
     /// 2026-12-14).
     static let dialogueBudget = 900  // 1400 made one answer take 8 s (11:07); every char is re-read per answer
 
-    var lastExchange: (user: String, reply: String, at: Date)? { history.last }
-
-    mutating func remember(_ user: String, _ reply: String, at now: Date = .now) {
-        history.append((user, reply, now))
+    mutating func remember(_ user: String, _ reply: String, did: String = "", at now: Date = .now) {
+        history.append((user, reply, did, now))
         if history.count > Self.historyLimit { history.removeFirst(history.count - Self.historyLimit) }
     }
 
     /// After a launch: the last exchanges from the archive, oldest first.
     mutating func restore(_ exchanges: [(user: String, reply: String, at: Date)]) {
-        history = Array(exchanges.suffix(Self.historyLimit))
+        history = exchanges.suffix(Self.historyLimit).map { ($0.user, $0.reply, "", $0.at) }
+    }
+
+    /// The last exchanges of this talk for the router — what "it", "again" or a bare name points back to. Until
+    /// 2026-12-15 it saw one earlier command, and only when the sentence had a word like "again" in it.
+    func recent(now: Date = .now) -> String {
+        history.filter { now.timeIntervalSince($0.at) < 600 }.suffix(3).map { e in
+            "user: \"\(e.user.prefix(200))\"" + (e.did.isEmpty ? "" : " / did: \(e.did)") + " / you: \"\(e.reply.prefix(200))\""
+        }.joined(separator: "\n")
     }
 
     var dialogue: String { dialogue(now: .now) }
@@ -38,7 +45,8 @@ struct SessionContext: Sendable {
         var size = 0
         for e in history.reversed() {
             let age = Self.age(of: e.at, now: now)
-            let line = (age.isEmpty ? "" : "(\(age)) ") + "user: \"\(e.user.prefix(240))\" / you: \"\(e.reply.prefix(240))\""
+            let line = (age.isEmpty ? "" : "(\(age)) ") + "user: \"\(e.user.prefix(240))\""
+                + (e.did.isEmpty ? "" : " / did: \(e.did)") + " / you: \"\(e.reply.prefix(240))\""
             guard size + line.count <= Self.dialogueBudget || lines.isEmpty else { break }
             lines.insert(line, at: 0)
             size += line.count + 2
@@ -62,7 +70,7 @@ struct SessionContext: Sendable {
 
 enum ContextRouter {
     private static let searchRE = try! NSRegularExpression(
-        pattern: #"^(search( for)?|find|look (for|up)|type|play|show me|найди|поищи|ищи|найти|включи|покажи)\s+(.+?)[.!?]*$"#,
+        pattern: #"^(search( for)?|find|look (for|up)|найди|поищи|ищи|найти)\s+(.+?)[.!?]*$"#,
         options: [.caseInsensitive])
 
     private static let correctionRE = try! NSRegularExpression(
@@ -149,7 +157,10 @@ enum ContextRouter {
         if let again = repeatLast(command, context: context) { return again }
         if let fix = correction(command, context: context) { return fix }
         if let narrowed = refineFiles(command, context: context) { return narrowed }
-        guard let host = context.lastSite?.host,
+        // Right after a site was opened, or searched, a search is meant there; files are looked for on the Mac.
+        guard let last = context.lastAction?.intent.tool, last == .browserOpen || last == .webSearch,
+              command.range(of: #"(?i)\b(file|folder|файл|папк|document|документ)"#, options: .regularExpression) == nil,
+              let host = context.lastSite?.host,
               let m = searchRE.firstMatch(in: command, range: NSRange(command.startIndex..., in: command)),
               let r = Range(m.range(at: 4), in: command)
         else { return nil }

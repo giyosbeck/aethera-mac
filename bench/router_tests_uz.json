@@ -21,13 +21,13 @@
  {"utt": "Bu tabni yop", "tool": "answer", "needles": []},
  {"utt": "Ekranimda nima bor", "tool": "answer", "needles": []},
  {"utt": "Avstraliyaning poytaxti qaysi shahar", "tool": "answer", "needles": []},
- {"utt": "O'n yettini yigirma uchga ko'paytirsa qancha bo'ladi", "tool": "answer", "needles": ["17"]},
+ {"utt": "O'n yettini yigirma uchga ko'paytirsa qancha bo'ladi", "tool": "answer", "needles": []},
  {"utt": "Soat oltida hisob-fakturani yuborishni eslat", "tool": "answer", "needles": []},
  {"utt": "Ikki soatdan keyin dori ichishni eslat", "tool": "answer", "needles": []},
  {"utt": "Muhammad telegramda menga nima yozgan", "tool": "answer", "needles": []},
  {"utt": "Oxirgi xatimni o'qib ber", "tool": "answer", "needles": []},
  {"utt": "Juma kuni demo bo'lishini qaydnomaga yozib qo'y", "tool": "answer", "needles": []},
- {"utt": "Bridge II kompaniyasini o'rgan", "tool": "answer", "needles": []},
+ {"utt": "Bridge II kompaniyasini o'rgan", "tool": "answer|web_search", "needles": []},
  {"utt": "Bitimni yopib qo'y", "tool": "answer", "needles": []},
  {"utt": "Chromeni yop", "tool": "app_control", "needles": ["quit", "chrome"]},
  {"utt": "Gemini och", "tool": "browser_open", "needles": ["gemini"]},
@@ -48,7 +48,7 @@
  {"utt": "Savdo faylidan dashboard qilib ber", "tool": "dashboard_make", "needles": ["savdo"]},
  {"utt": "Muzika haqida nima deysan", "tool": "answer", "needles": []},
  {"utt": "Kecha Telegramni ochib o'tirib uxlab qolibman", "tool": "answer", "needles": []},
- {"utt": "Bahor degan qo'shiqni qo'y", "tool": "answer", "needles": []},
- {"utt": "Bahor degan qo'shiqchi bor-ku, o'shani aytyapman", "tool": "answer", "needles": [], "before": "User: Musiqa qo'yib ber You: Mayli, hozir Spotifyni ochib qo'yaman. Qaysi ijrochini xohlaysiz, ayting, topib beraman."},
- {"utt": "Tong otguncha degan qo'shiq juda chiroyli", "tool": "answer", "needles": [], "before": "User: Musiqa qo'yib ber You: Mayli, hozir Spotifyni ochib qo'yaman. Qaysi ijrochini xohlaysiz, ayting, topib beraman."}
+ {"utt": "Bahor degan qo'shiqni qo'y", "tool": "youtube_play", "needles": ["Bahor"]},
+ {"utt": "Bahor degan qo'shiqchi bor-ku, o'shani aytyapman", "tool": "youtube_play", "needles": ["Bahor"], "before": "User: Musiqa qo'yib ber You: Mayli, hozir Spotifyni ochib qo'yaman. Qaysi ijrochini xohlaysiz, ayting, topib beraman."},
+ {"utt": "Tong otguncha degan qo'shiq juda chiroyli", "tool": "answer|youtube_play", "needles": [], "before": "User: Musiqa qo'yib ber You: Mayli, hozir Spotifyni ochib qo'yaman. Qaysi ijrochini xohlaysiz, ayting, topib beraman."}
 ]

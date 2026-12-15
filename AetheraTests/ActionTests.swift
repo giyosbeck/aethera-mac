@@ -145,7 +145,7 @@ struct GoneCommandTests {
         for u in ["Full screen the video", "make it full screen", "exit full screen", "видео на весь экран"] {
             #expect(RuleRouter.route(u) == Intent(tool: .musicControl, args: ["fullscreen"]), "\(u)")
         }
-        #expect(Intent(tool: .musicControl, args: ["fullscreen"]).guarded(for: "full screen please").tool == .musicControl)
+        #expect(RuleRouter.route("full screen please")?.args == ["fullscreen"])
     }
 }
 
@@ -191,15 +191,6 @@ struct DictationPolishTests {
 
 @Suite("Owner's 2026-11-13 11:12 session")
 struct OwnerElevenTwelveTests {
-    @Test("Talking about a site doesn't open it — the model's 'open' needs an action word from the user")
-    func talkingIsNotOpening() {
-        #expect(Intent(tool: .browserOpen, args: ["my.telegram.org"]).guarded(for: "На сайт Майтелеграм точка орг.").tool
-                == .answer)
-        #expect(Intent(tool: .browserOpen, args: ["youtube.com"]).guarded(for: "Открой ютуб").tool == .browserOpen)
-        #expect(Intent(tool: .webSearch, args: ["api id"]).guarded(for: "API ID").tool == .answer)
-        #expect(Intent(tool: .webSearch, args: ["cats"]).guarded(for: "search for cats").tool == .webSearch)
-    }
-
     @Test("my.telegram.org said aloud is that page, not Telegram Web")
     func myTelegram() {
         #expect(SiteResolver.url(for: "майтелеграм точка орг")?.host == "my.telegram.org")
@@ -239,7 +230,7 @@ struct SelfKnowledgeCurrentTests {
     @Test("Every tool Aethera has is in what it says it can do — a new tool can't be forgotten")
     func everyTool() {
         let all = SelfKnowledge.tools
-        for tool in Tool.allCases where tool != .answer {
+        for tool in Tool.allCases where !tool.isTalk {
             let first = tool.promptDescription.split(separator: ".").first.map(String.init) ?? ""
             #expect(all.contains(first.trimmingCharacters(in: .whitespaces)), "\(tool.rawValue)")
         }

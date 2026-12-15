@@ -164,43 +164,8 @@ struct DocumentReaderTests {
     }
 }
 
-struct DocumentRouteTests {
-    @Test("File questions and dashboards route to the file tools", arguments: [
-        ("what's the total amount in the sales excel", Tool.documentRead),
-        ("summarize the contract.pdf", .documentRead),
-        ("what's in this file", .documentRead),
-        ("сколько всего в таблице продажи", .documentRead),
-        ("make a dashboard from sales", .dashboardMake),
-        ("сделай дашборд из этого файла", .dashboardMake),
-    ])
-    func routes(_ said: String, _ tool: Tool) {
-        #expect(RuleRouter.route(said)?.tool == tool)
-    }
-
-    @Test("Folder questions keep their own tool: 'how many files' is a count, not a document question")
-    func foldersUnchanged() {
-        #expect(RuleRouter.route("how many files are in downloads")?.tool == .fileQuery)
-        #expect(RuleRouter.route("сколько файлов на рабочем столе")?.tool == .fileQuery)
-        #expect(RuleRouter.route("summarize this document")?.tool != .fileQuery)
-    }
-}
-
 /// From the owner's 16:04 / 14:56 logs.
 struct LogFixTests {
-    @Test("Time and date are answered from the clock, not routed to 'front app'", arguments: [
-        ("So what is what's time for now?", "time"), ("what time is it", "time"), ("который час", "time"),
-        ("what's the date today", "date"), ("какое сегодня число", "date"),
-    ])
-    func clock(_ said: String, _ arg: String) {
-        #expect(RuleRouter.route(said) == Intent(tool: .systemInfo, args: [arg]))
-    }
-
-    @Test("Time of something else is not the clock")
-    func notClock() {
-        #expect(RuleRouter.route("what time is the meeting tomorrow")?.args.first != "time")
-        #expect(RuleRouter.route("what time is it in London")?.args.first != "time")
-    }
-
     @Test("'What did you say?' repeats; with a correction after it, it doesn't")
     func repeatVsCorrection() {
         #expect(Conversation.isRepeatRequest("What did you say?"))
@@ -215,7 +180,7 @@ struct LogFixTests {
         #expect(Conversation.asksForSkillList("что ты умеешь"))
         #expect(!Conversation.asksForSkillList("can you open youtube"))
         let said = SelfKnowledge.spokenSkills(.english)
-        #expect(said.contains("Excel") && said.contains("timers") && said.contains("music"))
+        #expect(said.contains("Excel") && said.contains("timers") && said.contains("songs"))
         #expect(SelfKnowledge.full.count < 1500)  // fits the 2,600-char answer context with room for the rest
     }
 }

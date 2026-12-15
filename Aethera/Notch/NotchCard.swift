@@ -80,6 +80,7 @@ struct NotchCard: Equatable, Sendable {
         case .timerSet: "timer"
         case .browserOpen, .webSearch: "safari.fill"
         case .musicControl: "music.note"
+        case .youtubePlay: "play.rectangle.fill"
         case .fileFind, .fileQuery: "folder.fill"
         case .systemInfo: "laptopcomputer"
         case .volumeSet: "speaker.wave.2.fill"
@@ -87,7 +88,7 @@ struct NotchCard: Equatable, Sendable {
         case .documentRead: "doc.text.magnifyingglass"
         case .appWindow: "macwindow"
         case .dashboardMake: "chart.bar.doc.horizontal"
-        case .answer: "text.bubble.fill"
+        case .answer, .speakLanguage, .endTalk, .noise: "text.bubble.fill"
         }
     }
 }

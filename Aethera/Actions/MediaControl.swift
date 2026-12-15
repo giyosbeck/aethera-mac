@@ -27,25 +27,44 @@ enum MediaControl {
         }
     }
 
-    /// Sends the action; returns the player's name (nil = fell back to the media key). Whatever is playing (YouTube in a
-    /// browser too) gets it through the adapter, unless the command names Spotify or Music.
+    /// Sends the action; false when there is nothing it could act on, or nothing plays after a "play" (an empty player has
+    /// no song to go on with): "Playing." was said either way until 2026-12-15. Whatever is playing (YouTube in a browser
+    /// too) gets it through the adapter, unless the command names Spotify or Music.
     @discardableResult
-    static func send(_ action: String, command: String = "") async -> String? {
+    static func send(_ action: String, command: String = "") async -> Bool {
         let named = command.lowercased().range(of: #"(spotify|спотиф|спотифай|apple music|music app|itunes)"#,
                                                options: .regularExpression) != nil
         if !named, MediaAdapter.shared.isAvailable, MediaAdapter.shared.hasMedia {
             MediaAdapter.shared.send(action)
-            return "now playing"
+            return await started(action)
         }
-        guard let p = await player() else {
+        var target = await player()
+        if action != "play", let p = target, !(await isRunning(p.bundle)) { target = nil }
+        guard let p = target else {
+            // The media key would only open Apple Music; with no adapter there is no telling, so it is sent.
+            guard !MediaAdapter.shared.isAvailable else { return false }
             await MainActor.run { MediaKeys.send(action) }
-            return nil
+            return true
         }
         let r = await ScriptActions.run("tell application \"\(p.name)\" to \(verb(action))", timeout: 8)
         if r.error != nil {
             await MainActor.run { MediaKeys.send(action) }
-            return nil
         }
-        return p.name
+        return await started(action)
+    }
+
+    @MainActor private static func isRunning(_ bundle: String) -> Bool {
+        !NSRunningApplication.runningApplications(withBundleIdentifier: bundle).isEmpty
+    }
+
+    /// Whether something plays after "play" — up to 4 s, as a player that had to be opened needs. Other actions, and a Mac
+    /// where this can't be seen, count as done.
+    private static func started(_ action: String) async -> Bool {
+        guard action == "play", MediaAdapter.shared.isAvailable else { return true }
+        for _ in 0..<40 {
+            if MediaAdapter.shared.isPlaying { return true }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        return false
     }
 }

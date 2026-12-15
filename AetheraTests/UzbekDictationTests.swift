@@ -34,6 +34,9 @@ struct UzbekDictationTests {
     @Test("Switching by voice: whole short sentences in three languages; commands that mention a language don't switch")
     func voiceSwitch() {
         #expect(LanguageSwitch.target("Switch to Russian") == .russian)
+        // The AI names the language when he asks in other words; a language Aethera doesn't speak switches nothing.
+        #expect(LanguageSwitch.named("Uzbek") == .uzbek && LanguageSwitch.named("all") == .automatic)
+        #expect(LanguageSwitch.named("german") == nil)
         #expect(LanguageSwitch.target("speak English please") == .english)
         #expect(LanguageSwitch.target("Переключись на узбекский.") == .uzbek)
         #expect(LanguageSwitch.target("по-русски") == .russian)

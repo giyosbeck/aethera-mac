@@ -8,7 +8,7 @@ import Foundation
 enum SelfKnowledge {
     /// "Create a reminder; Start a countdown timer; …" — every tool's description without its argument notes.
     static var tools: String {
-        Tool.allCases.filter { $0 != .answer }
+        Tool.allCases.filter { group($0) != nil }
             .map { $0.promptDescription.replacingOccurrences(of: #"\s*(\(.*?\)\s*)?args:.*$"#, with: "",
                                                              options: .regularExpression) }
             .joined(separator: "; ")
@@ -22,13 +22,12 @@ enum SelfKnowledge {
         + "connected in Settings → AI."
 
     static let limits = "You cannot: make phone calls or record them; see what is in photos or videos; type passwords or card "
-        + "details (the user does that part); send messages or emails, read mail, or use the calendar, reminders "
-        + "and contacts; tell the weather; buy or pay anything "
-        + "yourself; know live facts (news, prices, scores) or browse the web for an answer; see or read the screen, "
+        + "details; start a song by name in Spotify (it opens on YouTube); send messages or emails, read mail; use the calendar, reminders "
+        + "or contacts; buy or pay anything; know live facts (weather, news, prices) or browse the web for an answer; see or read the screen, "
         + "rewrite selected text, click, type, press keys or scroll for the user, control windows or browser tabs, read "
         + "the clipboard, take screenshots or delete files; run when the Mac is asleep; read "
         + "old .doc/.xls/.ppt files, scanned PDFs or Excel sheets after the first; edit or save Word/Excel files; "
-        + "read more than the first part of a long document."
+        + "read a long document to the end."
 
     /// The newest changes, from the build (one per line, newest first). Empty when running unbuilt (tests).
     static var whatsNew: [String] {
@@ -46,8 +45,9 @@ enum SelfKnowledge {
         func phrase(_ l: SpokenLanguage) -> String {
             switch self {
             case .time: return Persona.pick(l, ru: "таймеры", uz: "taymerlar", en: "timers")
-            case .media: return Persona.pick(l, ru: "музыка и видео, громкость", uz: "musiqa va video, ovoz balandligi",
-                                             en: "music and videos, and the volume")
+            case .media: return Persona.pick(l, ru: "песни и видео по названию на YouTube, управление плеером и громкость",
+                                             uz: "qoʻshiq va videolarni nomi bilan YouTubeʼda topish, pleyer va ovozni boshqarish",
+                                             en: "finding songs and videos by name on YouTube, the player and the volume")
             case .web: return Persona.pick(l, ru: "приложения, сайты и поиск в вашем браузере",
                                            uz: "ilovalar, saytlar va brauzeringizda qidiruv",
                                            en: "opening apps and sites, and searching in your browser")
@@ -64,7 +64,7 @@ enum SelfKnowledge {
     static func examples(_ g: Group) -> [String] {
         switch g {
         case .time: ["Set a timer for 10 minutes", "Set a timer for half an hour", "Start a 5-minute timer"]
-        case .media: ["Play music", "Next song", "Pause the video"]
+        case .media: ["Play Moonlight Sonata", "Find a video on how to tie a tie", "Next song", "Pause the music"]
         case .web: ["Open YouTube", "Search the web for flights to Istanbul", "Open Spotify"]
         case .files: ["What's the total in the sales Excel?", "Summarize contract.pdf", "Make a dashboard from sales"]
         case .mac: ["What time is it?", "How much battery is left?", "How much disk space is left?"]
@@ -94,11 +94,11 @@ enum SelfKnowledge {
     static func group(_ t: Tool) -> Group? {
         switch t {
         case .timerSet: .time
-        case .musicControl, .volumeSet: .media
+        case .musicControl, .youtubePlay, .volumeSet: .media
         case .browserOpen, .webSearch, .appControl: .web
         case .fileFind, .fileQuery, .documentRead, .dashboardMake: .files
         case .systemInfo, .appWindow: .mac
-        case .answer: nil
+        case .answer, .speakLanguage, .endTalk, .noise: nil
         }
     }
 

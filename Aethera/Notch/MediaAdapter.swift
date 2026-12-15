@@ -24,6 +24,7 @@ final class MediaAdapter: @unchecked Sendable {
     }
 
     var hasMedia: Bool { lock.withLock { state["title"] != nil } }
+    var isPlaying: Bool { lock.withLock { state["title"] != nil && state["playing"] as? Bool == true } }
 
     func start() {
         guard isAvailable, lock.withLock({ process == nil }) else { return }

@@ -22,8 +22,9 @@ final class AssistantController {
     var power = PowerPolicy.resolve(.auto, onBattery: false, lowPower: false)
     let brain: CommandBrain
     let runner: ActionRunner
-    /// `--selftest-requests`: words given instead of heard, and no AI requests for the instant lines.
+    /// `--selftest-requests`: words given instead of heard, nothing kept in memory, and no AI requests for the instant lines.
     var heardAs: ((String) -> Heard)?
+    var remembers = true
     var writesLines = true
     let speaker: Speaker
     let settings: AppSettings
@@ -155,7 +156,7 @@ final class AssistantController {
         // Never a sentence that was itself a join: the joins snowballed ("Не отправь через Телеграм." got glued to every
         // following sentence, 2026-11-13 19:23).
         // An answer's first sentence plays before its question is in the history: it is that question he cut off.
-        let last = context.lastExchange.flatMap { Date.now.timeIntervalSince($0.at) < 30 ? $0.user : nil }
+        let last = context.history.last.flatMap { Date.now.timeIntervalSince($0.at) < 30 ? $0.user : nil }
         guard let question = earlySpeech?.question ?? last else { return }
         setCutOff(question)
     }
@@ -577,7 +578,7 @@ final class AssistantController {
     }
 
     nonisolated static func json(_ i: Intent) -> String {
-        let d = try? JSONSerialization.data(withJSONObject: ["t": i.tool.rawValue, "a": i.args])
-        return d.map { String(decoding: $0, as: UTF8.self) } ?? ""
+        let d = try? JSONSerialization.data(withJSONObject: ["t": i.tool.rawValue, "a": i.args], options: .sortedKeys)
+        return ([d.map { String(decoding: $0, as: UTF8.self) } ?? ""] + i.then.map(json)).joined(separator: " ")
     }
 }

@@ -43,10 +43,19 @@ enum Persona {
         case ("previous", .russian): "Предыдущий трек."
         case ("previous", .uzbek): "Oldingi trek."
         case ("previous", _): "Previous track."
-        case (_, .russian): "Включаю."
-        case (_, .uzbek): "Qoʻyyapman."
-        default: "Playing."
+        case (_, .russian): "Плеер снова играет."
+        case (_, .uzbek): "Pleyer yana ijro etyapti."
+        default: "The player is playing again."
         }
+    }
+
+    /// No player has anything to act on, or "play" started nothing.
+    static func nothingToPlay(_ action: String, _ l: SpokenLanguage) -> String {
+        action == "play"
+            ? pick(l, ru: "Плееру нечего продолжить. Назовите песню — открою её на YouTube.",
+                   uz: "Pleyerda davom ettiradigan narsa yoʻq. Qoʻshiq nomini ayting, YouTubeʼda ochaman.",
+                   en: "The player has nothing to resume. Name a song and I'll open it on YouTube.")
+            : pick(l, ru: "Сейчас ничего не играет.", uz: "Hozir hech narsa ijro etilmayapti.", en: "Nothing is playing now.")
     }
 
     /// `minutesText` is the duration as the router wrote it; Uzbek says it from `seconds` instead (the router may
@@ -130,7 +139,8 @@ enum Persona {
     }
 
     static func searching(_ query: String, _ l: SpokenLanguage) -> String {
-        pick(l, ru: "Ищу: \(query).", uz: "Qidiryapman: \(query).", en: "Searching: \(query).")
+        pick(l, ru: "Открыл поиск в браузере: \(query).", uz: "Brauzerda qidiruvni ochdim: \(query).",
+             en: "Opened a web search in the browser: \(query).")
     }
 
     static func failed(_ l: SpokenLanguage) -> String {

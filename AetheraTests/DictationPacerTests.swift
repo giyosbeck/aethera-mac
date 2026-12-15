@@ -47,13 +47,4 @@ struct Log1922Tests {
         #expect(AssistantController.joined("the bridge over the river", cutOff: open) != nil)
         #expect(AssistantController.joined("and why?", cutOff: done) != nil)  // clearly goes on
     }
-
-    @Test("Background fragments don't run commands; real short commands do", arguments: [
-        ("Tua energetica", Tool.systemInfo, false),
-        ("quit Chrome", .appControl, true), ("Open Minecraft", .browserOpen, true), ("Закрой Хром", .appControl, true),
-    ])
-    func noise(_ said: String, _ tool: Tool, _ kept: Bool) {
-        let out = AssistantController.unlessNoise(Intent(tool: tool, args: []), said: said, command: said)
-        #expect((out.tool == tool) == kept)
-    }
 }

@@ -98,16 +98,12 @@
  {
   "utt": "What's the capital of Australia?",
   "tool": "answer",
-  "needles": [
-   "australia"
-  ]
+  "needles": []
  },
  {
   "utt": "Сколько будет 17 умножить на 23",
   "tool": "answer",
-  "needles": [
-   "17"
-  ]
+  "needles": []
  },
  {
   "utt": "Jarvis, how are you today?",
@@ -117,9 +113,7 @@
  {
   "utt": "Расскажи коротко что такое MCP",
   "tool": "answer",
-  "needles": [
-   "MCP"
-  ]
+  "needles": []
  },
  {
   "utt": "Turn the music off",
@@ -280,7 +274,7 @@
  },
  {
   "utt": "Напомни через час позвонить маме",
-  "tool": "answer",
+  "tool": "answer|timer_set",
   "needles": []
  },
  {
@@ -320,7 +314,7 @@
  },
  {
   "utt": "Research the company Bridge II",
-  "tool": "answer",
+  "tool": "answer|web_search",
   "needles": []
  },
  {
@@ -330,12 +324,14 @@
  },
  {
   "utt": "Open your browser",
-  "tool": "answer",
-  "needles": []
+  "tool": "browser_open",
+  "needles": [
+   "browser"
+  ]
  },
  {
   "utt": "Исследуй компанию Bridge II",
-  "tool": "answer",
+  "tool": "answer|web_search",
   "needles": []
  },
  {

@@ -53,7 +53,7 @@ enum AppLauncher {
             [name.lowercased()] + name.lowercased().split(whereSeparator: \.isWhitespace).map(String.init)
         })
         return names.contains {
-            bundleAliases[$0] != nil || installed[$0] != nil || installedShort.contains($0) || words.contains($0)
+            bundleAliases[$0] != nil || browserWords.contains($0) || installed[$0] != nil || installedShort.contains($0) || words.contains($0)
         }
     }
 
@@ -78,9 +78,20 @@ enum AppLauncher {
                 }
             }
             if let url = installed[name] { return url }
+            if browserWords.contains(name) {
+                return URL(string: "https://example.com").flatMap { NSWorkspace.shared.urlForApplication(toOpen: $0) }
+            }
+            // One word of the name: "Word" → Microsoft Word, "Zoom" → zoom.us. A site ("Google") is not its browser.
+            if name.count > 2, !SiteResolver.isKnownSite(name),
+               let full = installed.keys.filter({ $0.split { !$0.isLetter && !$0.isNumber }.contains(Substring(name)) }).min(by: {
+                   ($0.count, $0) < ($1.count, $1)
+               }) { return installed[full] }
         }
         return nil
     }
+
+    /// "The browser": the one the Mac opens pages in.
+    private nonisolated static let browserWords: Set = ["browser", "my browser", "браузер", "brauzer"]
 
     static func open(_ url: URL) {
         NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())

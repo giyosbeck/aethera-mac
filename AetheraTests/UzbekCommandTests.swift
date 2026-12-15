@@ -114,20 +114,10 @@ struct UzbekRuleTests {
         #expect(Conversation.isClosing("Xo'p, rahmat"))
         #expect(!Conversation.isClosing("Yo'q, YouTubeni och"))
     }
-
-    @Test("An AI route that acts needs an Uzbek verb for that kind of action, as in English and Russian")
-    func guard_() {
-        #expect(Intent(tool: .appControl, args: ["quit", "Telegram"]).guarded(for: "Telegramni yop").tool == .appControl)
-        #expect(Intent(tool: .webSearch, args: ["dollar kursi"]).guarded(for: "Internetdan dollar kursini top").tool
-            == .webSearch)
-        #expect(Intent(tool: .browserOpen, args: ["telegram"]).guarded(for: "Telegram haqida gapirib ber").tool == .answer)
-        #expect(Intent(tool: .browserOpen, args: ["safari"]).guarded(for: "Qaysi dasturlar ochiq").tool == .answer)
-        #expect(Intent(tool: .webSearch, args: ["movies"]).guarded(for: "What are the top movies?").tool == .answer)
-    }
 }
 
 /// "Close the deal with Akmal" quit an app (owner's test, 2026-12-14): close / quit / закрой / yop act on an app only
-/// when an app's name follows — by rule, and when the AI routes it.
+/// when an app's name follows.
 @Suite("Quit needs an app")
 struct QuitNeedsAppTests {
     @Test("Running apps count by their name or a whole word of it, so \"Quit Word\" and \"Quit Code\" still quit — \"the chat\" is not ChatGPT")
@@ -140,25 +130,16 @@ struct QuitNeedsAppTests {
         #expect(!AppLauncher.isAppName("the deal", running: running))
         // Said in Russian, Word and Excel are names we know even when they aren't running.
         #expect(AppLauncher.isAppName("Ворд", running: []))
-        #expect(RuleRouter.route("Закрой Ворд") == Intent(tool: .appControl, args: ["quit", "ворд"]))
+        #expect(RuleRouter.route("Закрой Ворд") == Intent(tool: .appControl, args: ["quit", "Ворд"]))
     }
 
     @Test("The rules quit, hide or switch to an app by name, and leave everything else to the AI")
     func rules() {
-        #expect(RuleRouter.route("Quit Safari") == Intent(tool: .appControl, args: ["quit", "safari"]))
-        #expect(RuleRouter.route("Закрой Телеграм") == Intent(tool: .appControl, args: ["quit", "телеграм"]))
+        #expect(RuleRouter.route("Quit Safari") == Intent(tool: .appControl, args: ["quit", "Safari"]))
+        #expect(RuleRouter.route("Закрой Телеграм") == Intent(tool: .appControl, args: ["quit", "Телеграм"]))
         #expect(RuleRouter.route("Close the deal with Akmal") == nil)
         #expect(RuleRouter.route("Закрой сделку с Акмалем") == nil)
         #expect(RuleRouter.route("Switch to the next slide") == nil)
         #expect(RuleRouter.route("Bitimni yopib qo'y") == nil)
-    }
-
-    @Test("An AI route to app_control without an app's name becomes a question, in English, Russian and Uzbek")
-    func guarded() {
-        #expect(Intent(tool: .appControl, args: ["quit", "the deal"]).guarded(for: "Close the deal with Akmal").tool
-            == .answer)
-        #expect(Intent(tool: .appControl, args: ["quit", "сделка"]).guarded(for: "Закрой сделку").tool == .answer)
-        #expect(Intent(tool: .appControl, args: ["quit", "bitim"]).guarded(for: "Bitimni yopib qo'y").tool == .answer)
-        #expect(Intent(tool: .appControl, args: ["quit", "Chrome"]).guarded(for: "Закрой Хром").tool == .appControl)
     }
 }

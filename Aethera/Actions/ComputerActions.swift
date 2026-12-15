@@ -104,7 +104,7 @@ enum ComputerActions {
            let byURL = apps.first(where: { $0.bundleURL?.standardizedFileURL == url.standardizedFileURL }) {
             return byURL
         }
-        return apps.first { ($0.localizedName?.lowercased() ?? "").contains(want) && want.count >= 3 }
+        return apps.first { $0.localizedName?.lowercased().split(separator: " ").contains(Substring(want)) == true }
     }
 
     /// quit / hide / switch. Quitting asks the app to quit normally, so unsaved documents still get their own prompt.

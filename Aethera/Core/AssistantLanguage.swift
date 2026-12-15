@@ -27,11 +27,13 @@ extension AssistantController {
         switch settings.language {
         case .uzbek:
             async let ruEn = russianEnglish()
+            async let voice = AutoDictationEngine.language(samples)
             let uz = await uzbekEngine?.uzbekOnly(samples)
-            let p = await ruEn
+            let p = await ruEn, language = await voice?.language
+            let answering = lastSpoken.hasSuffix("?") && Date.now.timeIntervalSince(lastSpokenAt) < 15
             let switchTo = p.flatMap { LanguageSwitch.target(WakePhrase.strip($0.text)) }
             // English or Russian in Uzbek mode is not answered — no fallback outside Mixed (owner 2026-11-14).
-            if let p, Self.saidInRussianOrEnglish(p, uzbek: uz?.text) {
+            if let p, Self.saidInRussianOrEnglish(p, uzbek: uz?.text, voice: language, answering: answering) {
                 return Heard(text: p.text, uzbek: false, output: p, switchTo: switchTo, outside: true)
             }
             if let uz, !uz.text.isEmpty { return Heard(text: uz.text, uzbek: true, output: uz, switchTo: switchTo) }
@@ -52,15 +54,20 @@ extension AssistantController {
         }
     }
 
-    /// Uzbek mode: the Russian/English model heard words and neither its words nor the Uzbek model's read as Uzbek —
-    /// the same signals Mixed mode trusts. tinyasr has no confidence: the word checks decide, and one word is too little
-    /// to judge (as in `outsideMode`) — "bas", "jim", "boshla" are Uzbek commands the word list doesn't know. tinylid was
-    /// tried as a veto here (2026-12-04, the owner's 551 logged utterances) and was not clearly better: his Uzbek turned
-    /// away 3 times instead of 4 of 75, but Russian/English caught 287 instead of 311 of 476 (tinylid alone: 6 and 289).
-    nonisolated static func saidInRussianOrEnglish(_ russianEnglish: Transcriber.Output, uzbek: String?) -> Bool {
-        russianEnglish.text.split(whereSeparator: { !$0.isLetter && $0 != "'" }).count >= 2
-            && !UzbekText.mostlyUzbek(russianEnglish.text)
-            && !(uzbek.map { UzbekText.mostlyUzbek($0) || UzbekText.uzbekWord($0) } ?? false)
+    /// Uzbek mode: the Russian/English model heard words, and neither its words nor the Uzbek model's read as Uzbek. One
+    /// word is too little to judge (as in `outsideMode`) — "bas", "jim", "boshla" are commands the word list doesn't know.
+    /// The list doesn't know much (about 1,000 words): it turned away 31 of 251 everyday Uzbek sentences said by the
+    /// Uzbek voice. So when tinylid, which hears the voice and not the words, says Uzbek, one known word in five is enough,
+    /// and up to three words (a name, mostly) need none: 3 of 251 (2026-12-15). Russian and English said with a Kazakh, Turkish, Ukrainian or Russian accent are turned away
+    /// 372 times of 417 (382 before; by tinylid's word alone 350 — it lost as many on the owner's own voice, 2026-12-04).
+    /// `answering`: Aethera has just asked something, so a few words are the answer — a name belongs to no language.
+    nonisolated static func saidInRussianOrEnglish(_ russianEnglish: Transcriber.Output, uzbek: String?,
+                                                   voice: TinyLID.Language?, answering: Bool = false) -> Bool {
+        let words = russianEnglish.text.split(whereSeparator: { !$0.isLetter && $0 != "'" }).count
+        guard words >= 2, !UzbekText.mostlyUzbek(russianEnglish.text), !(answering && words <= 4) else { return false }
+        guard let uzbek else { return true }
+        return !UzbekText.mostlyUzbek(uzbek) && !UzbekText.uzbekWord(uzbek)
+            && !(voice == .uzbek && (UzbekText.share(uzbek) >= 0.2 || uzbek.split(separator: " ").count <= 3))
     }
 
     /// Which language the reply is in: each mode its own (Uzbek in Uzbek since 2026-12-15, in its own voice). Mixed —

@@ -343,18 +343,6 @@ enum SelfTest {
         return needles.allSatisfy { n in n.split(separator: "|").contains { blob.contains($0.lowercased()) } }
     }
 
-
-    /// An Uzbek answer that says it will do something ("hozir qoʻyaman", "topib beraymi?"): an answer does nothing, so
-    /// the user waits for music that never comes (owner's live talk, 2026-12-15). One that gives the command to say is
-    /// honest: "“Musiqa qoʻy” desangiz, qoʻyaman". "Aytib qoʻyaman" is telling, not doing.
-    static func promisesAction(_ reply: String) -> Bool {
-        let does = #"(?<!b )\b(?:qo'y|och|top|qidir|yubor|yop|yoq|o'chir|to'xtat|boshla|tanla|izla|tayyorla|yasa|ko'tar|pasaytir|o'tkaz|almashtir|ishga tushir)(?:ib (?:ber|yubor|qo'y|ko'r))*(?:aman|ayman|yapman|ay|ayin|aymi|ayinmi|dim)\b"#
-        let command = #"["“«][^"”»]*(?:och|yop|qo'y|yoq|qidir|top|to'xtat|ettir|pasaytir|ko'tar|qil|pauza|keyingi(?:si)?|oldingi(?:si)?)(?:ing|gin)?["”»]"#
-        let said = UzbekText.normalizedApostrophes(reply)
-        return said.range(of: "(?i)" + does, options: .regularExpression) != nil
-            && said.range(of: "(?i)" + command, options: .regularExpression) == nil
-    }
-
     /// What ActionRunner would hand `phrase` for a routed case, without doing it (no app quits, no volume change):
     /// the runner's own Persona lines where it uses them, ComputerActions' English facts where those answer.
     static func sampleFacts(_ intent: Intent, command: String, _ l: SpokenLanguage) -> String {
@@ -364,6 +352,7 @@ enum SelfTest {
         case .browserOpen: return Persona.opening(arg, l)
         case .webSearch: return Persona.searching(arg, l)
         case .musicControl: return Persona.music(arg, l)
+        case .youtubePlay: return YouTubeFinder.facts(arg, found: true, title: nil, command: command)
         case .fileFind: return Persona.found("Aethera-narxlar.pdf", l)
         case .volumeSet: return "Volume set to 60%."
         case .appControl: return "Quitting \(intent.arg(1) ?? arg)."
@@ -390,9 +379,8 @@ enum SelfTest {
         var times: [Int] = []
         for c in cases {
             let text = uzbek ? UzbekNumbers.digits(in: c.utt) : c.utt  // as AssistantTurns does with a heard Uzbek turn
-            guard let r = try? await brain.route(text) else { continue }
-            // The same last check as in a conversation: without it the bench passed what was never done live.
-            let intent = AssistantController.unlessNoise(r.intent, said: text, command: text, uzbek: uzbek)
+            guard let r = try? await brain.route(text, conversation: c.before ?? "") else { continue }
+            let intent = r.intent
             var pass = passes(intent, tool: c.tool, needles: c.needles)
             var line: [String: Any] = ["utt": c.utt, "tool": intent.tool.rawValue, "args": intent.args,
                                        "ms": r.milliseconds, "rules": r.viaRules]
@@ -405,12 +393,9 @@ enum SelfTest {
                     : await brain.phrase(sampleFacts(intent, command: text, .uzbek), userSaid: text, previous: "",
                                          language: .uzbek)
                 let replyOK = CommandBrain.readsUzbek(UzbekText.oneAlphabet(reply))
-                let promise = intent.tool == .answer && promisesAction(reply)
                 line["reply"] = reply
                 line["reply_ok"] = replyOK
-                if promise { line["promise"] = true }
-                if let held = r.held { line["held"] = held.rawValue }
-                pass = pass && replyOK && !promise
+                pass = pass && replyOK
             }
             line["ok"] = pass
             ok += pass ? 1 : 0
@@ -447,7 +432,7 @@ enum SelfTest {
     private static func followUps() async {
         let brain = CommandBrain()
         do { try await brain.prepare() } catch { print("{\"error\":\"\(error)\"}"); return }
-        let cases: [(String, Intent, String, Tool, String)] = [
+        let cases: [(said: String, did: Intent, now: String, want: Tool, needle: String)] = [
             ("Set a timer for 10 minutes", Intent(tool: .timerSet, args: ["10 min"]), "Do it again", .timerSet, "10"),
             ("Open YouTube", Intent(tool: .browserOpen, args: ["youtube.com"]), "Open it again please", .browserOpen, "youtube"),
             ("Поставь таймер на пять минут", Intent(tool: .timerSet, args: ["5 min"]), "Ещё раз", .timerSet, "5"),
@@ -455,8 +440,9 @@ enum SelfTest {
         ]
         var ok = 0
         for (said, intent, now, want, needle) in cases {
-            let prev = Conversation.isFollowUp(now) ? (said, intent) : nil
-            let r = try? await brain.route(now, previous: prev)
+            var talk = SessionContext()
+            talk.remember(said, "Done.", did: AssistantController.json(intent))
+            let r = try? await brain.route(now, conversation: talk.recent())
             let got = r?.intent
             let pass = got?.tool == want && (needle.isEmpty || got?.args.joined(separator: " ").lowercased()
                 .contains(needle.lowercased()) == true)

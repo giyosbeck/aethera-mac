@@ -6,6 +6,9 @@ import AppKit
 /// Mac; it writes down what it was told to do and answers with what would have come of it. One JSON line per turn:
 /// what was done, the reply, and how the turn was logged. `bench/voice_requests.py` runs it and scores the lines.
 ///
+/// `--voice`: the same end to end — the words spoken by the voice of their language into the microphone's place, in real
+/// time, with the noise or the pause a case asks for. `--hear`: only what each recogniser makes of them (no AI request).
+///
 /// Why: the older benches (94 clean one-line phrases) checked only which tool the AI named, and stayed at 100 % while
 /// the owner's requests were thrown away after that step and then promised in words (2026-12-15).
 @MainActor
@@ -16,6 +19,11 @@ enum RequestSelfTest {
         let lang: String
         let say: String?
         let turns: [Turn]?
+        /// `--voice`: how far the speech is above the noise in dB, and a pause in the middle of it in seconds.
+        let noise: Float?
+        let pause: Float?
+        /// `--hear`: a recording to use in place of the voice (an accent the bundled voices don't have).
+        let clip: String?
         var said: [String] { say.map { [$0] } ?? (turns ?? []).map(\.say) }
     }
 
@@ -28,19 +36,65 @@ enum RequestSelfTest {
             ((try? String(contentsOfFile: file, encoding: .utf8)) ?? "").split(separator: "\n")
                 .compactMap { try? JSONDecoder().decode(Case.self, from: Data($0.utf8)) }
         }.enumerated().filter { i, c in (only.map { c.id.hasPrefix($0) } ?? true) && i % shard[1] == shard[0] }.map(\.element)
+        if args.contains("--hear") { return await hear(cases) }
+        let voice = args.contains("--voice")
         guard let config = LLMConfig.current() else { print(#"{"error":"no AI connected"}"#); return }
         print(TurnLatencySelfTest.line(["provider": config.provider.rawValue, "model": config.model, "cases": cases.count]))
         NSSound(named: "Tink")?.volume = 0  // the conversation's opening sound
         LLMUsage.shared.caches = true
-        guard let stage = Stage() else { print(#"{"error":"stage"}"#); return }
+        guard let stage = Stage(voice: voice) else { print(#"{"error":"stage"}"#); return }
         for c in cases {
             stage.newConversation(c.lang)
             for (i, said) in c.said.enumerated() {
-                let row = await stage.turn(said)
+                var clip: TurnLatencySelfTest.Clip?
+                if voice {
+                    clip = await spoken(said, c.lang, noise: c.noise, pause: c.pause)
+                    guard clip != nil else { print(TurnLatencySelfTest.line(["id": c.id, "turn": i, "say": said, "error": "no clip"])); continue }
+                }
+                let row = await stage.turn(said, clip)
                 print(TurnLatencySelfTest.line(["id": c.id, "turn": i, "say": said].merging(row) { a, _ in a }))
             }
         }
         print(TurnLatencySelfTest.line(["usage": LLMUsage.shared.totals]))
+    }
+
+    static func language(_ code: String) -> SpokenLanguage { code == "uz" ? .uzbek : code == "ru" ? .russian : .english }
+
+    private static func spoken(_ said: String, _ lang: String, noise: Float?, pause: Float?) async -> TurnLatencySelfTest.Clip? {
+        guard let clip = await TurnLatencySelfTest.Clip(said, voice: language(lang)) else { return nil }
+        var s = clip.samples
+        if let pause {  // where the voice is quietest in the middle: between two words
+            let middle = stride(from: s.count * 3 / 10, to: s.count * 7 / 10, by: 160).filter { $0 + 800 < s.count }
+            if let cut = middle.min(by: { AudioRecorder.rms(Array(s[$0..<$0 + 800])) < AudioRecorder.rms(Array(s[$1..<$1 + 800])) }) {
+                s.insert(contentsOf: [Float](repeating: 0, count: Int(pause * 16_000)), at: cut + 400)
+            }
+        }
+        if let noise {  // a low rumble like a fan's or a street's, as loud as asked
+            var level: Float = 0
+            let hum = s.map { _ in level = 0.97 * level + Float.random(in: -1...1); return level }
+            let gain = AudioRecorder.rms(s) / max(AudioRecorder.rms(hum), 1e-6) * powf(10, -noise / 20)
+            s = zip(s, hum).map { $0 + $1 * gain }
+            return TurnLatencySelfTest.Clip(samples: s, speechEnd: clip.speechEnd + (s.count - clip.samples.count))
+        }
+        return TurnLatencySelfTest.Clip(samples: s, speechEnd: TurnLatencySelfTest.Clip.lastWord(s))
+    }
+
+    /// What Uzbek mode has to decide on, for each request: both models' words, tinylid's guess, and the decision.
+    private static func hear(_ cases: [Case]) async {
+        let transcriber = Transcriber(), engine = AutoDictationEngine(russianEnglish: transcriber, uzbek: UzbekTranscriber())
+        for c in cases {
+            for (i, said) in c.said.enumerated() {
+                var clip = c.clip.flatMap { AudioSelfTest.load(URL(fileURLWithPath: $0)) }.map { TurnLatencySelfTest.Clip(samples: $0, speechEnd: $0.count) }
+                if c.clip == nil { clip = await spoken(said, c.lang, noise: c.noise, pause: c.pause) }
+                guard let clip else { continue }
+                let ruEn = try? await transcriber.transcribe(clip.samples), uz = await engine.uzbekOnly(clip.samples)
+                let lid = await AutoDictationEngine.language(clip.samples)
+                print(TurnLatencySelfTest.line([
+                    "id": c.id, "turn": i, "lang": c.lang, "say": said, "ru_en": ruEn?.text ?? "", "uz": uz?.text ?? "",
+                    "lid": lid.map { "\($0.language)" } ?? "", "share": uz.map { UzbekText.share($0.text) } ?? 0,
+                    "outside": ruEn.map { AssistantController.saidInRussianOrEnglish($0, uzbek: uz?.text, voice: lid?.language) } ?? false]))
+            }
+        }
     }
 
     @MainActor
@@ -50,22 +104,31 @@ enum RequestSelfTest {
         private let log: EventLog
         private var did: [[String: Any]] = []
         private var rows = 0
+        private var feeder: TurnLatencySelfTest.Feeder?
 
-        init?() {
+        init?(voice: Bool) {
             let suite = "aethera-requests-\(ProcessInfo.processInfo.processIdentifier)"
             guard let defaults = UserDefaults(suiteName: suite), let log = try? EventLog(url: EventLog.defaultURL()) else { return nil }
             settings = AppSettings(defaults: defaults)
             self.log = log
             let recorder = AudioRecorder(rehearsalSwitch: 0)
-            controller = AssistantController(model: NotchModel(), recorder: recorder, transcriber: Transcriber(),
+            let transcriber = Transcriber()
+            controller = AssistantController(model: NotchModel(), recorder: recorder, transcriber: transcriber,
                                              brain: CommandBrain(), speaker: Speaker(settings: settings, output: FirstSoundSelfTest.Probe()),
                                              settings: settings, log: log)
             controller.writesLines = false
-            controller.heardAs = { [settings] text in
-                // As `hear` decides it in each mode, with both models having written these words.
+            controller.remembers = false
+            if voice {
+                controller.uzbekEngine = AutoDictationEngine(russianEnglish: transcriber, uzbek: UzbekTranscriber())
+                feeder = TurnLatencySelfTest.Feeder(recorder: recorder)
+            }
+            controller.heardAs = voice ? nil : { [weak self, settings] text in
+                // As `hear` decides it in each mode, with both models having written these words and tinylid right about
+                // the voice (it is for 236 of the 251 Uzbek ones; `--voice` runs the real thing).
                 let out = Transcriber.Output(text: text, confidence: 1, seconds: 0)
                 let uzbek = settings.language == .uzbek
-                let outside = uzbek && AssistantController.saidInRussianOrEnglish(out, uzbek: text)
+                let outside = uzbek && AssistantController.saidInRussianOrEnglish(
+                    out, uzbek: text, voice: .uzbek, answering: self?.controller.lastSpoken.hasSuffix("?") == true)
                 return AssistantController.Heard(text: text, uzbek: uzbek && !outside, output: out,
                                                  switchTo: LanguageSwitch.target(WakePhrase.strip(text)), outside: outside)
             }
@@ -77,6 +140,7 @@ enum RequestSelfTest {
         }
 
         func newConversation(_ lang: String) {
+            StandIn.volume = 40
             settings.language = lang == "uz" ? .uzbek : lang == "ru" ? .russian : .english
             controller.context = SessionContext()
             controller.lastSpoken = ""
@@ -84,7 +148,7 @@ enum RequestSelfTest {
             controller.cutOff = nil
         }
 
-        func turn(_ said: String) async -> [String: Any] {
+        func turn(_ said: String, _ clip: TurnLatencySelfTest.Clip?) async -> [String: Any] {
             if controller.phase != .session {
                 await wait(5) { self.controller.phase == .off }
                 controller.talkFromNotch()
@@ -95,16 +159,34 @@ enum RequestSelfTest {
             controller.lastSpokenAt = .distantPast
             controller.cutOff = nil
             did = []
+            let language = settings.language
             let failed = LLMUsage.shared.totals["failed"] ?? 0
             let t0 = ContinuousClock.now
-            controller.enqueueTurn(samples: [], knownText: said, harvest: nil)
+            if let clip, let feeder {
+                try? await Task.sleep(for: .milliseconds(600))
+                let turns = controller.turnCounter
+                _ = await feeder.say(clip)
+                guard await wait(8, until: { self.controller.turnCounter > turns }) else {
+                    return ["did": did, "reply": "", "intent": "", "output": "", "heard": ""]  // the pipeline took it for silence
+                }
+            } else {
+                controller.enqueueTurn(samples: [], knownText: said, harvest: nil)
+            }
+            var quietSince = ContinuousClock.now
             let finished = await wait(90) {
                 if self.controller.speaker.isSpeaking { self.controller.speaker.stop() }  // nobody listens
-                return self.controller.turnsInFlight == 0
+                if self.controller.turnsInFlight > 0 { quietSince = .now }
+                // After a pause the rest of the sentence is a turn of its own.
+                return self.controller.turnsInFlight == 0 && (clip == nil || quietSince.duration(to: .now) > .seconds(1.2))
             }
             try? await Task.sleep(for: .milliseconds(30))
+            if settings.language != language {
+                did.append(["effect": ["language", settings.language.rawValue], "tool": "speak_language", "args": [],
+                            "facts": "From now on Aethera listens and talks in this language."])
+            }
             var row: [String: Any] = ["did": did, "ms": SelfTest.ms(t0.duration(to: .now)), "reply": "", "intent": "", "output": ""]
-            if let all = try? await log.recent(limit: 1000), all.count > rows, let e = all.first {
+            if let all = try? await log.recent(limit: 5000), all.count > rows, let e = all.first {
+                if all.count - rows > 1 { row["turns"] = all.prefix(all.count - rows).reversed().map { "\($0.transcript) → \($0.intent ?? "")" } }
                 rows = all.count
                 row["reply"] = e.reply ?? ""
                 row["intent"] = e.intent ?? ""
@@ -132,6 +214,7 @@ enum RequestSelfTest {
     enum StandIn {
         static let apps = ["Safari", "Google Chrome", "Telegram", "Spotify", "Notes", "Mail", "Calendar", "Finder",
                            "Visual Studio Code", "Figma", "Zoom", "Word", "Excel", "Photos", "Terminal", "Music"]
+        static var volume = 40
         static let running = ["Safari", "Google Chrome", "Telegram", "Notes", "Spotify", "Finder"]
         /// Words people use for each file → its name and what is in it.
         static let files: [(words: String, name: String, text: String)] = [
@@ -164,7 +247,7 @@ enum RequestSelfTest {
             switch i.tool.rawValue {
             case "browser_open": return open(a, command: command, l)
             case "web_search": return (["search", a], Persona.searching(a, l))
-            case "youtube_play": return (["youtube", a], "Opened on YouTube: \"\(a)\" — the first video found.")
+            case "youtube_play": return (["youtube", a], YouTubeFinder.facts(a, found: true, title: nil, command: command))
             case "music_control":
                 return (["music", a], a == "fullscreen" ? "Switched the YouTube video's full screen." : Persona.music(a, l))
             case "timer_set":
@@ -175,9 +258,10 @@ enum RequestSelfTest {
                 let s = a.lowercased()
                 if s.contains("unmute") || s.contains("включи") { return (["volume", "unmute"], "Sound unmuted.") }
                 if s.contains("mute") || s.contains("выключи") { return (["volume", "mute"], "Sound muted.") }
-                if let n = Int(s.filter(\.isNumber)) { return (["volume", String(min(100, n))], "Volume set to \(min(100, n))%.") }
+                if let n = Int(s.filter(\.isNumber)) { volume = min(100, n); return (["volume", String(min(100, n))], "Volume set to \(min(100, n))%.") }
                 let down = s.contains("down") || s.contains("тише") || s.contains("lower")
-                return (["volume", down ? "down" : "up"], "Volume set to \(down ? 25 : 55)%.")
+                volume = max(0, min(100, volume + (down ? -15 : 15)))
+                return (["volume", down ? "down" : "up"], "Volume set to \(volume)%.")
             case "app_control":
                 let name = i.arg(1) ?? command, found = app(name)
                 if a == "switch" || a == "open" {
@@ -209,19 +293,23 @@ enum RequestSelfTest {
                 return (["document", f.name, a], (try? await brain.answer(a, language: l, context: context)) ?? "")
             case "dashboard_make":
                 guard let f = file(a) ?? file(command) else { return (["dashboard", "", a], Persona.whichFile(l)) }
-                return (["dashboard", f.name, a], f.name.hasSuffix("xlsx") || f.name.hasSuffix("csv")
-                    ? "Dashboard from \(f.name) opened in the browser." : "\(f.name) has no table to make a dashboard from — it needs an Excel or CSV file.")
+                guard f.name.hasSuffix("xlsx") || f.name.hasSuffix("csv") else {
+                    return (["nothing"], "\(f.name) has no table to make a dashboard from — it needs an Excel or CSV file.")
+                }
+                return (["dashboard", f.name, a], "Dashboard from \(f.name) opened in the browser.")
             case "system_info":
                 let facts = switch a.lowercased() {
                 case "battery": "Battery at 84%, charging."
                 case "disk": "112 GB free of 494 GB."
                 case "front": "Safari is in front."
-                case "volume": "Volume is at 40%."
+                case "volume": "Volume is at \(volume)%."
                 case "time", "date": Persona.now(.now, date: a == "date", l)
                 default: "6 apps open: \(running.joined(separator: ", "))."
                 }
                 return (["info", a.lowercased()], facts)
-            case "app_window": return (["window", a], "Opened the Aethera window.")
+            case "app_window":
+                let section = AppSection(rawValue: a.lowercased()) ?? .conversations
+                return (["window", section.rawValue], "Opened the Aethera window at \(section.rawValue).")
             default: return ([i.tool.rawValue] + i.args, "")
             }
         }

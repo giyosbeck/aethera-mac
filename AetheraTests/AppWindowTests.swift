@@ -105,13 +105,6 @@ struct TypedReplyTests {
         await store.type("what's on my screen?")
         #expect(store.selected?.messages.last?.reply == "You're looking at the Aethera window.")
     }
-
-    @Test("Small talk is answered, not routed to reading the screen", arguments: [
-        "what are u doing?", "what are you doing", "how are you", "что делаешь",
-    ])
-    func smallTalk(_ said: String) {
-        #expect(RuleRouter.route(said)?.tool == .answer)
-    }
 }
 
 /// The owner's 17:30 log (2026-11-13), sentence by sentence.
@@ -127,13 +120,5 @@ struct Log1730Tests {
     @Test("'Okej, Isera' is the wake word (the owner's 'Ay-se-ra' as Parakeet writes it), not a name to repeat back")
     func joris() {
         #expect(WakePhrase.startsWithWake("Okej, Isera."))
-    }
-
-    @Test("'Open / close your browser' — and the correction 'not my browser' — is a reply: Aethera has no browser of its own, and his is never searched for or quit", arguments: [
-        "Close browser, close your browser.", "Not my browser, I mean your browser.", "close your browser", "закрой свой браузер",
-        "Open your browser", "открой свой браузер",
-    ])
-    func closeOwn(_ said: String) {
-        #expect(RuleRouter.route(said)?.tool == .answer)
     }
 }

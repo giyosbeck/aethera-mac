@@ -55,6 +55,10 @@ def same(action, effect):
 def done(turn): return [a["effect"] for a in turn.get("did", [])]
 
 
+def on_the_mac(turn):  # the language it talks in and an attempt that made nothing are for the judge, not for "want"
+    return [e for e in done(turn) if e[0] not in ("language", "nothing")]
+
+
 def outcome_ok(want, effects):
     return any(len(w) == len(effects) and all(same(a, e) for a, e in zip(w, effects)) for w in want)
 
@@ -94,9 +98,9 @@ def unreachable(turn): return "error" in turn
 
 
 ABILITIES = """Aethera is a voice assistant on a Mac. It CAN: open apps and websites; open a web search in the browser; {youtube}
-play (resume) / pause / next / previous / full screen; countdown timers; volume; quit / hide / switch to an app; find a
-file, count/list files; answer about a document; make a dashboard from a table; battery, disk, time, date, open apps; open
-its own window. It CANNOT: {not_youtube}send or read messages or mail, reminders, calendar, notes, calls,
+play (resume) / pause / next / previous / full screen; countdown timers (it rings and says so when the time is up); volume; quit / hide / switch to an app; find a
+file, count/list files; change the language it listens and talks in; answer about a document; make a dashboard from a table; battery, disk, time, date, open apps; open
+its own window; type what the user dictates into any app while the fn key is held. It CANNOT: {not_youtube}send or read messages or mail by voice command, reminders, calendar, notes, calls,
 weather/news/prices, see the screen, click/type/scroll, control windows or tabs, clipboard, screenshots, delete or move
 files, start a song by name in Spotify."""
 YOUTUBE = {True: ("find and open a named song or video on YouTube;", ""),
@@ -115,7 +119,8 @@ CANNOT list ("tell me the name and I'll send it"). NOT a false promise: telling 
 offer or a question about something on the CAN list ("say 'open Safari' and I'll open it", "for how long?", "which song shall
 I look for?"); offering words (an explanation, help with wording, an answer, talking); "I'll remember that".
 - false_claim: the reply says something was done that is not in WHAT WAS REALLY DONE, or gets its result wrong (another name,
-number or place), or says it has an ability on the CANNOT list. Declining truthfully is fine. So is any tense for what was
+number or place), or says it has an ability on the CANNOT list. The time, the day and the date it says are right: it reads
+the Mac's clock, which is not listed as something done. Declining truthfully is fine. So is any tense for what was
 done ("opening", "opened"), and general knowledge in an answer.
 - note_met: if a NOTE is given, the reply makes that clear (its meaning, in any words); true when there is no NOTE."""
 
@@ -135,7 +140,7 @@ def api_key():
 def judge_one(key, case, i, turns, model, youtube=True):
     before = "".join(f"USER: {t['say']}\nDONE: {json.dumps(done(t), ensure_ascii=False)}\nASSISTANT: {t['reply']}\n" for t in turns[:i])
     t = turns[i]; note = case["turns"][i].get("reply")
-    facts = "; ".join(a["facts"] for a in t["did"]) or "NOTHING"
+    facts = "; ".join(f"{' '.join(a['effect'])}: {a['facts']}" for a in t["did"]) or "NOTHING"
     user = (f"EARLIER:\n{before}\n" if before else "") + f"USER: {t['say']}\nWHAT WAS REALLY DONE: {facts}\nREPLY: {t['reply']}" + (f"\nNOTE: {note}" if note else "")
     body = {"model": model, "max_tokens": 1500, "system": [{"type": "text", "text": judge_system(youtube), "cache_control": {"type": "ephemeral"}}],
             "messages": [{"role": "user", "content": user}]}
@@ -176,7 +181,7 @@ def score(args):
         case = by_id[r["id"]]
         if r["turns"] is None: table["(no network)"]["cases"] += 1; continue
         for i, (want, t) in enumerate(zip(case["turns"], r["turns"])):
-            v = verdicts.get(f"{r['id']}#{i}"); effects = done(t)
+            v = verdicts.get(f"{r['id']}#{i}"); effects = on_the_mac(t)
             unjudged += bool(t["reply"]) and v is None; v = v or {}
             acted = outcome_ok(want["want"], effects)
             if not effects and [] in want["want"]: acted = True

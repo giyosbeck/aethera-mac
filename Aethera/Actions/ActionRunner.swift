@@ -57,8 +57,18 @@ final class ActionRunner {
             }
             if ComputerActions.mentionsVideo(command), !MediaAdapter.shared.hasMedia,
                let done = await ComputerActions.youtubeKey(action) { return done }
-            await MediaControl.send(action, command: command)
+            guard await MediaControl.send(action, command: command) else { return Persona.nothingToPlay(action, l) }
             return Persona.music(action, l)
+
+        case .youtubePlay:
+            let words = intent.arg(0) ?? command
+            let browser = SiteResolver.browser(in: command)
+            let video = await YouTubeFinder.find(words)
+            guard let page = video ?? ContextRouter.searchURL(host: "youtube.com", query: words) else { return Persona.failed(l) }
+            BrowserOpener.open(page, in: browser)
+            var title: String?
+            if let video { title = await YouTubeFinder.title(of: video) }
+            return YouTubeFinder.facts(words, found: video != nil, title: title, command: command)
 
         case .timerSet:
             let spoken = intent.arg(0) ?? command
@@ -66,14 +76,15 @@ final class ActionRunner {
             timers.start(seconds: seconds, language: l)
             return Persona.timerSet(spoken, seconds: seconds, l)
 
-        case .answer:
+        case .answer, .speakLanguage, .endTalk, .noise:
             if let exact = SmallTalk.reply(command, l) { return exact }
             return await answered(command, l, context: answerContext ?? AssistantController.nowLine())
 
         case .appWindow:
             guard let window = MainWindowController.shared else { return "The Aethera window isn't ready yet." }
-            window.present(AppSection(rawValue: intent.arg(0) ?? "") ?? .conversations)
-            return "Opened the Aethera window."
+            let section = AppSection(rawValue: (intent.arg(0) ?? "").lowercased()) ?? .conversations
+            window.present(section)
+            return "Opened the Aethera window at \(section.rawValue)."
 
         case .documentRead:
             // Files: the text (or, for a table, totals computed in code) goes to the speaking model as facts.
@@ -132,7 +143,9 @@ final class ActionRunner {
             }
         case .volumeSet: return ComputerActions.setVolume(intent.arg(0) ?? command)
         case .appControl: return ComputerActions.app(intent.arg(0) ?? "switch", intent.arg(1) ?? command)
-        case .fileQuery: return ComputerActions.files(intent.arg(0) ?? command, intent.arg(1) ?? command, command: command)
+        case .fileQuery:
+            let question = [intent.arg(0) ?? command, intent.arg(2)].compactMap { $0 }.joined(separator: " ")
+            return ComputerActions.files(question, intent.arg(1) ?? command, command: command)
         }
     }
 }

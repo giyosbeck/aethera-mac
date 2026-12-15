@@ -119,20 +119,8 @@ extension AssistantController {
             logTurn(&entry, reply: nil, intent: "stop", from: endpointAt)
             return true
         }
-        if Conversation.isDismiss(command) {
-            supersede(through: id)
-            speaker.stop()
-            Log.assistant.notice("dismissed")
-            logTurn(&entry, reply: nil, intent: "dismiss", from: endpointAt)
-            endSession()
-            return true
-        }
-        if Conversation.isClosing(command) {
-            supersede(through: id)
-            let bye = await line(.goodbye, language)
-            context.remember(command, bye)  // so "why did you say …?" knows it said it (14:29)
-            await say(bye, language: language, entry: &entry, from: endpointAt)
-            endSession()
+        if Conversation.isDismiss(command) || Conversation.isClosing(command) {
+            await endTalk(command, quiet: Conversation.isDismiss(command), language: language, entry: &entry, from: endpointAt, turn: id)
             return true
         }
         var routeText = Conversation.core(command)
@@ -140,11 +128,16 @@ extension AssistantController {
         // Only in the follow-up window: the first words after Talk, and words that start with Aethera's name, are
         // meant for Aethera — a lone "Hello?" was dropped, nothing answered, and the session closed 8 s later (owner
         // 2026-11-15 14:42).
-        if !addressed, sessionTurns > 0,
-           Conversation.isStray(command) || Conversation.isFragment(command), ruled == nil {
-            Log.assistant.notice("ignored: stray word")
-            logTurn(&entry, reply: nil, intent: "dropped:stray", from: endpointAt)
-            return false
+        // One word there is most often the room ("Nooo") — or an answer to Aethera's own question, or "Next": only the AI,
+        // shown the conversation, can tell. Dropped unheard until 2026-12-15.
+        var understood: Intent?
+        if !addressed, sessionTurns > 0, ruled == nil, Conversation.isStray(command) || Conversation.isFragment(command) {
+            if !outside { understood = try? await brain.route(routeText, conversation: context.recent()).intent }
+            guard let understood, understood.tool != .noise else {
+                Log.assistant.notice("ignored: stray word")
+                logTurn(&entry, reply: nil, intent: "dropped:stray", from: endpointAt)
+                return false
+            }
         }
         if outside {  // before the rules too: an English "open YouTube" in Russian mode is not run
             // Another language than the mode's: no answer, no action — only "didn't understand" (owner 2026-11-14).
@@ -155,17 +148,6 @@ extension AssistantController {
             Log.assistant.notice("outside the language mode: \(self.settings.language.rawValue, privacy: .public)")
             await say(LanguageSwitch.notUnderstood(settings.language, reply: language), language: language,
                       entry: &entry, from: endpointAt, turn: id)
-            return true
-        }
-        if ruled == nil, Conversation.isForeign(command) {
-            // Words the speech model couldn't place: say so instead of answering a sentence nobody said.
-            touchSession()
-            await previous?.value
-            guard typed || phase == .session else { return true }
-            let missed = await brain.phrase(Persona.didNotCatch(context.language ?? language), userSaid: "",
-                                            previous: lastSpoken, language: context.language ?? language)
-            entry.intent = "dropped:foreign"
-            await say(missed, language: context.language ?? language, entry: &entry, from: endpointAt, turn: id)
             return true
         }
         // Inside a conversation everything the owner says counts. A text/timing gate ("chat 6 s after the last reply
@@ -242,8 +224,8 @@ extension AssistantController {
         let inUzbek = Self.requestInUzbek(heard: uzbek, mode: settings.language)
         var intent: Intent
         var draft: (gate: AnswerDraft, task: Task<String, Never>)?
-        if RuleRouter.route(routeText) == nil, Conversation.isAboutAethera(routeText) {
-            intent = Intent(tool: .answer, args: [command])  // about Aethera itself: an answer, never a computer command
+        if let understood {
+            intent = understood
         } else if let follow = ContextRouter.route(routeText, context: context) {
             intent = follow
             hits.append("context")
@@ -254,12 +236,7 @@ extension AssistantController {
                 draft = startAnswer(command, language: language, turn: id)
             }
             do {
-                let r = try await brain.route(routeText, previous: Conversation.isFollowUp(routeText)
-                                              ? context.lastAction.map { ($0.said, $0.intent) } : nil)
-                intent = Self.unlessNoise(r.intent, said: routeText, command: command, uzbek: inUzbek)
-                if let held = r.held ?? (intent.tool == r.intent.tool ? nil : r.intent.tool) {
-                    hits.append("held:" + held.rawValue)  // in the log: an action the AI picked and nobody did
-                }
+                intent = try await brain.route(routeText, conversation: context.recent()).intent
             } catch {
                 if let draft { drop(draft, turn: id) }
                 // No AI connected, or it can't be reached: say which, never a guess.
@@ -269,6 +246,18 @@ extension AssistantController {
         }
         entry.routeMs = SelfTest.ms(routeStart.duration(to: .now))
         entry.intent = Self.json(intent)
+        if intent.tool.isTalk, intent.tool != .answer {
+            if let draft { drop(draft, turn: id) }
+            if intent.tool == .endTalk {
+                await endTalk(command, quiet: intent.arg(0) != "bye", language: language, entry: &entry, from: endpointAt, turn: id)
+            } else if let target = intent.arg(0).flatMap(LanguageSwitch.named) {
+                let (spoken, reply) = switchLanguage(to: target)
+                await say(spoken, language: reply, entry: &entry, from: endpointAt)
+            } else {
+                await say(Persona.didNotCatch(language), language: language, entry: &entry, from: endpointAt, turn: id)
+            }
+            return true
+        }
         // Remember the site and query for follow-ups. The router gives "youtube.com" (no scheme → no host), so resolve
         // it the way the runner does — before, "open YouTube" never set the site and follow-ups searched Google.
         if intent.tool == .browserOpen, let url = SiteResolver.url(for: intent.arg(0) ?? routeText), url.host != nil {
@@ -310,8 +299,11 @@ extension AssistantController {
         } else {
             // Actions are never cancelled — even if the user has already said something else. The runner returns
             // plain facts; the model says them in its own words (owner: "give a reference, don't hard-code").
-            let facts = await runner.run(intent, command: command, language: language,
-                                         heardUzbek: inUzbek)
+            var results: [String] = []
+            for step in [intent] + intent.then {
+                results.append(await runner.run(step, command: command, language: language, heardUzbek: inUzbek))
+            }
+            let facts = results.joined(separator: " ")
             if id <= supersededThrough {
                 reply = facts
             } else {
@@ -329,11 +321,27 @@ extension AssistantController {
             logTurn(&entry, reply: nil, intent: nil, from: endpointAt)
             return true
         }
-        rememberExchange(command, reply)
+        rememberExchange(command, reply, did: actionFacts.isEmpty ? "" : "\(Self.json(intent)) → \(actionFacts.prefix(160))")
         model.card = .result(for: intent.tool, spoken: reply, facts: actionFacts.isEmpty ? reply : actionFacts)
         await say(reply, language: language, entry: &entry, from: endpointAt, turn: id,
                   answers: intent.tool == .answer ? command : nil)
         return true
+    }
+
+    /// "Enough" — silence and no reply; "bye" — a goodbye. Either way the conversation is over.
+    private func endTalk(_ command: String, quiet: Bool, language: SpokenLanguage, entry: inout EventLog.Entry,
+                         from endpointAt: ContinuousClock.Instant, turn id: Int) async {
+        supersede(through: id)
+        if quiet {
+            speaker.stop()
+            Log.assistant.notice("dismissed")
+            logTurn(&entry, reply: nil, intent: "dismiss", from: endpointAt)
+        } else {
+            let bye = await line(.goodbye, language)
+            context.remember(command, bye)  // so "why did you say …?" knows it said it (14:29)
+            await say(bye, language: language, entry: &entry, from: endpointAt)
+        }
+        endSession()
     }
 
     /// This sentence and the question he cut off, when they were one thought.
@@ -393,21 +401,6 @@ extension AssistantController {
         draft.gate.close()
         draft.task.cancel()
         if pendingAnswer?.id == id { pendingAnswer = nil }
-    }
-
-    /// Background speech: a 1–3-word Latin fragment that shares no word with the tool the router picked is not a
-    /// command ("Tua energetica" → battery, "Jim tagues" → weather, 2026-11-13 19:23) — it becomes an answer, which
-    /// says it didn't catch that. "Quit Chrome" (shares "quit") and Russian commands are untouched. So is Uzbek: it
-    /// shares no word with the English descriptions, and "Telegramni yop" was turned into a question (2026-12-15);
-    /// `UzbekRequest` asks for its own words there.
-    nonisolated static func unlessNoise(_ i: Intent, said: String, command: String, uzbek: Bool = false) -> Intent {
-        if uzbek { return i }
-        let words = said.lowercased().components(separatedBy: CharacterSet.letters.inverted).filter { $0.count >= 3 }
-        guard i.tool != .answer, said.split(separator: " ").count <= 3, RuleRouter.route(said) == nil,
-              said.range(of: #"\p{Cyrillic}"#, options: .regularExpression) == nil else { return i }
-        let described = Set(i.tool.promptDescription.lowercased().components(separatedBy: CharacterSet.letters.inverted)
-            .filter { $0.count >= 3 }.map { String($0.prefix(4)) })
-        return words.contains(where: { described.contains(String($0.prefix(4))) }) ? i : Intent(tool: .answer, args: [command])
     }
 
     /// Replies of turns up to `id` are no longer wanted; an answer still being written for them is cancelled.

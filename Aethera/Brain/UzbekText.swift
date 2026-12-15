@@ -49,6 +49,12 @@ enum UzbekText {
         return Double(uzbek.count) / Double(w.count) > 0.5
     }
 
+    /// The part of its words that are Uzbek by the same signs.
+    nonisolated static func share(_ text: String, lexicon: Set<String> = vocabulary) -> Double {
+        let w = latinWords(text)
+        return w.isEmpty ? 0 : Double(w.filter { !shared.contains($0) && isUzbekWord($0, lexicon: lexicon) }.count) / Double(w.count)
+    }
+
     /// Exactly one word, Uzbek by the same signs — a short answer ("mayli", "ha", "yo'q") that `mostlyUzbek` can't
     /// judge. tinyasr gives no confidence (Parakeet's low score on such a word kept it Uzbek), so this decides there.
     nonisolated static func uzbekWord(_ text: String, lexicon: Set<String> = vocabulary) -> Bool {

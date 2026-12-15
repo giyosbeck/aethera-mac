@@ -1,102 +1,78 @@
 import Foundation
 
-/// Deterministic fast path for unambiguous commands (music, timers, "open X").
-/// Why: these need no model — < 1 ms instead of ~300 ms with the local router model (removed 2026-12-14) — and small
-/// models were weakest at exactly this kind of slot copying (F0: 2B lost points only on argument wording). Anything
-/// not matched goes to the LLM router.
+/// The commands said every day in a few fixed words, done at once (< 1 ms, the AI takes about a second). Only a sentence
+/// understood whole belongs here: each pattern covers all of it, and an app or site must be one that is known. Until
+/// 2026-12-15 a rule acted on the part it recognised — "the volume to twenty five percent" just went up, "open Zoom,
+/// sorry, Terminal" was looked up on Google, and a timer ran for the first number it found.
 enum RuleRouter {
     static func route(_ raw: String) -> Intent? {
-        let s = raw.lowercased()
-            .replacingOccurrences(of: "ё", with: "е")
-            .trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
-        if let music = music(s) { return Intent(tool: .musicControl, args: [music]) }
-        if let timer = timer(s) { return Intent(tool: .timerSet, args: [timer]) }
-        if let uzbek = uzbek(raw) { return uzbek }
-        if let section = appWindow(s) { return Intent(tool: .appWindow, args: [section]) }
-        // "Open / close your browser", "not my browser": Aethera has no browser of its own (since 2026-12-14) — a reply,
-        // never a search for "your browser" or a quit of the owner's browser (it quit his and then opened google.com,
-        // 2026-11-13 17:31).
-        if s.range(of: #"^(please )?(close|hide|shut)( down)? (your|(aethera|ethera|jarvis)'?s?|the (aethera|jarvis)|own|that|the|this)? ?browser|^(please )?(open|show) (your|(aethera|ethera|jarvis)'?s?|the (aethera|jarvis)|your own) browser|not my browser|(закрой|скрой) (свой|твой|этот)? ?браузер|^(открой|покажи) (свой|твой) браузер|не мой браузер"#,
-                   options: .regularExpression) != nil {
-            return Intent(tool: .answer, args: [raw.trimmingCharacters(in: .whitespaces)])
-        }
-        // Small talk is a reply, not a screen read ("what are u doing?" read the screen, typed 2026-11-13 17:08).
-        if s.range(of: #"^(so |and |hey )?(what (are|r) (you|u) doing|what'?s up|how are (you|u)( doing)?|how'?s it going|чем (ты )?занят|что делаешь|как дела|как ты)$"#,
-                   options: .regularExpression) != nil {
-            return Intent(tool: .answer, args: [raw.trimmingCharacters(in: .whitespaces)])
-        }
-        if let document = document(s, raw: raw) { return document }
-        if let computer = computer(s, raw: raw) { return computer }
+        let said = raw.trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
+            .replacingOccurrences(of: #"^((please|can you|could you|пожалуйста|можешь|давай)[\s,]+)+|[\s,]+(please|for me|now|пожалуйста|сейчас)$"#,
+                                  with: "", options: [.regularExpression, .caseInsensitive])
+        let s = said.lowercased().replacingOccurrences(of: "ё", with: "е")
+        func all(_ p: String) -> Bool { s.range(of: "^(\(p))$", options: .regularExpression) != nil }
+
         // "Open Spotify and play music": the player is told directly (that also starts the app).
-        if s.range(of: #"^(open|launch|start|открой|запусти|включи) \S+( \S+)? (and|и) (play|start playing|put on|включи|поставь|запусти)\b"#,
-                   options: .regularExpression) != nil, !s.contains("youtube"), !s.contains("ютуб") {
+        if all(#"(open|launch|start|открой|запусти|включи) (spotify|apple music|music|спотифай) (and|и) (play|start|put on|включи|поставь|запусти)( some| the| my)?( music| something| музыку| что-нибудь)?( in (it|spotify|music))?"#) {
             return Intent(tool: .musicControl, args: ["play"])
         }
-        if let site = openTarget(raw) { return Intent(tool: .browserOpen, args: [site]) }
+        if let action = music.first(where: { all($0.0) })?.1 { return Intent(tool: .musicControl, args: [action]) }
+        if let action = volume.first(where: { all($0.0) })?.1 { return Intent(tool: .volumeSet, args: [action]) }
+        if let m = s.wholeMatch(of: #/(?:(?:set|turn|put|поставь|сделай|установи) )?(?:the |my )?(?:volume|sound|громкость|звук)(?: level)?(?: to| at| на)? (\d{1,3})(?: ?%| percent| процент\p{L}*)?/#) {
+            return Intent(tool: .volumeSet, args: [String(m.output.1)])
+        }
+        // One number and one unit; anything longer ("an hour and a half", "5, no, 7 minutes") is read by the AI.
+        if let m = s.wholeMatch(of: #/(?:(?:set|start|поставь|заведи|засеки) )?(?:me )?(?:a |the )?(?:timer|таймер) (?:for |на )?((?:\S+ )?(?:hours?|minutes?|min|seconds?|sec|час|часа|часов|минуту|минуты|минут|секунду|секунды|секунд))/#),
+           TimeParser.duration(String(m.output.1)) != nil {
+            return Intent(tool: .timerSet, args: [String(m.output.1)])
+        }
+        if let what = info.first(where: { all($0.0) })?.1 { return Intent(tool: .systemInfo, args: [what]) }
+        if let section = appWindow(s) { return Intent(tool: .appWindow, args: [section]) }
+        if let uzbek = uzbek(raw) { return uzbek }
+
+        func target(after verb: String) -> String? {
+            guard let r = said.range(of: "^(\(verb))\\s+", options: [.regularExpression, .caseInsensitive]) else { return nil }
+            return String(said[r.upperBound...])
+        }
+        // Only an app's name: "close the deal with Akmal", "закрой сделку" are not apps (they went to quit, 2026-12-14).
+        if let app = target(after: "hide|скрой"), AppLauncher.isAppName(app) { return Intent(tool: .appControl, args: ["hide", app]) }
+        if let app = target(after: "quit|exit|close|закрой|выйди из"), AppLauncher.isAppName(app) {
+            return Intent(tool: .appControl, args: ["quit", app])
+        }
+        if let place = target(after: "open|launch|go to|switch to|открой|запусти|зайди на|перейди на|переключись на")?
+            .replacingOccurrences(of: #"\s+((in|в)\s+(chrome|safari|хроме|сафари)|in an? new (tab|window)|в нов(ой вкладке|ом окне))$"#, with: "", options: [.regularExpression, .caseInsensitive]),
+           isKnownPlace(place) { return Intent(tool: .browserOpen, args: [place]) }
         return nil
     }
 
-    /// Computer use, layer 1 — the phrasings people actually use, EN + RU, so the AI router isn't needed for them.
-    private static func computer(_ s: String, raw: String) -> Intent? {
-        func has(_ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
-        // "Search the web for M1 Pro battery replacement price" is a search, not a battery question.
-        if has(#"^(search|find|look up|google|найди|поищи|загугли)\b"#) { return nil }
-        func rest(after p: String) -> String? {
-            guard let r = s.range(of: p, options: .regularExpression) else { return nil }
-            let t = s[r.upperBound...].trimmingCharacters(in: .whitespaces)
-            return t.isEmpty ? nil : t.replacingOccurrences(of: #"\s+(app|приложение)$"#, with: "", options: .regularExpression)
-        }
-        // Full screen (in or out) is YouTube's own "f" key, under music and video control — the runner says so when no
-        // YouTube video is in front. Windows, tabs, the screen and the clipboard aren't Aethera's any more
-        // (2026-12-14): a reply, never quitting an app called "this window".
-        if has(#"(full ?screen|на весь экран|полноэкранн)"#) { return Intent(tool: .musicControl, args: ["fullscreen"]) }
-        // "…in a new tab / в новой вкладке" is still opening a site, not tab control.
-        let newTab = #"(?!.*\b(new|нов\w*) (tabs?|windows?|вкладк\w*|окн\w*))"#
-        if has(#"(minimi[sz]e|сверни|(what|which) tabs|list (my |the )?tabs|tabs (are )?open|какие вкладки)"#)
-            || has("^" + newTab + #"(close|switch to|go to)\b.*\b(windows?|tabs?)[.!?]*$"#)
-            || has("^" + newTab + #"(закрой|переключись на|открой)\b.*\b(окн[оаи]|вкладк\w*)[.!?]*$"#) {
-            return Intent(tool: .answer, args: [raw.trimmingCharacters(in: .whitespaces)])
-        }
-        if has(#"\b(battery|заряд|батаре)"#) { return Intent(tool: .systemInfo, args: ["battery"]) }
-        // The clock is code: "what's time for now" went to "front app" and the model said "The time is now, sir"
-        // (owner 2026-11-13 16:04).
-        if has(#"(what'?s|what is|tell me) (the )?time(?!\s+(in|of|for the|at|does|is (the|my|our)|zone))|what time is it(?! in)|current time|asked (you )?about (the )?time|сколько (сейчас )?времени|который (сейчас )?час"#) {
-            return Intent(tool: .systemInfo, args: ["time"])
-        }
-        if has(#"(what'?s|what is) (the |today'?s )?date|what day is (it|today)|какое (сегодня )?число|какой сегодня день"#) {
-            return Intent(tool: .systemInfo, args: ["date"])
-        }
-        if has(#"(disk space|free space|storage left|how much space|место на диске|свободного места|сколько места)"#) {
-            return Intent(tool: .systemInfo, args: ["disk"])
-        }
-        if has(#"(what|which) apps|apps are (open|running)|running apps|какие (приложения|программы)"#) {
-            return Intent(tool: .systemInfo, args: ["apps"])
-        }
-        if has(#"(louder|volume up|turn it up|громче|прибавь звук)"#) { return Intent(tool: .volumeSet, args: ["up"]) }
-        if has(#"(quieter|volume down|turn it down|тише|убавь звук)"#) { return Intent(tool: .volumeSet, args: ["down"]) }
-        if has(#"^(unmute|включи звук)"#) { return Intent(tool: .volumeSet, args: ["unmute"]) }
-        if has(#"^(mute|выключи звук|без звука)"#) { return Intent(tool: .volumeSet, args: ["mute"]) }
-        if has(#"^(set (the )?)?(volume|громкость)\b"#) {
-            let n = s.filter(\.isNumber)
-            return Intent(tool: .volumeSet, args: [n.isEmpty ? "up" : n])
-        }
-        if has(#"(how many files|сколько файлов)"#) { return Intent(tool: .fileQuery, args: ["count", s]) }
-        if has(#"(newest|latest|last|recent|последн|нов\w+) (download|file|загрузк|файл)"#) {
-            return Intent(tool: .fileQuery, args: ["recent", s])
-        }
-        if has(#"(how big|size of|размер|сколько весит).*(download|document|desktop|загрузк|документ|рабоч)"#) {
-            return Intent(tool: .fileQuery, args: ["size", s])
-        }
-        if has(#"(what'?s in|list|покажи что|что (лежит )?в).*(downloads|documents|desktop|загрузк|документ|рабоч)"#) {
-            return Intent(tool: .fileQuery, args: ["list", s])
-        }
-        // Only an app's name: "close the deal with Akmal", "закрой сделку" are not apps (they went to quit, 2026-12-14).
-        func app(after p: String) -> String? { rest(after: p).flatMap { AppLauncher.isAppName($0) ? $0 : nil } }
-        if let app = app(after: #"^(hide|скрой)\s+"#) { return Intent(tool: .appControl, args: ["hide", app]) }
-        if let app = app(after: #"^(switch to|переключись на)\s+"#) { return Intent(tool: .appControl, args: ["switch", app]) }
-        if let app = app(after: #"^(quit|exit|close|закрой|выйди из)\s+"#) { return Intent(tool: .appControl, args: ["quit", app]) }
-        return nil
+    /// An installed app, a site from the list, an address ("habr.com") or a standard folder — nothing that would have to
+    /// be guessed at.
+    private static func isKnownPlace(_ name: String) -> Bool {
+        AppLauncher.isAppName(name) || SiteResolver.isKnownSite(name)
+            || name.wholeMatch(of: #/[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/#) != nil
+            || (FileFinder.folder(in: name) != nil && FileFinder.keywords(name).isEmpty)
     }
+
+    private static let music = [
+        (#"(pause|stop|turn off)( the| my)? (music|song|video)|pause|пауза|стоп|(останови|выключи|поставь на паузу) (музыку|песню|видео)"#, "pause"),
+        (#"(play|resume)( the| some| my)? music|play|resume|(включи|продолжи|поставь) (музыку|песню)"#, "play"),
+        (#"((play|skip to) )?(the )?next( (song|track|one))?|skip( (the|this))?( (song|track|one))?|(включи )?следующ(ий|ая|ую)( (трек|песня|песню))?|дальше"#, "next"),
+        (#"((play|go back to) )?(the )?previous( (song|track|one))?|(включи )?предыдущ(ий|ая|ую)( (трек|песня|песню))?|назад"#, "previous"),
+        (#"((make|put|turn|exit) )?((it|(the|this|my)( youtube)? video|video) )?((in|on|to) )?full ?screen( the video| it)?|(видео )?на весь экран"#, "fullscreen"),
+    ]
+
+    private static let volume = [
+        (#"(make it |a (little|bit) )?louder|turn it up( a (little|bit|little bit))?|(turn up the (volume|sound|music)|volume up|turn the (volume|sound|music) up)|(сделай )?(по)?громче|(прибавь|увеличь) (звук|громкость)"#, "up"),
+        (#"(make it |a (little|bit) )?quieter|turn it down( a (little|bit|little bit))?|(turn down the (volume|sound|music)|volume down|turn the (volume|sound|music) down)|(сделай )?(по)?тише|(убавь|уменьши) (звук|громкость)"#, "down"),
+        (#"mute( (it|the sound|the volume))?|(выключи|отключи) звук|без звука"#, "mute"),
+        (#"unmute( (it|the sound|the volume))?|включи звук"#, "unmute"),
+    ]
+
+    private static let info = [
+        (#"(how much|what'?s( the| my)?|what is( the| my)?) battery( level)?( (is|do i have))?( left)?|battery( level| status)?|(сколько|какой)( осталось)? заряда?( батареи)?( осталось)?"#, "battery"),
+        (#"how much (disk |free |storage )?space( is| do i have)?( left| free)?( on my (mac|disk))?|сколько (свободного )?места( осталось)?( на диске)?"#, "disk"),
+        (#"(what|which) apps are (open|running)( right)?|какие (приложения|программы) (открыты|запущены)"#, "apps"),
+    ]
 
     /// "Open the Aethera app", "show my conversations", "открой окно Aethera" → which section of the window.
     static func appWindow(_ s: String) -> String? {
@@ -109,119 +85,53 @@ enum RuleRouter {
         return "conversations"
     }
 
-    /// Files: a dashboard from a table, or a question about a document. Before the folder rules — "что в документе
-    /// budget.docx" is not a folder listing. A plain "summarize this document" stays a screen question.
-    static func document(_ s: String, raw: String) -> Intent? {
-        func has(_ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
-        let said = raw.trimmingCharacters(in: .whitespaces)
-        if has(#"\b(make|create|build|generate|draw|сделай|создай|построй|собери|нарисуй)\b.*\b(dashboard|дашборд)"#) {
-            return Intent(tool: .dashboardMake, args: [said])
-        }
-        let named = has(#"\b[\p{L}\d_-]+\.(docx|xlsx|pptx|pdf|csv|txt)\b"#)
-        guard named || has(#"\b(file|excel|spreadsheet|sheet|word (file|doc|document)|pdf|csv|powerpoint|presentation|deck|файл(е|а|у|ом)?|таблиц\w*|эксел\w*|ворд\w*|пдф|презентаци\w*)\b"#) else {
-            return nil
-        }
-        if has(#"\b(make|create|build|draw|сделай|создай|построй|нарисуй)\b.*\b(chart|graph|график\w*|диаграмм\w*)"#) {
-            return Intent(tool: .dashboardMake, args: [said])
-        }
-        if has(#"(what'?s|what is|what) (in|inside)|how (many|much)|\b(total|sum|average|summari[sz]e|sum up|read|tell me|explain|overview|main points|key points|biggest|largest|smallest|highest|lowest|top)\b|сколько|итог|сумм\w*|средн\w*|прочитай|перескажи|о ч[её]м|что (в|внутри)|сам(ый|ая|ое|ые) |главн\w*|основн\w*"#) {
-            return Intent(tool: .documentRead, args: [said])
-        }
-        return nil
-    }
-
-    private static func music(_ s: String) -> String? {
-        let table: [(String, String)] = [
-            (#"^(pause|stop|turn off)( the)? (music|song)$|^pause$|^(пауза|стоп)$|^(останови|выключи|поставь на паузу) (музыку|песню)$"#, "pause"),
-            (#"^(play|resume)( the)?( music)?$|^(включи|продолжи) (музыку|песню)$"#, "play"),
-            (#"^(next|skip)( (song|track))?$|^следующ(ий|ая|ую)( (трек|песня|песню))?$|^дальше$"#, "next"),
-            (#"^previous( (song|track))?$|^предыдущ(ий|ая|ую)( (трек|песня|песню))?$|^назад$"#, "previous"),
-        ]
-        return table.first { s.range(of: $0.0, options: .regularExpression) != nil }?.1
-    }
-
-    private static func timer(_ s: String) -> String? {
-        guard s.range(of: #"^(set (a )?)?timer\b|^(поставь |заведи )?таймер\b"#, options: .regularExpression) != nil,
-              TimeParser.duration(s) != nil
-        else { return nil }
-        let r = s.range(of: #"(for|на)\s+(.+)$"#, options: .regularExpression)
-        return r.map { String(s[$0]).replacingOccurrences(of: #"^(for|на)\s+"#, with: "", options: .regularExpression) }
-    }
-
-    /// Uzbek quick commands — timer, music, volume and "X ni och" — with no AI request (owner 2026-12-14: Uzbek is no
-    /// longer read into English first; everything else in Uzbek goes to the AI as said). Uzbek puts the verb last, and
-    /// number words are digits by now (UzbekNumbers, AssistantTurns).
+    /// Uzbek quick commands — timer, music, volume and "X ni och" — with no AI request (owner 2026-12-14). Uzbek puts the
+    /// verb last, and number words are digits by now (UzbekNumbers, AssistantTurns).
     static func uzbek(_ raw: String) -> Intent? {
         let said = UzbekText.normalizedApostrophes(raw).trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
             .replacingOccurrences(of: #"^(?i)((ha|yo'q|yoq|xo'p|bo'pti|mayli|qara|iltimos|endi|hozir|menga|bitta)[\s,.!]+)+"#,
                                   with: "", options: .regularExpression)
             .replacingOccurrences(of: #"(?i)[\s,]+(menga|iltimos)$"#, with: "", options: .regularExpression)
         let s = said.lowercased()
-        func has(_ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
-        let ending = UzbekRequest.ending + "$"
+        func all(_ p: String) -> Bool { s.range(of: "^(\(p))$", options: .regularExpression) != nil }
         let song = "(musiqa|muzika|qo'shiq|ashula|trek)"
         // "Spotifydan muzika qo'y": the player named is the one told (MediaControl reads the whole command).
         let music: [(String, String)] = [
-            ("^(spotifydan )?" + song + "(ni)? (to'xtat|o'chir)" + ending + "|^pauza( qil" + ending + ")?$", "pause"),
-            ("^(spotifydan )?" + song + "(ni)? (yoq|qo'y|davom ettir)" + ending, "play"),
-            ("^keyingi(si)?( " + song + ")?(ni|qa|ga)?( (qo'y|o't|o'tkaz)" + ending + ")?$", "next"),
-            ("^(oldingi|avvalgi)(si)?( " + song + ")?(ni|qa|ga)?( (qo'y|o't|qayt|qaytar)" + ending + ")?$", "previous"),
+            ("(spotifyda(n)? )?" + song + "(ni)? (to'xtat|o'chir)" + ending + "|pauza( qil" + ending + ")?", "pause"),
+            ("(spotifyda(n)? )?" + song + "(ni)? (yoq|qo'y|davom ettir)" + ending, "play"),
+            ("keyingi(si)?( " + song + ")?(ni|qa|ga|siga|sini)?( (qo'y|o't|o'tkaz)" + ending + ")?", "next"),
+            ("(oldingi|avvalgi)(si)?( " + song + ")?(ni|qa|ga|siga|sini)?( (qo'y|o't|qayt|qaytar)" + ending + ")?", "previous"),
         ]
-        if let action = music.first(where: { has($0.0) })?.1 { return Intent(tool: .musicControl, args: [action]) }
+        if let action = music.first(where: { all($0.0) })?.1 { return Intent(tool: .musicControl, args: [action]) }
         // "5 daqiqaga taymer qo'y": one number and unit, given to TimeParser in English (it knows no Uzbek units).
         // "Soat 6 da" is a time of day (the unit comes first) and "1 soat 30 daqiqa" two units: the AI reads those.
-        if has(#"\btaymer"#) {
-            let units = s.matches(of: #/(\d+)\s*(soniya|sekund|daqiqa|minut|soat)/#)
-            guard units.count == 1, let m = units.first, let n = Int(m.output.1) else { return nil }
-            let unit = ["soniya": "second", "sekund": "second", "daqiqa": "minute", "minut": "minute"][String(m.output.2)]
-                ?? "hour"
+        let number = #"(\d+) ?(soniya|sekund|daqiqa|minut|soat)(ga|lik|likka)?"#, set = "(qo'y|o'rnat|yoq|boshla|belgila)" + ending
+        if all(number + "( uchun)? taymer(ni)?( " + set + ")?|taymer(ni)? " + number + "( " + set + ")?"),
+           let m = s.firstMatch(of: #/(\d+) ?(soniya|sekund|daqiqa|minut|soat)/#), let n = Int(m.output.1) {
+            let unit = ["soniya": "second", "sekund": "second", "soat": "hour"][String(m.output.2)] ?? "minute"
             return Intent(tool: .timerSet, args: ["\(n) \(unit)\(n == 1 ? "" : "s")"])
         }
         let sound = "(ovoz|zvuk|tovush)(i|ni|ini)?"
         let volume: [(String, String)] = [
-            ("^(" + sound + " )?(sal )?((balandroq|baland) qil|balandroq|ko'tar|kuchaytir|balandlat)" + ending, "up"),
-            ("^(" + sound + " )?(sal )?((pastroq|past) qil|pastroq|pasaytir|kamaytir)" + ending, "down"),
-            ("^" + sound + " o'chir" + ending, "mute"),
-            ("^" + sound + " yoq" + ending, "unmute"),
+            ("(" + sound + " )?(sal )?((balandroq|baland) qil|balandroq|ko'tar|kuchaytir|balandlat)" + ending, "up"),
+            ("(" + sound + " )?(sal )?((pastroq|past) qil|pastroq|pasaytir|kamaytir)" + ending, "down"),
+            (sound + " o'chir" + ending, "mute"),
+            (sound + " yoq" + ending, "unmute"),
         ]
-        if let action = volume.first(where: { has($0.0) })?.1 { return Intent(tool: .volumeSet, args: [action]) }
-        if let m = s.firstMatch(of: #/^ovoz(?:ni)? (\d{1,3})(?: foiz)?(?: ?ga)?(?: (?:qil|qo'y)(?:ing|gin)?)?$/#) {
+        if let action = volume.first(where: { all($0.0) })?.1 { return Intent(tool: .volumeSet, args: [action]) }
+        if let m = s.wholeMatch(of: #/(?:ovoz|zvuk)(?:ni)? (\d{1,3})(?: foiz)?(?: ?ga)?(?: (?:qil|qo'y)(?:ing|gin)?)?/#) {
             return Intent(tool: .volumeSet, args: [String(m.output.1)])
         }
         // "YouTubeni och", "Google Chrome'ni ochvor", "Telegram ni och": the name without its case ending — but the whole
-        // word first, since the ending is often left out and some names end in "ni" ("Gemini och" is not "Gemi"). A
-        // file, folder or note, "buni" (this) and long phrases go to the AI.
-        guard let verb = said.range(of: "(?i) och" + ending, options: .regularExpression) else { return nil }
+        // word first, since the ending is often left out and some names end in "ni" ("Gemini och" is not "Gemi").
+        guard let verb = said.range(of: "(?i) och" + ending + "$", options: .regularExpression) else { return nil }
         let whole = String(said[..<verb.lowerBound]).trimmingCharacters(in: .whitespaces)
         let bare = whole.replacingOccurrences(of: #"(?i)('| )?ni$"#, with: "", options: .regularExpression)
-        let known = AppLauncher.isAppName(whole) || SiteResolver.isKnownSite(whole)
-        let name = known ? whole : bare.trimmingCharacters(in: .whitespaces)
-        let lower = name.lowercased()
-        guard name.count >= 2, name.split(separator: " ").count <= 3,
-              name.range(of: #"[,!?]|\.\s"#, options: .regularExpression) == nil,  // "Boshlaylik, Safarini och"
-              lower.range(of: #"\b(fayl|papka|jild|hujjat|eslatma|qayd)"#, options: .regularExpression) == nil,
-              lower.range(of: #"^(bu|u|shu|o'sha)$"#, options: .regularExpression) == nil
-        else { return nil }
-        return Intent(tool: .browserOpen, args: [name])
+            .trimmingCharacters(in: .whitespaces)
+        return [whole, bare].first(where: isKnownPlace).map { Intent(tool: .browserOpen, args: [$0]) }
     }
 
-    /// "Open YouTube", "открой инстаграм", "open github.com in Chrome" → the target. Files/notes/apps are not sites.
-    private static func openTarget(_ raw: String) -> String? {
-        let s = raw.trimmingCharacters(in: CharacterSet(charactersIn: " .!?,"))
-        guard let r = s.range(of: #"^(open|launch|go to|открой|запусти|зайди на|перейди на)\s+"#,
-                              options: [.regularExpression, .caseInsensitive])
-        else { return nil }
-        // "Open X and do Y": X is what to open (the rest is not part of a site or app name).
-        var target = String(s[r.upperBound...]).replacingOccurrences(of: #"\s+(and|и)\s+.*$"#, with: "",
-                                                                      options: [.regularExpression, .caseInsensitive])
-        target = target.replacingOccurrences(of: #"\s+(in|в)\s+(chrome|safari|хроме|сафари)$"#, with: "",
-                                             options: [.regularExpression, .caseInsensitive])
-        let lower = target.lowercased()
-        guard !target.isEmpty,
-              lower.range(of: #"\b(file|файл|note|заметк|folder|папк)"#, options: .regularExpression) == nil,
-              // "Open it again" points back at the last command (ContextRouter) — it is not a site called "it".
-              lower.range(of: #"^(it|that|this|them|это|его|её|их)\b"#, options: .regularExpression) == nil
-        else { return nil }
-        return target
-    }
+    /// What follows a verb's stem when it is a request: "och" (open) is said as "oching", "ochvor", "ochaver", "ochib ber",
+    /// "ochib yubor-chi". A statement has other endings and is left alone: "ochdim", "ochiq", "yopib uyga ketdim".
+    static let ending = #"(?:i?ng|gin|(?:vor|aver)(?:i?ng|gin)?|i?b[ -]?(?:ber|yubor|tur|qo'y|tashla|ko'r|chiq)(?:ing|gin|vor|aver|asanmi|asizmi|a olasanmi|a olasizmi)?)?(?:[ -]?chi)?\b"#
 }

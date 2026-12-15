@@ -6,7 +6,7 @@ enum Conversation {
     private static let closingWords = #"thanks|thank you( very much)?|thx|bye|goodbye|good bye|see you( later)?|good ?night|that'?s all|that is all|that'?s it|nothing( else)?|never ?mind|stop|stop it|enough|no thanks|no thank you|no|nope|gone|cancel|спасибо|пока|до свидания|до встречи|спокойной ночи|ничего( не надо)?|не надо|хватит|всё|все|стоп|отбой|отмена|нет|бай|бай-бай|байбай|paka|poka|poka-poka|xayr|hayr|ko'rishguncha|rahmat|katta rahmat|tashakkur|xayr|ko['ʻ’]rishguncha|bo['ʻ’]ldi|hech narsa|kerak emas|hammasi shu"#
     /// Words that may surround a closing without changing it: "Okay, stop it, bye", "Ладно, спасибо, сэр".
     /// "окей"/"ок" are here because Parakeet sometimes wrote the owner's English "okay, bye" in Cyrillic.
-    private static let fillerWords = #"ok|okay|okej|okey|alright|all right|so|well|then|now|for now|it|sir|please|aethera|ethera|jarvis|um+|uh+|er+|hmm+|bro|dude|buddy|aka|окей|ок|ладно|хорошо|ну|тогда|сэр|пожалуйста|этера|айсера|джарвис|эм+|э+|ммм*|бро|братан|ака|ha|xo['ʻ’]p|mayli|yaxshi|bo['ʻ’]pti|endi|iltimos"#
+    private static let fillerWords = #"ok|okay|okej|okey|alright|all right|so|well|then|now|for now|it|sir|please|aethera|ethera|jarvis|um+|uh+|er+|hmm+|bro|dude|buddy|aka|окей|ок|всё|все|ладно|хорошо|ну|тогда|сэр|пожалуйста|этера|айсера|джарвис|эм+|э+|ммм*|бро|братан|ака|ha|xo['ʻ’]p|mayli|yaxshi|bo['ʻ’]pti|endi|iltimos"#
     private static func wholeUtterance(of words: String) -> NSRegularExpression {
         let sep = #"[\s,.!?-]+"#
         return try! NSRegularExpression(
@@ -42,30 +42,6 @@ enum Conversation {
         // Two words at most ("And asked."): "So, summarize it" is a whole command (owner 10:02, it was dropped).
         guard let first = words.first, words.count <= 2 else { return false }
         return ["and", "but", "or", "so", "и", "а", "но", "или"].contains(first)
-    }
-
-    /// In the follow-up window, a single stray word ("Nooo", "Джурман") is far more likely noise or talk to
-    /// someone else than a command — ignore it unless a rule recognises it as a command.
-    /// Parakeet (until 2026-12-04) knew 25 European languages: speech it couldn't place (Uzbek, mumbling, a TV) came
-    /// out as Polish or Czech ("Ale go protaję się volarma?" — owner 2026-11-13 09:06, answered with an invented
-    /// "You are doing well").
-    /// Aethera speaks English and Russian, so Latin letters with diacritics mean "not understood".
-    static func isForeign(_ text: String) -> Bool {
-        var foreign = 0, letters = 0
-        for s in text.unicodeScalars where CharacterSet.letters.contains(s) {
-            letters += 1
-            if (0x00C0...0x024F).contains(s.value) || (0x1E00...0x1EFF).contains(s.value) { foreign += 1 }
-        }
-        return letters > 0 && foreign > 0
-    }
-
-    private static let followUpRE = try! NSRegularExpression(
-        pattern: #"\b(again|same|it|that|this|them|too|also|another|one more|more|instead|the other|ещ[её]|снова|опять|то же|так же|это|этого|его|её|их|тоже|также|другой|вместо)\b"#,
-        options: [.caseInsensitive])
-
-    /// Words that lean on the previous command ("do it again", "same for tomorrow", "ещё раз").
-    static func isFollowUp(_ text: String) -> Bool {
-        text.split(separator: " ").count <= 10 && matches(followUpRE, text)
     }
 
     private static let speakRussianRE = try! NSRegularExpression(
@@ -108,6 +84,7 @@ enum Conversation {
     /// (2026-12-15) it still went to the model, which named a skill that had been removed.
     static func asksForSkillList(_ text: String) -> Bool { matches(skillListRE, text) && text.count < 90 }
 
+    /// A single word in the follow-up window ("Nooo"): often noise or talk to someone else, so the AI decides.
     static func isStray(_ text: String) -> Bool {
         text.split(whereSeparator: { $0 == " " }).count <= 1
     }
@@ -117,7 +94,7 @@ enum Conversation {
     private static let stopRE = wholeUtterance(
         of: #"stop|stop it|wait|hold on|one sec(ond)?|hang on|стоп|подожди|погоди|секунду|секундочку|тсс|to['ʻ’]xta(t|ng|gin)?|kut(ing|ib tur(ing)?)?|shoshma(ng)?"#)
     private static let dismissRE = wholeUtterance(
-        of: #"shut up|be quiet|quiet|silence|enough|that'?s enough|замолчи|молчи|тихо|хватит|достаточно|jim( bo['ʻ’]l(ing)?)?|bas|yetar(li)?|yetadi"#)
+        of: #"shut up|be quiet|quiet|silence|enough|that'?s enough|замолчи|помолчи|молчи|тихо|хватит|достаточно|gapirma(ng)?|jim( bo['ʻ’]l(ing)?)?|bas|yetar(li)?|yetadi"#)
 
     /// "Stop", "wait", "подожди" — silence Aethera now, drop pending answers, keep listening (actions already done stay done).
     static func isStop(_ text: String) -> Bool { matches(stopRE, text) }

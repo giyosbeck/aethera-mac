@@ -11,25 +11,22 @@ enum TimeParser {
         "полчаса": 30, "сорок пять": 45,
     ]
 
-    /// Seconds in a duration like "10 min", "30 sec", "1 hour", "пять минут", "полчаса". Nil if no unit found.
+    /// Seconds in a duration like "10 min", "1 h 20 min", "1.5 hours", "пять минут", "полчаса". Nil when a unit or the
+    /// number is missing or not understood: "1 hour 20 min" ran for an hour, and so did "полтора часа" (2026-12-15).
     static func duration(_ raw: String) -> TimeInterval? {
         let s = normalized(raw)
-        if s.contains("полчаса") || s.contains("half an hour") { return 1800 }
-        let unit: TimeInterval
-        if s.range(of: #"(sec|секунд|сек\b)"#, options: .regularExpression) != nil { unit = 1 }
-        else if s.range(of: #"(hour|час)"#, options: .regularExpression) != nil { unit = 3600 }
-        else if s.range(of: #"(min|минут|мин\b)"#, options: .regularExpression) != nil { unit = 60 }
-        else { return nil }
-        return Double(firstNumber(in: s) ?? 1) * unit
+        if s.range(of: #"^(полчаса|half an hour)$"#, options: .regularExpression) != nil { return 1800 }
+        let parts = s.matches(of: #/(\d+(?:[.,]\d+)?)[\s-]*(h|hr|hrs|hours?|ч|час\p{L}*|m|min|mins|minutes?|мин|минут\p{L}*|s|sec|secs|seconds?|сек|секунд\p{L}*)\b/#)
+        if !parts.isEmpty {
+            return parts.reduce(0) { $0 + (Double($1.output.1.replacing(",", with: ".")) ?? 0) * unit($1.output.2) }
+        }
+        guard let m = s.wholeMatch(of: #/(?:for |на )?(?:(.+) )?(hours?|час\p{L}*|min|minutes?|минут\p{L}*|sec|seconds?|секунд\p{L}*)/#) else { return nil }
+        guard let word = m.output.1 else { return unit(m.output.2) }  // "на минуту"
+        return numberWords[String(word)].map { Double($0) * unit(m.output.2) }
     }
 
-    private static func firstNumber(in s: String) -> Int? {
-        if let r = s.range(of: #"\d+"#, options: .regularExpression) { return Int(s[r]) }
-        for (word, n) in numberWords.sorted(by: { $0.key.count > $1.key.count })
-        where s.range(of: "\\b\(word)\\b", options: .regularExpression) != nil {
-            return n
-        }
-        return nil
+    private static func unit(_ word: Substring) -> TimeInterval {
+        switch word.first { case "h", "ч": 3600; case "m", "м": 60; default: 1 }
     }
 
     private static func normalized(_ s: String) -> String {
