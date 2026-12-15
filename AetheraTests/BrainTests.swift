@@ -373,6 +373,41 @@ struct OwnerSessionTests {
     }
 }
 
+@Suite("Time and date, straight from the clock")
+struct ClockAnswerTests {
+    let night = Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 12, hour: 23, minute: 4))!
+
+    @Test("A plain question about the time or date needs no AI request, however it is put")
+    func plain() {
+        for q in ["What time is it?", "Hey Aethera, what time is it now?", "Can you tell me what time it is", "What's the time, please?"] {
+            #expect(SmallTalk.clock(q, .english, now: night) == "It's 23:04.", "\(q)")
+        }
+        for q in ["Который час?", "Который сейчас час?", "Скажи, сколько сейчас времени?", "Сколько время?"] {
+            #expect(SmallTalk.clock(q, .russian, now: night) == "Сейчас 23:04.", "\(q)")
+        }
+        // "nechi" is how tinyasr writes a quickly said "nechchi".
+        for q in ["Hozir soat nechchi?", "Soat nechi?", "Soat necha boʻldi?", "Iltimos, ayting-chi, soat nechchi bo‘ldi?"] {
+            #expect(SmallTalk.clock(q, .uzbek, now: night) == "Hozir soat 23:04.", "\(q)")
+        }
+        #expect(SmallTalk.clock("What's the date today?", .english, now: night) == "Today is Thursday, 12 November.")
+        #expect(SmallTalk.clock("Какое сегодня число?", .russian, now: night) == "Сегодня четверг, 12 ноября.")
+        #expect(SmallTalk.clock("Bugun nechanchi sana?", .uzbek, now: night) == Persona.now(night, date: true, .uzbek))
+    }
+
+    @Test("A question that only mentions time is never answered with the clock here: a wrong answer said quickly is worse")
+    func notPlain() {
+        for q in ["What time is it in London?", "What time is the meeting?", "What's the time left on my timer?",
+                  "What day is tomorrow?", "How are you?", "Set a timer for 5 minutes",
+                  "Сколько времени займёт дорога?", "Который час в Лондоне?", "Какое число будет завтра?",
+                  "Soat nechada uchrashuv bor?", "Londonda soat nechchi?", "Ertaga qaysi kun?", "Qaysi kun?",
+                  "Soat nechchida turishim kerak?"] {
+            for l in [SpokenLanguage.english, .russian, .uzbek] {
+                #expect(SmallTalk.clock(q, l, now: night) == nil, "\(q)")
+            }
+        }
+    }
+}
+
 @Suite("SmallTalk")
 struct SmallTalkTests {
     let night = Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 12, hour: 23, minute: 4))!

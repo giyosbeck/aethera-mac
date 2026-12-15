@@ -216,8 +216,14 @@ extension AssistantController {
             await say(lastSpoken, language: language, entry: &entry, from: endpointAt)
             return true
         }
-        // Time, date, greetings: facts from the clock, never routed (time questions went to weather) — then said in
-        // Aethera's own words like every other result.
+        // A plain question about the time or the date is answered from the clock as it is, with no AI request.
+        if let now = SmallTalk.clock(command, language) {
+            rememberExchange(command, now)
+            await say(now, language: language, entry: &entry, from: endpointAt)
+            return true
+        }
+        // Greetings and longer questions about now: facts from the clock, never routed (time questions went to
+        // weather) — then said in Aethera's own words like every other result.
         if let facts = SmallTalk.reply(command, language) {
             let spoken = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: language)
             rememberExchange(command, spoken)
