@@ -239,6 +239,10 @@ enum SelfTest {
             await VoiceSelfTest.run(out: URL(fileURLWithPath: args[i + 1]))
             return true
         }
+        if args.contains("--selftest-first-sound") {
+            await FirstSoundSelfTest.run()
+            return true
+        }
         if args.contains("--selftest-tinyvoca") {
             let value = { (flag: String) in args.firstIndex(of: flag).flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil } }
             TinyVocaSelfTest.run(directory: value("--dir").map { URL(fileURLWithPath: $0) },

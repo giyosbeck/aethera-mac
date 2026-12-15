@@ -28,8 +28,12 @@ final class Speaker: NSObject {
     /// Short replies rendered once and replayed ("Yes, sir?", "Very well.") — idea from Mycroft's TTS cache.
     private var phraseCache: [String: PCMChunk] = [:]
 
-    init(settings: AppSettings) {
+    /// One output for everything instead of the microphone's engine or the standalone one (`--selftest-first-sound`).
+    private let fixedOutput: (any VoiceOutput)?
+
+    init(settings: AppSettings, output: (any VoiceOutput)? = nil) {
         self.settings = settings
+        self.fixedOutput = output
         super.init()
     }
 
@@ -120,6 +124,7 @@ final class Speaker: NSObject {
     }
 
     private var output: VoiceOutput {
+        if let fixedOutput { return fixedOutput }
         if let r = recorderOutput, r.isAvailable { return r }
         return standalone
     }

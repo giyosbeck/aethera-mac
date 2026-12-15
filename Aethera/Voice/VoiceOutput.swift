@@ -33,7 +33,11 @@ final class StandaloneOutput: VoiceOutput {
     private let node = AVAudioPlayerNode()
     private var format: AVAudioFormat?
 
-    init() { engine.attach(node) }
+    /// `muted`: plays in real time without a sound (`--selftest-first-sound`).
+    init(muted: Bool = false) {
+        engine.attach(node)
+        if muted { engine.mainMixerNode.outputVolume = 0 }
+    }
 
     func play(_ chunk: PCMChunk) async {
         let buffer = chunk.buffer
