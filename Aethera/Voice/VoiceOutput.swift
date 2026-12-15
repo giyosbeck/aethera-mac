@@ -46,16 +46,18 @@ final class StandaloneOutput: VoiceOutput {
     func play(_ chunk: PCMChunk) async {
         let buffer = chunk.buffer
         prepare(for: buffer.format)
+        guard engine.isRunning else { return }
         await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
             node.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { _ in c.resume() }
-            if !node.isPlaying { node.play() }
+            if !node.started(on: engine) { node.stop() }   // stop() completes what was queued
         }
     }
 
     func enqueue(_ chunk: PCMChunk) {
         prepare(for: chunk.buffer.format)
+        guard engine.isRunning else { return }
         node.scheduleBuffer(chunk.buffer)
-        if !node.isPlaying { node.play() }
+        if !node.started(on: engine) { node.stop() }
     }
 
     private func prepare(for bufferFormat: AVAudioFormat) {
@@ -68,6 +70,20 @@ final class StandaloneOutput: VoiceOutput {
 
     func stopPlayback() { node.stop() }
     func setVolume(_ volume: Float) { node.volume = volume }
+}
+
+extension AVAudioPlayerNode {
+    /// Playing after this? play() on an engine that isn't running raises an Objective-C exception, and one unwinding
+    /// through a Swift task leaves the main actor stuck for good: a Mac whose lid was closed in the middle of a talk
+    /// woke with Aethera silent until it was restarted (2026-12-15, the sound device comes back a moment later).
+    func started(on engine: AVAudioEngine) -> Bool {
+        guard engine.isRunning else { return false }
+        if isPlaying { return true }
+        var failure: NSError?
+        let ok = AetheraCatchException({ self.play() }, &failure)
+        if !ok { Log.app.error("the voice could not start: \(failure?.localizedDescription ?? "-", privacy: .public)") }
+        return ok
+    }
 }
 
 /// Sentence splitting and PCM helpers shared by the voice renderers.

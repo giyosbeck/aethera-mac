@@ -153,22 +153,22 @@ final class AudioRecorder: @unchecked Sendable {
     /// Plays one buffer through the microphone's engine; returns when it finished or playback was stopped.
     func play(_ chunk: PCMChunk) async {
         let buffer = chunk.buffer
-        guard isRunning else { return }
+        guard isRunning, engine.isRunning else { return }  // both: see `enqueue`
         connectPlayer(for: buffer.format)
         await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
             player.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { _ in c.resume() }
-            if !player.isPlaying { player.play() }
+            if !player.started(on: engine) { player.stop() }   // stop() completes what was queued
         }
     }
 
     /// Queues one buffer after those already queued and returns at once (a voice streamed as it is made).
     func enqueue(_ chunk: PCMChunk) {
-        // engine.isRunning too: a device change stops the engine before `isRunning` follows, and starting the player
+        // engine.isRunning too: a device change or waking up stops the engine before `isRunning` follows, and starting the player
         // on a stopped engine raises — this runs every ~0.24 s while a voice streams (review 2026-12-15).
         guard isRunning, engine.isRunning else { return }
         connectPlayer(for: chunk.buffer.format)
         player.scheduleBuffer(chunk.buffer)
-        if !player.isPlaying { player.play() }
+        if !player.started(on: engine) { player.stop() }
     }
 
     private func connectPlayer(for format: AVAudioFormat) {
