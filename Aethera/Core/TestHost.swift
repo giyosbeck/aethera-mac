@@ -30,7 +30,8 @@ enum TestHost {
 /// `--selftest-turns`, which holds whole conversations: its questions must not land in the owner's history or memory.
 /// Models are read from the real folder (ModelPaths): the app only reads them.
 enum AppPaths {
-    nonisolated static let support: URL = TestHost.isActive || CommandLine.arguments.contains("--selftest-turns")
+    nonisolated static let support: URL = TestHost.isActive
+        || !Set(CommandLine.arguments).isDisjoint(with: ["--selftest-turns", "--selftest-requests"])
         ? FileManager.default.temporaryDirectory
             .appendingPathComponent("aethera-test-host-\(UUID().uuidString)", isDirectory: true)
         : FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]

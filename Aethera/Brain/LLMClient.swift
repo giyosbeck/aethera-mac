@@ -93,8 +93,10 @@ actor LLMClient {
                 for try await b in bytes { raw.append(b); if raw.count > 16_384 { break } }
                 throw LLMWire.error(status: status, body: raw)
             }
-            var text = "", refused = false
+            var text = "", refused = false, counted = false
+            defer { LLMUsage.shared.ended(text: text, counted: counted) }
             for try await line in bytes.lines {
+                if LLMUsage.shared.note(line) { counted = true }
                 switch LLMWire.event(fromSSELine: line, wire: wire) {
                 case .text(let piece):
                     text += piece
@@ -122,7 +124,11 @@ actor LLMClient {
             // reply and an error line would be cut against it, so what arrived is the reply (never when the user cut
             // in). Everyone else (a half JSON route, a half digest) gets the error.
             if keepPartial, !Task.isCancelled, !(error is CancellationError) || timedOut.isSet,
-               !partial.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return partial.value }
+               !partial.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                LLMUsage.shared.failed()
+                return partial.value
+            }
+            if timedOut.isSet || (error as? LLMError)?.transient == true { LLMUsage.shared.failed() }
             if timedOut.isSet { throw LLMError.timeout }
             throw error
         }

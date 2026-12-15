@@ -17,7 +17,8 @@ enum LLMWire {
         let cap = max(1024, maxTokens)
         switch wire {
         case .anthropic:
-            var b: [String: Any] = ["model": model, "max_tokens": cap, "stream": true, "system": system,
+            let cached: [[String: Any]] = [["type": "text", "text": system, "cache_control": ["type": "ephemeral"]]]
+            var b: [String: Any] = ["model": model, "max_tokens": cap, "stream": true, "system": LLMUsage.shared.caches ? cached : system,
                                     "messages": [["role": "user", "content": user]]]
             switch shape {
             case 0: b["thinking"] = ["type": "disabled"]; b["output_config"] = ["effort": "low"]  // Haiku 5.5, Opus 5

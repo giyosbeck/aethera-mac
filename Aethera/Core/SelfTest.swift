@@ -245,6 +245,10 @@ enum SelfTest {
             await FirstSoundSelfTest.run()
             return true
         }
+        if args.contains("--selftest-requests") {
+            await RequestSelfTest.run(args)
+            return true
+        }
         if args.contains("--selftest-turns") {
             await TurnLatencySelfTest.run(args)
             return true

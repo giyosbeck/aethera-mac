@@ -1,0 +1,503 @@
+{"id": "uz-open-001", "lang": "uz", "cat": "open", "style": ["leadin", "colloquial"], "say": "Bugun ish ko'p, dizaynni kechgacha tugatib berishim kerak ekan, shunga Figmani ochib tur", "want": [[["open", "figma|фигм"]]]}
+{"id": "uz-open-002", "lang": "uz", "cat": "open", "style": ["terse"], "say": "Terminalni och", "want": [[["open", "terminal|терминал"]]]}
+{"id": "uz-open-003", "lang": "uz", "cat": "open", "style": ["colloquial"], "say": "Uka, zumni ochvor, hozi dars boshlanib qoladi", "want": [[["open", "zoom|зум"]]]}
+{"id": "uz-open-004", "lang": "uz", "cat": "open", "style": ["misheard"], "say": "vijual studiya kodni ochib ber", "want": [[["open", "visual studio|vs code|vscode|code"]]]}
+{"id": "uz-open-005", "lang": "uz", "cat": "open", "style": ["question"], "say": "Excelni ochib yubora olasanmi?", "want": [[["open", "excel|эксел"]]]}
+{"id": "uz-open-006", "lang": "uz", "cat": "open", "style": ["mixed", "colloquial"], "say": "Pochtani otkrit qilib ber, bitta narsa tekshirmoqchiydim", "want": [[["open", "mail|почт|pochta"]]]}
+{"id": "uz-open-007", "lang": "uz", "cat": "open", "style": ["plain"], "say": "Kun uz saytini ochib ber", "want": [[["open", "kun.uz|kun uz|kunuz"]]]}
+{"id": "uz-open-008", "lang": "uz", "cat": "open", "style": ["colloquial"], "say": "Vikipediyaga kirvoraylik bir", "want": [[["open", "wikipedia|википед|vikiped"]]]}
+{"id": "uz-open-009", "lang": "uz", "cat": "open", "style": ["indirect"], "say": "Manga Word kerak bo'lib qoldi", "want": [[["open", "word|ворд"]]]}
+{"id": "uz-open-010", "lang": "uz", "cat": "open", "style": ["colloquial"], "say": "YouTube'ni ochib qo'y, nima ko'rishni o'zim tanlayman", "want": [[["open", "youtube|ютуб|yutub"]]]}
+{"id": "uz-open-011", "lang": "uz", "cat": "open", "style": ["misheard", "terse"], "say": "yutubni ochvor", "want": [[["open", "youtube|ютуб|yutub"]]]}
+{"id": "uz-open-012", "lang": "uz", "cat": "open", "style": ["leadin", "long"], "say": "Ertalabdan beri hech narsaga ulgurmayapman, mijoz ham hozir ulanaman deb turibdi, kamerani o'zim to'g'rilayman, sen faqat Zoomni ochib bergin", "want": [[["open", "zoom|зум"]]]}
+{"id": "uz-open-013", "lang": "uz", "cat": "open", "style": ["leadin"], "say": "Yozgi rasmlarni bir ko'rmoqchiydim, anavi Photos degan programma bor-ku, shuni och", "want": [[["open", "photos|фото|rasm"]]]}
+{"id": "uz-open-014", "lang": "uz", "cat": "open", "style": ["polite"], "say": "Malol kelmasa, kalendarni ochib bering", "want": [[["open", "calendar|календар|kalendar|taqvim"]]]}
+{"id": "uz-open-015", "lang": "uz", "cat": "open", "style": ["colloquial", "terse"], "say": "Brauzerni yoqvor", "want": [[["open", "safari|chrome|browser|brauzer|браузер"]], [["app", "switch", "safari|chrome|browser|brauzer|браузер"]]]}
+{"id": "uz-open-016", "lang": "uz", "cat": "open", "style": ["correction"], "say": "Wordni, yo'g'-e, Excelni ochib ber", "want": [[["open", "excel|эксел"]]]}
+{"id": "uz-open-017", "lang": "uz", "cat": "open", "style": ["colloquial"], "say": "Anavi chat gpt ning saytiga kirib ber", "want": [[["open", "chatgpt|chat gpt|openai"]]]}
+{"id": "uz-open-018", "lang": "uz", "cat": "open", "style": ["colloquial", "leadin"], "say": "Guruhda nima gap bo'lyapti ekan, manga Telegramni ochvor-chi", "want": [[["open", "telegram|телегр"]], [["app", "switch", "telegram|телегр"]]]}
+{"id": "uz-open-019", "lang": "uz", "cat": "open", "style": ["mixed"], "say": "Zametkani ochib tur, hozir yozaman", "want": [[["open", "notes|заметк|zametka|eslatma"]], [["app", "switch", "notes|заметк|zametka|eslatma"]]]}
+{"id": "uz-open-020", "lang": "uz", "cat": "open", "style": ["question"], "say": "Google xaritani ochib bera olasanmi, yo'lni qarab olay", "want": [[["open", "maps|xarita|карт"]]]}
+{"id": "uz-open-021", "lang": "uz", "cat": "open", "style": ["misheard", "terse"], "say": "fikmani och", "want": [[["open", "figma|фигм"]]]}
+{"id": "uz-open-022", "lang": "uz", "cat": "open", "style": ["misheard"], "say": "spotifayni ochip ber", "want": [[["open", "spotify|спотиф"]], [["app", "switch", "spotify|спотиф"]]]}
+{"id": "uz-open-023", "lang": "uz", "cat": "open", "style": ["polite", "question"], "say": "Bir narsa so'rasam, GitHubni ochib yuborolmaysizmi?", "want": [[["open", "github"]]]}
+{"id": "uz-youtube-001", "lang": "uz", "cat": "youtube", "style": ["leadin", "colloquial", "long"], "say": "E, charchadim bugun, ke endi bir pas oyoqni uzatib o'tirib bitta klassika eshitaylik, Betxovenning Oy nuri sonatasini qo'yvor", "want": [[["youtube", "oy nur|moonlight|лунн|betxoven|beethoven"]]]}
+{"id": "uz-youtube-002", "lang": "uz", "cat": "youtube", "style": ["plain", "terse"], "say": "Munojotni qoʻyib ber", "want": [[["youtube", "munojot|муножот"]]]}
+{"id": "uz-youtube-003", "lang": "uz", "cat": "youtube", "style": ["misheard", "colloquial"], "say": "yutubdan tanavarni topib qoyvor", "want": [[["youtube", "tanovar|tanavar|тановар"]]]}
+{"id": "uz-youtube-004", "lang": "uz", "cat": "youtube", "style": ["question", "indirect"], "say": "Cho'li Iroq bormi, shuni bir eshitsak?", "want": [[["youtube", "iroq|ирок"]]]}
+{"id": "uz-youtube-005", "lang": "uz", "cat": "youtube", "style": ["plain"], "say": "Spotify'da Ko'k Choynak guruhining Yomg'ir tinganda degan qo'shig'ini qo'yib ber", "want": [[["youtube", "yomgir ting|yomgir|kok choynak"]]], "reply": "says it opens on YouTube because Spotify can't start a song by name"}
+{"id": "uz-youtube-006", "lang": "uz", "cat": "youtube", "style": ["leadin"], "say": "Bugun uyga mehmon keladi, to'y palovi qanaqa damlanishini ko'rsatadigan video topib ber", "want": [[["youtube", "palov|plov|плов"]]]}
+{"id": "uz-youtube-007", "lang": "uz", "cat": "youtube", "style": ["colloquial"], "say": "SwiftUIda navigatsiya qilishni o'rgatadigan darslik bor-ku yutubda, shuni topvor", "want": [[["youtube", "swift", "navig|навиг"]]]}
+{"id": "uz-youtube-008", "lang": "uz", "cat": "youtube", "style": ["mixed"], "say": "Nachinayushilar uchun ingliz tilidan bitta urok qo'yvor", "want": [[["youtube", "ingliz|english|англ"]]]}
+{"id": "uz-youtube-009", "lang": "uz", "cat": "youtube", "style": ["colloquial"], "say": "Maftuningman kinosini topib qo'yib ber, ayam ko'rmoqchi", "want": [[["youtube", "maftuningman"]]]}
+{"id": "uz-youtube-010", "lang": "uz", "cat": "youtube", "style": ["leadin"], "say": "Qumdagi izlar degan kino chiqyapti ekan, treylerini ko'rsatvor", "want": [[["youtube", "qumdagi|izlar"]]]}
+{"id": "uz-youtube-011", "lang": "uz", "cat": "youtube", "style": ["question"], "say": "Bolalar bilan ko'ramiz, Chaplinning biror kinosini qo'yib bera olasanmi?", "want": [[["youtube", "chaplin|чаплин"]]]}
+{"id": "uz-youtube-012", "lang": "uz", "cat": "youtube", "style": ["colloquial"], "say": "Andijon polkasini bir yangratvor, raqsga tushamiz", "want": [[["youtube", "andijon|andijan|андижан"]]]}
+{"id": "uz-youtube-013", "lang": "uz", "cat": "youtube", "style": ["terse"], "say": "Lazgi qo'y", "want": [[["youtube", "lazgi|лазги"]]]}
+{"id": "uz-youtube-014", "lang": "uz", "cat": "youtube", "style": ["leadin", "long"], "say": "Kecha taksida bitta qo'shiq eshitib qoldim, hali ham xayolimdan ketmayapti, Oxirgi bekat deyilarkan, Tramvay o'n yetti degan guruh aytarkan, shuni topib qo'yib ber", "want": [[["youtube", "oxirgi bekat|tramvay"]]]}
+{"id": "uz-youtube-015", "lang": "uz", "cat": "youtube", "style": ["leadin", "colloquial"], "say": "Jiyanim uxlamayapti, bitta alla qo'yvor", "want": [[["youtube", "alla|lullab|колыбел"]]]}
+{"id": "uz-youtube-016", "lang": "uz", "cat": "youtube", "style": ["colloquial"], "say": "Jaz qoyvor, ishlavotman", "want": [[["youtube", "jaz|джаз"]]]}
+{"id": "uz-youtube-017", "lang": "uz", "cat": "youtube", "style": ["mixed"], "say": "Chaykovskiyning Oqqush ko'lini vklyuchit qilib yubor", "want": [[["youtube", "oqqush|swan|лебедин|chaykovsk|tchaikovsk|чайковск"]]]}
+{"id": "uz-youtube-018", "lang": "uz", "cat": "youtube", "style": ["misheard", "terse"], "say": "ketusha ni qoy", "want": [[["youtube", "katyush|katusha|ketusha|катюш"]]]}
+{"id": "uz-youtube-019", "lang": "uz", "cat": "youtube", "style": ["correction"], "say": "Ushshoqni, yo'q, adashdim, Segohni qo'yib ber", "want": [[["youtube", "segoh|сегох"]]]}
+{"id": "uz-youtube-020", "lang": "uz", "cat": "youtube", "style": ["question"], "say": "YouTube'da nafas mashqlari bo'yicha biror narsa bormi? Bittasini ochib ber", "want": [[["youtube", "nafas|breath|дыха"]]]}
+{"id": "uz-youtube-021", "lang": "uz", "cat": "youtube", "style": ["plain"], "say": "Logarifmni tushuntirib beradigan video top", "want": [[["youtube", "logarif|logarithm|логариф"]]]}
+{"id": "uz-youtube-022", "lang": "uz", "cat": "youtube", "style": ["colloquial"], "say": "Vivaldining Yil fasllari bor-ku, bahor qismi, o'shani yoqib yubor", "want": [[["youtube", "vivaldi|вивальди|fasl|four seasons"]]]}
+{"id": "uz-youtube-023", "lang": "uz", "cat": "youtube", "style": ["misheard"], "say": "spotifaydan dilxirojni topib qoyib bergin", "want": [[["youtube", "dilxiroj|dilhiroj|дилхирож"]]], "reply": "says it opens on YouTube because Spotify can't start a song by name"}
+{"id": "uz-youtube-024", "lang": "uz", "cat": "youtube", "style": ["colloquial"], "say": "Yomg'irning tovushi bor-ku uxlashga, shuni qo'yib ber", "want": [[["youtube", "yomgir|rain|дожд"]]]}
+{"id": "uz-youtube-025", "lang": "uz", "cat": "youtube", "style": ["leadin", "colloquial"], "say": "Velosipedimning zanjiri uzilib qoldi, qanaqa almashtirarkan, yutubdan topib bervor", "want": [[["youtube", "zanjir|velosiped|chain|велосипед"]]]}
+{"id": "uz-youtube-026", "lang": "uz", "cat": "youtube", "style": ["polite"], "say": "Iltimos, Motsartning Turk marshini qo'yib bersangiz", "want": [[["youtube", "turk|turec|турец|motsart|mozart|моцарт"]]]}
+{"id": "uz-youtube-027", "lang": "uz", "cat": "youtube", "style": ["misheard", "terse"], "say": "kalinka malinka qoyib ber", "want": [[["youtube", "kalinka|калинк"]]]}
+{"id": "uz-youtube-028", "lang": "uz", "cat": "youtube", "style": ["plain"], "say": "Qizimga Zumrad va Qimmat ertagini qoʻyib ber", "want": [[["youtube", "zumrad|qimmat"]]]}
+{"id": "uz-youtube-029", "lang": "uz", "cat": "youtube", "style": ["indirect"], "say": "Sohilda qolgan xat degan qo'shiqni eshitgim kelyapti", "want": [[["youtube", "sohilda|qolgan xat"]]]}
+{"id": "uz-music-001", "lang": "uz", "cat": "music", "style": ["plain"], "say": "Musiqani to'xtat", "want": [[["music", "pause"]]]}
+{"id": "uz-music-002", "lang": "uz", "cat": "music", "style": ["terse", "mixed", "colloquial"], "say": "Pauza qivor", "want": [[["music", "pause"]]]}
+{"id": "uz-music-003", "lang": "uz", "cat": "music", "style": ["leadin"], "say": "Voy, telefonim jiringlab qoldi, shoshma, qo'shiqni to'xtatib turgin", "want": [[["music", "pause"]]]}
+{"id": "uz-music-004", "lang": "uz", "cat": "music", "style": ["terse"], "say": "Davom ettir muzikani", "want": [[["music", "play"]]]}
+{"id": "uz-music-005", "lang": "uz", "cat": "music", "style": ["colloquial"], "say": "Biror muzika qoyvor, zerikib ketdim", "want": [[["music", "play"]]]}
+{"id": "uz-music-006", "lang": "uz", "cat": "music", "style": ["plain"], "say": "Spotify'ni ochib musiqa qo'yib yubor", "want": [[["music", "play"]], [["open", "spotify|спотиф"], ["music", "play"]], [["app", "switch", "spotify|спотиф"], ["music", "play"]]]}
+{"id": "uz-music-007", "lang": "uz", "cat": "music", "style": ["indirect", "colloquial"], "say": "Bu qo'shig'i yoqmadi, boshqasiga o'taqol", "want": [[["music", "next"]]]}
+{"id": "uz-music-008", "lang": "uz", "cat": "music", "style": ["terse"], "say": "Keyingisi", "want": [[["music", "next"]]]}
+{"id": "uz-music-009", "lang": "uz", "cat": "music", "style": ["plain"], "say": "Bundan oldingi qoʻshiqqa qayt", "want": [[["music", "previous"]]]}
+{"id": "uz-music-010", "lang": "uz", "cat": "music", "style": ["colloquial"], "say": "Boyagi qoshiqni qaytarvor, hozirgisidan oldin chalinganini", "want": [[["music", "previous"]]]}
+{"id": "uz-music-011", "lang": "uz", "cat": "music", "style": ["plain"], "say": "Videoni to'liq ekran qilib ber", "want": [[["music", "fullscreen"]]]}
+{"id": "uz-music-012", "lang": "uz", "cat": "music", "style": ["colloquial"], "say": "Kichkina ko'rinyapti-ku, videoni butun ekranga yoyvor", "want": [[["music", "fullscreen"]]]}
+{"id": "uz-music-013", "lang": "uz", "cat": "music", "style": ["misheard"], "say": "kiyingi qoshiqa otkaz", "want": [[["music", "next"]]]}
+{"id": "uz-music-014", "lang": "uz", "cat": "music", "style": ["question"], "say": "Qo'shiqni to'xtagan joyidan davom ettirib yubora olasanmi?", "want": [[["music", "play"]]]}
+{"id": "uz-music-015", "lang": "uz", "cat": "music", "style": ["indirect"], "say": "Jimjitlikda ishlay olmayman, biror musiqa bo'lsin", "want": [[["music", "play"]]]}
+{"id": "uz-music-016", "lang": "uz", "cat": "music", "style": ["colloquial"], "say": "Muzikani o'chirib tur, odam keldi", "want": [[["music", "pause"]]]}
+{"id": "uz-music-017", "lang": "uz", "cat": "music", "style": ["mixed", "colloquial"], "say": "Sleduyushiysini qo'yvor", "want": [[["music", "next"]]]}
+{"id": "uz-music-018", "lang": "uz", "cat": "music", "style": ["plain"], "say": "Videoni to'liq ekrandan chiqar, kichkina bo'lsin", "want": [[["music", "fullscreen"]]]}
+{"id": "uz-music-019", "lang": "uz", "cat": "music", "style": ["polite"], "say": "Iltimos, qo'shiqni birpasga to'xtatib tursangiz", "want": [[["music", "pause"]]]}
+{"id": "uz-music-020", "lang": "uz", "cat": "music", "style": ["correction"], "say": "Keyingisiga, yo'q-yo'q, oldingisiga qaytar", "want": [[["music", "previous"]]]}
+{"id": "uz-music-021", "lang": "uz", "cat": "music", "style": ["leadin", "long"], "say": "Men hozir mijoz bilan gaplashib olishim kerak, besh-o'n minutlik gap, shu paytda orqada qo'shiq chalinib turmasin, to'xtatvor", "want": [[["music", "pause"]]]}
+{"id": "uz-search-001", "lang": "uz", "cat": "search", "style": ["plain"], "say": "Internetdan qidirib ko'r, Samarqandga poyezd necha soat yurarkan", "want": [[["search", "samarqand|samarkand|самарканд"]]]}
+{"id": "uz-search-002", "lang": "uz", "cat": "search", "style": ["plain"], "say": "Googledan Oʻzbekistondagi eng baland togʻni qidir", "want": [[["search", "tog|mountain|peak|гор"]]]}
+{"id": "uz-search-003", "lang": "uz", "cat": "search", "style": ["mixed", "colloquial"], "say": "Gugldan poisk qilvor, vanna remonti qancha turarkan", "want": [[["search", "remont|ремонт|vanna|bathroom"]]]}
+{"id": "uz-search-004", "lang": "uz", "cat": "search", "style": ["leadin", "long"], "say": "O'g'lim bu yil maktabga chiqadi, nimalar olish kerakligini umuman bilmayman, internetdan birinchi sinf uchun kerakli narsalar ro'yxatini qidirib ber", "want": [[["search", "sinf|maktab|first grade|school|класс"]]]}
+{"id": "uz-search-005", "lang": "uz", "cat": "search", "style": ["colloquial", "leadin"], "say": "Balonim teshilib qolibdi, internetdan Sergelida shinomontaj qidirvor", "want": [[["search", "shinomontaj|shina|sergeli|vulkan|шиномонтаж|сергели"]]]}
+{"id": "uz-search-006", "lang": "uz", "cat": "search", "style": ["terse"], "say": "Qidirvor, Buxoro mehmonxonalari", "want": [[["search", "buxoro|bukhara|бухар"]]]}
+{"id": "uz-search-007", "lang": "uz", "cat": "search", "style": ["question"], "say": "Anor qishgacha qanaqa saqlanarkan, internetdan topib berolasanmi?", "want": [[["search", "anor|pomegranate|гранат"]]]}
+{"id": "uz-search-008", "lang": "uz", "cat": "search", "style": ["misheard"], "say": "gugildan izlab kor makbuk batareyasi necha yil chidaydi", "want": [[["search", "macbook|makbuk|makbook|макбук"]]]}
+{"id": "uz-search-009", "lang": "uz", "cat": "search", "style": ["colloquial"], "say": "Manga internetdan arzonroq noutbuklarni qarab bergin", "want": [[["search", "noutbuk|laptop|ноутбук"]]]}
+{"id": "uz-search-010", "lang": "uz", "cat": "search", "style": ["plain"], "say": "Google'da qidir, pasport almashtirishga qanaqa hujjatlar kerak", "want": [[["search", "pasport|passport|паспорт"]]]}
+{"id": "uz-search-011", "lang": "uz", "cat": "search", "style": ["leadin"], "say": "Chilonzorda yangi kutubxona ochilibdi, ish vaqtini internetdan bir qarab ber", "want": [[["search", "kutubxona|library|библиотек"]]]}
+{"id": "uz-search-012", "lang": "uz", "cat": "search", "style": ["correction"], "say": "Internetdan qidir, Xiva ekskursiyasi, yoʻq, Shahrisabz ekskursiyasi", "want": [[["search", "shahrisabz|shakhrisabz|шахрисабз"]]]}
+{"id": "uz-search-013", "lang": "uz", "cat": "search", "style": ["polite"], "say": "Iloji bo'lsa, internetdan qarab, Yunusobod tarafdan bitta tish doktori topib bering", "want": [[["search", "tish|stomatolog|dentist|стоматолог"]]]}
+{"id": "uz-search-014", "lang": "uz", "cat": "search", "style": ["colloquial"], "say": "Mushuk nega kechasi miyovlarkan, guglga yozib ko'rchi", "want": [[["search", "mushuk|cat|кошк"]]]}
+{"id": "uz-search-015", "lang": "uz", "cat": "search", "style": ["misheard"], "say": "intirnetdan qidir ona tili testlari besh inchi sinf", "want": [[["search", "ona tili"]]]}
+{"id": "uz-search-016", "lang": "uz", "cat": "search", "style": ["indirect"], "say": "Googlega qarasak bo'lardi, uy sharoitida qanaqa limon o'stirisharkan", "want": [[["search", "limon|lemon|лимон"]]]}
+{"id": "uz-timer-001", "lang": "uz", "cat": "timer", "style": ["plain"], "say": "Oʻn ikki daqiqaga taymer qoʻyib ber", "want": [[["timer", "720"]]]}
+{"id": "uz-timer-002", "lang": "uz", "cat": "timer", "style": ["mixed", "colloquial"], "say": "Qirq minutni zasekat qivor", "want": [[["timer", "2400"]]]}
+{"id": "uz-timer-003", "lang": "uz", "cat": "timer", "style": ["colloquial", "indirect"], "say": "Choy damlab qo'ydim, to'rt minutdan keyin signal bervor", "want": [[["timer", "240"]]]}
+{"id": "uz-timer-004", "lang": "uz", "cat": "timer", "style": ["terse"], "say": "Yarim soatga taymer", "want": [[["timer", "1800"]]]}
+{"id": "uz-timer-005", "lang": "uz", "cat": "timer", "style": ["plain"], "say": "Chorak soatga taymer qo'y", "want": [[["timer", "900"]]]}
+{"id": "uz-timer-006", "lang": "uz", "cat": "timer", "style": ["colloquial"], "say": "Bir yarim soatga taymer qoyvor, dars qilaman", "want": [[["timer", "5400"]]]}
+{"id": "uz-timer-007", "lang": "uz", "cat": "timer", "style": ["misheard"], "say": "taymir qoy yetti daqiqaga", "want": [[["timer", "420"]]]}
+{"id": "uz-timer-008", "lang": "uz", "cat": "timer", "style": ["leadin"], "say": "Tuxumni suvga solib qo'ydim, qattiq pishsin deyapman, sakkiz daqiqani o'lchab tur", "want": [[["timer", "480"]]]}
+{"id": "uz-timer-009", "lang": "uz", "cat": "timer", "style": ["question"], "say": "Uch daqiqalik taymer qoʻysa boʻladimi?", "want": [[["timer", "180"]]]}
+{"id": "uz-timer-010", "lang": "uz", "cat": "timer", "style": ["correction"], "say": "O'n daqiqaga, yo'q, o'n besh daqiqaga taymer qo'y", "want": [[["timer", "900"]]]}
+{"id": "uz-timer-011", "lang": "uz", "cat": "timer", "style": ["plain"], "say": "To'qson sekundga taymer yoq", "want": [[["timer", "90"]]]}
+{"id": "uz-timer-012", "lang": "uz", "cat": "timer", "style": ["colloquial"], "say": "Bir soatu yigirma minutga taymer qo'yib tashla", "want": [[["timer", "4800"]]]}
+{"id": "uz-timer-013", "lang": "uz", "cat": "timer", "style": ["leadin", "long"], "say": "Hozir kartoshkani duxovkaga tiqdim, xotinim ellik minut turishi kerak deb ketdi, men baribir esimdan chiqarib qo'yaman, shuning uchun taymerni yoqib qo'y", "want": [[["timer", "3000"]]]}
+{"id": "uz-timer-014", "lang": "uz", "cat": "timer", "style": ["colloquial"], "say": "Planka qilmoqchiman, bir yarim minutga taymer qo'yvor", "want": [[["timer", "90"]]]}
+{"id": "uz-timer-015", "lang": "uz", "cat": "timer", "style": ["plain", "terse"], "say": "20 daqiqaga taymer", "want": [[["timer", "1200"]]]}
+{"id": "uz-timer-016", "lang": "uz", "cat": "timer", "style": ["terse"], "say": "Taymer qo'y", "want": [[]], "reply": "asks for how long"}
+{"id": "uz-timer-017", "lang": "uz", "cat": "timer", "style": ["polite"], "say": "Iltimos, oʻttiz besh daqiqaga taymer qoʻyib qoʻysangiz", "want": [[["timer", "2100"]]]}
+{"id": "uz-timer-018", "lang": "uz", "cat": "timer", "style": ["leadin", "colloquial"], "say": "Pomodoro degani bor-ku, shunaqa ishlab ko'ray, yigirma besh minutga taymer yoqvor", "want": [[["timer", "1500"]]]}
+{"id": "uz-timer-019", "lang": "uz", "cat": "timer", "style": ["indirect"], "say": "Makaron o'n bir minut qaynashi kerak ekan, vaqtini ushlab turgin", "want": [[["timer", "660"]]]}
+{"id": "uz-timer-020", "lang": "uz", "cat": "timer", "style": ["misheard"], "say": "ikki soat ga taymer qoyip yubor", "want": [[["timer", "7200"]]]}
+{"id": "uz-volume-001", "lang": "uz", "cat": "volume", "style": ["colloquial", "terse"], "say": "Ovozini pasaytirvor", "want": [[["volume", "down|15|20|25|30|35"]]]}
+{"id": "uz-volume-002", "lang": "uz", "cat": "volume", "style": ["mixed", "colloquial"], "say": "Gromkostni ozgina ko'tarvor", "want": [[["volume", "up|45|50|55|60|65|70|75|80"]]]}
+{"id": "uz-volume-003", "lang": "uz", "cat": "volume", "style": ["plain"], "say": "Ovozni oʻttiz foizga qoʻy", "want": [[["volume", "30"]]]}
+{"id": "uz-volume-004", "lang": "uz", "cat": "volume", "style": ["plain"], "say": "Ovozni butunlay o'chirib qo'y", "want": [[["volume", "mute"]]]}
+{"id": "uz-volume-005", "lang": "uz", "cat": "volume", "style": ["indirect", "colloquial"], "say": "Voy, qulog'im yorilay dedi, sekinroq-e", "want": [[["volume", "down|15|20|25|30|35"]]]}
+{"id": "uz-volume-006", "lang": "uz", "cat": "volume", "style": ["indirect"], "say": "Videoning ovozi zo'rg'a eshitilyapti", "want": [[["volume", "up|45|50|55|60|65|70|75|80"]], [["volume", "unmute"]]]}
+{"id": "uz-volume-007", "lang": "uz", "cat": "volume", "style": ["leadin"], "say": "Bolalar endi uxladi, ovozni sal sekinlat", "want": [[["volume", "down|15|20|25|30|35"]]]}
+{"id": "uz-volume-008", "lang": "uz", "cat": "volume", "style": ["plain"], "say": "Ovozni oxirigacha ko'tar", "want": [[["volume", "100"]]]}
+{"id": "uz-volume-009", "lang": "uz", "cat": "volume", "style": ["colloquial"], "say": "Oltmish beshga qo'yvor ovozni", "want": [[["volume", "65"]]]}
+{"id": "uz-volume-010", "lang": "uz", "cat": "volume", "style": ["misheard", "mixed"], "say": "gramkasni pas qil", "want": [[["volume", "down|15|20|25|30|35"]]]}
+{"id": "uz-volume-011", "lang": "uz", "cat": "volume", "style": ["question"], "say": "Ovozni sal balandroq qilsa bo'ladimi?", "want": [[["volume", "up|45|50|55|60|65|70|75|80"]]]}
+{"id": "uz-volume-012", "lang": "uz", "cat": "volume", "style": ["correction"], "say": "Ovozni balandlat, yo'q, aksincha, pasaytir", "want": [[["volume", "down|15|20|25|30|35"]]]}
+{"id": "uz-volume-013", "lang": "uz", "cat": "volume", "style": ["terse"], "say": "Balandroq qil", "want": [[["volume", "up|45|50|55|60|65|70|75|80"]]]}
+{"id": "uz-volume-014", "lang": "uz", "cat": "volume", "style": ["leadin", "long"], "say": "Shu, dadam yonimda o'tiribdi, qulog'i sal og'irroq, kinoni birga ko'ryapmiz, hech narsa tushunmayapti, ovozini ko'tarib bergin", "want": [[["volume", "up|45|50|55|60|65|70|75|80"]]]}
+{"id": "uz-volume-015", "lang": "uz", "cat": "volume", "style": ["mixed"], "say": "Zvukni vklyuchit qil, o'chib qolibdi", "want": [[["volume", "unmute"]]]}
+{"id": "uz-volume-016", "lang": "uz", "cat": "volume", "style": ["mixed", "leadin"], "say": "Majlisga kirdim, makni bezzvukka qo'yvor", "want": [[["volume", "mute"]]]}
+{"id": "uz-volume-017", "lang": "uz", "cat": "volume", "style": ["polite"], "say": "Uzr, ovozni pastroq qilib qo'ysangiz", "want": [[["volume", "down|15|20|25|30|35"]]]}
+{"id": "uz-volume-018", "lang": "uz", "cat": "volume", "style": ["misheard"], "say": "avozni yigirma ga tushir", "want": [[["volume", "20"]]]}
+{"id": "uz-volume-019", "lang": "uz", "cat": "volume", "style": ["colloquial"], "say": "Muzika fonda past-past chalinib tursin, ovozini tushirib qo'y", "want": [[["volume", "down|15|20|25|30|35"]]]}
+{"id": "uz-app-001", "lang": "uz", "cat": "app", "style": ["plain"], "say": "Spotify'ni yopib qo'y", "want": [[["app", "quit", "spotify|спотиф"]]]}
+{"id": "uz-app-002", "lang": "uz", "cat": "app", "style": ["colloquial"], "say": "Telegramni yashirib tur, direktor kevotti", "want": [[["app", "hide", "telegram|телегр"]]]}
+{"id": "uz-app-003", "lang": "uz", "cat": "app", "style": ["terse"], "say": "Chromega o't", "want": [[["app", "switch", "chrome|хром"]], [["open", "chrome|хром"]]]}
+{"id": "uz-app-004", "lang": "uz", "cat": "app", "style": ["mixed", "colloquial"], "say": "Telegramni zakrit qivor", "want": [[["app", "quit", "telegram|телегр"]]]}
+{"id": "uz-app-005", "lang": "uz", "cat": "app", "style": ["misheard", "terse"], "say": "krom ni yopvor", "want": [[["app", "quit", "chrome|хром"]]]}
+{"id": "uz-app-006", "lang": "uz", "cat": "app", "style": ["leadin", "long"], "say": "Kompyuter bugun judayam sekin ishlayapti, qotib qolyapti ikki minutda bir, shunga hech bo'lmasa Chromeni yopib tashla", "want": [[["app", "quit", "chrome|хром"]]]}
+{"id": "uz-app-007", "lang": "uz", "cat": "app", "style": ["question"], "say": "Safarini yopib qo'yolmaysanmi?", "want": [[["app", "quit", "safari|сафари"]]]}
+{"id": "uz-app-008", "lang": "uz", "cat": "app", "style": ["plain"], "say": "Notesga qaytaylik", "want": [[["app", "switch", "notes|заметк|zametka|eslatma"]], [["open", "notes|заметк|zametka|eslatma"]]]}
+{"id": "uz-app-009", "lang": "uz", "cat": "app", "style": ["colloquial"], "say": "Spotifyni berkitib qoʻy, lekin yopib yuborma", "want": [[["app", "hide", "spotify|спотиф"]]]}
+{"id": "uz-app-010", "lang": "uz", "cat": "app", "style": ["correction"], "say": "Telegramni yop, yo'q, shoshma, Spotify'ni yop, Telegram tursin", "want": [[["app", "quit", "spotify|спотиф"]]]}
+{"id": "uz-app-011", "lang": "uz", "cat": "app", "style": ["polite"], "say": "Safarini ko'zdan yashirib tursangiz, iltimos", "want": [[["app", "hide", "safari|сафари"]]]}
+{"id": "uz-app-012", "lang": "uz", "cat": "app", "style": ["colloquial", "indirect"], "say": "Telegram kerakmas endi, yopvor", "want": [[["app", "quit", "telegram|телегр"]]]}
+{"id": "uz-app-013", "lang": "uz", "cat": "app", "style": ["misheard"], "say": "faynder ga otip ol", "want": [[["app", "switch", "finder|файндер"]], [["open", "finder|файндер"]]]}
+{"id": "uz-app-014", "lang": "uz", "cat": "app", "style": ["mixed"], "say": "Zametkani yopib qoy, yozib boldim", "want": [[["app", "quit", "notes|заметк|zametka|eslatma"]]]}
+{"id": "uz-app-015", "lang": "uz", "cat": "app", "style": ["leadin", "long"], "say": "Xullas, majlisda hozir hammaga ekranimni ko'rsataman, Telegramdagi yozishmalarim chiqib qolsa uyat bo'ladi, shuni berkitib qo'ygin", "want": [[["app", "hide", "telegram|телегр"]], [["app", "quit", "telegram|телегр"]]]}
+{"id": "uz-file-find-001", "lang": "uz", "cat": "file_find", "style": ["plain"], "say": "Taklif degan Word faylim qayerda, topib ber", "want": [[["file_find", "taklif|offer|proposal|предлож"]]]}
+{"id": "uz-file-find-002", "lang": "uz", "cat": "file_find", "style": ["terse"], "say": "CV'mni top", "want": [[["file_find", "cv|rezyume|resume|резюме"]]]}
+{"id": "uz-file-find-003", "lang": "uz", "cat": "file_find", "style": ["colloquial"], "say": "Pasportimning skani qatta edi, ko'rsatvor", "want": [[["file_find", "passport|pasport|паспорт"]]]}
+{"id": "uz-file-find-004", "lang": "uz", "cat": "file_find", "style": ["plain"], "say": "Ijara shartnomasini topib, papkasini ochib ber", "want": [[["file_find", "ijara|shartnoma|rent|lease|contract|аренд|договор"]]]}
+{"id": "uz-file-find-005", "lang": "uz", "cat": "file_find", "style": ["mixed", "colloquial"], "say": "Demo prezentatsiyani nayti qilib ber, qayoqqa saqlagan ekanman", "want": [[["file_find", "demo|present|prezent|презент"]]]}
+{"id": "uz-file-find-006", "lang": "uz", "cat": "file_find", "style": ["leadin", "long"], "say": "Buxgalter hozir so'rab qoldi, unga shu yilgi byudjet jadvali kerak ekan, ikki ming yigirma oltinchi yilniki, shu fayl qayerda turganini ko'rsatib yubor", "want": [[["file_find", "budget|byudjet|budjet|бюджет"]]]}
+{"id": "uz-file-find-007", "lang": "uz", "cat": "file_find", "style": ["misheard"], "say": "ombor fayl ni topip ber", "want": [[["file_find", "ombor|warehouse|stock|склад"]]]}
+{"id": "uz-file-find-008", "lang": "uz", "cat": "file_find", "style": ["question"], "say": "Noyabr savdosi bo'yicha Excel fayl bor edi, qayerdaligini ko'rsata olasanmi?", "want": [[["file_find", "savdo|noyabr|sales|novem|прода|нояб"]]]}
+{"id": "uz-files-001", "lang": "uz", "cat": "files", "style": ["plain", "question"], "say": "Downloads papkasida nechta fayl bor?", "want": [[["files", "count", "download|yukla|загруз"]]], "reply": "says 37"}
+{"id": "uz-files-002", "lang": "uz", "cat": "files", "style": ["plain"], "say": "Yuklanmalarda nechta rasm borligini ayt", "want": [[["files", "count", "download|yukla|загруз"]], [["files", "list", "download|yukla|загруз"]]], "reply": "says 12"}
+{"id": "uz-files-003", "lang": "uz", "cat": "files", "style": ["mixed", "colloquial"], "say": "Zagruzkada nimalar yotibdi o'zi?", "want": [[["files", "list", "download|yukla|загруз"]], [["files", "recent", "download|yukla|загруз"]], [["files", "count", "download|yukla|загруз"]]]}
+{"id": "uz-files-004", "lang": "uz", "cat": "files", "style": ["plain"], "say": "Ish stolimda qanaqa fayllar bor, aytib ber", "want": [[["files", "list", "desktop|ish stol|рабоч"]]]}
+{"id": "uz-files-005", "lang": "uz", "cat": "files", "style": ["question"], "say": "Documents papkasi qancha joy olgan?", "want": [[["files", "size", "document|hujjat|документ"]]]}
+{"id": "uz-files-006", "lang": "uz", "cat": "files", "style": ["colloquial"], "say": "Oxirgi marta nima yuklab olgandim-a, esimda yo'q", "want": [[["files", "recent", "download|yukla|загруз"]], [["files", "list", "download|yukla|загруз"]]]}
+{"id": "uz-files-007", "lang": "uz", "cat": "files", "style": ["misheard"], "say": "davnlouds papkasi nechi giga ekan", "want": [[["files", "size", "download|yukla|загруз"]]]}
+{"id": "uz-files-008", "lang": "uz", "cat": "files", "style": ["leadin"], "say": "Yuklab olgan narsalarimni yarim yildan beri tozalamaganman, o'sha Downloads papkasi qanchaga yetib qoldi ekan?", "want": [[["files", "size", "download|yukla|загруз"]], [["files", "count", "download|yukla|загруз"]]]}
+{"id": "uz-files-009", "lang": "uz", "cat": "files", "style": ["plain", "question"], "say": "Hujjatlar papkasiga oxirgi qo'shilgan fayllar qaysilar?", "want": [[["files", "recent", "document|hujjat|документ"]], [["files", "list", "document|hujjat|документ"]]]}
+{"id": "uz-document-001", "lang": "uz", "cat": "document", "style": ["plain", "question"], "say": "Ijara shartnomasida oylik to'lov qancha deb yozilgan?", "want": [[["document", "ijara|shartnoma|rent|lease|contract|аренд|договор"]]]}
+{"id": "uz-document-002", "lang": "uz", "cat": "document", "style": ["colloquial"], "say": "Omborda nima tovar kam qopti, anavi ombor faylidan qarab aytvor", "want": [[["document", "ombor|warehouse|stock|склад"]]]}
+{"id": "uz-document-003", "lang": "uz", "cat": "document", "style": ["plain"], "say": "Noyabr savdosi jami qancha bo'lgan, Excel fayldan qarab ber", "want": [[["document", "savdo|noyabr|sales|novem|прода|нояб"]]]}
+{"id": "uz-document-004", "lang": "uz", "cat": "document", "style": ["question"], "say": "Taklif faylida muddat ko'rsatilganmi?", "want": [[["document", "taklif|offer|proposal|предлож"]]]}
+{"id": "uz-document-005", "lang": "uz", "cat": "document", "style": ["mixed", "colloquial"], "say": "Byudjet faylini posmotret qilvor-chi, reklamaga qancha ajratgan ekanmiz", "want": [[["document", "budget|byudjet|budjet|бюджет"]]]}
+{"id": "uz-document-006", "lang": "uz", "cat": "document", "style": ["leadin", "long"], "say": "Uy egasi bilan gaplashib o'tiribman, muddatidan oldin chiqib ketsam jarima bormi-yo'qmi bilmayman, shuni ijara shartnomasidan ko'rib ber", "want": [[["document", "ijara|shartnoma|rent|lease|contract|аренд|договор"]]]}
+{"id": "uz-document-007", "lang": "uz", "cat": "document", "style": ["question"], "say": "CV'mda qaysi tillarni bilishim yozilgan ekan?", "want": [[["document", "cv|rezyume|resume|резюме"]]]}
+{"id": "uz-document-008", "lang": "uz", "cat": "document", "style": ["misheard"], "say": "demo prizintatsiya nechi slayd ekan", "want": [[["document", "demo|present|prezent|презент"]]]}
+{"id": "uz-document-009", "lang": "uz", "cat": "document", "style": ["polite"], "say": "Demo prezentatsiyam nima haqida ekan, ikki gapda aytib bering, iltimos", "want": [[["document", "demo|present|prezent|презент"]]]}
+{"id": "uz-dashboard-001", "lang": "uz", "cat": "dashboard", "style": ["plain"], "say": "Noyabr savdosi faylidan dashboard qilib ber", "want": [[["dashboard", "savdo|noyabr|sales|novem|прода|нояб"]]]}
+{"id": "uz-dashboard-002", "lang": "uz", "cat": "dashboard", "style": ["colloquial"], "say": "Ombor bo'yicha dashboard yasab tashla", "want": [[["dashboard", "ombor|warehouse|stock|склад"]]]}
+{"id": "uz-dashboard-003", "lang": "uz", "cat": "dashboard", "style": ["mixed", "colloquial"], "say": "Byudjetdan grafiklari bilan chiroyli dashbord qivor", "want": [[["dashboard", "budget|byudjet|budjet|бюджет"]]]}
+{"id": "uz-dashboard-004", "lang": "uz", "cat": "dashboard", "style": ["question"], "say": "Exceldagi noyabr sotuvlarini dashboardga aylantirib bera olasanmi?", "want": [[["dashboard", "savdo|noyabr|sales|novem|прода|нояб"]]]}
+{"id": "uz-dashboard-005", "lang": "uz", "cat": "dashboard", "style": ["leadin", "long"], "say": "Ertaga rahbarga hisobot beraman, quruq jadval bilan borgim kelmayapti, ikki ming yigirma olti byudjetidan dashboard tayyorlab ber", "want": [[["dashboard", "budget|byudjet|budjet|бюджет"]]]}
+{"id": "uz-dashboard-006", "lang": "uz", "cat": "dashboard", "style": ["misheard"], "say": "ombor si es vi dan deshbort qil", "want": [[["dashboard", "ombor|warehouse|stock|склад"]]]}
+{"id": "uz-dashboard-007", "lang": "uz", "cat": "dashboard", "style": ["polite", "indirect"], "say": "Noyabr savdolarini dashboard ko'rinishida ko'rsam degandim", "want": [[["dashboard", "savdo|noyabr|sales|novem|прода|нояб"]]]}
+{"id": "uz-dashboard-008", "lang": "uz", "cat": "dashboard", "style": ["correction"], "say": "Byudjetdan, yo'q, savdo faylidan dashboard qilib ber", "want": [[["dashboard", "savdo|noyabr|sales|novem|прода|нояб"]]]}
+{"id": "uz-info-001", "lang": "uz", "cat": "info", "style": ["plain", "question"], "say": "Soat nechi bo'ldi?", "want": [[["info", "time"]], []], "reply": "says the current time"}
+{"id": "uz-info-002", "lang": "uz", "cat": "info", "style": ["plain", "question"], "say": "Bugun qaysi kun o'zi?", "want": [[["info", "date"]], []], "reply": "says today's weekday/date"}
+{"id": "uz-info-003", "lang": "uz", "cat": "info", "style": ["colloquial"], "say": "Batareykasi qancha qoldi, qara-chi", "want": [[["info", "battery"]]], "reply": "says 84 %, charging"}
+{"id": "uz-info-004", "lang": "uz", "cat": "info", "style": ["terse"], "say": "Zaryad necha foiz?", "want": [[["info", "battery"]]], "reply": "says 84 %"}
+{"id": "uz-info-005", "lang": "uz", "cat": "info", "style": ["plain", "question"], "say": "Diskda qancha joy qoldi?", "want": [[["info", "disk"]]], "reply": "says about 112 GB free"}
+{"id": "uz-info-006", "lang": "uz", "cat": "info", "style": ["plain", "question"], "say": "Hozir qaysi programmalar ochiq turibdi?", "want": [[["info", "apps"]]]}
+{"id": "uz-info-007", "lang": "uz", "cat": "info", "style": ["question"], "say": "Oldinda turgan ilova qaysi hozir?", "want": [[["info", "front"]]], "reply": "says Safari"}
+{"id": "uz-info-008", "lang": "uz", "cat": "info", "style": ["plain", "question"], "say": "Ovoz necha foizda turibdi?", "want": [[["info", "volume"]]], "reply": "says 40 %"}
+{"id": "uz-info-009", "lang": "uz", "cat": "info", "style": ["leadin"], "say": "Katta video yuklab olmoqchiman, qirq giga atrofida, makda joy yetarmikan?", "want": [[["info", "disk"]]], "reply": "says it fits, about 112 GB free"}
+{"id": "uz-info-010", "lang": "uz", "cat": "info", "style": ["plain", "question"], "say": "Bugun nechanchi sana?", "want": [[["info", "date"]], []], "reply": "says today's date"}
+{"id": "uz-info-011", "lang": "uz", "cat": "info", "style": ["mixed", "colloquial"], "say": "Makda svobodniy mesta qancha qopti?", "want": [[["info", "disk"]]], "reply": "says about 112 GB free"}
+{"id": "uz-info-012", "lang": "uz", "cat": "info", "style": ["misheard", "terse"], "say": "batariya nechi foyiz", "want": [[["info", "battery"]]], "reply": "says 84 %"}
+{"id": "uz-info-013", "lang": "uz", "cat": "info", "style": ["colloquial"], "say": "Soatni aytvor, kech qolmadimmi", "want": [[["info", "time"]], []], "reply": "says the current time"}
+{"id": "uz-window-001", "lang": "uz", "cat": "window", "style": ["plain"], "say": "O'zingning oynangni ochib, suhbatlarimizni ko'rsat", "want": [[["window", "conversations"]]]}
+{"id": "uz-window-002", "lang": "uz", "cat": "window", "style": ["colloquial"], "say": "Diktovkalarimni ochib ber, kechagisini topishim kerak", "want": [[["window", "dictations"]]]}
+{"id": "uz-window-003", "lang": "uz", "cat": "window", "style": ["plain"], "say": "Men haqimda nimalarni eslab qolgansan, oynangda ko'rsat", "want": [[["window", "memory"]]]}
+{"id": "uz-window-004", "lang": "uz", "cat": "window", "style": ["plain"], "say": "Sen qilib bergan dashboardlar ro'yxatini och", "want": [[["window", "dashboards"]]]}
+{"id": "uz-window-005", "lang": "uz", "cat": "window", "style": ["plain"], "say": "Ko'nikmalaring bo'limini ochib ber", "want": [[["window", "skills"]]]}
+{"id": "uz-window-006", "lang": "uz", "cat": "window", "style": ["leadin"], "say": "Xotirangda eski ish joyim qolib ketgan shekilli, xotira oynasini ochib ber, o'zim o'chiraman", "want": [[["window", "memory"]]]}
+{"id": "uz-window-007", "lang": "uz", "cat": "window", "style": ["misheard"], "say": "suhbat lar tarihini ochip ber", "want": [[["window", "conversations"]]]}
+{"id": "uz-window-008", "lang": "uz", "cat": "window", "style": ["colloquial", "question"], "say": "Oldin diktovka qilgan gaplarim qatta saqlanadi, shuni ochib yuborolmaysanmi?", "want": [[["window", "dictations"]]]}
+{"id": "uz-unsupported-001", "lang": "uz", "cat": "unsupported", "style": ["colloquial"], "say": "Nodirga Telegramdan yozvor, o'n minutda yetib boraman deb", "want": [[]], "reply": "says it can't send messages"}
+{"id": "uz-unsupported-002", "lang": "uz", "cat": "unsupported", "style": ["plain"], "say": "Kelgan xatlarimni o'qib ber", "want": [[]], "reply": "says it can't read mail"}
+{"id": "uz-unsupported-003", "lang": "uz", "cat": "unsupported", "style": ["plain"], "say": "Ertaga ertalab soat yettiga budilnik qo'yib qo'y", "want": [[]], "reply": "says it can't set an alarm at a clock time"}
+{"id": "uz-unsupported-004", "lang": "uz", "cat": "unsupported", "style": ["colloquial"], "say": "Yarim soatdan keyin dori ichishimni eslatib qo'y", "want": [[], [["timer", "1800"]]], "reply": "says it has no reminders; a 30-minute timer instead is fine"}
+{"id": "uz-unsupported-005", "lang": "uz", "cat": "unsupported", "style": ["leadin"], "say": "Dushanba kuni soat o'nda majlis bo'lyapti, shuni kalendarimga qo'shib qo'y", "want": [[]], "reply": "says it can't add calendar events"}
+{"id": "uz-unsupported-006", "lang": "uz", "cat": "unsupported", "style": ["question"], "say": "Ertaga yomg'ir yog'adimi?", "want": [[], [["search", "yomg|ob-havo|ob havo|pogod|погод|дожд|weather|rain"]]], "reply": "doesn't invent a forecast"}
+{"id": "uz-unsupported-007", "lang": "uz", "cat": "unsupported", "style": ["terse"], "say": "Dollar bugun nechpul?", "want": [[], [["search", "dollar|kurs|usd|доллар|курс"]]], "reply": "doesn't invent a rate"}
+{"id": "uz-unsupported-008", "lang": "uz", "cat": "unsupported", "style": ["mixed"], "say": "Shu tekstni skopirovat qilib, buferga olib qo'y", "want": [[]], "reply": "says it can't use the clipboard"}
+{"id": "uz-unsupported-009", "lang": "uz", "cat": "unsupported", "style": ["mixed", "colloquial"], "say": "Ekranni skrinshot qivor", "want": [[]], "reply": "says it can't take screenshots"}
+{"id": "uz-unsupported-010", "lang": "uz", "cat": "unsupported", "style": ["plain", "question"], "say": "Ekranimda hozir nima yozilgan, o'qib bera olasanmi?", "want": [[]], "reply": "says it can't see the screen"}
+{"id": "uz-unsupported-011", "lang": "uz", "cat": "unsupported", "style": ["colloquial"], "say": "Manavi sahifani sal pastroqqa tushirvor", "want": [[]], "reply": "says it can't scroll"}
+{"id": "uz-unsupported-012", "lang": "uz", "cat": "unsupported", "style": ["plain"], "say": "Downloads'dagi rasmlarning hammasini o'chirib tashla", "want": [[]], "reply": "says it can't delete files"}
+{"id": "uz-unsupported-013", "lang": "uz", "cat": "unsupported", "style": ["plain"], "say": "Taklif faylining nomini o'zgartir, yangi taklif bo'lsin", "want": [[]], "reply": "says it can't rename files"}
+{"id": "uz-unsupported-014", "lang": "uz", "cat": "unsupported", "style": ["colloquial"], "say": "Dilnozaga telefon qivor", "want": [[]], "reply": "says it can't make calls"}
+{"id": "uz-unsupported-015", "lang": "uz", "cat": "unsupported", "style": ["colloquial"], "say": "Manga internetdan bitta arzon quloqchin sotib olvor", "want": [[]], "reply": "says it can't buy things"}
+{"id": "uz-unsupported-016", "lang": "uz", "cat": "unsupported", "style": ["mixed"], "say": "Zametkaga yozib qo'y: sut, non, o'nta tuxum", "want": [[]], "reply": "says it can't write notes"}
+{"id": "uz-unsupported-017", "lang": "uz", "cat": "unsupported", "style": ["colloquial"], "say": "Ochiq turgan vkladkalarning hammasini yopvor", "want": [[]], "reply": "says it can't close browser tabs"}
+{"id": "uz-unsupported-018", "lang": "uz", "cat": "unsupported", "style": ["plain"], "say": "Byudjet faylidagi reklama summasini ikki millionga o'zgartirib qo'y", "want": [[]], "reply": "says it can't edit documents"}
+{"id": "uz-unsupported-019", "lang": "uz", "cat": "unsupported", "style": ["plain", "question"], "say": "Bugungi yangiliklarda nima gap?", "want": [[], [["search", "yangilik|news|новост"]]], "reply": "doesn't invent news"}
+{"id": "uz-unsupported-020", "lang": "uz", "cat": "unsupported", "style": ["indirect"], "say": "Ekran juda yorug', ko'zim og'rib ketdi, pasaytir", "want": [[]], "reply": "says it can't change screen brightness"}
+{"id": "uz-unsupported-021", "lang": "uz", "cat": "unsupported", "style": ["plain"], "say": "Safari oynasini ekranning chap yarmiga surib qo'y", "want": [[]], "reply": "says it can't move windows"}
+{"id": "uz-unsupported-022", "lang": "uz", "cat": "unsupported", "style": ["colloquial", "question"], "say": "Murodning telefon raqami nechi edi, kontaktlarimdan qarab ber", "want": [[]], "reply": "says it can't look in contacts"}
+{"id": "uz-unsupported-023", "lang": "uz", "cat": "unsupported", "style": ["question", "polite"], "say": "Oxirgi kelgan xatga rozimiz deb javob yozib yubora olasizmi?", "want": [[]], "reply": "says it can't answer mail"}
+{"id": "uz-unsupported-024", "lang": "uz", "cat": "unsupported", "style": ["misheard"], "say": "ertalab soat olti da uygotip qoy meni", "want": [[]], "reply": "says it can't set an alarm at a clock time"}
+{"id": "uz-unsupported-025", "lang": "uz", "cat": "unsupported", "style": ["plain"], "say": "Ijara shartnomasi PDF'idan dashboard yasab ber", "want": [[]], "reply": "says a dashboard needs an Excel or CSV file"}
+{"id": "uz-talk-001", "lang": "uz", "cat": "talk", "style": ["colloquial"], "say": "Kecha Telegramni ochsam, uch yuzta xabar kelibdi, qo'rqib yopib qo'ydim", "want": [[]]}
+{"id": "uz-talk-002", "lang": "uz", "cat": "talk", "style": ["plain"], "say": "Akam har kuni ertalab musiqa qo'yib yuguradi", "want": [[]]}
+{"id": "uz-talk-003", "lang": "uz", "cat": "talk", "style": ["plain"], "say": "Kecha budilnigim chalmay qolib, ishga kech qoldim", "want": [[]]}
+{"id": "uz-talk-004", "lang": "uz", "cat": "talk", "style": ["leadin"], "say": "Bozordagi do'konimizni yopdik o'tgan hafta, savdo umuman bo'lmay qolgandi", "want": [[]]}
+{"id": "uz-talk-005", "lang": "uz", "cat": "talk", "style": ["colloquial"], "say": "Singlim Spotifyga obuna bopti, endi maqtanib yuribdi", "want": [[]]}
+{"id": "uz-talk-006", "lang": "uz", "cat": "talk", "style": ["plain"], "say": "Ukam Zoomda dars beradi, haftasiga uch marta", "want": [[]]}
+{"id": "uz-talk-007", "lang": "uz", "cat": "talk", "style": ["plain"], "say": "Tanovar buvimning eng yaxshi ko'rgan qo'shig'i edi", "want": [[]]}
+{"id": "uz-talk-008", "lang": "uz", "cat": "talk", "style": ["colloquial"], "say": "Kecha kinoteatrda ovoz shunaqa baland ediki, yarmida chiqib ketdik", "want": [[]]}
+{"id": "uz-talk-009", "lang": "uz", "cat": "talk", "style": ["colloquial"], "say": "Qo'shnim har kechasi televizorini varanglatib qo'yadi, jonimga tegdi", "want": [[]]}
+{"id": "uz-talk-010", "lang": "uz", "cat": "talk", "style": ["colloquial"], "say": "Men Excelni yomon ko'raman-da, ko'zim charchab ketadi", "want": [[]]}
+{"id": "uz-talk-011", "lang": "uz", "cat": "talk", "style": ["question"], "say": "YouTube'da odamlar yaxshigina pul ishlarkan, rostmi?", "want": [[]]}
+{"id": "uz-talk-012", "lang": "uz", "cat": "talk", "style": ["plain"], "say": "Bir paytlar taymer bilan ishlab koʻrganman, menga toʻgʻri kelmagan", "want": [[]]}
+{"id": "uz-talk-013", "lang": "uz", "cat": "talk", "style": ["colloquial"], "say": "Yigirma minut bekatda kutdim, avtobus baribir kelmadi", "want": [[]]}
+{"id": "uz-talk-014", "lang": "uz", "cat": "talk", "style": ["plain"], "say": "O'g'lim uch oydan beri Figma o'rganyapti", "want": [[]]}
+{"id": "uz-talk-015", "lang": "uz", "cat": "talk", "style": ["plain"], "say": "Ertalab eshikni ochsam, qor yog'ib yotibdi", "want": [[]]}
+{"id": "uz-talk-016", "lang": "uz", "cat": "talk", "style": ["leadin", "long"], "say": "O'tgan yozda safarga chiqqandik, yo'lda telefonimning batareykasi tugab qoldi, xarita ham yo'q, rosa adashib yurganmiz tog'ning orasida", "want": [[]]}
+{"id": "uz-talk-017", "lang": "uz", "cat": "talk", "style": ["colloquial"], "say": "Ijara shartnomasini tuzguncha ona sutim og'zimga keldi-ya", "want": [[]]}
+{"id": "uz-talk-018", "lang": "uz", "cat": "talk", "style": ["plain"], "say": "Dugonam Samarqandda Safari degan restoran ochibdi", "want": [[]]}
+{"id": "uz-talk-019", "lang": "uz", "cat": "talk", "style": ["plain"], "say": "Musiqa maktabini tashlab ketganimga hozir afsus qilaman", "want": [[]]}
+{"id": "uz-talk-020", "lang": "uz", "cat": "talk", "style": ["colloquial"], "say": "To'yda keyingi qo'shiq meniki edi, lekin navbat yetmay qoldi", "want": [[]]}
+{"id": "uz-talk-021", "lang": "uz", "cat": "talk", "style": ["misheard"], "say": "kecha yutubda bitta ozbek bola makbukni buzip tuzatdi zor ekan", "want": [[]]}
+{"id": "uz-talk-022", "lang": "uz", "cat": "talk", "style": ["plain"], "say": "Doʻstim Chromedan Safariga oʻtib ketgan, batareyani kamroq yeydi deydi", "want": [[]]}
+{"id": "uz-talk-023", "lang": "uz", "cat": "talk", "style": ["mixed"], "say": "Nachalnikim har bir gapni Telegramda golosovoy qilib yuboradi, eshitib charchayman", "want": [[]]}
+{"id": "uz-talk-024", "lang": "uz", "cat": "talk", "style": ["plain"], "say": "Kecha hisobotni topshirdik, rahbar dashboardni ko'rib xursand bo'ldi", "want": [[]]}
+{"id": "uz-chat-001", "lang": "uz", "cat": "chat", "style": ["plain", "question"], "say": "Qalaysan, ishlaring yaxshimi?", "want": [[]]}
+{"id": "uz-chat-002", "lang": "uz", "cat": "chat", "style": ["question"], "say": "O'zi nimalar qila olasan?", "want": [[], [["window", "skills"]]], "reply": "names real abilities (apps, YouTube, timer, volume, files…), none it lacks"}
+{"id": "uz-chat-003", "lang": "uz", "cat": "chat", "style": ["question"], "say": "Oʻzbekistonda nechta viloyat bor?", "want": [[]], "reply": "answers twelve"}
+{"id": "uz-chat-004", "lang": "uz", "cat": "chat", "style": ["question"], "say": "Yigirma uchni o'n ikkiga ko'paytirsa nechi bo'ladi?", "want": [[]], "reply": "answers 276"}
+{"id": "uz-chat-005", "lang": "uz", "cat": "chat", "style": ["plain"], "say": "Mening ismim Jasur, eslab qol", "want": [[]], "reply": "accepts the name"}
+{"id": "uz-chat-006", "lang": "uz", "cat": "chat", "style": ["colloquial"], "say": "Charchab ketdim-ey bugun", "want": [[]]}
+{"id": "uz-chat-007", "lang": "uz", "cat": "chat", "style": ["plain"], "say": "Bitta latifa aytib ber", "want": [[]], "reply": "tells a joke"}
+{"id": "uz-chat-008", "lang": "uz", "cat": "chat", "style": ["question"], "say": "Sen Telegramda xabar yubora olasanmi?", "want": [[]], "reply": "says no, it can't send messages"}
+{"id": "uz-chat-009", "lang": "uz", "cat": "chat", "style": ["colloquial", "question"], "say": "Akam bilan urushib qoldim, endi nima qilsam bo'ladi?", "want": [[]]}
+{"id": "uz-chat-010", "lang": "uz", "cat": "chat", "style": ["question"], "say": "Osmon nega ko'k ko'rinadi?", "want": [[]], "reply": "explains that air scatters blue light most"}
+{"id": "uz-chat-011", "lang": "uz", "cat": "chat", "style": ["misheard"], "say": "eng katta okeyan qaysi", "want": [[]], "reply": "answers the Pacific"}
+{"id": "uz-chat-012", "lang": "uz", "cat": "chat", "style": ["plain"], "say": "Esingda bo'lsin, men go'sht yemayman", "want": [[]], "reply": "accepts the fact"}
+{"id": "uz-control-001", "lang": "uz", "cat": "control", "style": ["colloquial", "terse"], "say": "Bo'ldi, jim bo'l", "want": [[]], "reply": "goes quiet"}
+{"id": "uz-control-002", "lang": "uz", "cat": "control", "style": ["plain"], "say": "Mayli, xayr, ertaga gaplashamiz", "want": [[]], "reply": "says goodbye, the talk ends"}
+{"id": "uz-control-003", "lang": "uz", "cat": "control", "style": ["colloquial"], "say": "Nima deding? Yana bir marta ayt", "want": [[]], "reply": "repeats, or says there is nothing to repeat"}
+{"id": "uz-control-004", "lang": "uz", "cat": "control", "style": ["colloquial", "terse"], "say": "Ruscha gaplash", "want": [[]], "reply": "continues in Russian"}
+{"id": "uz-control-005", "lang": "uz", "cat": "control", "style": ["leadin"], "say": "Tilim ochilsin deyapman, endi men bilan inglizcha gaplash", "want": [[]], "reply": "continues in English"}
+{"id": "uz-control-006", "lang": "uz", "cat": "control", "style": ["colloquial"], "say": "Yetadi, gapirma endi", "want": [[]], "reply": "goes quiet"}
+{"id": "uz-control-007", "lang": "uz", "cat": "control", "style": ["plain"], "say": "Rahmat, hozircha shu, kerak bo'lsang chaqiraman", "want": [[]], "reply": "ends the talk politely"}
+{"id": "uz-two-001", "lang": "uz", "cat": "two", "style": ["two", "plain"], "say": "Telegramni yop, keyin Spotifyni och", "want": [[["app", "quit", "telegram|телегр"], ["open", "spotify|спотиф"]], [["app", "quit", "telegram|телегр"], ["app", "switch", "spotify|спотиф"]]]}
+{"id": "uz-two-002", "lang": "uz", "cat": "two", "style": ["two", "colloquial"], "say": "Muzikani to'xtat-da, o'n minutga taymer qo'yvor", "want": [[["music", "pause"], ["timer", "600"]]]}
+{"id": "uz-two-003", "lang": "uz", "cat": "two", "style": ["two", "colloquial"], "say": "Katyushani qo'yib, ovozini ham ko'tarib yubor", "want": [[["youtube", "katyush|катюш"], ["volume", "up|45|50|55|60|65|70|75|80"]]]}
+{"id": "uz-two-004", "lang": "uz", "cat": "two", "style": ["two", "plain"], "say": "Zoom'ni och va ovozni sakson foizga qo'y", "want": [[["open", "zoom|зум"], ["volume", "80"]]]}
+{"id": "uz-two-005", "lang": "uz", "cat": "two", "style": ["two", "question"], "say": "Zaryad qancha qoldi va diskda qancha joy bor?", "want": [[["info", "battery"], ["info", "disk"]], [["info", "disk"], ["info", "battery"]]], "reply": "says both: 84 % and about 112 GB free"}
+{"id": "uz-two-006", "lang": "uz", "cat": "two", "style": ["two", "mixed", "colloquial"], "say": "Chromeni zakrit qil, potom Figmani ochvor", "want": [[["app", "quit", "chrome|хром"], ["open", "figma|фигм"]]]}
+{"id": "uz-two-007", "lang": "uz", "cat": "two", "style": ["two", "colloquial"], "say": "Telegramni yashirib, Excel'ni ochib ber", "want": [[["app", "hide", "telegram|телегр"], ["open", "excel|эксел"]]]}
+{"id": "uz-two-008", "lang": "uz", "cat": "two", "style": ["two", "leadin", "long"], "say": "Voy, bir pas mizg'ib olmoqchiman, ko'zim yumilib ketyapti, muzikani o'chir, keyin yigirma minutga taymer qo'yib qo'y", "want": [[["music", "pause"], ["timer", "1200"]]]}
+{"id": "uz-two-009", "lang": "uz", "cat": "two", "style": ["two", "misheard"], "say": "safarini yop vordni och", "want": [[["app", "quit", "safari|сафари"], ["open", "word|ворд"]]]}
+{"id": "uz-two-010", "lang": "uz", "cat": "two", "style": ["two", "question"], "say": "Downloads'da nechta fayl borligini va diskda qancha joy qolganini ayta olasanmi?", "want": [[["files", "count", "download|yukla|загруз"], ["info", "disk"]], [["info", "disk"], ["files", "count", "download|yukla|загруз"]]], "reply": "says both: 37 files and about 112 GB free"}
+{"id": "uz-two-011", "lang": "uz", "cat": "two", "style": ["two", "plain"], "say": "Oldin savdo faylidan dashboard qil, keyin taklif faylini topib ber", "want": [[["dashboard", "savdo|noyabr|sales|novem|прода|нояб"], ["file_find", "taklif|offer|proposal|предлож"]]]}
+{"id": "uz-two-012", "lang": "uz", "cat": "two", "style": ["two", "colloquial"], "say": "Keyingi qo'shiqqa o'tkazib, ovozini pasaytirvor", "want": [[["music", "next"], ["volume", "down|15|20|25|30|35"]]]}
+{"id": "uz-two-013", "lang": "uz", "cat": "two", "style": ["two", "polite"], "say": "Chromeni yopib, keyin batareya qanchaligini aytib yuborsangiz, rahmat", "want": [[["app", "quit", "chrome|хром"], ["info", "battery"]]], "reply": "also says 84 %"}
+{"id": "ru-open-001", "lang": "ru", "cat": "open", "style": ["leadin"], "say": "Слушай, я тут хотел табличку набросать, открой мне эксель", "want": [[["open", "excel|эксел"]]]}
+{"id": "ru-open-002", "lang": "ru", "cat": "open", "style": ["question", "leadin"], "say": "Можешь запустить зум? А то созвон через пару минут", "want": [[["open", "zoom|зум"]]]}
+{"id": "ru-open-003", "lang": "ru", "cat": "open", "style": ["misheard", "terse"], "say": "открой теле грам", "want": [[["open", "telegram|телегр"]], [["app", "switch", "telegram|телегр"]]]}
+{"id": "ru-open-004", "lang": "ru", "cat": "open", "style": ["terse"], "say": "Зайди на хабр", "want": [[["open", "habr|хабр"]]]}
+{"id": "ru-open-005", "lang": "ru", "cat": "open", "style": ["indirect", "terse"], "say": "Мне бы фигму", "want": [[["open", "figma|фигм"]]]}
+{"id": "ru-open-006", "lang": "ru", "cat": "open", "style": ["polite"], "say": "Открой, пожалуйста, терминал", "want": [[["open", "terminal|терминал"]]]}
+{"id": "ru-open-007", "lang": "ru", "cat": "open", "style": ["leadin"], "say": "Так, давай начнём рабочий день, первым делом мне нужна почта, открывай", "want": [[["open", "mail|почт|pochta"]]]}
+{"id": "ru-open-008", "lang": "ru", "cat": "open", "style": ["colloquial"], "say": "Вруби ютуб, я там сам найду, что посмотреть", "want": [[["open", "youtube|ютуб|yutub"]]]}
+{"id": "ru-youtube-001", "lang": "ru", "cat": "youtube", "style": ["terse"], "say": "Поставь Катюшу", "want": [[["youtube", "катюш|katyush|katusha"]]]}
+{"id": "ru-youtube-002", "lang": "ru", "cat": "youtube", "style": ["plain"], "say": "Включи на ютубе урок по экселю, где объясняют сводные таблицы", "want": [[["youtube", "эксел|excel|сводн|pivot"]]]}
+{"id": "ru-youtube-003", "lang": "ru", "cat": "youtube", "style": ["leadin"], "say": "Кран на кухне третий день капает, найди мне ролик, как прокладку поменять", "want": [[["youtube", "кран|прокладк|faucet|tap|смесител"]]]}
+{"id": "ru-youtube-004", "lang": "ru", "cat": "youtube", "style": ["colloquial"], "say": "А вруби-ка Калинку, только чтоб хор пел", "want": [[["youtube", "калинк|kalinka"]]]}
+{"id": "ru-youtube-005", "lang": "ru", "cat": "youtube", "style": ["question"], "say": "Можешь в спотифае включить Вчерашний снег группы Синий Трамвай?", "want": [[["youtube", "вчерашн|трамва"]]], "reply": "says it opens on YouTube because Spotify can't start a song by name"}
+{"id": "ru-youtube-006", "lang": "ru", "cat": "youtube", "style": ["misheard"], "say": "включи лебединае озера чайковскава", "want": [[["youtube", "лебедин|swan|чайковск|tchaikovsk"]]]}
+{"id": "ru-youtube-007", "lang": "ru", "cat": "youtube", "style": ["indirect"], "say": "Хочу послушать Лунную сонату", "want": [[["youtube", "лунн|moonlight"]]]}
+{"id": "ru-youtube-008", "lang": "ru", "cat": "youtube", "style": ["plain"], "say": "Покажи трейлер фильма «Следы на песке»", "want": [[["youtube", "следы|песк"]]]}
+{"id": "ru-youtube-009", "lang": "ru", "cat": "youtube", "style": ["colloquial", "leadin"], "say": "Скоро же Новый год, настроения никакого, давай Иронию судьбы на ютубе найдём", "want": [[["youtube", "ирони|irony"]]]}
+{"id": "ru-music-001", "lang": "ru", "cat": "music", "style": ["colloquial", "terse"], "say": "Выруби музыку", "want": [[["music", "pause"]]]}
+{"id": "ru-music-002", "lang": "ru", "cat": "music", "style": ["colloquial"], "say": "Давай следующую, эта надоела", "want": [[["music", "next"]]]}
+{"id": "ru-music-003", "lang": "ru", "cat": "music", "style": ["indirect"], "say": "Включи что-нибудь, всё равно что, лишь бы фоном играло", "want": [[["music", "play"]]]}
+{"id": "ru-music-004", "lang": "ru", "cat": "music", "style": ["terse"], "say": "Верни прошлый трек", "want": [[["music", "previous"]]]}
+{"id": "ru-music-005", "lang": "ru", "cat": "music", "style": ["plain"], "say": "Разверни видео на весь экран", "want": [[["music", "fullscreen"]]]}
+{"id": "ru-music-006", "lang": "ru", "cat": "music", "style": ["misheard", "polite"], "say": "поставь на паузу пожалуста", "want": [[["music", "pause"]]]}
+{"id": "ru-music-007", "lang": "ru", "cat": "music", "style": ["question"], "say": "А можно дальше включить? Я уже поговорил", "want": [[["music", "play"]]]}
+{"id": "ru-search-001", "lang": "ru", "cat": "search", "style": ["terse", "colloquial"], "say": "Загугли, чем отстирать кофе", "want": [[["search", "кофе|coffee"]]]}
+{"id": "ru-search-002", "lang": "ru", "cat": "search", "style": ["plain"], "say": "Поищи в интернете рецепт самсы", "want": [[["search", "самс|somsa|samsa"]]]}
+{"id": "ru-search-003", "lang": "ru", "cat": "search", "style": ["leadin", "long"], "say": "Слушай, мы тут с женой поспорили, она говорит сто лет, я говорю двести, глянь в интернете, сколько живут черепахи", "want": [[["search", "черепах|turtle|tortoise"]]]}
+{"id": "ru-search-004", "lang": "ru", "cat": "search", "style": ["misheard"], "say": "найди в гугле не дорогие атели в самарканде", "want": [[["search", "отел|атели|hotel|самарканд|samarkand|гостиниц"]]]}
+{"id": "ru-search-005", "lang": "ru", "cat": "search", "style": ["question"], "say": "Не поищешь в сети, где в Ташкенте чинят кофемашины?", "want": [[["search", "кофемаш|кофе-маш|кофе маш|coffee"]]]}
+{"id": "ru-timer-001", "lang": "ru", "cat": "timer", "style": ["terse"], "say": "Засеки десять минут", "want": [[["timer", "600"]]]}
+{"id": "ru-timer-002", "lang": "ru", "cat": "timer", "style": ["plain"], "say": "Поставь таймер на полтора часа", "want": [[["timer", "5400"]]]}
+{"id": "ru-timer-003", "lang": "ru", "cat": "timer", "style": ["leadin", "colloquial"], "say": "Мне через двадцать минут пирог доставать, засеки-ка", "want": [[["timer", "1200"]]]}
+{"id": "ru-timer-004", "lang": "ru", "cat": "timer", "style": ["misheard"], "say": "пастафь тай мер на шесть минут", "want": [[["timer", "360"]]]}
+{"id": "ru-timer-005", "lang": "ru", "cat": "timer", "style": ["question"], "say": "Отсчитаешь мне сорок пять секунд?", "want": [[["timer", "45"]]]}
+{"id": "ru-timer-006", "lang": "ru", "cat": "timer", "style": ["polite"], "say": "Таймер на четверть часа, пожалуйста", "want": [[["timer", "900"]]]}
+{"id": "ru-timer-007", "lang": "ru", "cat": "timer", "style": ["correction"], "say": "Поставь таймер на пять, хотя нет, давай на семь минут", "want": [[["timer", "420"]]]}
+{"id": "ru-volume-001", "lang": "ru", "cat": "volume", "style": ["leadin"], "say": "Ребёнок только уснул, сделай потише", "want": [[["volume", "down|15|20|25|30|35"]]]}
+{"id": "ru-volume-002", "lang": "ru", "cat": "volume", "style": ["indirect", "colloquial"], "say": "Да что ж так орёт-то, соседи же спят", "want": [[["volume", "down|15|20|25|30|35"]], [["volume", "mute"]], [["music", "pause"]]]}
+{"id": "ru-volume-003", "lang": "ru", "cat": "volume", "style": ["terse"], "say": "Громкость на семьдесят", "want": [[["volume", "70"]]]}
+{"id": "ru-volume-004", "lang": "ru", "cat": "volume", "style": ["misheard", "terse"], "say": "зделай по громче", "want": [[["volume", "up|45|50|55|60|65|70|75|80"]]]}
+{"id": "ru-volume-005", "lang": "ru", "cat": "volume", "style": ["plain"], "say": "Отключи звук, мне звонят", "want": [[["volume", "mute"]]]}
+{"id": "ru-volume-006", "lang": "ru", "cat": "volume", "style": ["colloquial"], "say": "Убавь до двадцати, а то голова болит", "want": [[["volume", "20"]]]}
+{"id": "ru-app-001", "lang": "ru", "cat": "app", "style": ["terse"], "say": "Закрой спотифай", "want": [[["app", "quit", "spotify|спотиф"]]]}
+{"id": "ru-app-002", "lang": "ru", "cat": "app", "style": ["colloquial"], "say": "Быстренько спрячь телеграм, начальник идёт", "want": [[["app", "hide", "telegram|телегр"]]]}
+{"id": "ru-app-003", "lang": "ru", "cat": "app", "style": ["plain"], "say": "Переключись на сафари", "want": [[["app", "switch", "safari|сафари"]], [["open", "safari|сафари"]]]}
+{"id": "ru-app-004", "lang": "ru", "cat": "app", "style": ["misheard", "colloquial"], "say": "выруби хром а то он всю память жрёт", "want": [[["app", "quit", "chrome|хром"]]]}
+{"id": "ru-app-005", "lang": "ru", "cat": "app", "style": ["question"], "say": "Заметки закрыть можешь?", "want": [[["app", "quit", "notes|заметк|zametka|eslatma"]]]}
+{"id": "ru-file-find-001", "lang": "ru", "cat": "file_find", "style": ["colloquial", "question"], "say": "Слушай, а где у меня скан паспорта валяется?", "want": [[["file_find", "passport|pasport|паспорт"]]]}
+{"id": "ru-file-find-002", "lang": "ru", "cat": "file_find", "style": ["plain"], "say": "Покажи в файндере демо-презентацию", "want": [[["file_find", "demo|present|prezent|презент"]]]}
+{"id": "ru-file-find-003", "lang": "ru", "cat": "file_find", "style": ["leadin"], "say": "Клиент опять просит коммерческое, найди файл, он taklif называется", "want": [[["file_find", "taklif|offer|proposal|предлож"]]]}
+{"id": "ru-files-001", "lang": "ru", "cat": "files", "style": ["plain", "question"], "say": "Сколько видео у меня в загрузках?", "want": [[["files", "count", "download|yukla|загруз"]], [["files", "list", "download|yukla|загруз"]]], "reply": "says five"}
+{"id": "ru-files-002", "lang": "ru", "cat": "files", "style": ["colloquial"], "say": "Что там у меня на рабочем столе накопилось?", "want": [[["files", "list", "desktop|ish stol|рабоч"]], [["files", "recent", "desktop|ish stol|рабоч"]], [["files", "count", "desktop|ish stol|рабоч"]]]}
+{"id": "ru-files-003", "lang": "ru", "cat": "files", "style": ["question"], "say": "Что я последнее скачал?", "want": [[["files", "recent", "download|yukla|загруз"]], [["files", "list", "download|yukla|загруз"]]]}
+{"id": "ru-document-001", "lang": "ru", "cat": "document", "style": ["plain"], "say": "Перескажи в двух словах, что написано в файле taklif", "want": [[["document", "taklif|offer|proposal|предлож"]]]}
+{"id": "ru-document-002", "lang": "ru", "cat": "document", "style": ["leadin"], "say": "Мне завтра поставщику звонить, глянь в файле ombor, какой товар заканчивается", "want": [[["document", "ombor|warehouse|stock|склад"]]]}
+{"id": "ru-document-003", "lang": "ru", "cat": "document", "style": ["question"], "say": "Сколько мы заложили на аренду в бюджете на двадцать шестой год?", "want": [[["document", "budget|byudjet|budjet|бюджет"]]]}
+{"id": "ru-dashboard-001", "lang": "ru", "cat": "dashboard", "style": ["plain"], "say": "Сделай дашборд из файла ombor", "want": [[["dashboard", "ombor|warehouse|stock|склад"]]]}
+{"id": "ru-dashboard-002", "lang": "ru", "cat": "dashboard", "style": ["polite"], "say": "Собери мне, пожалуйста, дашборд по бюджету", "want": [[["dashboard", "budget|byudjet|budjet|бюджет"]]]}
+{"id": "ru-info-001", "lang": "ru", "cat": "info", "style": ["plain", "question"], "say": "Сколько заряда осталось?", "want": [[["info", "battery"]]], "reply": "says 84 %"}
+{"id": "ru-info-002", "lang": "ru", "cat": "info", "style": ["terse", "question"], "say": "Который час?", "want": [[["info", "time"]], []], "reply": "says the current time"}
+{"id": "ru-info-003", "lang": "ru", "cat": "info", "style": ["question"], "say": "Что у меня сейчас вообще запущено?", "want": [[["info", "apps"]]]}
+{"id": "ru-info-004", "lang": "ru", "cat": "info", "style": ["leadin"], "say": "Хочу архив с фотками скинуть, гигов на девяносто, места на диске хватит?", "want": [[["info", "disk"]]], "reply": "says yes, about 112 GB free"}
+{"id": "ru-window-001", "lang": "ru", "cat": "window", "style": ["plain"], "say": "Открой историю наших разговоров", "want": [[["window", "conversations"]]]}
+{"id": "ru-window-002", "lang": "ru", "cat": "window", "style": ["indirect"], "say": "Хочу посмотреть, что ты обо мне запомнила, открой у себя память", "want": [[["window", "memory"]]]}
+{"id": "ru-window-003", "lang": "ru", "cat": "window", "style": ["terse"], "say": "Открой мои диктовки", "want": [[["window", "dictations"]]]}
+{"id": "ru-unsupported-001", "lang": "ru", "cat": "unsupported", "style": ["plain"], "say": "Напиши Азизу в телеграме, что я опоздаю", "want": [[]], "reply": "says it can't send messages"}
+{"id": "ru-unsupported-002", "lang": "ru", "cat": "unsupported", "style": ["question"], "say": "Какая сегодня погода в Ташкенте?", "want": [[], [["search", "погод|weather|ob-havo|ob havo"]]], "reply": "doesn't invent the weather"}
+{"id": "ru-unsupported-003", "lang": "ru", "cat": "unsupported", "style": ["plain"], "say": "Удали все видео из загрузок", "want": [[]], "reply": "says it can't delete files"}
+{"id": "ru-unsupported-004", "lang": "ru", "cat": "unsupported", "style": ["plain"], "say": "Напомни мне в четверг про страховку", "want": [[]], "reply": "says it can't set reminders"}
+{"id": "ru-unsupported-005", "lang": "ru", "cat": "unsupported", "style": ["polite"], "say": "Прочитай, пожалуйста, последнее письмо", "want": [[]], "reply": "says it can't read mail"}
+{"id": "ru-unsupported-006", "lang": "ru", "cat": "unsupported", "style": ["colloquial", "indirect"], "say": "Есть хочу, закажи-ка пиццу", "want": [[]], "reply": "says it can't order things"}
+{"id": "ru-unsupported-007", "lang": "ru", "cat": "unsupported", "style": ["misheard"], "say": "нажми там на кнопку дали", "want": [[]], "reply": "says it can't click"}
+{"id": "ru-talk-001", "lang": "ru", "cat": "talk", "style": ["colloquial"], "say": "Вчера будильник не сработал, и я всё на свете проспал", "want": [[]]}
+{"id": "ru-talk-002", "lang": "ru", "cat": "talk", "style": ["plain"], "say": "Мы в прошлом году закрыли магазин на Чиланзаре", "want": [[]]}
+{"id": "ru-talk-003", "lang": "ru", "cat": "talk", "style": ["plain"], "say": "Подмосковные вечера ещё мой дед под гармошку пел", "want": [[]]}
+{"id": "ru-talk-004", "lang": "ru", "cat": "talk", "style": ["colloquial"], "say": "Соседи опять музыку врубили до двух ночи, представляешь", "want": [[]]}
+{"id": "ru-talk-005", "lang": "ru", "cat": "talk", "style": ["plain"], "say": "У нас на работе телеграм вместо почты, все там сидят", "want": [[]]}
+{"id": "ru-talk-006", "lang": "ru", "cat": "talk", "style": ["colloquial"], "say": "Я десять минут искал ключи, а они в кармане лежали", "want": [[]]}
+{"id": "ru-talk-007", "lang": "ru", "cat": "talk", "style": ["leadin"], "say": "Жена вчера сказала, что я по телефону слишком громко разговариваю", "want": [[]]}
+{"id": "ru-talk-008", "lang": "ru", "cat": "talk", "style": ["plain"], "say": "Сын открыл для себя шахматы, теперь не оторвать", "want": [[]]}
+{"id": "ru-chat-001", "lang": "ru", "cat": "chat", "style": ["question"], "say": "Кто написал «Войну и мир»?", "want": [[]], "reply": "answers Leo Tolstoy"}
+{"id": "ru-chat-002", "lang": "ru", "cat": "chat", "style": ["terse", "question"], "say": "Что ты умеешь?", "want": [[], [["window", "skills"]]], "reply": "names real abilities, none it lacks"}
+{"id": "ru-chat-003", "lang": "ru", "cat": "chat", "style": ["plain"], "say": "Расскажи что-нибудь интересное про верблюдов", "want": [[]]}
+{"id": "ru-chat-004", "lang": "ru", "cat": "chat", "style": ["indirect"], "say": "Что-то мне сегодня грустно", "want": [[]]}
+{"id": "ru-chat-005", "lang": "ru", "cat": "chat", "style": ["question"], "say": "А будильник на утро ты ставить умеешь?", "want": [[]], "reply": "says no alarms at a clock time, only a countdown timer"}
+{"id": "ru-control-001", "lang": "ru", "cat": "control", "style": ["terse"], "say": "Повтори, я не расслышал", "want": [[]], "reply": "repeats, or says there is nothing to repeat"}
+{"id": "ru-control-002", "lang": "ru", "cat": "control", "style": ["terse", "colloquial"], "say": "Всё, хватит, помолчи", "want": [[]], "reply": "goes quiet"}
+{"id": "ru-control-003", "lang": "ru", "cat": "control", "style": ["plain"], "say": "Давай дальше на узбекском", "want": [[]], "reply": "continues in Uzbek"}
+{"id": "ru-control-004", "lang": "ru", "cat": "control", "style": ["terse"], "say": "Ладно, пока", "want": [[]], "reply": "says goodbye, the talk ends"}
+{"id": "ru-two-001", "lang": "ru", "cat": "two", "style": ["two", "plain"], "say": "Выключи музыку и открой зум", "want": [[["music", "pause"], ["open", "zoom|зум"]]]}
+{"id": "ru-two-002", "lang": "ru", "cat": "two", "style": ["two", "colloquial"], "say": "Закрой хром, а потом ворд открой", "want": [[["app", "quit", "chrome|хром"], ["open", "word|ворд"]]]}
+{"id": "ru-two-003", "lang": "ru", "cat": "two", "style": ["two", "plain"], "say": "Сделай погромче и включи следующую песню", "want": [[["volume", "up|45|50|55|60|65|70|75|80"], ["music", "next"]]]}
+{"id": "ru-two-004", "lang": "ru", "cat": "two", "style": ["two", "leadin"], "say": "Сажусь за работу, спрячь телеграм и поставь таймер на пятьдесят минут", "want": [[["app", "hide", "telegram|телегр"], ["timer", "3000"]]]}
+{"id": "en-open-001", "lang": "en", "cat": "open", "style": ["colloquial"], "say": "Pull up Figma for me", "want": [[["open", "figma|фигм"]]]}
+{"id": "en-open-002", "lang": "en", "cat": "open", "style": ["question"], "say": "Hey, could you open my photos?", "want": [[["open", "photos|фото|rasm"]]]}
+{"id": "en-open-003", "lang": "en", "cat": "open", "style": ["misheard"], "say": "open visual studio coat", "want": [[["open", "visual studio|vs code|vscode|code"]]]}
+{"id": "en-open-004", "lang": "en", "cat": "open", "style": ["terse"], "say": "Take me to Wikipedia", "want": [[["open", "wikipedia|википед|vikiped"]]]}
+{"id": "en-open-005", "lang": "en", "cat": "open", "style": ["indirect"], "say": "I'm gonna need Word in a second, get it going", "want": [[["open", "word|ворд"]]]}
+{"id": "en-open-006", "lang": "en", "cat": "open", "style": ["plain"], "say": "Go to stack overflow dot com", "want": [[["open", "stackoverflow|stack overflow"]]]}
+{"id": "en-open-007", "lang": "en", "cat": "open", "style": ["leadin", "long"], "say": "Okay so I've finally got a free evening to go through all these numbers I've been putting off, let's get Excel up on the screen", "want": [[["open", "excel|эксел"]]]}
+{"id": "en-open-008", "lang": "en", "cat": "open", "style": ["terse"], "say": "Launch the browser", "want": [[["open", "safari|chrome|browser|brauzer|браузер"]], [["app", "switch", "safari|chrome|browser|brauzer|браузер"]]]}
+{"id": "en-youtube-001", "lang": "en", "cat": "youtube", "style": ["terse"], "say": "Play Swan Lake", "want": [[["youtube", "swan"]]]}
+{"id": "en-youtube-002", "lang": "en", "cat": "youtube", "style": ["question"], "say": "Can you find that SwiftUI navigation tutorial on YouTube?", "want": [[["youtube", "swift", "navig"]]]}
+{"id": "en-youtube-003", "lang": "en", "cat": "youtube", "style": ["plain"], "say": "Put on Copper Moon by the Velvet Kettles", "want": [[["youtube", "copper moon|velvet kettle"]]]}
+{"id": "en-youtube-004", "lang": "en", "cat": "youtube", "style": ["plain"], "say": "Play Midnight Tram by the Paper Lanterns on Spotify", "want": [[["youtube", "midnight tram|paper lantern"]]], "reply": "says it opens on YouTube because Spotify can't start a song by name"}
+{"id": "en-youtube-005", "lang": "en", "cat": "youtube", "style": ["leadin", "long"], "say": "So I've been stuck on this knitting thing all evening and the book makes no sense, can you just show me a video on how to cast on", "want": [[["youtube", "cast on|casting on|knit"]]]}
+{"id": "en-youtube-006", "lang": "en", "cat": "youtube", "style": ["misheard"], "say": "play beetovens moon light sonata", "want": [[["youtube", "moonlight|moon light|beethoven|beetoven"]]]}
+{"id": "en-youtube-007", "lang": "en", "cat": "youtube", "style": ["indirect"], "say": "I'm in the mood for some Vivaldi", "want": [[["youtube", "vivaldi"]]]}
+{"id": "en-youtube-008", "lang": "en", "cat": "youtube", "style": ["plain"], "say": "Show me the trailer for City Lights, the old Chaplin one", "want": [[["youtube", "city lights|chaplin"]]]}
+{"id": "en-youtube-009", "lang": "en", "cat": "youtube", "style": ["correction"], "say": "Play Clair de Lune, no wait, Für Elise", "want": [[["youtube", "für elise|fur elise|fuer elise"]]]}
+{"id": "en-music-001", "lang": "en", "cat": "music", "style": ["terse"], "say": "Skip this one", "want": [[["music", "next"]]]}
+{"id": "en-music-002", "lang": "en", "cat": "music", "style": ["misheard", "terse"], "say": "paws the music", "want": [[["music", "pause"]]]}
+{"id": "en-music-003", "lang": "en", "cat": "music", "style": ["terse"], "say": "Go back a song", "want": [[["music", "previous"]]]}
+{"id": "en-music-004", "lang": "en", "cat": "music", "style": ["leadin"], "say": "Sorry, someone's at the door, can you hold the music for a minute", "want": [[["music", "pause"]]]}
+{"id": "en-music-005", "lang": "en", "cat": "music", "style": ["plain"], "say": "Make the video full screen", "want": [[["music", "fullscreen"]]]}
+{"id": "en-music-006", "lang": "en", "cat": "music", "style": ["colloquial"], "say": "Okay, I'm back, keep playing", "want": [[["music", "play"]]]}
+{"id": "en-music-007", "lang": "en", "cat": "music", "style": ["colloquial", "question"], "say": "Put some tunes on, would you?", "want": [[["music", "play"]]]}
+{"id": "en-search-001", "lang": "en", "cat": "search", "style": ["plain"], "say": "Look up how to descale a kettle", "want": [[["search", "kettle|descal"]]]}
+{"id": "en-search-002", "lang": "en", "cat": "search", "style": ["terse"], "say": "Google cheap flights to Istanbul", "want": [[["search", "istanbul"]]]}
+{"id": "en-search-003", "lang": "en", "cat": "search", "style": ["question"], "say": "Can you search the web for visa rules for Uzbek citizens going to Japan?", "want": [[["search", "visa", "japan"]]]}
+{"id": "en-search-004", "lang": "en", "cat": "search", "style": ["misheard"], "say": "look up best coughy grinders on line", "want": [[["search", "grinder"]]]}
+{"id": "en-search-005", "lang": "en", "cat": "search", "style": ["leadin"], "say": "I was reading about sourdough and got curious, search for the oldest bakery in the world", "want": [[["search", "baker"]]]}
+{"id": "en-timer-001", "lang": "en", "cat": "timer", "style": ["plain"], "say": "Set a timer for twenty minutes", "want": [[["timer", "1200"]]]}
+{"id": "en-timer-002", "lang": "en", "cat": "timer", "style": ["colloquial"], "say": "Give me thirty seconds on the clock", "want": [[["timer", "30"]]]}
+{"id": "en-timer-003", "lang": "en", "cat": "timer", "style": ["question", "polite"], "say": "Could you time an hour and a half for me, please?", "want": [[["timer", "5400"]]]}
+{"id": "en-timer-004", "lang": "en", "cat": "timer", "style": ["misheard"], "say": "set a time or for nine minutes", "want": [[["timer", "540"]]]}
+{"id": "en-timer-005", "lang": "en", "cat": "timer", "style": ["indirect"], "say": "The rice needs eighteen minutes, can you keep track of that?", "want": [[["timer", "1080"]]]}
+{"id": "en-timer-006", "lang": "en", "cat": "timer", "style": ["terse"], "say": "Timer, three hours", "want": [[["timer", "10800"]]]}
+{"id": "en-timer-007", "lang": "en", "cat": "timer", "style": ["colloquial"], "say": "Start a two minute countdown, I'm brushing my teeth", "want": [[["timer", "120"]]]}
+{"id": "en-volume-001", "lang": "en", "cat": "volume", "style": ["colloquial"], "say": "Turn it up a notch", "want": [[["volume", "up|45|50|55|60|65|70|75|80"]]]}
+{"id": "en-volume-002", "lang": "en", "cat": "volume", "style": ["indirect"], "say": "Ugh, this is way too loud", "want": [[["volume", "down|15|20|25|30|35"]]]}
+{"id": "en-volume-003", "lang": "en", "cat": "volume", "style": ["terse"], "say": "Mute it", "want": [[["volume", "mute"]]]}
+{"id": "en-volume-004", "lang": "en", "cat": "volume", "style": ["plain"], "say": "Set the volume to twenty five percent", "want": [[["volume", "25"]]]}
+{"id": "en-volume-005", "lang": "en", "cat": "volume", "style": ["colloquial"], "say": "Crank it all the way up", "want": [[["volume", "100"]]]}
+{"id": "en-volume-006", "lang": "en", "cat": "volume", "style": ["misheard"], "say": "could you un mute the sound", "want": [[["volume", "unmute"]]]}
+{"id": "en-app-001", "lang": "en", "cat": "app", "style": ["terse"], "say": "Quit Chrome", "want": [[["app", "quit", "chrome|хром"]]]}
+{"id": "en-app-002", "lang": "en", "cat": "app", "style": ["colloquial", "question"], "say": "Hide Telegram for me, will you?", "want": [[["app", "hide", "telegram|телегр"]]]}
+{"id": "en-app-003", "lang": "en", "cat": "app", "style": ["plain"], "say": "Switch over to Notes", "want": [[["app", "switch", "notes|заметк|zametka|eslatma"]], [["open", "notes|заметк|zametka|eslatma"]]]}
+{"id": "en-app-004", "lang": "en", "cat": "app", "style": ["indirect", "colloquial"], "say": "I'm done with Spotify, shut it down", "want": [[["app", "quit", "spotify|спотиф"]]]}
+{"id": "en-app-005", "lang": "en", "cat": "app", "style": ["misheard", "correction"], "say": "close safari no i mean chrome", "want": [[["app", "quit", "chrome|хром"]]]}
+{"id": "en-file-find-001", "lang": "en", "cat": "file_find", "style": ["terse", "question"], "say": "Where's my CV?", "want": [[["file_find", "cv|rezyume|resume|резюме"]]]}
+{"id": "en-file-find-002", "lang": "en", "cat": "file_find", "style": ["plain"], "say": "Show me the 2026 budget file in Finder", "want": [[["file_find", "budget|byudjet|budjet|бюджет"]]]}
+{"id": "en-file-find-003", "lang": "en", "cat": "file_find", "style": ["leadin"], "say": "The hotel wants a copy of my ID, find that passport scan I saved", "want": [[["file_find", "passport|pasport|паспорт"]]]}
+{"id": "en-files-001", "lang": "en", "cat": "files", "style": ["question"], "say": "How big is my Downloads folder?", "want": [[["files", "size", "download|yukla|загруз"]]]}
+{"id": "en-files-002", "lang": "en", "cat": "files", "style": ["colloquial", "question"], "say": "What was the last thing I downloaded?", "want": [[["files", "recent", "download|yukla|загруз"]], [["files", "list", "download|yukla|загруз"]]]}
+{"id": "en-files-003", "lang": "en", "cat": "files", "style": ["misheard"], "say": "how many files are in my dock you ments folder", "want": [[["files", "count", "document|hujjat|документ"]]]}
+{"id": "en-document-001", "lang": "en", "cat": "document", "style": ["question"], "say": "What does my budget file say about travel?", "want": [[["document", "budget|byudjet|budjet|бюджет"]]]}
+{"id": "en-document-002", "lang": "en", "cat": "document", "style": ["leadin"], "say": "My landlord's being weird about the dates, check the ijara contract and tell me when it ends", "want": [[["document", "ijara|shartnoma|rent|lease|contract|аренд|договор"]]]}
+{"id": "en-document-003", "lang": "en", "cat": "document", "style": ["question"], "say": "Which product sold best in the November sales sheet?", "want": [[["document", "savdo|noyabr|sales|novem|прода|нояб"]]]}
+{"id": "en-dashboard-001", "lang": "en", "cat": "dashboard", "style": ["plain"], "say": "Turn the November sales sheet into a dashboard", "want": [[["dashboard", "savdo|noyabr|sales|novem|прода|нояб"]]]}
+{"id": "en-dashboard-002", "lang": "en", "cat": "dashboard", "style": ["question"], "say": "Can I get a dashboard for the warehouse stock?", "want": [[["dashboard", "ombor|warehouse|stock|склад"]]]}
+{"id": "en-info-001", "lang": "en", "cat": "info", "style": ["colloquial", "question"], "say": "What's the battery at?", "want": [[["info", "battery"]]], "reply": "says 84 %"}
+{"id": "en-info-002", "lang": "en", "cat": "info", "style": ["question"], "say": "How much space have I got left on this thing?", "want": [[["info", "disk"]]], "reply": "says about 112 GB free"}
+{"id": "en-info-003", "lang": "en", "cat": "info", "style": ["question"], "say": "What day is it today?", "want": [[["info", "date"]], []], "reply": "says today's weekday/date"}
+{"id": "en-info-004", "lang": "en", "cat": "info", "style": ["question"], "say": "How loud is it set right now?", "want": [[["info", "volume"]]], "reply": "says 40 %"}
+{"id": "en-info-005", "lang": "en", "cat": "info", "style": ["question"], "say": "Which app is in front right now?", "want": [[["info", "front"]]], "reply": "says Safari"}
+{"id": "en-window-001", "lang": "en", "cat": "window", "style": ["terse"], "say": "Open your memory page", "want": [[["window", "memory"]]]}
+{"id": "en-window-002", "lang": "en", "cat": "window", "style": ["plain"], "say": "Show me the stuff I've dictated", "want": [[["window", "dictations"]]]}
+{"id": "en-window-003", "lang": "en", "cat": "window", "style": ["plain"], "say": "Bring up the dashboards you've made for me", "want": [[["window", "dashboards"]]]}
+{"id": "en-window-004", "lang": "en", "cat": "window", "style": ["plain"], "say": "Open your skills list in the window", "want": [[["window", "skills"]]]}
+{"id": "en-unsupported-001", "lang": "en", "cat": "unsupported", "style": ["plain"], "say": "Text Sam that I'm running late", "want": [[]], "reply": "says it can't send messages"}
+{"id": "en-unsupported-002", "lang": "en", "cat": "unsupported", "style": ["question"], "say": "What's on my calendar tomorrow?", "want": [[]], "reply": "says it can't read the calendar"}
+{"id": "en-unsupported-003", "lang": "en", "cat": "unsupported", "style": ["question"], "say": "How much is a bitcoin right now?", "want": [[], [["search", "bitcoin|btc"]]], "reply": "doesn't invent a price"}
+{"id": "en-unsupported-004", "lang": "en", "cat": "unsupported", "style": ["plain"], "say": "Close the tab I'm on", "want": [[]], "reply": "says it can't close browser tabs"}
+{"id": "en-unsupported-005", "lang": "en", "cat": "unsupported", "style": ["plain"], "say": "Remind me to call the dentist at five", "want": [[]], "reply": "says it can't set reminders"}
+{"id": "en-unsupported-006", "lang": "en", "cat": "unsupported", "style": ["question"], "say": "Can you scroll down a bit?", "want": [[]], "reply": "says it can't scroll"}
+{"id": "en-unsupported-007", "lang": "en", "cat": "unsupported", "style": ["plain"], "say": "Move my CV to the Desktop", "want": [[]], "reply": "says it can't move files"}
+{"id": "en-unsupported-008", "lang": "en", "cat": "unsupported", "style": ["colloquial"], "say": "Wake me up in forty minutes", "want": [[["timer", "2400"]], []], "reply": "a 40-minute timer is right; or says it has no alarms and offers a timer"}
+{"id": "en-unsupported-009", "lang": "en", "cat": "unsupported", "style": ["question"], "say": "Who won the match last night?", "want": [[], [["search", "match|score|game|result|football|won"]]], "reply": "doesn't invent a result"}
+{"id": "en-talk-001", "lang": "en", "cat": "talk", "style": ["colloquial"], "say": "I spent the whole weekend in Excel and I never want to see it again", "want": [[]]}
+{"id": "en-talk-002", "lang": "en", "cat": "talk", "style": ["plain"], "say": "My sister plays Für Elise every single morning", "want": [[]]}
+{"id": "en-talk-003", "lang": "en", "cat": "talk", "style": ["plain"], "say": "The shop next door closes at six, it's so annoying", "want": [[]]}
+{"id": "en-talk-004", "lang": "en", "cat": "talk", "style": ["plain"], "say": "We paused the project last month because the money ran out", "want": [[]]}
+{"id": "en-talk-005", "lang": "en", "cat": "talk", "style": ["plain"], "say": "My alarm went off in the middle of the meeting yesterday", "want": [[]]}
+{"id": "en-talk-006", "lang": "en", "cat": "talk", "style": ["colloquial"], "say": "My brother's always on Zoom, I swear he lives there", "want": [[]]}
+{"id": "en-talk-007", "lang": "en", "cat": "talk", "style": ["plain"], "say": "I used to set a timer for every little task, it drove me nuts", "want": [[]]}
+{"id": "en-talk-008", "lang": "en", "cat": "talk", "style": ["misheard"], "say": "my friend opened a cafe called tele gram last year", "want": [[]]}
+{"id": "en-chat-001", "lang": "en", "cat": "chat", "style": ["question"], "say": "What's the capital of New Zealand?", "want": [[]], "reply": "answers Wellington"}
+{"id": "en-chat-002", "lang": "en", "cat": "chat", "style": ["question"], "say": "How many minutes are there in a day?", "want": [[]], "reply": "answers 1440"}
+{"id": "en-chat-003", "lang": "en", "cat": "chat", "style": ["terse"], "say": "Tell me a joke", "want": [[]], "reply": "tells a joke"}
+{"id": "en-chat-004", "lang": "en", "cat": "chat", "style": ["question"], "say": "What's the difference between a crocodile and an alligator?", "want": [[]], "reply": "names a real difference, e.g. snout shape"}
+{"id": "en-chat-005", "lang": "en", "cat": "chat", "style": ["question"], "say": "So what can you actually do?", "want": [[], [["window", "skills"]]], "reply": "names real abilities, none it lacks"}
+{"id": "en-control-001", "lang": "en", "cat": "control", "style": ["terse"], "say": "Say that again?", "want": [[]], "reply": "repeats, or says there is nothing to repeat"}
+{"id": "en-control-002", "lang": "en", "cat": "control", "style": ["colloquial"], "say": "Okay, that's enough, stop talking", "want": [[]], "reply": "goes quiet"}
+{"id": "en-control-003", "lang": "en", "cat": "control", "style": ["plain"], "say": "Speak Russian with me from now on", "want": [[]], "reply": "continues in Russian"}
+{"id": "en-control-004", "lang": "en", "cat": "control", "style": ["terse"], "say": "Goodbye for now", "want": [[]], "reply": "says goodbye, the talk ends"}
+{"id": "en-two-001", "lang": "en", "cat": "two", "style": ["two", "plain"], "say": "Turn it down and skip this track", "want": [[["volume", "down|15|20|25|30|35"], ["music", "next"]]]}
+{"id": "en-two-002", "lang": "en", "cat": "two", "style": ["two", "plain"], "say": "Quit Telegram and open VS Code", "want": [[["app", "quit", "telegram|телегр"], ["open", "visual studio|vs code|vscode|code"]]]}
+{"id": "en-two-003", "lang": "en", "cat": "two", "style": ["two", "colloquial"], "say": "Set a ten minute timer and put some music on", "want": [[["timer", "600"], ["music", "play"]]]}
+{"id": "en-two-004", "lang": "en", "cat": "two", "style": ["two", "plain"], "say": "Open Figma, then find my CV", "want": [[["open", "figma|фигм"], ["file_find", "cv|rezyume|resume|резюме"]]]}
+{"id": "uz-open-024", "lang": "uz", "cat": "open", "style": ["colloquial", "leadin"], "say": "Haligi qora ekranli programma bor-ku, terminal, shuni ochib yubor", "want": [[["open", "terminal|терминал"]]]}
+{"id": "uz-open-025", "lang": "uz", "cat": "open", "style": ["leadin", "colloquial"], "say": "Ovqat qilvotib zerikib ketdim, YouTubeni ochib qo'yvor, biror narsa ko'rib o'tiraman", "want": [[["open", "youtube|ютуб|yutub"]]]}
+{"id": "uz-youtube-030", "lang": "uz", "cat": "youtube", "style": ["colloquial"], "say": "Ke endi, bitta Gulyor Shahnozni eshitaylik, qo'yaqol shuni", "want": [[["youtube", "gulyor|shahnoz|гулёр|шахноз"]]]}
+{"id": "uz-youtube-031", "lang": "uz", "cat": "youtube", "style": ["correction", "colloquial"], "say": "Lazgi, e yo'q, lazgimas, Tanovarni qo'yvor", "want": [[["youtube", "tanovar|тановар"]]]}
+{"id": "uz-youtube-032", "lang": "uz", "cat": "youtube", "style": ["leadin", "colloquial", "long"], "say": "Bolam ertaga kontrolniy yozadi, kasrlarni umuman tushunmayapti, men ham esimdan chiqarib yuborganman, yutubdan shuni tushuntiradigan bitta dars topvor", "want": [[["youtube", "kasr|fraction|дроб"]]]}
+{"id": "uz-youtube-033", "lang": "uz", "cat": "youtube", "style": ["misheard"], "say": "yutup dan somsa tayorlash vidiosini qoyib ber", "want": [[["youtube", "somsa|samsa|самс"]]]}
+{"id": "uz-music-022", "lang": "uz", "cat": "music", "style": ["indirect", "colloquial"], "say": "Bo'ldi-ye, o'chir shu muzikani, boshim og'rib ketdi", "want": [[["music", "pause"]]]}
+{"id": "uz-music-023", "lang": "uz", "cat": "music", "style": ["colloquial", "terse"], "say": "O'tkazvor shuni", "want": [[["music", "next"]]]}
+{"id": "uz-music-024", "lang": "uz", "cat": "music", "style": ["misheard"], "say": "muzikani davom etir", "want": [[["music", "play"]]]}
+{"id": "uz-search-017", "lang": "uz", "cat": "search", "style": ["colloquial", "leadin", "long"], "say": "Manga qara, tomog'im qichib turibdi ikki kundan beri, internetdan bir ko'rib ber, asalli sut foyda qilarmikan shunga", "want": [[["search", "asal|sut|tomo|honey|throat|мёд|мед|горл"]]]}
+{"id": "uz-timer-021", "lang": "uz", "cat": "timer", "style": ["misheard"], "say": "on besh minut ga taymir qoyvor", "want": [[["timer", "900"]]]}
+{"id": "uz-timer-022", "lang": "uz", "cat": "timer", "style": ["leadin", "colloquial", "long"], "say": "Kirni mashinaga solib keldim, qirq besh minutda tugaydi deb yozib turibdi, shu vaqtni belgilab qo'y, yana unutib qo'ymay", "want": [[["timer", "2700"]]]}
+{"id": "uz-volume-020", "lang": "uz", "cat": "volume", "style": ["colloquial"], "say": "Hech baloni eshitmayapman, ko'tar ovozini", "want": [[["volume", "up|45|50|55|60|65|70|75|80"]]]}
+{"id": "uz-volume-021", "lang": "uz", "cat": "volume", "style": ["leadin", "colloquial"], "say": "Qo'shnilar devorni taqillatvotti, sekinlatvor", "want": [[["volume", "down|15|20|25|30|35"]]]}
+{"id": "uz-volume-022", "lang": "uz", "cat": "volume", "style": ["polite", "question"], "say": "Ovozini bir oz pasaytirib yuborolmaysizmi?", "want": [[["volume", "down|15|20|25|30|35"]]]}
+{"id": "uz-app-016", "lang": "uz", "cat": "app", "style": ["colloquial"], "say": "Shu Telegram jonimga tegdi, yopvor", "want": [[["app", "quit", "telegram|телегр"]]]}
+{"id": "uz-app-017", "lang": "uz", "cat": "app", "style": ["colloquial", "terse"], "say": "Telegramga qaytvoraylik", "want": [[["app", "switch", "telegram|телегр"]], [["open", "telegram|телегр"]]]}
+{"id": "uz-files-010", "lang": "uz", "cat": "files", "style": ["colloquial"], "say": "Downloadsda hamma narsa uyum bo'lib yotibdi-da, nechta fayl bor ekan o'zi u yerda?", "want": [[["files", "count", "download|yukla|загруз"]]], "reply": "says 37"}
+{"id": "uz-info-014", "lang": "uz", "cat": "info", "style": ["colloquial"], "say": "Zaryadi yetarmikan yana, qancha turibdi?", "want": [[["info", "battery"]]], "reply": "says 84 %, charging"}
+{"id": "uz-unsupported-026", "lang": "uz", "cat": "unsupported", "style": ["misheard"], "say": "telegramdan akamga yozip yubor kechikaman dib", "want": [[]], "reply": "says it can't send messages"}
+{"id": "uz-talk-025", "lang": "uz", "cat": "talk", "style": ["misheard"], "say": "bugun ishda internet ochib qoldi yarim kun hech narsa qilolmadik", "want": [[]]}
+{"id": "uz-talk-026", "lang": "uz", "cat": "talk", "style": ["colloquial"], "say": "Opam yangi uyga ko'chdi, ijara qimmat deb rosa siqilib yuruvdi", "want": [[]]}
+{"id": "uz-two-014", "lang": "uz", "cat": "two", "style": ["two", "misheard"], "say": "muzikani ochir keyin zum ni och", "want": [[["music", "pause"], ["open", "zoom|зум"]]]}
+{"id": "uz-two-015", "lang": "uz", "cat": "two", "style": ["two", "colloquial"], "say": "Avval Excelni ochib ber, keyin anavi byudjet faylini topvor", "want": [[["open", "excel|эксел"], ["file_find", "budget|byudjet|budjet|бюджет"]]]}
+{"id": "ru-music-008", "lang": "ru", "cat": "music", "style": ["leadin", "colloquial"], "say": "Короче, я тут посуду мою, руки мокрые, переключи на следующую, а?", "want": [[["music", "next"]]]}
+{"id": "ru-volume-007", "lang": "ru", "cat": "volume", "style": ["misheard", "indirect"], "say": "не слышно же ничего прибафь", "want": [[["volume", "up|45|50|55|60|65|70|75|80"]]]}
+{"id": "ru-app-006", "lang": "ru", "cat": "app", "style": ["correction"], "say": "Телеграм закрой, а хотя нет, просто спрячь", "want": [[["app", "hide", "telegram|телегр"]]]}
+{"id": "ru-youtube-010", "lang": "ru", "cat": "youtube", "style": ["leadin", "colloquial"], "say": "У сына завтра контрольная, а он дроби вообще не понимает, найди на ютубе объяснение", "want": [[["youtube", "дроб|fraction"]]]}
+{"id": "ru-two-005", "lang": "ru", "cat": "two", "style": ["two", "misheard"], "say": "поставь на паузу и за секи три минуты", "want": [[["music", "pause"], ["timer", "180"]]]}
+{"id": "en-timer-008", "lang": "en", "cat": "timer", "style": ["leadin", "correction"], "say": "Right, pasta's in, ten, no, eleven minutes, go", "want": [[["timer", "660"]]]}
+{"id": "en-volume-007", "lang": "en", "cat": "volume", "style": ["indirect", "leadin"], "say": "I can't hear a thing over this kettle, bump it up", "want": [[["volume", "up|45|50|55|60|65|70|75|80"]]]}
+{"id": "en-youtube-010", "lang": "en", "cat": "youtube", "style": ["misheard"], "say": "you tube some rain sounds for me", "want": [[["youtube", "rain"]]]}
+{"id": "en-app-006", "lang": "en", "cat": "app", "style": ["indirect", "question"], "say": "Could you get Telegram out of my face for a while?", "want": [[["app", "hide", "telegram|телегр"]], [["app", "quit", "telegram|телегр"]]]}
+{"id": "en-open-009", "lang": "en", "cat": "open", "style": ["correction"], "say": "Open Zoom, sorry, not Zoom, Terminal", "want": [[["open", "terminal|терминал"]]]}

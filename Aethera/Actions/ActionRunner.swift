@@ -5,6 +5,8 @@ import AppKit
 final class ActionRunner {
     private let brain: CommandBrain
     let timers = TimerCenter()
+    /// `--selftest-requests`: notes what would be done and returns its facts; nothing is done on this Mac.
+    var standIn: ((Intent, String, SpokenLanguage, CommandBrain) async -> String)?
 
     init(brain: CommandBrain) {
         self.brain = brain
@@ -18,6 +20,7 @@ final class ActionRunner {
     /// `heardUzbek`: the request was heard in Uzbek (texts Aethera writes may be Uzbek; replies are never spoken in it).
     func run(_ intent: Intent, command: String, language l: SpokenLanguage,
              answerContext: String? = nil, heardUzbek: Bool = false) async -> String {
+        if let standIn, intent.tool != .answer { return await standIn(intent, command, l, brain) }
         switch intent.tool {
         case .browserOpen:
             // "Open my downloads" reaches here through the "open …" rule — a folder, not a website.
