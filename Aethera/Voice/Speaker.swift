@@ -27,6 +27,8 @@ final class Speaker: NSObject {
     private static let duckedVolume: Float = 0.12
     /// Short replies rendered once and replayed ("Yes, sir?", "Very well.") — idea from Mycroft's TTS cache.
     private var phraseCache: [String: PCMChunk] = [:]
+    /// Ends the Gapiring sentence being streamed (its model stops at the next chunk).
+    private var stopStream: (@Sendable () -> Void)?
 
     /// One output for everything instead of the microphone's engine or the standalone one (`--selftest-first-sound`).
     private let fixedOutput: (any VoiceOutput)?
@@ -47,7 +49,8 @@ final class Speaker: NSObject {
         let stops = interruptions
         for part in parts {
             guard interruptions == stops else { return }   // "stop" in the middle ends the whole reply
-            await speak(part.text, language: part.language)
+            // So does a newer reply cutting in: the rest of this one must not cut it in turn (review 2026-12-15).
+            guard await speak(part.text, language: part.language) else { return }
         }
     }
 
@@ -110,6 +113,8 @@ final class Speaker: NSObject {
     }
 
     private func halt() {
+        stopStream?()
+        stopStream = nil
         generation += 1
         isSpeaking = false
         currentText = ""
@@ -129,7 +134,9 @@ final class Speaker: NSObject {
         return standalone
     }
 
-    private func speak(_ text: String, language: SpokenLanguage) async {
+    /// Says `text` in one voice; false when it was cut (a stop, or a newer reply).
+    @discardableResult
+    private func speak(_ text: String, language: SpokenLanguage) async -> Bool {
         let voices = Voices.usable(for: language)
         halt()
         let gen = generation
@@ -139,26 +146,85 @@ final class Speaker: NSObject {
         let sentences = SpeechAudio.sentences(text)
         let target = output
         target.setVolume(1)
-        var next: Task<PCMChunk?, Never>? = Task { await render(sentences[0], voices, language, first: true) }
-        for i in sentences.indices {
+        var next: Task<PCMChunk?, Never>?
+        var from = 0
+        if let synth = await streamingVoice(sentences[0], voices) {
+            guard gen == generation else { return false }   // cut while the voice loaded: start nothing
+            // Gapiring starts the first sentence while it makes the rest of it (~0.3 s sooner); the next sentence
+            // renders behind it on the same queue, as before.
+            let stream = synth.stream(sentences[0])
+            stopStream = stream.stop
+            if sentences.count > 1 { next = Task { await render(sentences[1], voices, language, first: false) } }
+            guard await playStreamed(stream.chunks, key: cacheKey(sentences[0], voices, short: true), to: target, gen: gen)
+            else { return false }
+            from = 1
+        } else {
+            next = Task { await render(sentences[0], voices, language, first: true) }
+        }
+        for i in sentences.indices.dropFirst(from) {
             let buf = await next?.value
             next = i + 1 < sentences.count
                 ? Task { await render(sentences[i + 1], voices, language, first: false) } : nil
-            guard gen == generation else { return }
+            guard gen == generation else { return false }
             guard let buf else { continue }
             await target.play(buf)
         }
+        return gen == generation
+    }
+
+    /// Gapiring, loaded, for a first sentence that is not already in the phrase cache — else nil (the whole-sentence
+    /// path: other voices render a sentence in a few tens of ms).
+    private func streamingVoice(_ sentence: String, _ voices: [Voices.Voice]) async -> GapiringSynth? {
+        guard case .gapiring? = voices.first, cacheKey(sentence, voices, short: false).flatMap({ phraseCache[$0] }) == nil
+        else { return nil }
+        return await gapiringSynth().value
+    }
+
+    /// Queues each chunk as it comes (waiting for each to finish would leave a gap before the next), then waits for the
+    /// last to play. True when the sentence played to its end; a short one is kept in the phrase cache then.
+    private func playStreamed(_ chunks: AsyncThrowingStream<[Float], Error>, key: String?, to target: VoiceOutput,
+                              gen: Int) async -> Bool {
+        var all: [Float] = []
+        var whole = true
+        do {
+            for try await samples in chunks {
+                guard gen == generation else { return false }   // a late chunk must not restart a stopped player
+                guard let buf = SpeechAudio.buffer(samples, sampleRate: GapiringSynth.sampleRate) else { continue }
+                target.enqueue(PCMChunk(buffer: buf))
+                if key != nil { all += samples }
+            }
+        } catch {
+            whole = false   // the model failed mid-line (logged): what came is played, none of it is kept
+        }
+        guard gen == generation else { return false }
+        stopStream = nil
+        // A few silent samples after the last chunk: when they have played, everything before them has.
+        if let tail = SpeechAudio.buffer([Float](repeating: 0, count: 240), sampleRate: GapiringSynth.sampleRate) {
+            await target.play(PCMChunk(buffer: tail))
+        }
+        guard gen == generation else { return false }
+        if whole, let key, let buf = SpeechAudio.buffer(all, sampleRate: GapiringSynth.sampleRate) {
+            remember(PCMChunk(buffer: buf), key)
+        }
+        return true
+    }
+
+    /// The phrase-cache key of a sentence; nil (`short`) when it is too long to keep.
+    private func cacheKey(_ sentence: String, _ voices: [Voices.Voice], short: Bool) -> String? {
+        if short, sentence.split(separator: " ").count > 10 { return nil }
+        return "\(voices.first.map { "\($0)" } ?? "-")|\(sentence)"
+    }
+
+    private func remember(_ chunk: PCMChunk, _ key: String) {
+        if phraseCache.count >= 64 { phraseCache.removeAll() }
+        phraseCache[key] = chunk
     }
 
     private func render(_ sentence: String, _ voices: [Voices.Voice], _ language: SpokenLanguage,
                         first: Bool) async -> PCMChunk? {
-        let key = "\(voices.first.map { "\($0)" } ?? "-")|\(sentence)"
-        if first, let hit = phraseCache[key] { return hit }
+        if first, let key = cacheKey(sentence, voices, short: false), let hit = phraseCache[key] { return hit }
         let chunk = await renderUncached(sentence, voices, language, first: first)
-        if first, let chunk, sentence.split(separator: " ").count <= 10 {
-            if phraseCache.count >= 64 { phraseCache.removeAll() }
-            phraseCache[key] = chunk
-        }
+        if first, let chunk, let key = cacheKey(sentence, voices, short: true) { remember(chunk, key) }
         return chunk
     }
 

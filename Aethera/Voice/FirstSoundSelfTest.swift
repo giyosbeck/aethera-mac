@@ -93,6 +93,11 @@ enum FirstSoundSelfTest {
             await inner.play(chunk)
         }
 
+        func enqueue(_ chunk: PCMChunk) {
+            note(chunk)
+            inner.enqueue(chunk)
+        }
+
         func stopPlayback() {
             playheadEnd = nil
             inner.stopPlayback()

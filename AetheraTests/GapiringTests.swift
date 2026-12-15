@@ -73,6 +73,46 @@ struct GapiringTests {
         #expect(audio.contains { abs($0) > 0.05 })
         #expect((1.0...4.0).contains(Double(audio.count) / GapiringSynth.sampleRate))
     }
+
+    @Test("A streamed line starts after one frame and adds up to the whole line: the voice starts sooner, sounds the same",
+          .enabled(if: installed, "models/gapiring missing"))
+    func streamIsTheWholeLine() async throws {
+        let synth = try GapiringSynth(directory: Self.model)
+        // A short line, digits read as words, and one long enough to be cut into pieces with a pause between them.
+        for text in ["Xoʻp, taymer oʻn daqiqaga qoʻyildi.", "Uchrashuv 14:30 da, batareya 87%, xabarni Telegramga yubordim.",
+                     "Bugun sizda uchta uchrashuv bor: birinchisi soat oʻnda direktor bilan, ikkinchisi tushdan keyin "
+                     + "soat ikkida mijozlar bilan, uchinchisi esa kechqurun soat oltida butun jamoa bilan oʻtadi."] {
+            let whole = try synth.render(text)
+            var chunks: [[Float]] = []
+            for try await chunk in synth.stream(text).chunks { chunks.append(chunk) }
+            let first = Double(chunks.first?.count ?? 0) / GapiringSynth.sampleRate
+            #expect(first > 0 && first <= 0.1, "first chunk \(first) s: the voice would wait for more than one frame")
+            let joined = chunks.flatMap { $0 }
+            #expect(joined.count == whole.count)
+            if (whole.map(abs).max() ?? 0) < GapiringSynth.peak {   // render scaled nothing down: same samples
+                let diff = zip(joined, whole).map { abs($0 - $1) }.max() ?? 1
+                #expect(diff < 1e-4, "\(text): streamed audio differs from the whole line by \(diff)")
+            } else {
+                #expect((joined.map(abs).max() ?? 1) <= GapiringSynth.peak)
+            }
+        }
+    }
+
+    @Test("Stopping a streamed line ends it within a chunk or two and frees the voice for the next reply at once",
+          .enabled(if: installed, "models/gapiring missing"))
+    func streamStops() async throws {
+        let synth = try GapiringSynth(directory: Self.model)
+        let text = "Toshkentda hozir oʻn ikki daraja issiq, kechqurun yomgʻir yogʻishi mumkin."
+        let full = try synth.render(text).count
+        let stream = synth.stream(text)
+        var got = 0
+        for try await chunk in stream.chunks {
+            got += chunk.count
+            stream.stop()
+        }
+        #expect(got > 0 && got < full / 4, "\(got) of \(full) samples made after the stop")
+        #expect(!(await synth.synthesize("Salom.")).isEmpty)
+    }
 }
 
 /// Gapiring reads no digits (owner's check sentence: «Uchrashuv 14:30 da, batareya 87%, …»), so every number in an

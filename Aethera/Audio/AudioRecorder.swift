@@ -147,13 +147,25 @@ final class AudioRecorder: @unchecked Sendable {
     func play(_ chunk: PCMChunk) async {
         let buffer = chunk.buffer
         guard isRunning else { return }
-        if playerFormat != buffer.format {
-            engine.connect(player, to: engine.mainMixerNode, format: buffer.format)
-            playerFormat = buffer.format
-        }
+        connectPlayer(for: buffer.format)
         await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
             player.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { _ in c.resume() }
             if !player.isPlaying { player.play() }
+        }
+    }
+
+    /// Queues one buffer after those already queued and returns at once (a voice streamed as it is made).
+    func enqueue(_ chunk: PCMChunk) {
+        guard isRunning else { return }
+        connectPlayer(for: chunk.buffer.format)
+        player.scheduleBuffer(chunk.buffer)
+        if !player.isPlaying { player.play() }
+    }
+
+    private func connectPlayer(for format: AVAudioFormat) {
+        if playerFormat != format {
+            engine.connect(player, to: engine.mainMixerNode, format: format)
+            playerFormat = format
         }
     }
 

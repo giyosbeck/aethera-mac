@@ -13,6 +13,9 @@ struct PCMChunk: @unchecked Sendable {
 @MainActor
 protocol VoiceOutput: AnyObject {
     func play(_ chunk: PCMChunk) async
+    /// Queues a buffer after those already queued and returns at once — a voice streamed as it is made, where waiting
+    /// for each piece to finish would leave a gap before the next.
+    func enqueue(_ chunk: PCMChunk)
     func stopPlayback()
     func setVolume(_ volume: Float)
 }
@@ -23,6 +26,7 @@ final class RecorderOutput: VoiceOutput {
     init(recorder: AudioRecorder) { self.recorder = recorder }
     var isAvailable: Bool { recorder.isRunning }
     func play(_ chunk: PCMChunk) async { await recorder.play(chunk) }
+    func enqueue(_ chunk: PCMChunk) { recorder.enqueue(chunk) }
     func stopPlayback() { recorder.stopPlayback() }
     func setVolume(_ volume: Float) { recorder.setPlaybackVolume(volume) }
 }
@@ -41,15 +45,25 @@ final class StandaloneOutput: VoiceOutput {
 
     func play(_ chunk: PCMChunk) async {
         let buffer = chunk.buffer
-        if format != buffer.format {
-            engine.connect(node, to: engine.mainMixerNode, format: buffer.format)
-            format = buffer.format
-        }
-        if !engine.isRunning { try? engine.start() }
+        prepare(for: buffer.format)
         await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
             node.scheduleBuffer(buffer, completionCallbackType: .dataPlayedBack) { _ in c.resume() }
             if !node.isPlaying { node.play() }
         }
+    }
+
+    func enqueue(_ chunk: PCMChunk) {
+        prepare(for: chunk.buffer.format)
+        node.scheduleBuffer(chunk.buffer)
+        if !node.isPlaying { node.play() }
+    }
+
+    private func prepare(for bufferFormat: AVAudioFormat) {
+        if format != bufferFormat {
+            engine.connect(node, to: engine.mainMixerNode, format: bufferFormat)
+            format = bufferFormat
+        }
+        if !engine.isRunning { try? engine.start() }
     }
 
     func stopPlayback() { node.stop() }

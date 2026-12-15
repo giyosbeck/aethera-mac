@@ -4,6 +4,7 @@
 // CC BY 4.0: "Gapiring by Gapi (https://gapi.uz), an adaptation of Kyutai Pocket TTS
 // (https://huggingface.co/kyutai/pocket-tts), CC BY 4.0".
 import Foundation
+import os
 
 /// Uzbek neural voice (owner 2026-12-15): Gapiring Edge v2, the male voice m1, 24 kHz mono, about 10× faster than real
 /// time on two cores. The model does not read digits: `UzbekNumbers.spoken` turns numbers, times and percentages into
@@ -50,18 +51,53 @@ final class GapiringSynth: @unchecked Sendable {
         }
     }
 
+    /// One sentence as the model makes it (owner 2026-12-15, "make Gapiring streaming"): the first chunk after one
+    /// frame (80 ms of audio, ~20 ms of work), so the voice starts while the rest is made instead of after all of it.
+    /// The same pieces, gaps and numbers-as-words as `render`. A whole line can't be scaled down once its start is
+    /// playing, so a sample over `peak` lowers the gain from that chunk on. Calling `stop` (or dropping the stream)
+    /// ends the line at its next chunk, so the queue is free for the next one at once.
+    func stream(_ text: String) -> (chunks: AsyncThrowingStream<[Float], Error>, stop: @Sendable () -> Void) {
+        let (chunks, cont) = AsyncThrowingStream<[Float], Error>.makeStream()
+        let stopped = OSAllocatedUnfairLock(initialState: false)
+        let stop: @Sendable () -> Void = { stopped.withLock { $0 = true } }
+        cont.onTermination = { _ in stop() }
+        queue.async { [self] in
+            var gain: Float = 1
+            do {
+                try pieces(text) { chunk in
+                    guard !stopped.withLock({ $0 }) else { return false }
+                    let loudest = chunk.reduce(Float(0)) { max($0, abs($1)) }
+                    if loudest * gain > Self.peak { gain = Self.peak / loudest }
+                    cont.yield(gain == 1 ? chunk : chunk.map { $0 * gain })
+                    return true
+                }
+                cont.finish()
+            } catch {
+                Log.app.error("gapiring: \(String(describing: error), privacy: .public)")
+                cont.finish(throwing: error)
+            }
+        }
+        return (chunks, stop)
+    }
+
     /// Synchronous rendering (call on `queue`, or from a self-test that owns this instance).
     func render(_ text: String) throws -> [Float] {
-        let tags = try GapiringText.tags(role: Self.role, manner: Self.manner)
         var out: [Float] = []
-        let gap = [Float](repeating: 0, count: Int(0.25 * Self.sampleRate))
-        for (i, piece) in GapiringText.pieces(UzbekNumbers.spoken(text), role: Self.role).enumerated() {
-            if i > 0 { out += gap }
-            try engine.stream(piece, voice: Self.voice, tags: tags, seed: Self.seed) { out += $0; return true }
-        }
+        try pieces(text) { out += $0; return true }
         let loudest = out.reduce(Float(0)) { max($0, abs($1)) }
         if loudest > Self.peak { out = out.map { $0 * (Self.peak / loudest) } }
         return out
+    }
+
+    /// The audio of a line in the order it is made, 0.25 s of silence between its pieces; `onChunk` returns false to
+    /// end the line there.
+    private func pieces(_ text: String, _ onChunk: ([Float]) -> Bool) throws {
+        let tags = try GapiringText.tags(role: Self.role, manner: Self.manner)
+        let gap = [Float](repeating: 0, count: Int(0.25 * Self.sampleRate))
+        for (i, piece) in GapiringText.pieces(UzbekNumbers.spoken(text), role: Self.role).enumerated() {
+            if i > 0, !onChunk(gap) { return }
+            guard try engine.stream(piece, voice: Self.voice, tags: tags, seed: Self.seed, onChunk: onChunk) else { return }
+        }
     }
 
     /// The token ids the model reads for one piece (for the tests).
@@ -94,10 +130,6 @@ final class GapiringEngine {
         self.dir = dir
         let ort = try OrtRuntime(name: "aethera-gapiring", threads: threads)
         self.ort = ort
-        textCond = try ort.session(dir.appendingPathComponent("text_conditioner_int8.onnx"))
-        main = try ort.session(dir.appendingPathComponent("flow_lm_main_int8.onnx"))
-        flow = try ort.session(dir.appendingPathComponent("flow_lm_flow_int8.onnx"))
-        decoder = try ort.session(dir.appendingPathComponent("mimi_decoder_int8.onnx"))
         guard let m = try JSONSerialization.jsonObject(with: Data(contentsOf: dir.appendingPathComponent("bundle.json"))) as? [String: Any] else {
             throw GapiringError.model("bundle.json: not an object")
         }
@@ -129,6 +161,21 @@ final class GapiringEngine {
         mimiStart = try mimiStates.map { try take("mimi_" + $0.input) }
         emptySequence = try take("empty_sequence")
         emptyText = try take("empty_text")
+        // The four graphs last, and released here if one fails: `deinit` does not run when `init` throws, so sessions
+        // opened before a later failure used to stay in memory (review 2026-12-15).
+        var opened: [OpaquePointer] = []
+        do {
+            for name in ["text_conditioner_int8", "flow_lm_main_int8", "flow_lm_flow_int8", "mimi_decoder_int8"] {
+                opened.append(try ort.session(dir.appendingPathComponent("\(name).onnx")))
+            }
+        } catch {
+            opened.forEach(ort.release)
+            throw error
+        }
+        textCond = opened[0]
+        main = opened[1]
+        flow = opened[2]
+        decoder = opened[3]
     }
 
     deinit {
