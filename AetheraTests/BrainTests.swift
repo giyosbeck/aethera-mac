@@ -579,11 +579,32 @@ struct StreamedAnswerTests {
         let got = Got()
         let f = FirstSentence { got.lines.append($0) }
         f.offer("Anvar is")
-        f.offer("Anvar is cheaper.")
-        f.offer("Anvar is cheaper. Bekzod")
+        f.offer("Anvar is cheaper. Bek")  // the API's piece crossed the sentence end
         f.offer("Anvar is cheaper. Bekzod is faster.")
         #expect(got.lines == ["Anvar is cheaper."])
         #expect(!CommandBrain.sentenceDone("It is 5 p.m."))  // "p.m." is not the end of a sentence
+    }
+
+    @Test("The voice starts at the first sentence's end, wherever the piece was cut — not when the whole answer is in")
+    func crossing() {
+        let cases = [
+            ("Romanni Lev Tolstoy yozgan. U", "Romanni Lev Tolstoy yozgan."),
+            ("Лев Толстой. Он писал его шесть лет", "Лев Толстой."),
+            ("Rostdanmi? Ha, shunday", "Rostdanmi?"),
+            ("It is called \"War and Peace.\" It came", "It is called \"War and Peace.\""),
+            ("It opens at 5 p.m. in the summer. Bring", "It opens at 5 p.m. in the summer."),
+        ]
+        for (text, first) in cases { #expect(CommandBrain.firstSentence(in: text) == first, "\(text)") }
+    }
+
+    @Test("Initials, shortened words and numbers don't cut a sentence in two: half a sentence said aloud sounds broken")
+    func notTheEnd() {
+        for text in ["Romanni Lev Tolstoy yozgan.",  // nothing follows yet: it may still be "…yozgan.5"
+                     "Роман написал Л. Н. Толстой в", "В 1869 г. Толстой", "Это 384 тыс. Километров", "It is 5 p.m. Tashkent",
+                     "Ask Dr. Smith about", "Bu 384.4 ming km", "1. Birinchi", "Hmm… maybe so", "«Кто там?» — спросил",
+                     "[Now: Monday. Tashkent"] {
+            #expect(CommandBrain.firstSentence(in: text) == nil, "\(text)")
+        }
     }
 }
 

@@ -241,6 +241,24 @@ actor CommandBrain {
         return ends >= 2
     }
 
+    /// The first sentence of a reply still being written, once the next one has begun; nil until then. An API's pieces
+    /// cross sentence ends ("…yozgan. U"), so waiting for the text to stop exactly at a full stop nearly always meant
+    /// waiting for the whole answer (2026-12-15). "5 p.m.", "Л. Н. Толстой", "1869 г.", "1.5 mln. km" don't end one.
+    nonisolated static func firstSentence(in text: String) -> String? {
+        guard !text.hasPrefix("[") else { return nil }  // the context line, being copied back
+        var from = text.startIndex
+        while let end = text.range(of: #"[.!?…]+["»”’)]*\s+(?=\S)"#, options: .regularExpression, range: from..<text.endIndex) {
+            from = end.upperBound
+            let sentence = text[..<end.upperBound].trimmingCharacters(in: .whitespacesAndNewlines)
+            let next = text[end.upperBound]
+            guard !next.isLowercase, !"—–-,;:)".contains(next), sentence.contains(where: \.isLetter) else { continue }
+            let lastWord = (sentence.split(whereSeparator: \.isWhitespace).last.map(String.init) ?? sentence).lowercased()
+            let short = #"^["«“(]*((\p{L}\.)+|(mr|mrs|ms|dr|st|no|vs|prof|jr|sr|gen|approx|тыс|млн|млрд|трлн|руб|ул|им|гг|вв|стр|проф|акад|св|mln|mlrd|trln|prof|akad)\.)$"#
+            if lastWord.range(of: short, options: .regularExpression) == nil { return sentence }
+        }
+        return nil
+    }
+
     nonisolated static func sentenceDone(_ text: String) -> Bool {
         let t = text.trimmingCharacters(in: .whitespaces)
         guard let last = t.last, ".!?".contains(last) else { return false }
@@ -415,7 +433,8 @@ enum ModelPaths {
     }
 }
 
-/// Hands the first complete sentence of a reply over once, while generation goes on.
+/// Hands the first complete sentence of a reply over once, while generation goes on. (A reply of one sentence never
+/// comes through here: it is whole by then, and said as a whole.)
 final class FirstSentence: @unchecked Sendable {
     private let lock = NSLock()
     private var done = false
@@ -424,12 +443,12 @@ final class FirstSentence: @unchecked Sendable {
     init(_ handler: (@Sendable (String) -> Void)?) { self.handler = handler }
 
     func offer(_ text: String) {
-        guard let handler, CommandBrain.sentenceDone(text), !text.isEmpty else { return }
+        guard let handler, !lock.withLock({ done }), let sentence = CommandBrain.firstSentence(in: text) else { return }
         let fire: Bool = lock.withLock {
             if done { return false }
             done = true
             return true
         }
-        if fire { handler(text) }
+        if fire { handler(sentence) }
     }
 }
