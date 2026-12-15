@@ -24,7 +24,7 @@ enum AppLauncher {
     ]
 
     /// Words that mean "the website, not the app".
-    private nonisolated static let webWords = #"\b(site|website|web ?page|\.com|dot com|in (the )?browser|сайт|в браузере)\b"#
+    private nonisolated static let webWords = #"\b(site|website|web ?page|\.(com|ru|uz|org|net|io)|dot com|in (the )?browser|сайт|в браузере)\b"#
 
     /// Names to try for a spoken target: "simulator.apple.com" → ["simulator.apple.com", "simulator"].
     nonisolated static func candidates(_ target: String) -> [String] {

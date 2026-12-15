@@ -10,7 +10,7 @@ the older benches. `want` lists acceptable outcomes, each an ordered list of act
 `run` starts `Aethera --selftest-requests`: the real conversation code, with the words given instead of recognised and
 the actions noted instead of done. `--judge` lets a model read each reply against what was really done.
 """
-import argparse, collections, concurrent.futures, hashlib, itertools, json, os, pathlib, re, subprocess, sys, time, urllib.error, urllib.request
+import argparse, collections, concurrent.futures, hashlib, itertools, json, os, pathlib, re, subprocess, sys, time, urllib.error, urllib.request, threading
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SETS = [ROOT / "bench/voice/singles.jsonl", ROOT / "bench/voice/dialogues.jsonl"]
@@ -80,7 +80,32 @@ def spoken(todo):
 def run(args):
     app = pathlib.Path(args.app); binary = app / "Contents/MacOS/Aethera" if app.suffix == ".app" else app
     todo = [c for c in (spoken(cases(args.set)) if args.voice else cases(args.set)) if not args.only or any(c["id"].startswith(o) for o in args.only.split(","))]
-    out = pathlib.Path(args.out); got, usage = {}, collections.Counter()
+    out = pathlib.Path(args.out); got, usage, cut = {}, collections.Counter(), []
+    kept = out.with_suffix(".partial")  # every finished case, as it comes: a run that was cut goes on from here
+    for line in kept.read_text().splitlines() if kept.exists() else []:
+        r = json.loads(line)
+        if "usage" in r: usage.update(r["usage"])
+        else: got[r["id"]] = r["turns"]
+    lock = threading.Lock()
+
+    def follow(p):  # a case is over in seconds; nothing for 3 minutes is an app that hangs
+        rows = collections.defaultdict(list)
+        def stop(): cut.append(p.pid); p.kill()
+        timer = threading.Timer(180, stop); timer.start()
+        for line in p.stdout:
+            timer.cancel(); timer = threading.Timer(180, stop); timer.start()
+            if not line.startswith("{"): continue
+            r = json.loads(line)
+            with lock, kept.open("a") as f:
+                if "usage" in r: usage.update(r["usage"]); f.write(line)
+                elif r.get("id") in turns:
+                    rows[r["id"]].append(r)
+                    t = rows[r["id"]]
+                    if len(t) == turns[r["id"]] and not any(unreachable(x) for x in t):
+                        got[r["id"]] = t; f.write(json.dumps({"id": r["id"], "turns": t}, ensure_ascii=False) + "\n")
+        timer.cancel(); p.wait()
+
+    turns = {c["id"]: len(c["turns"]) for c in todo}
     for attempt in range(4):  # a network error is not an answer: those requests are asked again
         left = [c for c in todo if c["id"] not in got]
         if not left: break
@@ -90,21 +115,14 @@ def run(args):
             part = out.with_suffix(f".{attempt}-{k}.jsonl")
             part.write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in left[k::args.shards]))
             procs.append(subprocess.Popen([binary, "--selftest-requests", part] + ["--voice"] * args.voice, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True))
-        with concurrent.futures.ThreadPoolExecutor() as pool: texts = list(pool.map(lambda p: p.communicate()[0], procs))
-        rows = collections.defaultdict(list)
-        for line in "\n".join(texts).splitlines():
-            if not line.startswith("{"): continue
-            r = json.loads(line)
-            if "usage" in r: usage.update(r["usage"])
-            elif "id" in r: rows[r["id"]].append(r)
-        for c in left:
-            r = rows.get(c["id"], [])
-            if len(r) == len(c["turns"]) and not any(unreachable(t) for t in r): got[c["id"]] = r
+        with concurrent.futures.ThreadPoolExecutor() as pool: list(pool.map(follow, procs))
         for p in out.parent.glob(out.stem + f".{attempt}-*.jsonl"): p.unlink()
     cost = sum(usage[k] * v for k, v in PRICES.items()) / 1e6
     with out.open("w") as f:
         for c in todo: f.write(json.dumps({"id": c["id"], "turns": got.get(c["id"])}, ensure_ascii=False) + "\n")
         f.write(json.dumps({"usage": dict(usage), "cost": round(cost, 4), "missing": len(todo) - len(got)}) + "\n")
+    if len(got) == len(todo): kept.unlink(missing_ok=True)
+    if cut: print(f"{len(cut)} runs hung and were ended: what they cost is not counted", file=sys.stderr)
     print(f"{len(got)}/{len(todo)} cases, ${cost:.3f}, {dict(usage)}")
 
 

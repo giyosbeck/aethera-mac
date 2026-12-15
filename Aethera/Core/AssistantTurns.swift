@@ -105,7 +105,10 @@ extension AssistantController {
         if rawText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return false }
         // He talked over the reply and went on: one question, answered as a whole.
         if let whole = joinedWithCutOff(command) { command = whole }
-        if !addressed, !spokenNow.isEmpty, Conversation.isEcho(heard: command, spoken: spokenNow) {
+        // One word of its own voice too ("Telegram" after "Opening Telegram"), unless it had asked something.
+        let ownWord = Conversation.isStray(command) && !lastSpoken.hasSuffix("?")
+            && !Conversation.isInterruption(heard: command, spoken: spokenNow)
+        if !addressed, !spokenNow.isEmpty, ownWord || Conversation.isEcho(heard: command, spoken: spokenNow) {
             Log.assistant.notice("dropped: own voice (echo)")
             logTurn(&entry, reply: nil, intent: "dropped:echo", from: endpointAt)
             return false
@@ -131,8 +134,17 @@ extension AssistantController {
         // One word there is most often the room ("Nooo") — or an answer to Aethera's own question, or "Next": only the AI,
         // shown the conversation, can tell. Dropped unheard until 2026-12-15.
         var understood: Intent?
-        if !addressed, sessionTurns > 0, ruled == nil, Conversation.isStray(command) || Conversation.isFragment(command) {
-            if !outside { understood = try? await brain.route(routeText, conversation: context.recent()).intent }
+        var loose: Bool { !addressed && sessionTurns > 0 && (Conversation.isStray(command) || Conversation.isFragment(command)) }
+        if ruled == nil, loose, answering == nil {
+            // The first half of his sentence may still be on its way to the AI ("How big is my…" "Downloads").
+            await previous?.value
+            if let whole = joinedWithCutOff(command) {
+                command = whole
+                routeText = Conversation.core(whole)
+            }
+        }
+        if ruled == nil, loose {
+            if !outside { understood = try? await route(routeText) }
             guard let understood, understood.tool != .noise else {
                 Log.assistant.notice("ignored: stray word")
                 logTurn(&entry, reply: nil, intent: "dropped:stray", from: endpointAt)
@@ -173,6 +185,7 @@ extension AssistantController {
         if command != lastJoined, let whole = joinedWithCutOff(command) {
             command = whole
             routeText = Conversation.core(command)
+            understood = nil  // that was the second half alone
         }
         cutOff = nil
         if command.isEmpty {
@@ -180,14 +193,6 @@ extension AssistantController {
             if id > supersededThrough {
                 await say(await line(.ack, language), language: language, entry: &entry, from: endpointAt)
             }
-            return true
-        }
-        if let switched = Conversation.languageSwitch(command) {
-            context.language = switched
-            let facts = switched == .russian ? "From now on you speak Russian with the user." :
-                "From now on you speak English with the user."
-            let spoken = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: switched)
-            await say(spoken, language: switched, entry: &entry, from: endpointAt)
             return true
         }
         if let line = Persona.smallTalk(command, language) {
@@ -236,7 +241,7 @@ extension AssistantController {
                 draft = startAnswer(command, language: language, turn: id)
             }
             do {
-                intent = try await brain.route(routeText, conversation: context.recent()).intent
+                intent = try await route(routeText)
             } catch {
                 if let draft { drop(draft, turn: id) }
                 // No AI connected, or it can't be reached: say which, never a guess.
@@ -249,12 +254,17 @@ extension AssistantController {
         if intent.tool.isTalk, intent.tool != .answer {
             if let draft { drop(draft, turn: id) }
             if intent.tool == .endTalk {
+                // He is talking again already: "enough about that" was not the end of the conversation.
+                guard typed || (id > supersededThrough && !vadSpeaking) else {
+                    logTurn(&entry, reply: nil, intent: "dismiss:went-on", from: endpointAt)
+                    return true
+                }
                 await endTalk(command, quiet: intent.arg(0) != "bye", language: language, entry: &entry, from: endpointAt, turn: id)
             } else if let target = intent.arg(0).flatMap(LanguageSwitch.named) {
                 let (spoken, reply) = switchLanguage(to: target)
                 await say(spoken, language: reply, entry: &entry, from: endpointAt)
             } else {
-                setCutOff(Self.piece(command))
+                if !Conversation.isStray(command) { setCutOff(Self.piece(command)) }
                 await say(Persona.didNotCatch(language), language: language, entry: &entry, from: endpointAt, turn: id)
             }
             return true
@@ -317,16 +327,31 @@ extension AssistantController {
             let early = earlySpeech?.id == id ? earlySpeech?.text ?? "" : ""
             if earlySpeech?.id == id { earlySpeech = nil }
             if answering?.id == id { answering = nil }
-            if intent.tool == .answer { unanswered(command, heard: early, turn: id) }
+            if intent.tool == .answer {
+                unanswered(command, heard: early, turn: id)
+            } else if !actionFacts.isEmpty {  // done all the same: the next sentence may be about it
+                rememberExchange(command, actionFacts, did: Self.did(intent, actionFacts))
+            }
             Log.assistant.notice("reply skipped: superseded")
             logTurn(&entry, reply: nil, intent: nil, from: endpointAt)
             return true
         }
-        rememberExchange(command, reply, did: actionFacts.isEmpty ? "" : "\(Self.json(intent)) → \(actionFacts.prefix(160))")
+        rememberExchange(command, reply, did: Self.did(intent, actionFacts))
         model.card = .result(for: intent.tool, spoken: reply, facts: actionFacts.isEmpty ? reply : actionFacts)
         await say(reply, language: language, entry: &entry, from: endpointAt, turn: id,
                   answers: intent.tool == .answer ? command : nil)
         return true
+    }
+
+    /// What the AI makes of the words, with the conversation before it.
+    private func route(_ text: String) async throws -> Intent {
+        if let routedAs, RuleRouter.route(text) == nil { return try await routedAs(text) }
+        return try await brain.route(text, conversation: context.recent()).intent
+    }
+
+    /// What was really done, for the router and the answers that follow.
+    private nonisolated static func did(_ intent: Intent, _ facts: String) -> String {
+        facts.isEmpty ? "" : "\(json(intent)) → \(facts.prefix(160))"
     }
 
     /// "Enough" — silence and no reply; "bye" — a goodbye. Either way the conversation is over.

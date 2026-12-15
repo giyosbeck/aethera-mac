@@ -24,7 +24,17 @@ final class MediaAdapter: @unchecked Sendable {
     }
 
     var hasMedia: Bool { lock.withLock { state["title"] != nil } }
-    var isPlaying: Bool { lock.withLock { state["title"] != nil && state["playing"] as? Bool == true } }
+    /// The stream is up: what it says about the players is worth something.
+    var isWatching: Bool { isAvailable && lock.withLock { process != nil } }
+    /// Something plays — in this app, when one is given (a browser's sound comes from a helper with a longer name).
+    func isPlaying(in bundle: String? = nil) -> Bool {
+        lock.withLock {
+            guard state["title"] != nil, state["playing"] as? Bool == true else { return false }
+            guard let bundle, let playing = (state["parentApplicationBundleIdentifier"] ?? state["bundleIdentifier"]) as? String
+            else { return true }
+            return playing == bundle
+        }
+    }
 
     func start() {
         guard isAvailable, lock.withLock({ process == nil }) else { return }

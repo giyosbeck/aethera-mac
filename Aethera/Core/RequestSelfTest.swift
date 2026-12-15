@@ -160,9 +160,8 @@ enum RequestSelfTest {
                 guard await wait(20, until: { self.controller.phase == .session }) else { return ["error": "no session"] }
             }
             controller.sessionTurns = max(1, controller.sessionTurns)  // in the middle of a talk, where more is filtered out
-            // He answers after the voice has finished, not over it: nothing of it is an echo or a cut-off question.
+            // He answers after the voice has finished, not over it: nothing of it is an echo.
             controller.lastSpokenAt = .distantPast
-            controller.cutOff = nil
             did = []
             let language = settings.language
             let failed = LLMUsage.shared.totals["failed"] ?? 0

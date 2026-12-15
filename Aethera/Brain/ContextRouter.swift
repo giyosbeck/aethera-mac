@@ -127,7 +127,8 @@ enum ContextRouter {
     /// Deterministic: the 2B router got 2 of 6 such follow-ups right even when shown the previous command (2026-11-13).
     /// Words that only steer the last music command: "previous, previous", "next one", "ещё раз".
     private static let musicStepRE = try! NSRegularExpression(
-        pattern: #"\b(previous|back|prev|next|skip|предыдущ\w*|назад|следующ\w*|дальше|вперёд|вперед|пропусти)\b"#,
+        // The whole sentence: "go back to Safari" and "call me back later" skipped a track until 2026-12-15.
+        pattern: #"^(?:(?:now|and|ok|okay|pr|the|a|one|track|song|to|go|play|please|ну|и|а|теперь|давай|ещ[её]|включи|на|трек|песню),? )*(previous|back|prev|next|skip|предыдущ\w*|назад|следующ\w*|дальше|вперёд|вперед|пропусти)(?:,? (?:one|track|song|it|this|please|previous|back|prev|next|skip|трек|песн\w*|пожалуйста|назад|дальше|предыдущ\w*|следующ\w*))*[.!?]*$"#,
         options: [.caseInsensitive])
 
     static func repeatLast(_ command: String, context: SessionContext) -> Intent? {

@@ -27,6 +27,18 @@ enum MediaControl {
         }
     }
 
+    /// The AI's word as one of ours; nil for one that means nothing here (it would have toggled the player).
+    nonisolated static func action(_ word: String) -> String? {
+        switch word.lowercased() {
+        case "play", "resume", "continue", "unpause": "play"
+        case "pause", "stop": "pause"
+        case "next", "skip": "next"
+        case "previous", "prev", "back": "previous"
+        case "fullscreen", "full screen": "fullscreen"
+        default: nil
+        }
+    }
+
     /// Sends the action; false when there is nothing it could act on, or nothing plays after a "play" (an empty player has
     /// no song to go on with): "Playing." was said either way until 2026-12-15. Whatever is playing (YouTube in a browser
     /// too) gets it through the adapter, unless the command names Spotify or Music.
@@ -50,19 +62,19 @@ enum MediaControl {
         if r.error != nil {
             await MainActor.run { MediaKeys.send(action) }
         }
-        return await started(action)
+        return await started(action, in: p.bundle)
     }
 
     @MainActor private static func isRunning(_ bundle: String) -> Bool {
         !NSRunningApplication.runningApplications(withBundleIdentifier: bundle).isEmpty
     }
 
-    /// Whether something plays after "play" — up to 4 s, as a player that had to be opened needs. Other actions, and a Mac
-    /// where this can't be seen, count as done.
-    private static func started(_ action: String) async -> Bool {
-        guard action == "play", MediaAdapter.shared.isAvailable else { return true }
+    /// Whether something plays after "play" — in that player, when one was told — up to 4 s, as a player that had to be
+    /// opened needs. Other actions, and a Mac where this can't be seen, count as done.
+    private static func started(_ action: String, in bundle: String? = nil) async -> Bool {
+        guard action == "play", MediaAdapter.shared.isWatching else { return true }
         for _ in 0..<40 {
-            if MediaAdapter.shared.isPlaying { return true }
+            if MediaAdapter.shared.isPlaying(in: bundle) { return true }
             try? await Task.sleep(for: .milliseconds(100))
         }
         return false

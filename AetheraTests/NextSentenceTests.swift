@@ -115,4 +115,88 @@ struct NextSentenceTests {
         #expect(AssistantController.joined("and in Samarkand", cutOff: ("What is the weather like in Tashkent", now)) != nil)
         #expect(AssistantController.joined("What time is it?", cutOff: ("Tell me about Samarkand.", now)) == nil)
     }
+
+    /// What the AI was asked to route, and a stand-in for every action.
+    private final class Record { var routed: [String] = []; var ran: [Intent] = [] }
+
+    private func talk(_ route: @escaping (String) -> (Int, Intent), actionTakes: Int = 0) throws -> (Talk, Record) {
+        let talk = try Talk(), record = Record()
+        talk.controller.routedAs = { text in
+            record.routed.append(text)
+            let (ms, intent) = route(text)
+            try await Task.sleep(for: .milliseconds(ms))
+            return intent
+        }
+        talk.controller.runner.standIn = { intent, _, _, _ in
+            record.ran.append(intent)
+            try? await Task.sleep(for: .milliseconds(actionTakes))
+            return "Done: \(intent.tool.rawValue)."
+        }
+        return (talk, record)
+    }
+
+    @Test("A word from the room is not put in front of his next question")
+    func roomWord() async throws {
+        let (talk, record) = try talk { ($0.hasPrefix("Nooo") ? 0 : 10, Intent(tool: $0.hasPrefix("Nooo") ? .noise : .webSearch, args: [])) }
+        talk.say("Nooo.")
+        talk.say("How far is the Moon from here?")
+        #expect(await talk.until(10) { record.routed.count == 2 && talk.controller.turnsInFlight == 0 })
+        #expect(record.routed.last == "How far is the Moon from here?")
+        talk.controller.endSession()
+    }
+
+    @Test("A sentence cut by a pause is one request, even when its second half is one word said while the first is being understood")
+    func halves() async throws {
+        let (talk, record) = try talk { $0 == "How big is my" ? (200, Intent(tool: .noise, args: [])) : (0, Intent(tool: .fileQuery, args: [$0])) }
+        talk.say("How big is my")
+        talk.say("Downloads?")
+        #expect(await talk.until(10) { !record.ran.isEmpty && talk.controller.turnsInFlight == 0 })
+        #expect(record.routed == ["How big is my", "How big is my Downloads?"])
+        #expect(record.ran.count == 1)
+        talk.controller.endSession()
+    }
+
+    @Test("A request said right after \"enough about that\" is done: the talk is not closed under it")
+    func wentOn() async throws {
+        let (talk, record) = try talk { _ in (300, Intent(tool: .endTalk, args: ["quiet"])) }
+        talk.say("OK that was enough about that")
+        #expect(await talk.until(5) { record.routed.count == 1 })
+        talk.say("Pause the music")
+        #expect(await talk.until(10) { !record.ran.isEmpty })
+        #expect(record.ran.first?.tool == .musicControl)
+        #expect(talk.controller.phase == .session)
+        talk.controller.endSession()
+    }
+
+    @Test("What was done is known to the next sentence, and never joined to it and done twice")
+    func doneIsKnown() async throws {
+        let (talk, record) = try talk({ _ in (0, Intent(tool: .timerSet, args: ["5 minutes"])) }, actionTakes: 300)
+        talk.say("Set a timer for 5 minutes")
+        #expect(await talk.until(5) { !record.ran.isEmpty })
+        talk.say("What time is it now?")  // he has gone on: the timer's confirmation is not said
+        #expect(await talk.until(10) { talk.controller.turnsInFlight == 0 })
+        #expect(talk.controller.context.history.first?.did.contains("timer_set") == true)
+
+        talk.controller.context = SessionContext()
+        talk.controller.context.remember("Set a timer for 5 minutes", "Five minutes, started.", did: "timer_set")
+        talk.controller.cutOff = nil
+        talk.controller.noteCutOff()
+        #expect(talk.controller.cutOff == nil)
+        talk.controller.endSession()
+    }
+
+    @Test("One word of its own voice coming back is not a command; the same word as an answer to its question is")
+    func ownWord() async throws {
+        let (talk, record) = try talk { _ in (0, Intent(tool: .browserOpen, args: ["Telegram"])) }
+        talk.controller.lastSpokenAt = .now
+        talk.controller.lastSpoken = "Opening Telegram."
+        talk.say("Telegram.")
+        #expect(await talk.until(5) { talk.controller.turnsInFlight == 0 })
+        #expect(record.routed.isEmpty && record.ran.isEmpty)
+        talk.controller.lastSpokenAt = .now
+        talk.controller.lastSpoken = "Telegram or Safari?"
+        talk.say("Telegram.")
+        #expect(await talk.until(5) { !record.ran.isEmpty })
+        talk.controller.endSession()
+    }
 }

@@ -44,22 +44,6 @@ enum Conversation {
         return ["and", "but", "or", "so", "и", "а", "но", "или"].contains(first)
     }
 
-    private static let speakRussianRE = try! NSRegularExpression(
-        pattern: #"^(please )?((говори|отвечай|разговаривай|давай)( со мной)? (на русском|по-русски|на русский)|speak russian|(speak|talk|answer) (to me )?in russian)[.!]*$"#,
-        options: [.caseInsensitive])
-    private static let speakEnglishRE = try! NSRegularExpression(
-        pattern: #"^(please )?((говори|отвечай|разговаривай|давай)( со мной)? (на английском|по-английски)|speak english|(speak|talk|answer) (to me )?in english)[.!]*$"#,
-        options: [.caseInsensitive])
-
-    /// "Говори на русском" / "speak English": a language switch, decided in code — the model once answered it with
-    /// an invented "you wrote a complaint about one star?" (owner 2026-11-13 11:06).
-    static func languageSwitch(_ text: String) -> SpokenLanguage? {
-        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if matches(speakRussianRE, t) { return .russian }
-        if matches(speakEnglishRE, t) { return .english }
-        return nil
-    }
-
     private static let aboutAetheraRE = try! NSRegularExpression(
         pattern: #"(about (you|yourself)|yourself|who are you|what are you|what can you( do)?|your (new )?(features?|styles?|system|abilities|skills|version|updates?|design|commands)|(which|what) commands|commands (can i|i can)|какие команды|what'?s new (with|in) you|о себе|про себя|о тебе|про тебя|кто ты|что ты (умеешь|можешь)|что (у тебя )?нового|твои (новые )?(функции|стили|возможности|умения))"#,
         options: [.caseInsensitive])

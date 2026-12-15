@@ -709,18 +709,6 @@ struct RepeatLastTests {
     }
 }
 
-@Suite("Owner's 2026-11-13 11:06 session")
-struct OwnerElevenTests {
-    @Test("'Говори на русском' switches the language in code instead of being 'answered'")
-    func languageSwitch() {
-        #expect(Conversation.languageSwitch("Говори на русском.") == .russian)
-        #expect(Conversation.languageSwitch("Давай по-русски") == .russian)
-        #expect(Conversation.languageSwitch("Speak English please") == nil)  // "please" at the end is not covered
-        #expect(Conversation.languageSwitch("speak English") == .english)
-        #expect(Conversation.languageSwitch("Говори, что ты думаешь о погоде") == nil)
-    }
-}
-
 @Suite("Owner's 2026-11-13 11:29 session")
 struct OwnerElevenThirtyTests {
     @Test("A reply may not claim an action the facts don't have ('…and started playing it')")

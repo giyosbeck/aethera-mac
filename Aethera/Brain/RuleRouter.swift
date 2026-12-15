@@ -36,7 +36,9 @@ enum RuleRouter {
         }
         // Only an app's name: "close the deal with Akmal", "закрой сделку" are not apps (they went to quit, 2026-12-14).
         if let app = target(after: "hide|скрой"), AppLauncher.isAppName(app) { return Intent(tool: .appControl, args: ["hide", app]) }
-        if let app = target(after: "quit|exit|close|закрой|выйди из"), AppLauncher.isAppName(app) {
+        // "Close the music" is the song, not the app of that name.
+        if let app = target(after: "quit|exit|close|закрой|выйди из"), AppLauncher.isAppName(app),
+           app.wholeMatch(of: #/(the |my )?(music|музыку)/#.ignoresCase()) == nil {
             return Intent(tool: .appControl, args: ["quit", app])
         }
         if let place = target(after: "open|launch|go to|switch to|открой|запусти|зайди на|перейди на|переключись на")?
@@ -49,7 +51,8 @@ enum RuleRouter {
     /// be guessed at.
     private static func isKnownPlace(_ name: String) -> Bool {
         AppLauncher.isAppName(name) || SiteResolver.isKnownSite(name)
-            || name.wholeMatch(of: #/[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/#) != nil
+            || (name.wholeMatch(of: #/[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/#) != nil
+                && name.firstMatch(of: #/\.(pdf|docx?|xlsx?|pptx?|csv|txt|md|png|jpe?g|heic|gif|mp[34]|mov|zip|key|pages|numbers|html?|json)$/#.ignoresCase()) == nil)
             || (FileFinder.folder(in: name) != nil && FileFinder.keywords(name).isEmpty)
     }
 
@@ -76,7 +79,7 @@ enum RuleRouter {
 
     /// "Open the Aethera app", "show my conversations", "открой окно Aethera" → which section of the window.
     static func appWindow(_ s: String) -> String? {
-        guard s.range(of: #"^(please )?(open|show)( me)? (the |my |your )?(aethera|jarvis'?s?)( app| window| application)?$|^(open|show)( me)? (the |my )?(conversations|conversation history|chat history|dictations|memories|skills|dashboards)( window| page)?$|^(открой|покажи) (окно |приложение )?(aethera|аэтера|джарвиса?)$|^(открой|покажи) (мои |наши )?(разговоры|переписку|диктовки|историю разговоров|дашборды)"#,
+        guard s.range(of: #"^(please )?(open|show)( me)? (the |my |your )?(aethera|jarvis'?s?)( app| window| application)?$|^(open|show)( me)? (the |my )?(conversations|conversation history|chat history|dictations|memories|skills|dashboards)( window| page)?$|^(открой|покажи) (окно |приложение )?(aethera|аэтера|джарвиса?)$|^(открой|покажи) (мои |наши )?(разговоры|переписку|диктовки|историю разговоров|дашборды)$"#,
                       options: .regularExpression) != nil else { return nil }
         if s.range(of: #"dictation|диктовк"#, options: .regularExpression) != nil { return "dictations" }
         if s.range(of: #"memor"#, options: .regularExpression) != nil { return "memory" }

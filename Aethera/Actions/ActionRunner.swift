@@ -49,7 +49,7 @@ final class ActionRunner {
             return Persona.opening(SiteResolver.displayName(for: url), l)
 
         case .musicControl:
-            let action = intent.arg(0) ?? "play"
+            guard let action = MediaControl.action(intent.arg(0) ?? "play") else { return "Nothing was done to the player." }
             // Full screen is the YouTube player's own key (moved here from the window commands, 2026-12-14).
             if action == "fullscreen" {
                 return await ComputerActions.youtubeKey(action)

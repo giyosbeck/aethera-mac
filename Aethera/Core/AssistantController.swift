@@ -24,6 +24,8 @@ final class AssistantController {
     let runner: ActionRunner
     /// `--selftest-requests`: words given instead of heard, nothing kept in memory, and no AI requests for the instant lines.
     var heardAs: ((String) -> Heard)?
+    /// Tests: what the AI would choose, without asking it.
+    var routedAs: ((String) async throws -> Intent)?
     var remembers = true
     var writesLines = true
     let speaker: Speaker
@@ -156,13 +158,14 @@ final class AssistantController {
         // Never a sentence that was itself a join: the joins snowballed ("Не отправь через Телеграм." got glued to every
         // following sentence, 2026-11-13 19:23).
         // An answer's first sentence plays before its question is in the history: it is that question he cut off.
-        let last = context.history.last.flatMap { Date.now.timeIntervalSince($0.at) < 30 ? $0.user : nil }
+        // Nor a command that was carried out: joined to the next words it was asked for, and done, a second time.
+        let last = context.history.last.flatMap { $0.did.isEmpty && Date.now.timeIntervalSince($0.at) < 30 ? $0.user : nil }
         guard let question = earlySpeech?.question ?? last else { return }
         setCutOff(question)
     }
 
     func setCutOff(_ question: String) {
-        guard question != lastJoined else { return }
+        guard Speculator.key(question) != lastJoined.map(Speculator.key) else { return }
         cutOff = (question, .now)
     }
 
@@ -183,7 +186,7 @@ final class AssistantController {
     nonisolated static func joined(_ next: String, cutOff: (question: String, at: Date)?, now: Date = .now) -> String? {
         guard let cut = cutOff, now.timeIntervalSince(cut.at) < cutOffWindow,
               !Conversation.isStop(next), !Conversation.isClosing(next), !Conversation.isDismiss(next),
-              RuleRouter.route(next) == nil else { return nil }
+              RuleRouter.route(Conversation.core(next)) == nil else { return nil }
         // Only an unfinished sentence (no final . ? !) or words that clearly go on with it.
         let unfinished = cut.question.trimmingCharacters(in: .whitespaces).last.map { !".?!…".contains($0) } ?? false
         let continues = next.lowercased().range(of: #"^(and|but|so|because|cause|or|then|like|i mean|и|а|но|потому|или|то есть|в смысле|ну)\b"#,

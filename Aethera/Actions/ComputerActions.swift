@@ -86,8 +86,9 @@ enum ComputerActions {
         let current = volume() ?? 0.5
         var target: Float32
         if let n = Int(s.filter(\.isNumber)) { target = Float32(min(100, max(0, n))) / 100 }
-        else if s.contains("down") || s.contains("тише") || s.contains("lower") { target = max(0, current - 0.15) }
-        else { target = min(1, current + 0.15) }
+        else if s.range(of: "down|тише|lower|quiet", options: .regularExpression) != nil { target = max(0, current - 0.15) }
+        else if s.range(of: "up|громче|loud|higher", options: .regularExpression) != nil { target = min(1, current + 0.15) }
+        else { return "The volume was not changed: \"\(spoken)\" is not a level." }
         var addr = volumeAddress(kAudioHardwareServiceDeviceProperty_VirtualMainVolume)
         let r = AudioObjectSetPropertyData(dev, &addr, 0, nil, UInt32(MemoryLayout<Float32>.size), &target)
         return r == noErr ? "Volume set to \(Int((target * 100).rounded()))%." : "This output's volume can't be changed."
@@ -117,6 +118,8 @@ enum ComputerActions {
         guard let app = runningApp(name) else { return "\(name) isn't running." }
         let title = app.localizedName ?? name
         if action == "hide" { app.hide(); return "\(title) hidden." }
+        // Closing is never what any other word falls through to ("minimize").
+        guard action == "quit" else { return "Nothing was done to \(title): Aethera can only quit, hide or switch to an app." }
         return app.terminate() ? "Quitting \(title)." : "\(title) didn't quit."
     }
 
