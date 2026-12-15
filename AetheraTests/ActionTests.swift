@@ -40,6 +40,29 @@ struct EventLogAssistantTests {
         try await log.append(e)
         #expect(try await log.recent(limit: 1).first == e)
     }
+
+    @Test("The delay he heard lands in its own turn's row, and a turn nobody heard stays empty — not 0 ms")
+    func firstSound() async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("aethera-\(UUID()).sqlite")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let log = try EventLog(url: url)
+        let turn = { (hold: Int?) in
+            EventLog.Entry(kind: "jarvis", app: nil, transcript: "", output: "", audioMs: 0, sttMs: 0, insertMs: 0,
+                           totalMs: 0, confidence: 0, audioFile: nil, holdMs: hold)
+        }
+        let spoken = try await log.append(turn(1230))
+        try await log.append(turn(nil))
+        await log.setFirstSound(2900, id: spoken)  // the next turn was already logged: its row must not get it
+        let rows = try await log.recent(limit: 2)
+        #expect(rows.map(\.firstSoundMs) == [nil, 2900])
+        #expect(rows.map(\.holdMs) == [nil, 1230])
+    }
+
+    @Test("The logged delay starts at his last word: the closing silence and the extra wait are in it")
+    func heardDelay() {
+        #expect(AssistantController.heardDelay(endpointToSound: 1000, holdMs: 1230) == 1000 + 1230 + 350)
+        #expect(AssistantController.heardDelay(endpointToSound: 1000, holdMs: 0) == 1350)
+    }
 }
 
 @Suite("InputGain")

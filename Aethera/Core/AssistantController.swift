@@ -93,6 +93,8 @@ final class AssistantController {
     /// Smart Turn end-of-turn model (nil = silence alone decides) and the wait after an unfinished-sounding pause.
     private var turnDetector: SmartTurn?
     private var holdTimer: Task<Void, Never>?
+    /// When the voice activity detector last heard the user stop (the closing silence is over by then).
+    private var speechEndedAt: ContinuousClock.Instant?
     /// Extra silence granted when a pause sounds mid-sentence, before the utterance is taken anyway.
     static let unfinishedHold: Double = 1.2
     /// Utterances are handled in order; each new one waits for the previous to finish (or be superseded).
@@ -131,7 +133,7 @@ final class AssistantController {
     var earlierSummary = ""
     /// The first sentence of an answer already playing while the rest was generated (turn id, text, the playback,
     /// the speaker's interruption count when it started).
-    var earlySpeech: (id: Int, text: String, task: Task<Void, Never>, mark: Int)?
+    var earlySpeech: (id: Int, text: String, task: Task<ContinuousClock.Instant?, Never>, mark: Int)?
     /// The question whose reply the owner cut off by talking on — his next words are its continuation (14:29: the
     /// second half was answered on its own and the meaning broke).
     var cutOff: (question: String, at: Date)?
@@ -465,6 +467,7 @@ final class AssistantController {
             }
         case .speechEnded:
             guard inUtterance else { return }
+            speechEndedAt = .now
             guard let detector = turnDetector else { return finishUtterance() }
             // Silence alone cut the owner off mid-sentence; ask Smart Turn whether the pause sounds finished (~30 ms).
             let audio = recorder.captureSnapshot()
@@ -496,7 +499,9 @@ final class AssistantController {
         let samples = recorder.endCapture()
         let harvest = speculator.harvest(sampleCount: samples.count)
         speaker.duck(false)
-        enqueueTurn(samples: samples, knownText: harvest.transcript, harvest: harvest)
+        // From his last pause, not an earlier one he talked on after: that one cost him nothing.
+        let hold = speechEndedAt.map { SelfTest.ms($0.duration(to: .now)) }
+        enqueueTurn(samples: samples, knownText: harvest.transcript, harvest: harvest, holdMs: hold)
     }
 
     private func startBargeInProbe() {

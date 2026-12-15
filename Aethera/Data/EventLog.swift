@@ -21,6 +21,11 @@ actor EventLog {
         var routeMs: Int = 0
         var intent: String?
         var reply: String?
+        /// Spoken turns only: how long Aethera went on waiting after the closing silence (the Smart Turn check and its
+        /// extra wait), and the delay the user hears — his last word → the first sound of the reply, both waits included.
+        /// nil when nothing was said aloud. `totalMs` starts later (words taken) and ends when the whole reply is written.
+        var holdMs: Int?
+        var firstSoundMs: Int?
     }
 
     private var db: OpaquePointer?
@@ -38,7 +43,7 @@ actor EventLog {
         """
         guard sqlite3_exec(handle, schema, nil, nil, nil) == SQLITE_OK else { throw LogError.schema }
         // F2 columns; ALTER fails harmlessly when they already exist.
-        for column in ["route_ms INTEGER", "intent TEXT", "reply TEXT"] {
+        for column in ["route_ms INTEGER", "intent TEXT", "reply TEXT", "hold_ms INTEGER", "first_sound_ms INTEGER"] {
             sqlite3_exec(handle, "ALTER TABLE events ADD COLUMN \(column)", nil, nil, nil)
         }
         // The recorded clips were deleted (2026-12-14): their old paths would point at nothing.
@@ -50,11 +55,13 @@ actor EventLog {
             .appendingPathComponent("Aethera/aethera.sqlite")
     }
 
-    func append(_ e: Entry, at date: Date = .now) throws {
+    /// Returns the row's id, for `setFirstSound`.
+    @discardableResult
+    func append(_ e: Entry, at date: Date = .now) throws -> Int64 {
         let sql = """
         INSERT INTO events(ts,kind,app,transcript,output,audio_ms,stt_ms,insert_ms,total_ms,confidence,audio_file,error,
-                           route_ms,intent,reply)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                           route_ms,intent,reply,hold_ms,first_sound_ms)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         """
         var stmt: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { throw LogError.prepare }
@@ -63,6 +70,9 @@ actor EventLog {
         func text(_ i: Int32, _ s: String?) {
             if let s { sqlite3_bind_text(stmt, i, s, -1, transient) } else { sqlite3_bind_null(stmt, i) }
         }
+        func number(_ i: Int32, _ n: Int?) {
+            if let n { sqlite3_bind_int(stmt, i, Int32(n)) } else { sqlite3_bind_null(stmt, i) }
+        }
         sqlite3_bind_double(stmt, 1, date.timeIntervalSince1970)
         text(2, e.kind); text(3, e.app); text(4, e.transcript); text(5, e.output)
         sqlite3_bind_int(stmt, 6, Int32(e.audioMs)); sqlite3_bind_int(stmt, 7, Int32(e.sttMs))
@@ -70,7 +80,14 @@ actor EventLog {
         sqlite3_bind_double(stmt, 10, e.confidence)
         text(11, nil); text(12, e.error)  // never a clip path: no audio is kept
         sqlite3_bind_int(stmt, 13, Int32(e.routeMs)); text(14, e.intent); text(15, e.reply)
+        number(16, e.holdMs); number(17, e.firstSoundMs)
         guard sqlite3_step(stmt) == SQLITE_DONE else { throw LogError.write }
+        return sqlite3_last_insert_rowid(db)
+    }
+
+    /// The row is written when the reply is ready; its first sound is known a moment later.
+    func setFirstSound(_ ms: Int, id: Int64) {
+        sqlite3_exec(db, "UPDATE events SET first_sound_ms = \(ms) WHERE id = \(id)", nil, nil, nil)
     }
 
     /// Most recent entries first — used by tests and, later, the in-app analytics page.
@@ -123,7 +140,7 @@ actor EventLog {
     func recent(limit: Int = 50) throws -> [Entry] {
         let sql = """
         SELECT kind,app,transcript,output,audio_ms,stt_ms,insert_ms,total_ms,confidence,audio_file,error,
-               route_ms,intent,reply
+               route_ms,intent,reply,hold_ms,first_sound_ms
         FROM events ORDER BY id DESC LIMIT ?
         """
         var stmt: OpaquePointer?
@@ -131,13 +148,17 @@ actor EventLog {
         defer { sqlite3_finalize(stmt) }
         sqlite3_bind_int(stmt, 1, Int32(limit))
         func str(_ i: Int32) -> String? { sqlite3_column_text(stmt, i).map { String(cString: $0) } }
+        func number(_ i: Int32) -> Int? {
+            sqlite3_column_type(stmt, i) == SQLITE_NULL ? nil : Int(sqlite3_column_int(stmt, i))
+        }
         var rows: [Entry] = []
         while sqlite3_step(stmt) == SQLITE_ROW {
             rows.append(Entry(kind: str(0) ?? "", app: str(1), transcript: str(2) ?? "", output: str(3) ?? "",
                               audioMs: Int(sqlite3_column_int(stmt, 4)), sttMs: Int(sqlite3_column_int(stmt, 5)),
                               insertMs: Int(sqlite3_column_int(stmt, 6)), totalMs: Int(sqlite3_column_int(stmt, 7)),
                               confidence: sqlite3_column_double(stmt, 8), audioFile: str(9), error: str(10),
-                              routeMs: Int(sqlite3_column_int(stmt, 11)), intent: str(12), reply: str(13)))
+                              routeMs: Int(sqlite3_column_int(stmt, 11)), intent: str(12), reply: str(13),
+                              holdMs: number(14), firstSoundMs: number(15)))
         }
         return rows
     }

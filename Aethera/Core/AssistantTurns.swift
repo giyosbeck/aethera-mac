@@ -27,7 +27,7 @@ extension AssistantController {
     }
 
     func enqueueTurn(samples: [Float], knownText: String?, harvest: Speculator.Harvest?, typed: Bool = false,
-                     knownConfidence: Float? = nil) {
+                     knownConfidence: Float? = nil, holdMs: Int? = nil) {
         model.card = nil  // the user said something new: the last card has had its moment
         turnCounter += 1
         let id = turnCounter
@@ -38,7 +38,8 @@ extension AssistantController {
         turnChain = Task { [weak self] in
             let accepted = await self?.runTurn(id: id, samples: samples, knownText: knownText,
                                                after: previous, endpointAt: endpointAt, typed: typed,
-                                               knownConfidence: harvest?.confidence ?? knownConfidence) ?? false
+                                               knownConfidence: harvest?.confidence ?? knownConfidence,
+                                               holdMs: holdMs) ?? false
             guard let self else { return }
             self.turnsInFlight -= 1
             if typed, let waiter = self.typedWaiter {  // ended without a reply (stop, dropped)
@@ -53,11 +54,12 @@ extension AssistantController {
     private func runTurn(id: Int, samples: [Float], knownText: String?,
                          after previous: Task<Void, Never>?, endpointAt: ContinuousClock.Instant,
                          typed: Bool = false,
-                         knownConfidence: Float? = nil) async -> Bool {
+                         knownConfidence: Float? = nil, holdMs: Int? = nil) async -> Bool {
         var entry = EventLog.Entry(kind: typed ? "typed" : "jarvis",
                                    app: NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
                                    transcript: "", output: "", audioMs: samples.count / 16, sttMs: 0, insertMs: 0,
-                                   totalMs: 0, confidence: 0, audioFile: nil)  // no audio is ever kept (2026-12-14)
+                                   totalMs: 0, confidence: 0, audioFile: nil,  // no audio is ever kept (2026-12-14)
+                                   holdMs: holdMs)
         var hits: [String] = []
         // Aethera's words as the mic could hear them now (it may still be talking, or have just stopped).
         let spokenNow = speaker.isSpeaking ? speaker.currentText
@@ -346,11 +348,12 @@ extension AssistantController {
         if !vadSpeaking, !speaker.isSpeaking { model.state = .listening }
     }
 
-    /// Speaks a reply; total_ms in the log = end of the user's speech → first word of the reply (≤ 1 s target).
+    /// Speaks a reply. In the log, total_ms = the user's words taken → the whole reply written; first_sound_ms = his last
+    /// word → the first sound, what he really waits (≤ 1 s target).
     func say(_ text: String, language: SpokenLanguage, entry: inout EventLog.Entry,
                      from endpointAt: ContinuousClock.Instant, turn: Int? = nil) async {
         model.state = .result(text)
-        logTurn(&entry, reply: text, intent: nil, from: endpointAt)
+        let row = logTurn(&entry, reply: text, intent: nil, from: endpointAt)
         lastSpoken = text
         if entry.kind == "typed" {  // typed in the window: the answer goes back there, not to the speaker
             typedWaiter?.resume(returning: text)
@@ -364,19 +367,35 @@ extension AssistantController {
             }
             return
         }
+        var sound: ContinuousClock.Instant?
         if let turn, let early = earlySpeech, early.id == turn {
             // The first sentence is already playing: let it finish, then say the rest — unless the user cut in.
             earlySpeech = nil
-            await early.task.value
+            sound = await early.task.value
             if speaker.interruptions == early.mark {
                 let rest = Self.remainder(of: text, after: early.text)
                 if !rest.isEmpty { await speaker.say(rest, language: language) }
             }
         } else {
-            await speaker.say(text, language: language)
+            sound = await speaker.say(text, language: language)
         }
         lastSpokenAt = .now
         touchSession()
+        if let sound { noteFirstSound(sound, holdMs: entry.holdMs ?? 0, from: endpointAt, row: row) }
+    }
+
+    /// Numbers only: the delay the user heard, in the turn's row and the system log.
+    private func noteFirstSound(_ sound: ContinuousClock.Instant, holdMs: Int, from endpointAt: ContinuousClock.Instant,
+                                row: Task<Int64?, Never>) {
+        let ms = Self.heardDelay(endpointToSound: SelfTest.ms(endpointAt.duration(to: sound)), holdMs: holdMs)
+        Log.assistant.notice("first sound \(ms) ms after the last word (extra wait \(holdMs))")
+        let log = self.log
+        Task { if let id = await row.value { await log?.setFirstSound(ms, id: id) } }
+    }
+
+    /// The user's last word → the first sound: the closing silence and the extra wait came before the words were taken.
+    nonisolated static func heardDelay(endpointToSound: Int, holdMs: Int) -> Int {
+        endpointToSound + holdMs + Int((SpeechEndpointer.closingSilence * 1000).rounded())
     }
 
     /// Starts speaking an answer's first sentence while the model is still writing the second.
@@ -398,14 +417,17 @@ extension AssistantController {
         return parts.count > n ? parts.dropFirst(n).joined(separator: " ") : ""
     }
 
+    /// Returns the row being written (its id, nil if it failed).
+    @discardableResult
     private func logTurn(_ entry: inout EventLog.Entry, reply: String?, intent: String?,
-                         from endpointAt: ContinuousClock.Instant) {
+                         from endpointAt: ContinuousClock.Instant) -> Task<Int64?, Never> {
         entry.reply = reply
         if let intent { entry.intent = intent }
         entry.totalMs = SelfTest.ms(endpointAt.duration(to: .now))
         let e = entry
-        Task { try? await log?.append(e) }
-        guard reply != nil else { return }
+        let row = Task { [log] in try? await log?.append(e) }
+        guard reply != nil else { return row }
         Log.assistant.notice("reply after \(e.totalMs) ms (stt \(e.sttMs), route \(e.routeMs)) \(e.output, privacy: .public)")
+        return row
     }
 }

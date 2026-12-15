@@ -160,6 +160,8 @@ enum TurnLatencySelfTest {
                 row["stt_ms"] = e.sttMs
                 row["route_ms"] = e.routeMs
                 row["total_ms"] = e.totalMs
+                row["logged_hold_ms"] = e.holdMs ?? -1
+                row["logged_first_ms"] = e.firstSoundMs ?? -1
             }
             return row
         }

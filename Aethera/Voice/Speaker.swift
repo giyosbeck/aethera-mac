@@ -47,14 +47,25 @@ final class Speaker: NSObject {
         recorderOutput = RecorderOutput(recorder: recorder)
     }
 
-    func say(_ text: String, language: SpokenLanguage) async {
+    /// Returns when the first sound was handed to the player; nil when none was (cut before it, or no voice).
+    @discardableResult
+    func say(_ text: String, language: SpokenLanguage) async -> ContinuousClock.Instant? {
         let parts = Self.voiced(text, language: language)
         let stops = interruptions
+        let sound = FirstSound()
         for part in parts {
-            guard interruptions == stops else { return }   // "stop" in the middle ends the whole reply
+            guard interruptions == stops else { break }   // "stop" in the middle ends the whole reply
             // So does a newer reply cutting in: the rest of this one must not cut it in turn (review 2026-12-15).
-            guard await speak(part.text, language: part.language) else { return }
+            guard await speak(part.text, language: part.language, sound: sound) else { break }
         }
+        return sound.at
+    }
+
+    /// When a reply's first audio went to the player — its own, so a newer reply never stamps an older one.
+    @MainActor
+    private final class FirstSound {
+        private(set) var at: ContinuousClock.Instant?
+        func note() { if at == nil { at = .now } }
     }
 
     /// Which voice reads which part of a reply (owner 2026-12-15; until then Uzbek pieces were skipped). Uzbek
@@ -138,8 +149,7 @@ final class Speaker: NSObject {
     }
 
     /// Says `text` in one voice; false when it was cut (a stop, or a newer reply).
-    @discardableResult
-    private func speak(_ text: String, language: SpokenLanguage) async -> Bool {
+    private func speak(_ text: String, language: SpokenLanguage, sound: FirstSound) async -> Bool {
         let voices = Voices.usable(for: language)
         halt()
         let gen = generation
@@ -158,7 +168,8 @@ final class Speaker: NSObject {
             let stream = synth.stream(sentences[0])
             stopStream = stream.stop
             if sentences.count > 1 { next = Task { await render(sentences[1], voices, language, first: false) } }
-            guard await playStreamed(stream.chunks, key: cacheKey(sentences[0], voices, short: true), to: target, gen: gen)
+            guard await playStreamed(stream.chunks, key: cacheKey(sentences[0], voices, short: true), to: target, gen: gen,
+                                     sound: sound)
             else { return false }
             from = 1
         } else {
@@ -170,6 +181,7 @@ final class Speaker: NSObject {
                 ? Task { await render(sentences[i + 1], voices, language, first: false) } : nil
             guard gen == generation else { return false }
             guard let buf else { continue }
+            sound.note()
             await target.play(buf)
         }
         return gen == generation
@@ -186,7 +198,7 @@ final class Speaker: NSObject {
     /// Queues each chunk as it comes (waiting for each to finish would leave a gap before the next), then waits for the
     /// last to play. True when the sentence played to its end; a short one is kept in the phrase cache then.
     private func playStreamed(_ chunks: AsyncThrowingStream<[Float], Error>, key: String?, to target: VoiceOutput,
-                              gen: Int) async -> Bool {
+                              gen: Int, sound: FirstSound) async -> Bool {
         var all: [Float] = []
         var held: [PCMChunk] = [], heldSeconds = 0.0, started = false
         var whole = true
@@ -201,6 +213,7 @@ final class Speaker: NSObject {
                     held.append(PCMChunk(buffer: buf))
                     heldSeconds += Double(samples.count) / GapiringSynth.sampleRate
                     if heldSeconds >= Self.streamLead {
+                        sound.note()
                         held.forEach(target.enqueue)
                         held = []
                         started = true
@@ -212,6 +225,7 @@ final class Speaker: NSObject {
         }
         // A cancelled task ends the loop without an error: count it as a cut, so a partial line is never kept.
         guard gen == generation, !Task.isCancelled else { return false }
+        if !held.isEmpty { sound.note() }
         held.forEach(target.enqueue)   // a line shorter than the lead
         stopStream = nil
         // A few silent samples after the last chunk: when they have played, everything before them has.

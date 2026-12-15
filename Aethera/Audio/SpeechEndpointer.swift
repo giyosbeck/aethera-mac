@@ -20,7 +20,10 @@ final class SpeechEndpointer: @unchecked Sendable {
     var onEvent: (@Sendable (Event, Int) -> Void)?
     private var fed = 0
 
-    init?(model: URL, minSilence: Float = 0.35, threshold: Float = 0.5) {
+    /// Quiet that closes an utterance, in seconds.
+    static let closingSilence: Float = 0.35
+
+    init?(model: URL, minSilence: Float = closingSilence, threshold: Float = 0.5) {
         guard let v = Self.makeVAD(model: model, minSilence: minSilence, threshold: threshold) else { return nil }
         vad = v
     }
