@@ -26,10 +26,11 @@ enum TestHost {
 }
 
 /// Application Support, where Aethera keeps its own data (history, memory, shelf, vocabulary) under "Aethera/" — a
-/// throwaway folder while tests run (in the user's own temporary folder, under a name nobody can guess ahead). Models
-/// are read from the real folder (ModelPaths): the app only reads them.
+/// throwaway folder while tests run (in the user's own temporary folder, under a name nobody can guess ahead) and for
+/// `--selftest-turns`, which holds whole conversations: its questions must not land in the owner's history or memory.
+/// Models are read from the real folder (ModelPaths): the app only reads them.
 enum AppPaths {
-    nonisolated static let support: URL = TestHost.isActive
+    nonisolated static let support: URL = TestHost.isActive || CommandLine.arguments.contains("--selftest-turns")
         ? FileManager.default.temporaryDirectory
             .appendingPathComponent("aethera-test-host-\(UUID().uuidString)", isDirectory: true)
         : FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]

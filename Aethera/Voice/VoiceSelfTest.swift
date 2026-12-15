@@ -57,7 +57,7 @@ enum VoiceSelfTest {
     }
 
     /// The neural voices only: Apple's are the system's, and their timing says nothing about Aethera.
-    private static func renderer(_ voice: Voices.Voice) -> ((String) async -> ([Float], Double)?)? {
+    static func renderer(_ voice: Voices.Voice) -> ((String) async -> ([Float], Double)?)? {
         switch voice {
         case .tinyVoca(let v):
             guard let dir = TinyVocaSynth.bundledDirectory, let synth = try? TinyVocaSynth(directory: dir) else { return nil }

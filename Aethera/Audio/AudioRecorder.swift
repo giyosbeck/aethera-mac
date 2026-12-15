@@ -59,7 +59,12 @@ final class AudioRecorder: @unchecked Sendable {
     /// Voice processing (echo cancellation + noise suppression) is wanted while Aethera mode is on.
     private(set) var echoCancellation = false
 
-    init() {
+    /// `--selftest-turns`: audio comes from `rehearse(_:)` and the microphone is never opened; switching echo
+    /// cancellation blocks this long, as the engine restart does on a real one.
+    private let rehearsalSwitch: Double?
+
+    init(rehearsalSwitch: Double? = nil) {
+        self.rehearsalSwitch = rehearsalSwitch
         engine.attach(player)
     }
 
@@ -68,6 +73,7 @@ final class AudioRecorder: @unchecked Sendable {
         guard on != echoCancellation else { return }
         echoCancellation = on
         guard isRunning else { return }
+        if let rehearsalSwitch { return Thread.sleep(forTimeInterval: rehearsalSwitch) }
         restarting = true
         defer { restarting = false }
         stopEngine()
@@ -76,6 +82,7 @@ final class AudioRecorder: @unchecked Sendable {
 
     func startEngine() throws {
         guard !isRunning else { return }
+        if rehearsalSwitch != nil { return state.withLock { $0.running = true } }
         let input = engine.inputNode
         if input.isVoiceProcessingEnabled != echoCancellation {
             try input.setVoiceProcessingEnabled(echoCancellation)
@@ -183,9 +190,11 @@ final class AudioRecorder: @unchecked Sendable {
 
     func stopEngine() {
         guard isRunning else { return }
-        player.stop()
-        engine.inputNode.removeTap(onBus: 0)
-        engine.stop()
+        if rehearsalSwitch == nil {
+            player.stop()
+            engine.inputNode.removeTap(onBus: 0)
+            engine.stop()
+        }
         state.withLock {
             $0.running = false
             $0.ring.removeAll(keepingCapacity: true)
@@ -247,14 +256,24 @@ final class AudioRecorder: @unchecked Sendable {
             return
         }
         let samples = Array(UnsafeBufferPointer(start: ch, count: Int(out.frameLength)))
-        let ringMax = Int(Self.ringSeconds * Self.sampleRate)
-        let level = AudioRecorder.rms(samples)
         let format = pcm.format
         let needsFormat = state.withLock { $0.inputFormat.isEmpty }
         let formatInfo = needsFormat
             ? "\(Int(format.sampleRate)) Hz \(format.channelCount) ch \(format.commonFormat.rawValue)"
                 + " frames \(pcm.frameLength)->\(out.frameLength) chPeaks " + AudioRecorder.channelPeaks(pcm)
             : ""
+        deliver(samples, formatInfo: formatInfo)
+    }
+
+    /// A chunk of 16 kHz audio as if the microphone had heard it (`--selftest-turns`).
+    func rehearse(_ samples: [Float]) {
+        guard isRunning else { return }
+        deliver(samples, formatInfo: "rehearsal")
+    }
+
+    private func deliver(_ samples: [Float], formatInfo: String) {
+        let ringMax = Int(Self.ringSeconds * Self.sampleRate)
+        let level = AudioRecorder.rms(samples)
         let capturing = state.withLock { s -> Bool in
             s.chunks += 1
             s.peak = max(s.peak, level)
