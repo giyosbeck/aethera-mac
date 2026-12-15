@@ -150,8 +150,8 @@ for item in "$APP"/Contents/Frameworks/*; do
 done
 # What's new, for Aethera to know about itself: the latest feat/fix commit subjects, newest first (SelfKnowledge).
 # Commits whose feature was removed later are skipped by hash, so Aethera never calls a gone feature new
-# (68968f3: the Telegram bridge, removed 2026-12-14).
-RETIRED='^(68968f300146fdfae2de715fca7b16b9b2275ff5) '
+# (68968f3: the Telegram bridge, removed 2026-12-14; c765b45: "Russian or English stay a choice", undone by 63b1d48).
+RETIRED='^(68968f300146fdfae2de715fca7b16b9b2275ff5|c765b451ad71affcc290fbd3c24ec3f08a762496) '
 git -C "$ROOT" log --since="14 days ago" --pretty=format:'%H %s' 2>/dev/null | grep -v -E "$RETIRED" | cut -d' ' -f2- \
   | grep -E '^(feat|fix)' | sed -E 's/^(feat|fix)(\([^)]*\))?!?: //' | head -30 > "$APP/Contents/Resources/whatsnew.txt" || true
 # Build number = commits on this branch, so every release is newer than the last (the updater compares it).
