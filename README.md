@@ -1,12 +1,13 @@
 # Aethera Mac
 
 A voice assistant for macOS. Click "Talk to Aethera" in the notch and speak Uzbek, Russian or English — it opens
-apps and sites, plays music, sets timers and makes dashboards from your spreadsheets, and answers in Russian or
-English. Hold fn (or a key you choose) to dictate text into any app. Its UI lives in the MacBook notch.
+apps and sites, finds songs and videos on YouTube, sets timers and makes dashboards from your spreadsheets, and
+answers in the language you speak. Hold fn (or a key you choose) to dictate text into any app. Its UI lives in the MacBook notch.
 
 Your voice is heard on the Mac: speech recognition and spoken-language identification use Telegram's open on-device
 models. Understanding and answers come from the AI service you connect in Settings → AI (Claude, ChatGPT, Gemini,
-Groq or any OpenAI-compatible server), which receives what a request needs.
+Groq or any OpenAI-compatible server), which receives what a request needs. A song or video
+you ask for by name is looked up on DuckDuckGo and YouTube.
 
 ## What it uses
 

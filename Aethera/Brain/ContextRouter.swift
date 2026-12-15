@@ -29,11 +29,14 @@ struct SessionContext: Sendable {
 
     /// The last exchanges of this talk for the router — what "it", "again" or a bare name points back to. Until
     /// 2026-12-15 it saw one earlier command, and only when the sentence had a word like "again" in it.
-    /// One line each, whatever is in them: a file's text or a video's title must not be able to write a "Now:" line of its own.
+    /// One line each, whatever is in them: a file's text or a video's title must not be able to write a "Now:" line or
+    /// close its quotes and speak as the user.
     func recent(now: Date = .now) -> String {
-        func line(_ s: String) -> String { s.split(whereSeparator: \.isNewline).joined(separator: " ") }
+        func quoted(_ s: String) -> String {
+            "\"" + s.prefix(200).split(whereSeparator: \.isNewline).joined(separator: " ").replacingOccurrences(of: "\"", with: "'") + "\""
+        }
         return history.filter { now.timeIntervalSince($0.at) < 600 }.suffix(3).map { e in
-            line("user: \"\(e.user.prefix(200))\"" + (e.did.isEmpty ? "" : " / did: \(e.did)") + " / you: \"\(e.reply.prefix(200))\"")
+            "user: " + quoted(e.user) + (e.did.isEmpty ? "" : " / did: " + quoted(e.did)) + " / you: " + quoted(e.reply)
         }.joined(separator: "\n")
     }
 

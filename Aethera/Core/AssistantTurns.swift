@@ -134,7 +134,6 @@ extension AssistantController {
         if !addressed, sessionTurns > 0, ruled == nil, Conversation.isStray(command) || Conversation.isFragment(command) {
             if !outside { understood = try? await brain.route(routeText, conversation: context.recent()).intent }
             guard let understood, understood.tool != .noise else {
-                if understood != nil { setCutOff(Self.piece(command)) }
                 Log.assistant.notice("ignored: stray word")
                 logTurn(&entry, reply: nil, intent: "dropped:stray", from: endpointAt)
                 return false

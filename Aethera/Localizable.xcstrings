@@ -4091,18 +4091,18 @@
         }
       }
     },
-    "What you ask Aethera goes to this service: your words, and — when a request needs them — your documents' text and memories. Its own privacy terms apply. Hearing your voice, Aethera's voice and memory search stay on this Mac.": {
+    "What you ask Aethera goes to this service: your words, and — when a request needs them — your documents' text and memories. Its own privacy terms apply. A song or video you name is looked up on DuckDuckGo and YouTube. Hearing your voice, Aethera's voice and memory search stay on this Mac.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "То, о чём вы просите Aethera, уходит этому сервису: ваши слова, а если запрос того требует — текст ваших документов и воспоминания. Действуют его правила конфиденциальности. Распознавание голоса, голос Aethera и поиск по памяти остаются на этом Mac."
+            "value": "То, о чём вы просите Aethera, уходит этому сервису: ваши слова, а если запрос того требует — текст ваших документов и воспоминания. Действуют его правила конфиденциальности. Названные песни и видео ищутся через DuckDuckGo и YouTube. Распознавание голоса, голос Aethera и поиск по памяти остаются на этом Mac."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aethera’dan soʻraganingiz shu xizmatga yuboriladi: soʻzlaringiz, soʻrov talab qilsa — hujjatlaringiz matni va xotiradagilar ham. Uning oʻz maxfiylik shartlari amal qiladi. Ovozingizni eshitish, Aethera ovozi va xotiradan qidirish shu Mac’da qoladi."
+            "value": "Aethera’dan soʻraganingiz shu xizmatga yuboriladi: soʻzlaringiz, soʻrov talab qilsa — hujjatlaringiz matni va xotiradagilar ham. Uning oʻz maxfiylik shartlari amal qiladi. Nomini aytgan qoʻshiq yoki videongiz DuckDuckGo va YouTube’dan qidiriladi. Ovozingizni eshitish, Aethera ovozi va xotiradan qidirish shu Mac’da qoladi."
           }
         }
       }

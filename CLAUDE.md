@@ -113,6 +113,11 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
 - Disk check: `scripts/disk-report.sh`
 - Build: `scripts/build.sh` (Release, signed) · Test: `scripts/build.sh --test` · Latency: `Aethera --selftest-latency [--cold-only]`;
   what the user really waits, last word → first sound: `Aethera --selftest-turns [--runs N] [--only CASE] [--first] [--whole]`
+- Anything a person may ask (553 requests and dialogues, en/ru/uz; costs about $1.5 of the owner's key for all):
+  `bench/voice_requests.py run --app APP --set dev|held --out F.jsonl`, then `score F.jsonl --set … --judge`; `--voice`
+  says 60 of them into the microphone's place. `score` fails under 95 % right, or on any false promise, false claim or
+  wrong change. Run it before shipping any change to the router, its prompts or the turn pipeline. Never read the
+  held-out third's cases while fixing (`--bad` refuses it); fix from dev.
 - Release for other Macs: `scripts/release.sh` → notarized `build/release/Aethera-<ver>-<build>.dmg`. Needs, once, from the
   owner (Account Holder, team MW3X22MVGV): a "Developer ID Application"
   certificate in this Keychain and `xcrun notarytool store-credentials aethera-notary`. The account EXISTS; only the
@@ -136,6 +141,15 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   Measured and left alone: prompt caching (no faster), a shorter hold for Uzbek (Smart Turn called 3 of 30 finished
   Gapiring sentences unfinished; Russian 1, English 0). Still there: the first turn of each conversation also waits for
   the switch to echo cancellation, on the main thread (332 and 1,380 ms in his log) — needs a live microphone to change.
+- Understanding (owner 2026-12-15: no more phrase-by-phrase patches): the connected AI decides what was asked, shown the
+  last 3 exchanges with what was really done (`RouterPrompt.system`, `SessionContext.recent`). No code undoes its choice:
+  the verb lists (`guarded`, `unlessNoise`, `isForeign`) were written against the local 2B model and made half of the
+  misses. `RuleRouter` holds only whole sentences that can mean one thing, for speed. Something is misunderstood → add
+  cases to `bench/voice/`, fix the prompt or a tool's description, not a word list. Two requests (route + answer draft)
+  beat one with native tools: 119 and 118 right of 120, but 939 against 1,296 ms to the decision.
+- A named song, artist or video opens on YouTube (`YouTubeFinder`, no key: DuckDuckGo's "!ducky" finds the video, YouTube's
+  oEmbed its title — the words asked for go to both). Never a claim that it plays. Spotify can't start a song by name
+  (owner has no Premium), so that opens on YouTube too and the reply says so; plain "play" resumes the player.
 - Resource budget: idle ≤60 MB RAM and 0% CPU between conversations; ~2 GB during one; peak ~4.5 GB. No `mlock`,
   never raise `iogpu.wired_limit_mb`. Models unload on memory pressure.
 - Languages: Russian + English; Uzbek too since 2026-12-15 (owner chose Gapiring's voice): Uzbek is always answered in
@@ -384,7 +398,7 @@ after each. Never send messages / delete real files while testing (temp dirs onl
       send/note stay Uzbek (checked to be in what he said). Reply language: Settings → Aethera → Uzbek (Russian default).
       Since 2026-12-14 (owner review: one AI request) there is no reading step: number words → digits
       (`UzbekNumbers`), then `RuleRouter.uzbek` (timer, music, volume, "X ni och") or the AI router as said — the
-      router prompt and the action guard (`Intent.guarded`) know Uzbek verbs; stop/quiet/bye words are in
+      router prompt knows Uzbek verbs (the action guard went on 2026-12-15); stop/quiet/bye words are in
       `Conversation`. Router 29/29 (9 by rules, was 12 after reading); `--selftest-latency` with Opus, median of 3:
       "Besh daqiqaga taymer qo'y" 4.44 → 1.34 s (Russian 1.32), Uzbek question 3.78 → 2.41 s. With Sonnet 5.5
       medium (the default since 2026-12-15), median of 3: 1.08 s (Russian 0.69), Uzbek question 2.35 s.
