@@ -111,7 +111,8 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
 ### Commands
 - Bench env (parity scripts): `uv venv bench/.venv --python 3.13`
 - Disk check: `scripts/disk-report.sh`
-- Build: `scripts/build.sh` (Release, signed) · Test: `scripts/build.sh --test` · Latency: `Aethera --selftest-latency [--cold-only]`
+- Build: `scripts/build.sh` (Release, signed) · Test: `scripts/build.sh --test` · Latency: `Aethera --selftest-latency [--cold-only]`;
+  what the user really waits, last word → first sound: `Aethera --selftest-turns [--runs N] [--only CASE] [--first] [--whole]`
 - Release for other Macs: `scripts/release.sh` → notarized `build/release/Aethera-<ver>-<build>.dmg`. Needs, once, from the
   owner (Account Holder, team MW3X22MVGV): a "Developer ID Application"
   certificate in this Keychain and `xcrun notarytool store-credentials aethera-notary`. The account EXISTS; only the
@@ -125,6 +126,16 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
 
 ### Domain rules
 - Latency target: ≤1 s from end of speech to reply start (1.5 s max). Every feature is measured against it.
+  2026-12-15 (owner: "replies come a bit late"), last word → first sound, median of 6, Sonnet 5.5 medium, before → after:
+  Uzbek question 3.28 → 2.36 s, Russian 3.36 → 2.27, English 2.63 → 1.76, Uzbek time question 1.68 → 0.54; Uzbek timer
+  unchanged at ~2.2 (its wait is the phrasing request). How: the answer is requested beside the route and its first
+  sentence waits in `AnswerDraft` until the route says "answer" (a command drops it: one wasted request, ~$0.003);
+  the first sentence is found inside the stream (`CommandBrain.firstSentence`; before, only when an API piece ended
+  exactly at a full stop); plain time/date questions are said from code (`SmallTalk.clock`). Event log per spoken turn:
+  `first_sound_ms` (what he waited) and `hold_ms` (extra wait on a pause); `total_ms` is the whole reply written.
+  Measured and left alone: prompt caching (no faster), a shorter hold for Uzbek (Smart Turn called 3 of 30 finished
+  Gapiring sentences unfinished; Russian 1, English 0). Still there: the first turn of each conversation also waits for
+  the switch to echo cancellation, on the main thread (332 and 1,380 ms in his log) — needs a live microphone to change.
 - Resource budget: idle ≤60 MB RAM and 0% CPU between conversations; ~2 GB during one; peak ~4.5 GB. No `mlock`,
   never raise `iogpu.wired_limit_mb`. Models unload on memory pressure.
 - Languages: Russian + English; Uzbek too since 2026-12-15 (owner chose Gapiring's voice): Uzbek is always answered in
@@ -252,6 +263,7 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   — new data paths use it), the Debug build has its own bundle id (`uz.aethera.mac.debug`) so `.standard` is not his
   domain, a test host with his bundle id stops before the first test, and `scripts/build.sh --test` fails when his
   settings or databases changed during the run (if the installed Aethera ran meanwhile, it may be the writer).
+  A flag that doesn't start with `--selftest` starts a second, normal Aethera on his data (2026-12-15).
   Still: never write UserDefaults in an initializer, and gate one-time migrations/clean-ups to the installed
   /Applications copy (`LegacyCleanup.shouldRun`). Self-tests (`--selftest-*`) are the real app on real data.
 - Embedded llama.framework / sherpa dylibs must be re-signed inside-out (scripts/build.sh) and the entitlement
