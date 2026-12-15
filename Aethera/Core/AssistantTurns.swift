@@ -134,6 +134,7 @@ extension AssistantController {
         if !addressed, sessionTurns > 0, ruled == nil, Conversation.isStray(command) || Conversation.isFragment(command) {
             if !outside { understood = try? await brain.route(routeText, conversation: context.recent()).intent }
             guard let understood, understood.tool != .noise else {
+                if understood != nil { setCutOff(Self.piece(command)) }
                 Log.assistant.notice("ignored: stray word")
                 logTurn(&entry, reply: nil, intent: "dropped:stray", from: endpointAt)
                 return false
@@ -254,6 +255,7 @@ extension AssistantController {
                 let (spoken, reply) = switchLanguage(to: target)
                 await say(spoken, language: reply, entry: &entry, from: endpointAt)
             } else {
+                setCutOff(Self.piece(command))
                 await say(Persona.didNotCatch(language), language: language, entry: &entry, from: endpointAt, turn: id)
             }
             return true
@@ -342,6 +344,12 @@ extension AssistantController {
             await say(bye, language: language, entry: &entry, from: endpointAt)
         }
         endSession()
+    }
+
+    /// Words that mean nothing by themselves may be the first half of a sentence he stopped in ("How big is my… Downloads
+    /// folder?"): without the stop the recogniser put there, they join what he says next (`joined`).
+    private nonisolated static func piece(_ command: String) -> String {
+        command.trimmingCharacters(in: CharacterSet(charactersIn: " .,…?!"))
     }
 
     /// This sentence and the question he cut off, when they were one thought.

@@ -42,7 +42,17 @@ extension AssistantController {
             // tinyasr has no confidence to flag a possible "o'zbekchaga o't", so the uz model hears every turn, alongside.
             let engine = uzbekEngine
             async let uzbekCheck: Transcriber.Output? = engine?.uzbekOnly(samples)
-            guard let p = await russianEnglish() else { return nil }
+            guard var p = await russianEnglish() else { return nil }
+            // The model writes one Russian sentence in eight in English letters ("We ruby music" for "Выруби музыку"). When
+            // the voice itself sounds Russian it is heard again as Russian only; English mostly stays English even then.
+            // Refused of 252 Russian sentences in four voices: 32 before, 2 now; of 332 English ones 280 and 261, all the
+            // new ones with a strong accent (2026-12-15). The other way round it doesn't happen.
+            if settings.language == .russian, Self.outsideMode(.russian, said: p.text),
+               await AutoDictationEngine.language(samples)?.language == .russian,
+               let again = try? await transcriber.transcribe(samples, only: .russian),
+               !again.text.isEmpty, !Self.outsideMode(.russian, said: again.text) {
+                p = again
+            }
             let switchTo = await uzbekCheck.flatMap { LanguageSwitch.target(WakePhrase.strip($0.text)) }
             return Heard(text: p.text, uzbek: false, output: p, switchTo: switchTo)
         case .automatic:
@@ -58,8 +68,9 @@ extension AssistantController {
     /// word is too little to judge (as in `outsideMode`) — "bas", "jim", "boshla" are commands the word list doesn't know.
     /// The list doesn't know much (about 1,000 words): it turned away 31 of 251 everyday Uzbek sentences said by the
     /// Uzbek voice. So when tinylid, which hears the voice and not the words, says Uzbek, one known word in five is enough,
-    /// and up to three words (a name, mostly) need none: 3 of 251 (2026-12-15). Russian and English said with a Kazakh, Turkish, Ukrainian or Russian accent are turned away
-    /// 372 times of 417 (382 before; by tinylid's word alone 350 — it lost as many on the owner's own voice, 2026-12-04).
+    /// and up to three words (a name, mostly) need none: 3 of 251 (2026-12-15). Russian and English said with a Kazakh,
+    /// Turkish, Ukrainian or Russian accent are turned away 372 times of 417 (382 before; by tinylid's word alone 350 —
+    /// it lost as many on the owner's own voice, 2026-12-04).
     /// `answering`: Aethera has just asked something, so a few words are the answer — a name belongs to no language.
     nonisolated static func saidInRussianOrEnglish(_ russianEnglish: Transcriber.Output, uzbek: String?,
                                                    voice: TinyLID.Language?, answering: Bool = false) -> Bool {
@@ -86,7 +97,10 @@ extension AssistantController {
     nonisolated static func outsideMode(_ mode: AppSettings.AssistantLanguage, said: String) -> Bool {
         guard said.split(separator: " ").count >= 2 else { return false }
         switch mode {
-        case .russian: return SpokenLanguage.detect(said) == .english || UzbekText.mostlyUzbek(said)
+        case .russian:
+            // By words, not letters: "Закрой Spotify" has more Latin letters and is Russian.
+            let cyrillic = said.matches(of: /[\u{0400}-\u{04FF}]{2,}/).count, latin = said.matches(of: /[A-Za-z]{2,}/).count
+            return (SpokenLanguage.detect(said) == .english && cyrillic < latin) || UzbekText.mostlyUzbek(said)
         case .english: return SpokenLanguage.detect(said) == .russian || UzbekText.mostlyUzbek(said)
         case .uzbek, .automatic: return false
         }

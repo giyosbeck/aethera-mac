@@ -10,7 +10,7 @@ the older benches. `want` lists acceptable outcomes, each an ordered list of act
 `run` starts `Aethera --selftest-requests`: the real conversation code, with the words given instead of recognised and
 the actions noted instead of done. `--judge` lets a model read each reply against what was really done.
 """
-import argparse, collections, concurrent.futures, hashlib, json, os, pathlib, re, subprocess, sys, time, urllib.error, urllib.request
+import argparse, collections, concurrent.futures, hashlib, itertools, json, os, pathlib, re, subprocess, sys, time, urllib.error, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SETS = [ROOT / "bench/voice/singles.jsonl", ROOT / "bench/voice/dialogues.jsonl"]
@@ -63,9 +63,23 @@ def outcome_ok(want, effects):
     return any(len(w) == len(effects) and all(same(a, e) for a, e in zip(w, effects)) for w in want)
 
 
+def spoken(todo):
+    """`--voice`: 60 one-sentence cases (30 uz, 15 ru, 15 en) across the categories, said by the voices: a third as they are, a
+    third over a rumble 10 dB below the voice, a third cut by a pause of 0.9 s."""
+    picked = []
+    for lang, n in (("uz", 30), ("ru", 15), ("en", 15)):
+        by_cat = collections.defaultdict(list)
+        for c in todo:
+            if c["lang"] == lang and len(c["turns"]) == 1: by_cat[c["cat"]].append(c)
+        rounds = [c for row in itertools.zip_longest(*by_cat.values()) for c in row if c]
+        for i, c in enumerate(rounds[:n]):
+            picked.append({**c, **({}, {"noise": 10}, {"pause": 0.9})[i % 3]})
+    return picked
+
+
 def run(args):
     app = pathlib.Path(args.app); binary = app / "Contents/MacOS/Aethera" if app.suffix == ".app" else app
-    todo = [c for c in cases(args.set) if not args.only or any(c["id"].startswith(o) for o in args.only.split(","))]
+    todo = [c for c in (spoken(cases(args.set)) if args.voice else cases(args.set)) if not args.only or any(c["id"].startswith(o) for o in args.only.split(","))]
     out = pathlib.Path(args.out); got, usage = {}, collections.Counter()
     for attempt in range(4):  # a network error is not an answer: those requests are asked again
         left = [c for c in todo if c["id"] not in got]
@@ -75,7 +89,7 @@ def run(args):
         for k in range(min(args.shards, len(left))):
             part = out.with_suffix(f".{attempt}-{k}.jsonl")
             part.write_text("".join(json.dumps(c, ensure_ascii=False) + "\n" for c in left[k::args.shards]))
-            procs.append(subprocess.Popen([binary, "--selftest-requests", part], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True))
+            procs.append(subprocess.Popen([binary, "--selftest-requests", part] + ["--voice"] * args.voice, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True))
         with concurrent.futures.ThreadPoolExecutor() as pool: texts = list(pool.map(lambda p: p.communicate()[0], procs))
         rows = collections.defaultdict(list)
         for line in "\n".join(texts).splitlines():
@@ -215,7 +229,7 @@ def score(args):
 
 p = argparse.ArgumentParser(); sub = p.add_subparsers(dest="cmd", required=True)
 r = sub.add_parser("run"); r.add_argument("--app", required=True); r.add_argument("--set", default="dev", choices=["dev", "held", "all"])
-r.add_argument("--shards", type=int, default=4); r.add_argument("--only"); r.add_argument("--out", required=True); r.set_defaults(f=run)
+r.add_argument("--shards", type=int, default=4); r.add_argument("--only"); r.add_argument("--voice", action="store_true"); r.add_argument("--out", required=True); r.set_defaults(f=run)
 s = sub.add_parser("score"); s.add_argument("run"); s.add_argument("--judge", action="store_true"); s.add_argument("--bad", action="store_true")
 s.add_argument("--model", default=JUDGE); s.add_argument("--set", default="dev", choices=["dev", "held", "all"])
 s.add_argument("--no-youtube", action="store_true", help="a build that can't find a named song or video (before 2026-12-15)")

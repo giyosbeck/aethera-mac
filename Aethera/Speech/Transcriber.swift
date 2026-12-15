@@ -36,9 +36,13 @@ actor Transcriber {
         try await TinyASR.shared.warmUp(.russianEnglish)
     }
 
-    func transcribe(_ samples: [Float]) async throws -> Output {
+    func transcribe(_ samples: [Float]) async throws -> Output { try await transcribe(samples, only: nil) }
+
+    /// `only`: heard as this language, Russian or English; nil = the model picks between the two.
+    func transcribe(_ samples: [Float], only: SpokenLanguage?) async throws -> Output {
         guard available else { throw TinyASR.Failure.modelMissing("en-ru-uk.tzf") }
-        let r = try await TinyASR.shared.transcribe(samples, model: .russianEnglish)
+        let r = try await TinyASR.shared.transcribe(samples, model: .russianEnglish,
+                                                    langs: only.map { $0 == .russian ? "ru" : "en" })
         return Output(text: r.text, confidence: 1, seconds: r.seconds, paragraphs: r.paragraphs)
     }
 }

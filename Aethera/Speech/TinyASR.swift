@@ -104,8 +104,9 @@ final class TinyASR: @unchecked Sendable {
         slot.queue.async { slot.keepLoaded = on }
     }
 
-    func transcribe(_ samples: [Float], model: Model) async throws -> Result {
-        try await onQueue(model) { slot in try self.run(samples, slot) }
+    /// `langs`: only these of the model's languages ("ru"); nil = all it is asked for.
+    func transcribe(_ samples: [Float], model: Model, langs: String? = nil) async throws -> Result {
+        try await onQueue(model) { slot in try self.run(samples, slot, langs ?? model.langs) }
     }
 
     // MARK: - On the model's queue
@@ -151,8 +152,7 @@ final class TinyASR: @unchecked Sendable {
         return pointer
     }
 
-    private func run(_ samples: [Float], _ slot: Slot) throws -> Result {
-        let langs = slot.model.langs
+    private func run(_ samples: [Float], _ slot: Slot, _ langs: String) throws -> Result {
         let models = try load(slot)
         let start = ContinuousClock.now
         var words: [WordTiming] = []

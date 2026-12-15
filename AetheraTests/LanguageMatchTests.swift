@@ -102,6 +102,8 @@ struct LanguageMatchTests {
     func outsideMode() {
         #expect(AssistantController.outsideMode(.russian, said: "What's the weather like tomorrow"))
         #expect(!AssistantController.outsideMode(.russian, said: "Открой YouTube, пожалуйста"))  // a brand name is fine
+        #expect(!AssistantController.outsideMode(.russian, said: "Закрой Spotify."))  // more Latin letters, still Russian (2026-12-15)
+        #expect(AssistantController.outsideMode(.russian, said: "We ruby music."))
         #expect(AssistantController.outsideMode(.english, said: "Какая погода завтра"))
         #expect(AssistantController.outsideMode(.russian, said: "Ertaga ob-havo qanday bo'ladi"))
         #expect(!AssistantController.outsideMode(.english, said: "Open Telegram"))  // said the same in Uzbek (2026-12-15)

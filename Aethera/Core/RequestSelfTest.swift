@@ -62,21 +62,24 @@ enum RequestSelfTest {
 
     private static func spoken(_ said: String, _ lang: String, noise: Float?, pause: Float?) async -> TurnLatencySelfTest.Clip? {
         guard let clip = await TurnLatencySelfTest.Clip(said, voice: language(lang)) else { return nil }
-        var s = clip.samples
-        if let pause {  // where the voice is quietest in the middle: between two words
-            let middle = stride(from: s.count * 3 / 10, to: s.count * 7 / 10, by: 160).filter { $0 + 800 < s.count }
-            if let cut = middle.min(by: { AudioRecorder.rms(Array(s[$0..<$0 + 800])) < AudioRecorder.rms(Array(s[$1..<$1 + 800])) }) {
-                s.insert(contentsOf: [Float](repeating: 0, count: Int(pause * 16_000)), at: cut + 400)
-            }
+        var s = clip.samples, end = clip.speechEnd
+        // He stops to think between two words of one sentence, said as one: where the recogniser hears the gap nearest
+        // the middle.
+        if let pause, let heard = try? await TinyASR.shared.transcribe(s, model: lang == "uz" ? .uzbek : .russianEnglish),
+           let gap = zip(heard.words, heard.words.dropFirst()).map({ ($0.endTime + $1.startTime) / 2 })
+               .min(by: { abs($0 * 16_000 - Double(end) / 2) < abs($1 * 16_000 - Double(end) / 2) }) {
+            let silence = [Float](repeating: 0, count: Int(pause * 16_000))
+            s.insert(contentsOf: silence, at: min(s.count, Int(gap * 16_000)))
+            end += silence.count
         }
         if let noise {  // a low rumble like a fan's or a street's, as loud as asked
             var level: Float = 0
             let hum = s.map { _ in level = 0.97 * level + Float.random(in: -1...1); return level }
             let gain = AudioRecorder.rms(s) / max(AudioRecorder.rms(hum), 1e-6) * powf(10, -noise / 20)
             s = zip(s, hum).map { $0 + $1 * gain }
-            return TurnLatencySelfTest.Clip(samples: s, speechEnd: clip.speechEnd + (s.count - clip.samples.count))
+            return TurnLatencySelfTest.Clip(samples: s, speechEnd: end)
         }
-        return TurnLatencySelfTest.Clip(samples: s, speechEnd: TurnLatencySelfTest.Clip.lastWord(s))
+        return TurnLatencySelfTest.Clip(samples: s, speechEnd: end)
     }
 
     /// What Uzbek mode has to decide on, for each request: both models' words, tinylid's guess, and the decision.
@@ -91,6 +94,8 @@ enum RequestSelfTest {
                 let lid = await AutoDictationEngine.language(clip.samples)
                 print(TurnLatencySelfTest.line([
                     "id": c.id, "turn": i, "lang": c.lang, "say": said, "ru_en": ruEn?.text ?? "", "uz": uz?.text ?? "",
+                    "as_ru": (try? await transcriber.transcribe(clip.samples, only: .russian))?.text ?? "",
+                    "as_en": (try? await transcriber.transcribe(clip.samples, only: .english))?.text ?? "",
                     "lid": lid.map { "\($0.language)" } ?? "", "share": uz.map { UzbekText.share($0.text) } ?? 0,
                     "outside": ruEn.map { AssistantController.saidInRussianOrEnglish($0, uzbek: uz?.text, voice: lid?.language) } ?? false]))
             }
