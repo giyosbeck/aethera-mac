@@ -23,6 +23,9 @@ final class Speaker: NSObject {
 
     /// Breath between sentences — back-to-back sentences sounded robotic.
     private static let sentencePause = 0.22
+    /// Audio a streamed sentence has ready before it starts: a busy main thread right after the voice starts (the notch
+    /// redrawing for the reply) must not leave the player without audio mid-word (review 2026-12-15). Two chunks.
+    private static let streamLead = 0.25
     /// Volume while the user might be talking over Aethera (until it's clear whether they are).
     private static let duckedVolume: Float = 0.12
     /// Short replies rendered once and replayed ("Yes, sir?", "Very well.") — idea from Mycroft's TTS cache.
@@ -185,18 +188,31 @@ final class Speaker: NSObject {
     private func playStreamed(_ chunks: AsyncThrowingStream<[Float], Error>, key: String?, to target: VoiceOutput,
                               gen: Int) async -> Bool {
         var all: [Float] = []
+        var held: [PCMChunk] = [], heldSeconds = 0.0, started = false
         var whole = true
         do {
             for try await samples in chunks {
                 guard gen == generation else { return false }   // a late chunk must not restart a stopped player
                 guard let buf = SpeechAudio.buffer(samples, sampleRate: GapiringSynth.sampleRate) else { continue }
-                target.enqueue(PCMChunk(buffer: buf))
                 if key != nil { all += samples }
+                if started {
+                    target.enqueue(PCMChunk(buffer: buf))
+                } else {
+                    held.append(PCMChunk(buffer: buf))
+                    heldSeconds += Double(samples.count) / GapiringSynth.sampleRate
+                    if heldSeconds >= Self.streamLead {
+                        held.forEach(target.enqueue)
+                        held = []
+                        started = true
+                    }
+                }
             }
         } catch {
             whole = false   // the model failed mid-line (logged): what came is played, none of it is kept
         }
-        guard gen == generation else { return false }
+        // A cancelled task ends the loop without an error: count it as a cut, so a partial line is never kept.
+        guard gen == generation, !Task.isCancelled else { return false }
+        held.forEach(target.enqueue)   // a line shorter than the lead
         stopStream = nil
         // A few silent samples after the last chunk: when they have played, everything before them has.
         if let tail = SpeechAudio.buffer([Float](repeating: 0, count: 240), sampleRate: GapiringSynth.sampleRate) {

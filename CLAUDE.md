@@ -155,6 +155,9 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   `UzbekNumbers.spoken` turns numbers, times and percentages into words with endings from a fixed list. Uzbek pieces
   of any reply are spoken by it in Latin (`Speaker.voiced`); without it they are silent (no Apple Uzbek voice).
   ~0.2 s render for a short sentence, ~0.45 s for 4–5 s of speech (2 threads, M1 Pro); ~200 MB while loaded.
+  Since 2026-12-15 a reply's first sentence streams (`GapiringSynth.stream`; ~0.25 s queued before it starts so a
+  busy main thread can't starve the player): first sound ~40 ms after `say` instead of 0.17–0.74 s
+  (`--selftest-first-sound`, muted player — the mic's echo-cancelled engine is not in it).
 - Voices: one per language, all listed in `Aethera/Voice/Voices.swift` with their fallbacks (owner 2026-12-14: the
   picker went; pace 0.86 for everyone). A new voice = change that list (a new kind of engine = one case + one branch in
   `Speaker.renderUncached`). English = tiny-voca M2 (Apache-2.0, owner 2026-11-17; the Jarvis Piper voice was removed),

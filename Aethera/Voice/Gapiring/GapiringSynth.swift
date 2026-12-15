@@ -55,13 +55,15 @@ final class GapiringSynth: @unchecked Sendable {
     /// frame (80 ms of audio, ~20 ms of work), so the voice starts while the rest is made instead of after all of it.
     /// The same pieces, gaps and numbers-as-words as `render`. A whole line can't be scaled down once its start is
     /// playing, so a sample over `peak` lowers the gain from that chunk on. Calling `stop` (or dropping the stream)
-    /// ends the line at its next chunk, so the queue is free for the next one at once.
+    /// ends the line at its next chunk, or before it starts if it is still waiting in the queue; a later sentence
+    /// already queued with `synthesize` still renders to its end.
     func stream(_ text: String) -> (chunks: AsyncThrowingStream<[Float], Error>, stop: @Sendable () -> Void) {
         let (chunks, cont) = AsyncThrowingStream<[Float], Error>.makeStream()
         let stopped = OSAllocatedUnfairLock(initialState: false)
         let stop: @Sendable () -> Void = { stopped.withLock { $0 = true } }
         cont.onTermination = { _ in stop() }
         queue.async { [self] in
+            guard !stopped.withLock({ $0 }) else { cont.finish(); return }
             var gain: Float = 1
             do {
                 try pieces(text) { chunk in

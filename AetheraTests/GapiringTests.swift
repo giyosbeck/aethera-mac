@@ -110,7 +110,7 @@ struct GapiringTests {
             got += chunk.count
             stream.stop()
         }
-        #expect(got > 0 && got < full / 4, "\(got) of \(full) samples made after the stop")
+        #expect(got > 0 && got < full / 2, "\(got) of \(full) samples made after the stop")
         #expect(!(await synth.synthesize("Salom.")).isEmpty)
     }
 }

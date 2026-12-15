@@ -12,20 +12,30 @@ enum FirstSoundSelfTest {
         "Ertaga Toshkentda havo bulutli boʻladi, kunduzi oʻn besh daraja issiq. Kechqurun yomgʻir yogʻishi mumkin.",
     ] + (VoiceSelfTest.cases.first { $0.0 == .uzbek }?.1 ?? [])
 
+    /// Lines that take the whole-sentence path: the other languages' voices, and an Uzbek line already in the phrase
+    /// cache (`fresh` prerenders «Salom.»).
+    static let wholeSentence: [(String, SpokenLanguage)] = [
+        ("Done. I set a timer for ten minutes.", .english), ("Готово. Я поставил таймер на десять минут.", .russian),
+        ("Salom.", .uzbek),
+    ]
+
     static func run() async {
         guard GapiringSynth.bundledDirectory != nil else { print(#"{"error":"Gapiring not bundled"}"#); return }
-        for text in replies {
-            let (speaker, probe) = await fresh()
-            let t0 = ContinuousClock.now
-            await speaker.say(text, language: .uzbek)
-            let total = t0.duration(to: .now)
-            guard let first = probe.events.first else { print(line(["text": text, "error": "nothing played"])); continue }
-            print(line(["case": "first-sound", "text": text, "first_ms": SelfTest.ms(t0.duration(to: first.at)),
-                        "total_ms": SelfTest.ms(total), "audio_ms": Int(probe.events.map(\.seconds).reduce(0, +) * 1000),
-                        "buffers": probe.events.count, "max_gap_ms": probe.maxGapMs]))
-        }
+        for text in replies { await measure("first-sound", text, .uzbek) }
+        for (text, language) in wholeSentence { await measure("whole-sentence", text, language) }
         await stopCheck()
         await supersedeCheck()
+    }
+
+    private static func measure(_ name: String, _ text: String, _ language: SpokenLanguage) async {
+        let (speaker, probe) = await fresh(warm: language)
+        let t0 = ContinuousClock.now
+        await speaker.say(text, language: language)
+        let total = t0.duration(to: .now)
+        guard let first = probe.events.first else { print(line(["case": name, "text": text, "error": "nothing played"])); return }
+        print(line(["case": name, "lang": language.rawValue, "text": text, "first_ms": SelfTest.ms(t0.duration(to: first.at)),
+                    "total_ms": SelfTest.ms(total), "audio_ms": Int(probe.events.map(\.seconds).reduce(0, +) * 1000),
+                    "buffers": probe.events.count, "max_gap_ms": probe.maxGapMs]))
     }
 
     /// "Stop" in the middle of a sentence: `say` returns at once and nothing more reaches the player.
@@ -62,13 +72,15 @@ enum FirstSoundSelfTest {
                     "ok": olderAfter == 0 && newerPlayed]))
     }
 
-    /// A Speaker on a muted player with Gapiring loaded and one line rendered (the first run of a model is slower).
-    private static func fresh() async -> (Speaker, Probe) {
+    /// A Speaker on a muted player with Gapiring (and `warm`'s voice) loaded and one line rendered (the first run of a
+    /// model is slower).
+    private static func fresh(warm: SpokenLanguage = .uzbek) async -> (Speaker, Probe) {
         let probe = Probe()
         let speaker = Speaker(settings: AppSettings(defaults: UserDefaults(suiteName: "aethera-first-sound") ?? .standard),
                               output: probe)
         probe.speaker = speaker
         await speaker.prerender(["Salom."], language: .uzbek)
+        if warm != .uzbek { await speaker.prerender([warm == .russian ? "Хорошо." : "Okay."], language: warm) }
         return (speaker, probe)
     }
 
