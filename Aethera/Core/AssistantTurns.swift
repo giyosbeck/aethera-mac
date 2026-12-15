@@ -233,17 +233,22 @@ extension AssistantController {
         if !vadSpeaking { model.state = .thinking }
         let routeStart = ContinuousClock.now
         var intent: Intent
+        var draft: (gate: AnswerDraft, task: Task<String, Never>)?
         if RuleRouter.route(routeText) == nil, Conversation.isAboutAethera(routeText) {
             intent = Intent(tool: .answer, args: [command])  // about Aethera itself: an answer, never a computer command
         } else if let follow = ContextRouter.route(routeText, context: context) {
             intent = follow
             hits.append("context")
         } else {
+            // Only the AI can tell a question from a command here, so the answer is started beside the route (the route's
+            // request goes first: this task runs at the next await) and dropped if a command was meant.
+            if !typed, RuleRouter.route(routeText) == nil { draft = startAnswer(command, language: language, turn: id) }
             do {
                 let r = try await brain.route(routeText, previous: Conversation.isFollowUp(routeText)
                                               ? context.lastAction.map { ($0.said, $0.intent) } : nil)
                 intent = Self.unlessNoise(r.intent, said: routeText, command: command)
             } catch {
+                if let draft { drop(draft, turn: id) }
                 // No AI connected, or it can't be reached: say which, never a guess.
                 await say(Persona.aiTrouble(error, language), language: language, entry: &entry, from: endpointAt)
                 return true
@@ -262,43 +267,28 @@ extension AssistantController {
             context.lastQuery = q
         }
         if intent.tool != .answer { context.lastAction = (intent, routeText) }
+        if intent.tool != .answer, let started = draft { drop(started, turn: id) }
 
         let reply: String
         var actionFacts = ""
         if intent.tool == .answer {
             guard id > supersededThrough else { return true }  // the user already moved on: don't think about it
-            let runner = self.runner
-            // Memories that match the question join the context (FTS, ~1 ms); a draft written without them is dropped.
-            var context = answerContext()
-            let meaning = await meaning(of: command)
-            let relevant = await relevantMemories(command, meaning: meaning)
-            if !relevant.isEmpty { context += " · Relevant memories: " + relevant.joined(separator: "; ") }
-            let earlier = await relatedEarlier(to: command, meaning: meaning)
-            if !earlier.isEmpty { context += " · From earlier talks: " + earlier }
-            if Conversation.isAboutAethera(command) || Conversation.isAbilityQuestion(command) {
-                context += " · " + SelfKnowledge.full
-            }
-            context = CommandBrain.fit(context)
-            // Spoken questions are said as they are written: the first sentence starts while the second is generated.
-            // (Questions about the user's own things waited for a whole-answer number check until 2026-12-14.)
-            let streams = !typed
-            let brain = self.brain
-            let task = Task {
-                if streams {
-                    do {
-                        return try await brain.answer(command, language: language, context: context, firstSentence: { s in
-                            Task { @MainActor [weak self] in self?.speakEarly(s, turn: id, language: language) }
-                        })
-                    } catch {
-                        return Persona.aiTrouble(error, language)
-                    }
+            if typed {
+                let answerContext = await fullContext(for: command)
+                let runner = self.runner
+                let task = Task {
+                    await runner.run(intent, command: command, language: language, answerContext: answerContext)
                 }
-                return await runner.run(intent, command: command, language: language, answerContext: context)
+                pendingAnswer = (id, task)
+                reply = await task.value
+            } else {
+                // Spoken questions are said as they are written: the first sentence starts while the second is generated.
+                // (Questions about the user's own things waited for a whole-answer number check until 2026-12-14.)
+                let answer = draft ?? startAnswer(command, language: language, turn: id)
+                answer.gate.release { [weak self] s in self?.speakEarly(s, turn: id, language: language) }
+                reply = await answer.task.value
             }
-            pendingAnswer = (id, task)
-            let answered = await task.value
             if pendingAnswer?.id == id { pendingAnswer = nil }
-            reply = answered
         } else {
             // Actions are never cancelled — even if the user has already said something else. The runner returns
             // plain facts; the model says them in its own words (owner: "give a reference, don't hard-code").
@@ -322,6 +312,47 @@ extension AssistantController {
         model.card = .result(for: intent.tool, spoken: reply, facts: actionFacts.isEmpty ? reply : actionFacts)
         await say(reply, language: language, entry: &entry, from: endpointAt, turn: id)
         return true
+    }
+
+    /// Everything an answer may lean on: now, the conversation, and the memories that match the question.
+    private func fullContext(for command: String) async -> String {
+        var context = answerContext()
+        let meaning = await meaning(of: command)
+        let relevant = await relevantMemories(command, meaning: meaning)
+        if !relevant.isEmpty { context += " · Relevant memories: " + relevant.joined(separator: "; ") }
+        let earlier = await relatedEarlier(to: command, meaning: meaning)
+        if !earlier.isEmpty { context += " · From earlier talks: " + earlier }
+        if Conversation.isAboutAethera(command) || Conversation.isAbilityQuestion(command) {
+            context += " · " + SelfKnowledge.full
+        }
+        return CommandBrain.fit(context)
+    }
+
+    /// Starts writing a spoken answer; nothing of it comes out until its gate is released. It is the turn's pending
+    /// answer from the first moment, so "stop" or a new sentence cancels it while the route is still being decided.
+    private func startAnswer(_ command: String, language: SpokenLanguage,
+                             turn id: Int) -> (gate: AnswerDraft, task: Task<String, Never>) {
+        let gate = AnswerDraft()
+        let brain = self.brain
+        let task = Task {
+            defer { gate.close() }
+            let context = await fullContext(for: command)
+            do {
+                return try await brain.answer(command, language: language, context: context, firstSentence: { s in
+                    Task { @MainActor in gate.offer(s) }
+                })
+            } catch {
+                return Persona.aiTrouble(error, language)
+            }
+        }
+        pendingAnswer = (id, task)
+        return (gate, task)
+    }
+
+    private func drop(_ draft: (gate: AnswerDraft, task: Task<String, Never>), turn id: Int) {
+        draft.gate.close()
+        draft.task.cancel()
+        if pendingAnswer?.id == id { pendingAnswer = nil }
     }
 
     /// Background speech: a 1–3-word Latin fragment that shares no word with the tool the router picked is not a
