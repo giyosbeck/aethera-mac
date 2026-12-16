@@ -113,6 +113,8 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
 - Disk check: `scripts/disk-report.sh`
 - Build: `scripts/build.sh` (Release, signed) · Test: `scripts/build.sh --test` · Latency: `Aethera --selftest-latency [--cold-only]`;
   what the user really waits, last word → first sound: `Aethera --selftest-turns [--runs N] [--only CASE] [--first] [--whole]`
+- Before a change ships: `scripts/gate.sh` (build, tests, l10n; free); after one to the router, its prompts or the turn
+  pipeline `scripts/gate.sh all` (adds the router benches and the requests below; about $1.4 of the owner's key).
 - Anything a person may ask (553 requests and dialogues, en/ru/uz; costs about $1.5 of the owner's key for all):
   `bench/voice_requests.py run --app APP --set dev|held --out F.jsonl`, then `score F.jsonl --set … --judge`; `--voice`
   says 60 of them into the microphone's place. `score` fails under 95 % right, or on any false promise, false claim or
