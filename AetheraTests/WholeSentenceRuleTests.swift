@@ -28,4 +28,12 @@ struct WholeSentenceRuleTests {
         #expect(MediaControl.action("resume") == "play")
         #expect(MediaControl.action("minimize") == nil)
     }
+
+    @Test("A comma the recogniser guessed must not turn the Moon (oy) into \"Oh,\"; one inside a number is his")
+    func guessedCommas() {
+        #expect(AssistantController.withoutGuessedCommas("Oy, yerdan qancha uzoqlikda joylashgan?")
+            == "Oy yerdan qancha uzoqlikda joylashgan?")
+        #expect(AssistantController.withoutGuessedCommas("Сколько будет 3,5 плюс 2, а потом минус 1?")
+            == "Сколько будет 3,5 плюс 2 а потом минус 1?")
+    }
 }

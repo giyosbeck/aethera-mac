@@ -418,7 +418,7 @@ extension AssistantController {
             defer { gate.close() }
             let context = await fullContext(for: command)
             do {
-                return try await brain.answer(command, language: language, context: context, firstSentence: { s in
+                return try await brain.answer(Self.withoutGuessedCommas(command), language: language, context: context, firstSentence: { s in
                     Task { @MainActor in gate.offer(s) }
                 })
             } catch {
@@ -427,6 +427,14 @@ extension AssistantController {
         }
         pendingAnswer = (id, task)
         return (gate, task)
+    }
+
+    /// A spoken question without the commas the recogniser guessed. "Oy, yerdan qancha uzoqlikda?" (how far the Moon is)
+    /// reads as "Oh, how far from the ground?": as the first question of a talk it was answered "do you mean the Moon?"
+    /// 8 times of 8, without the comma 0 of 8; telling the AI that commas are guesses didn't help (7 of 8, 2026-12-16).
+    /// A comma inside a number ("3,5") stays.
+    nonisolated static func withoutGuessedCommas(_ spoken: String) -> String {
+        spoken.replacing(/,(?=\s)/, with: "")
     }
 
     private func drop(_ draft: (gate: AnswerDraft, task: Task<String, Never>), turn id: Int) {
