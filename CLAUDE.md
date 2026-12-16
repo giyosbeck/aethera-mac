@@ -283,6 +283,8 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
 - Embedded llama.framework / sherpa dylibs must be re-signed inside-out (scripts/build.sh) and the entitlement
   `cs.disable-library-validation` stays while we self-sign — otherwise dyld kills the app at launch
   ("different Team IDs"). build.sh drops it automatically (and adds --timestamp) when it signs with Developer ID.
+- `AVAudioPlayerNode.play()` on a stopped engine raises an Objective-C exception; inside a Swift task it freezes the main
+  actor for good. Right after the Mac wakes the engine IS stopped (2026-12-15): start players only with `started(on:)`.
 - sherpa-onnx EXITS the process on a bad model — check a model's files before handing it to sherpa.
 - macOS Tahoe AppleScript bugs: Mail error −600 / timeouts, Finder `empty trash` hangs → use timeouts, FileManager.
 
