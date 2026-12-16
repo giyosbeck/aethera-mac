@@ -219,7 +219,7 @@ extension AssistantController {
         // Greetings and longer questions about now: facts from the clock, never routed (time questions went to
         // weather) — then said in Aethera's own words like every other result.
         if let facts = SmallTalk.reply(command, language) {
-            let spoken = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: language)
+            let spoken = await brain.phrase(Told(said: facts), userSaid: command, previous: lastSpoken, language: language)
             rememberExchange(command, spoken)
             await say(spoken, language: language, entry: &entry, from: endpointAt, turn: id, answers: command)
             return true
@@ -295,7 +295,7 @@ extension AssistantController {
                 let answerContext = await fullContext(for: command)
                 let runner = self.runner
                 let task = Task {
-                    await runner.run(intent, command: command, language: language, answerContext: answerContext)
+                    await runner.run(intent, command: command, language: language, answerContext: answerContext).line
                 }
                 pendingAnswer = (id, task)
                 reply = await task.value
@@ -310,17 +310,23 @@ extension AssistantController {
         } else {
             // Actions are never cancelled — even if the user has already said something else. The runner returns
             // plain facts; the model says them in its own words (owner: "give a reference, don't hard-code").
-            var results: [String] = []
+            // A video is looked for over the network, up to 4 s: he hears at once that it has begun (5.2 and 6.9 s of
+            // silence, 2026-12-16).
+            let looksUp = ([intent] + intent.then).contains { $0.tool == .youtubePlay }
+            if looksUp, !typed { speakEarly(Persona.looking(language), asked: nil, turn: id, language: language) }
+            var results: [Told] = []
             for step in [intent] + intent.then {
                 results.append(await runner.run(step, command: command, language: language, heardUzbek: inUzbek))
             }
-            let facts = results.joined(separator: " ")
-            if id <= supersededThrough {
-                reply = facts
+            let told = Told.together(results)
+            if id <= supersededThrough || looksUp {
+                // What was opened is said from code: the page is in front already, its title is told as it is, and a
+                // wording asked of the AI came a second later with claims of its own ("your song, enjoy").
+                reply = told.line
             } else {
-                reply = await brain.phrase(facts, userSaid: command, previous: lastSpoken, language: language)
+                reply = await brain.phrase(told, userSaid: command, previous: lastSpoken, language: language)
             }
-            actionFacts = facts
+            actionFacts = told.facts
         }
         entry.output = hits.isEmpty ? "" : "spec=" + hits.joined(separator: "+")
         guard id > supersededThrough, typed || phase == .session else {  // typed: no voice session needed
@@ -494,7 +500,7 @@ extension AssistantController {
             earlySpeech = nil
             sound = await early.task.value
             if speaker.interruptions == early.mark {
-                let rest = Self.remainder(of: text, after: early.text)
+                let rest = early.question == nil ? text : Self.remainder(of: text, after: early.text)
                 if !rest.isEmpty { await speaker.say(rest, language: language) }
             }
         } else {
@@ -519,12 +525,13 @@ extension AssistantController {
         endpointToSound + holdMs + Int((SpeechEndpointer.closingSilence * 1000).rounded())
     }
 
-    /// Starts speaking an answer's first sentence while the model is still writing the second.
-    func speakEarly(_ sentence: String, asked question: String, turn id: Int, language: SpokenLanguage) {
+    /// Starts speaking an answer's first sentence while the model is still writing the second — or, with no `question`, a
+    /// word that a command is being carried out: that one is never an answer his next sentence may cut off.
+    func speakEarly(_ sentence: String, asked question: String?, turn id: Int, language: SpokenLanguage) {
         guard id > supersededThrough, phase == .session, earlySpeech == nil, !speaker.isSpeaking else { return }
         model.state = .result(sentence)
         lastSpoken = sentence
-        answering = (id, question)
+        if let question { answering = (id, question) }
         let playing = Task { () -> ContinuousClock.Instant? in
             let sound = await speaker.say(sentence, language: language)
             lastSpokenAt = .now

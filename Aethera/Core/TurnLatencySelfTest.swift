@@ -35,6 +35,9 @@ enum TurnLatencySelfTest {
         Case(key: "en-time", mode: .english, voice: .english, said: ["What time is it now?"]),
         // Routed by the AI to a command: an answer started meanwhile must leave no trace.
         Case(key: "uz-command", mode: .uzbek, voice: .uzbek, said: ["Batareya zaryadi qancha qoldi?"]),
+        // Really looked for; the page it would open is not opened.
+        Case(key: "uz-youtube", mode: .uzbek, voice: .uzbek,
+             said: ["YouTubeda Yulduz Usmonovaning Muhabbat qoʻshigʻini qoʻyib ber.", "Hamdam Sobirovning oxirgi videosini qoʻyib ber."]),
     ]
 
     /// The real switch took 332 ms in one conversation and 1,380 ms in the first one after a restart.
@@ -131,6 +134,7 @@ enum TurnLatencySelfTest {
             controller = AssistantController(model: NotchModel(), recorder: recorder, transcriber: transcriber,
                                              brain: CommandBrain(), speaker: speaker, settings: settings, log: log)
             controller.uzbekEngine = AutoDictationEngine(russianEnglish: transcriber, uzbek: uzbek)
+            controller.runner.openPage = { _, _ in }
             feeder = Feeder(recorder: recorder)
         }
 

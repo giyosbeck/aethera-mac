@@ -56,7 +56,7 @@ enum LatencySelfTest {
             row["answer_ms"] = SelfTest.ms(s0.duration(to: .now))
             row["reply"] = text
         } else if let facts = c.facts {
-            let text = await brain.phrase(facts, userSaid: command, previous: "", language: c.language)
+            let text = await brain.phrase(Told(said: facts), userSaid: command, previous: "", language: c.language)
             row["phrase_ms"] = SelfTest.ms(s0.duration(to: .now))
             row["reply"] = text
         }

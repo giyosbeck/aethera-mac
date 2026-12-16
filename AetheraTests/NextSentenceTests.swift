@@ -95,7 +95,7 @@ struct NextSentenceTests {
         var done: [Tool] = []
         // No AI is connected in tests, so these facts are said as they are.
         let confirmation = "Telegram is open, and it is in front of everything else on this screen now."
-        talk.controller.runner.standIn = { intent, _, _, _ in done.append(intent.tool); return confirmation }
+        talk.controller.runner.standIn = { intent, _, _, _ in done.append(intent.tool); return Told(said: confirmation) }
         talk.say("Open Telegram")
         #expect(await talk.until(20) { talk.player.isPlaying })
         #expect(talk.controller.lastSpoken == confirmation && talk.controller.answering == nil)
@@ -130,7 +130,7 @@ struct NextSentenceTests {
         talk.controller.runner.standIn = { intent, _, _, _ in
             record.ran.append(intent)
             try? await Task.sleep(for: .milliseconds(actionTakes))
-            return "Done: \(intent.tool.rawValue)."
+            return Told(said: "Done: \(intent.tool.rawValue).")
         }
         return (talk, record)
     }
@@ -197,6 +197,39 @@ struct NextSentenceTests {
         talk.controller.lastSpoken = "Telegram or Safari?"
         talk.say("Telegram.")
         #expect(await talk.until(5) { !record.ran.isEmpty })
+        talk.controller.endSession()
+    }
+
+    @Test("A song by name: he hears at once that it is being looked for, and what was opened only when it is open")
+    func lookingForVideo() async throws {
+        let (talk, _) = try talk { _ in (0, Intent(tool: .youtubePlay, args: ["Some Singer"])) }
+        var said: [String] = [], opened: [URL] = [], saidBeforeOpened = ""
+        talk.controller.runner.standIn = nil
+        talk.controller.runner.findOnYouTube = { _ in
+            try? await Task.sleep(for: .seconds(2.5))
+            return YouTubeFinder.channel("https://www.youtube.com/@SomeSinger") ?? .nothing
+        }
+        talk.controller.runner.openPage = { [controller = talk.controller] url, _ in
+            opened.append(url)
+            saidBeforeOpened = controller.speaker.currentText + controller.lastSpoken
+        }
+        let t0 = ContinuousClock.now
+        talk.say("Put on the newest video of Some Singer")
+        #expect(await talk.until(2) { talk.player.isPlaying })
+        #expect(opened.isEmpty && talk.controller.speaker.currentText == Persona.looking(.english))
+        #expect(t0.duration(to: .now) < .seconds(2))
+        // Talked over, it is not the first half of a new request: the video would be opened twice.
+        talk.controller.cutOff = nil
+        talk.controller.noteCutOff()
+        #expect(talk.controller.cutOff == nil && talk.controller.answering == nil)
+        #expect(await talk.until(5) {
+            if talk.controller.speaker.isSpeaking { said.append(talk.controller.speaker.currentText) }
+            return said.last?.hasPrefix("Opened") == true
+        })
+        #expect(opened.map(\.absoluteString) == ["https://www.youtube.com/@SomeSinger/videos"])
+        #expect(!saidBeforeOpened.contains("Opened"))
+        #expect(said.last?.hasPrefix("Opened the videos of the YouTube channel") == true)  // whole: nothing of it cut off
+        #expect(talk.controller.lastSpoken.hasPrefix("Opened the videos"))
         talk.controller.endSession()
     }
 }

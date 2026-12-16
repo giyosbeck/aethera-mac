@@ -50,9 +50,8 @@ final class AssistantController {
             lastLine[key] = choice
             return choice
         }
-        let worded = await brain.phrase(Persona.facts(kind), userSaid: kind == .ack ? "Aethera" : "bye",
-                                        previous: lastLine[key] ?? "", language: l)
-        let text = worded == Persona.facts(kind) ? Persona.emergency(kind, l) : worded
+        let text = await brain.phrase(Told(facts: Persona.facts(kind), line: Persona.emergency(kind, l)),
+                                      userSaid: kind == .ack ? "Aethera" : "bye", previous: lastLine[key] ?? "", language: l)
         lastLine[key] = text
         return text
     }
@@ -139,8 +138,9 @@ final class AssistantController {
     /// The rolling summary of what was said before the last eight exchanges (today, yesterday…), for the answer model.
     var earlierSummary = ""
     /// The first sentence of an answer already playing while the rest was generated (turn id, what was asked, the
-    /// sentence, the playback, the speaker's interruption count when it started).
-    var earlySpeech: (id: Int, question: String, text: String, task: Task<ContinuousClock.Instant?, Never>, mark: Int)?
+    /// sentence, the playback, the speaker's interruption count when it started). No question: "Let me look", said
+    /// while a command is being carried out, and not a part of its result.
+    var earlySpeech: (id: Int, question: String?, text: String, task: Task<ContinuousClock.Instant?, Never>, mark: Int)?
     /// The question whose reply the owner cut off by talking on — his next words are its continuation (14:29: the
     /// second half was answered on its own and the meaning broke).
     var cutOff: (question: String, at: Date)?
@@ -160,6 +160,8 @@ final class AssistantController {
         // An answer's first sentence plays before its question is in the history: it is that question he cut off.
         // Nor a command that was carried out: joined to the next words it was asked for, and done, a second time.
         let last = context.history.last.flatMap { $0.did.isEmpty && Date.now.timeIntervalSince($0.at) < 30 ? $0.user : nil }
+        // Nor the command being carried out right now, talked over while "Let me look" is said.
+        if let early = earlySpeech, early.question == nil { return }
         guard let question = earlySpeech?.question ?? last else { return }
         setCutOff(question)
     }

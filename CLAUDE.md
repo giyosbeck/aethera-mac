@@ -150,8 +150,14 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   cases to `bench/voice/`, fix the prompt or a tool's description, not a word list. Two requests (route + answer draft)
   beat one with native tools: 119 and 118 right of 120, but 939 against 1,296 ms to the decision.
 - A named song, artist or video opens on YouTube (`YouTubeFinder`, no key: DuckDuckGo's "!ducky" finds the video, YouTube's
-  oEmbed its title — the words asked for go to both). Never a claim that it plays. Spotify can't start a song by name
+  oEmbed its title — the words asked for go to both). Never a claim that it plays. When the first result is a channel
+  ("X's latest video"), its page of videos opens, the newest first: no key, no reading of YouTube. He hears "Hozir qidiraman"
+  at once, and what was opened is a line from code, with no AI request (first sound was 5.2 and 6.9 s, 2026-12-16). Spotify can't start a song by name
   (owner has no Premium), so that opens on YouTube too and the reply says so; plain "play" resumes the player.
+- What an action came to is a `Told`: English facts for the AI, and the same line in the reply's language from code
+  (`PersonaActions.swift`), said when the AI is silent or its wording is refused. One wording request at most. Until
+  2026-12-16 the English facts themselves were said, in the Uzbek voice. A new tool doesn't compile in `ActionLinesTests`
+  until its lines are listed there.
 - Resource budget: idle ≤60 MB RAM and 0% CPU between conversations; ~2 GB during one; peak ~4.5 GB. No `mlock`,
   never raise `iogpu.wired_limit_mb`. Models unload on memory pressure.
 - Languages: Russian + English; Uzbek too since 2026-12-15 (owner chose Gapiring's voice): Uzbek is always answered in

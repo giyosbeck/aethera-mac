@@ -11,7 +11,8 @@ enum DashboardMaker {
 
     struct Result: Sendable {
         let url: URL
-        let facts: String
+        let rows: Int
+        let chart: (label: String, value: String)?
     }
 
     /// The page's words follow the user (owner 2026-12-14): Uzbek when the request was heard or typed in Uzbek (Uzbek
@@ -56,10 +57,7 @@ enum DashboardMaker {
         let url = folder.appendingPathComponent("\(base) — dashboard.html")
         guard (try? html.write(to: url, atomically: true, encoding: .utf8)) != nil else { return nil }
         let chart = chartSpec(stats, numeric: numeric, category: category)
-        let facts = "Made a dashboard from \(doc.name): \(stats.rows.count) rows"
-            + (chart.map { ", a chart of \($0.value) by \($0.label)" } ?? "")
-            + "; saved in \(folder.path.replacingOccurrences(of: NSHomeDirectory() + "/", with: ""))."
-        return Result(url: url, facts: facts)
+        return Result(url: url, rows: stats.rows.count, chart: chart)
     }
 
     private static func chartSpec(_ s: TableStats, numeric: [Int], category: Int?) -> (label: String, value: String)? {

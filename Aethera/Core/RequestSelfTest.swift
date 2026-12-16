@@ -138,9 +138,9 @@ enum RequestSelfTest {
                                                  switchTo: LanguageSwitch.target(WakePhrase.strip(text)), outside: outside)
             }
             controller.runner.standIn = { [weak self] intent, command, l, brain in
-                let (effect, facts) = await StandIn.run(intent, command: command, l, brain: brain)
-                self?.did.append(["effect": effect, "facts": facts, "tool": intent.tool.rawValue, "args": intent.args])
-                return facts
+                let (effect, told) = await StandIn.run(intent, command: command, l, brain: brain)
+                self?.did.append(["effect": effect, "facts": told.facts, "line": told.line, "tool": intent.tool.rawValue, "args": intent.args])
+                return told
             }
         }
 
@@ -246,89 +246,94 @@ enum RequestSelfTest {
                 ?? AppLauncher.find(said).map { $0.deletingPathExtension().lastPathComponent }
         }
 
-        static func run(_ i: Intent, command: String, _ l: SpokenLanguage, brain: CommandBrain) async -> (effect: [String], facts: String) {
+        static func run(_ i: Intent, command: String, _ l: SpokenLanguage, brain: CommandBrain) async -> (effect: [String], told: Told) {
             let a = i.arg(0) ?? command
             switch i.tool.rawValue {
             case "browser_open": return open(a, command: command, l)
-            case "web_search": return (["search", a], Persona.searching(a, l))
-            case "youtube_play": return (["youtube", a], YouTubeFinder.facts(a, found: true, title: nil, command: command))
+            case "web_search": return (["search", a], Told(said: Persona.searching(a, l)))
+            case "youtube_play": 
+                let video = YouTubeFinder.Found.video(URL(fileURLWithPath: "/"))
+                return (["youtube", a], Told(l) { Persona.youTube(a, video, title: nil, command: command, $0) })
             case "music_control":
-                return (["music", a], a == "fullscreen" ? "Switched the YouTube video's full screen." : Persona.music(a, l))
+                return (["music", a], a == "fullscreen" ? Told(l) { Persona.youTubeKey(fullScreen: true, $0) } : Told(said: Persona.music(a, l)))
             case "timer_set":
-                guard let s = TimeParser.duration(a) else { return (["timer", "0", a], Persona.didNotCatch(l)) }
-                return (["timer", String(Int(s)), a], Persona.timerSet(a, seconds: s, l))
+                guard let s = TimeParser.duration(a) else { return (["timer", "0", a], Told(said: Persona.didNotCatch(l))) }
+                return (["timer", String(Int(s)), a], Told(said: Persona.timerSet(a, seconds: s, l)))
             case "volume_set":
                 // The runner's own reading of the argument (ComputerActions.setVolume).
                 let s = a.lowercased()
-                if s.contains("unmute") || s.contains("включи") { return (["volume", "unmute"], "Sound unmuted.") }
-                if s.contains("mute") || s.contains("выключи") { return (["volume", "mute"], "Sound muted.") }
-                if let n = Int(s.filter(\.isNumber)) { volume = min(100, n); return (["volume", String(min(100, n))], "Volume set to \(min(100, n))%.") }
+                if s.contains("unmute") || s.contains("включи") { return (["volume", "unmute"], Told(l) { Persona.muted(false, $0) }) }
+                if s.contains("mute") || s.contains("выключи") { return (["volume", "mute"], Told(l) { Persona.muted(true, $0) }) }
+                if let n = Int(s.filter(\.isNumber)) { volume = min(100, n); return (["volume", String(min(100, n))], Told(l) { Persona.volumeSet(min(100, n), $0) }) }
                 let down = s.contains("down") || s.contains("тише") || s.contains("lower")
                 volume = max(0, min(100, volume + (down ? -15 : 15)))
-                return (["volume", down ? "down" : "up"], "Volume set to \(volume)%.")
+                let now = volume
+                return (["volume", down ? "down" : "up"], Told(l) { Persona.volumeSet(now, $0) })
             case "app_control":
                 let name = i.arg(1) ?? command, found = app(name)
                 if a == "switch" || a == "open" {
-                    return (["app", "switch", found ?? name], found.map { "Switched to \($0)." } ?? "Couldn't find \(name).")
+                    return (["app", "switch", found ?? name], Told(l) { l in found.map { Persona.switched($0, l) } ?? Persona.notFound(name, l) })
                 }
-                guard let found, running.contains(found) else { return (["app", a, found ?? name], "\(name) isn't running.") }
-                return (["app", a, found], a == "hide" ? "\(found) hidden." : "Quitting \(found).")
+                guard let found, running.contains(found) else { return (["app", a, found ?? name], Told(l) { Persona.notRunning(name, $0) }) }
+                return (["app", a, found], Told(l) { a == "hide" ? Persona.hidden(found, $0) : Persona.quitting(found, $0) })
             case "file_find":
-                if let folder = FileFinder.folder(in: a) { return (["open", folder.lastPathComponent], Persona.opening(folder.lastPathComponent, l)) }
+                if let folder = FileFinder.folder(in: a) { return (["open", folder.lastPathComponent], Told(said: Persona.opening(folder.lastPathComponent, l))) }
                 let f = file(a)
-                return (["file_find", a, f?.name ?? ""], f.map { Persona.found($0.name, l) } ?? Persona.notFound(a, l))
+                return (["file_find", a, f?.name ?? ""], Told(said: f.map { Persona.found($0.name, l) } ?? Persona.notFound(a, l)))
             case "file_query":
                 let said = [a, i.arg(1) ?? "", command].joined(separator: " ")
                 let folder = (FileFinder.folder(in: i.arg(1) ?? "") ?? FileFinder.folder(in: said))?.lastPathComponent ?? "Downloads"
                 let q = (a + " " + command).lowercased()
-                let kind = FileKind.detect(said)?.noun
+                let kind = FileKind.detect(said)
                 let action = ["count", "list", "size", "recent"].first(where: a.lowercased().contains) ?? "count"
-                let facts = switch action {
-                case "size": "\(folder) is 4.2 GB."
-                case "list": "\(folder) has 37 items, newest: report.pdf, photo-12.jpg, setup.dmg."
-                case "recent": "Newest in \(folder): report.pdf, today 11:20."
-                default: kind.map { "\($0.contains("image") ? 12 : 5) \($0) (of 37 items) in \(folder)." } ?? "37 items in \(folder)."
+                let counted: Persona.Counted = (kind == nil ? 37 : kind == .image ? 12 : 5, kind, 37, folder)
+                let told = switch action {
+                case "size": Told(l) { Persona.files(counted, megabytes: 4200, $0) }
+                case "list": Told(l) { Persona.files(counted, newest: ["report.pdf", "photo-12.jpg", "setup.dmg"], $0) }
+                case "recent": Told(l) { Persona.newest(["report.pdf", "photo-12.jpg"], kind, in: folder, $0) }
+                default: Told(l) { Persona.files(counted, $0) }
                 }
-                return (["files", action, folder, kind ?? "", q], facts)
+                return (["files", action, folder, kind.map { FileKind.noun($0, .english) } ?? "", q], told)
             case "document_read":
-                guard let f = file(a) ?? file(command) else { return (["document", "", a], Persona.whichFile(l)) }
-                guard !f.text.isEmpty else { return (["document", f.name, a], "\(f.name) has no text to read (maybe a scanned PDF).") }
+                guard let f = file(a) ?? file(command) else { return (["document", "", a], Told(said: Persona.whichFile(l))) }
+                guard !f.text.isEmpty else { return (["document", f.name, a], Told(l) { Persona.noText(f.name, $0) }) }
                 let context = AssistantController.nowLine() + " · File \(f.name): " + f.text
-                return (["document", f.name, a], (try? await brain.answer(a, language: l, context: context)) ?? "")
+                return (["document", f.name, a], Told(said: (try? await brain.answer(a, language: l, context: context)) ?? ""))
             case "dashboard_make":
-                guard let f = file(a) ?? file(command) else { return (["dashboard", "", a], Persona.whichFile(l)) }
+                guard let f = file(a) ?? file(command) else { return (["dashboard", "", a], Told(said: Persona.whichFile(l))) }
                 guard f.name.hasSuffix("xlsx") || f.name.hasSuffix("csv") else {
-                    return (["nothing"], "\(f.name) has no table to make a dashboard from — it needs an Excel or CSV file.")
+                    return (["nothing"], Told(l) { Persona.noTable(f.name, $0) })
                 }
-                return (["dashboard", f.name, a], "Dashboard from \(f.name) opened in the browser.")
+                return (["dashboard", f.name, a], Told(l) { Persona.dashboard(f.name, rows: 30, chart: nil, folder: "Documents/Aethera", $0) })
             case "system_info":
-                let facts = switch a.lowercased() {
-                case "battery": "Battery at 84%, charging."
-                case "disk": "112 GB free of 494 GB."
-                case "front": "Safari is in front."
-                case "volume": "Volume is at \(volume)%."
-                case "time", "date": Persona.now(.now, date: a == "date", l)
-                default: "6 apps open: \(running.joined(separator: ", "))."
+                let level = volume
+                let told = switch a.lowercased() {
+                case "battery": Told(l) { Persona.battery((84, true, true), $0) }
+                case "disk": Told(l) { Persona.disk((112, 494), $0) }
+                case "front": Told(l) { Persona.front("Safari", $0) }
+                case "volume": Told(l) { Persona.volume(level, $0) }
+                case "time", "date": Told(said: Persona.now(.now, date: a == "date", l))
+                default: Told(l) { Persona.running(running, front: "Safari", $0) }
                 }
-                return (["info", a.lowercased()], facts)
+                return (["info", a.lowercased()], told)
             case "app_window":
                 let section = AppSection(rawValue: a.lowercased()) ?? .conversations
-                return (["window", section.rawValue], "Opened the Aethera window at \(section.rawValue).")
-            default: return ([i.tool.rawValue] + i.args, "")
+                return (["window", section.rawValue], Told(l) { Persona.window(section, $0) })
+            default: return ([i.tool.rawValue] + i.args, Told(said: ""))
             }
         }
 
         /// As the runner decides it: a folder, an installed app, a site, or a search.
-        private static func open(_ target: String, command: String, _ l: SpokenLanguage) -> (effect: [String], facts: String) {
-            if let folder = FileFinder.folder(in: target) { return (["open", folder.lastPathComponent], Persona.opening(folder.lastPathComponent, l)) }
-            if !AppLauncher.wantsWebsite(command), let name = app(target) { return (["open", name, target], Persona.opening(name, l)) }
-            guard let url = SiteResolver.url(for: target) else { return (["failed", target], Persona.failed(l)) }
+        private static func open(_ target: String, command: String, _ l: SpokenLanguage) -> (effect: [String], told: Told) {
+            if let folder = FileFinder.folder(in: target) { return (["open", folder.lastPathComponent], Told(said: Persona.opening(folder.lastPathComponent, l))) }
+            if !AppLauncher.wantsWebsite(command), let name = app(target) { return (["open", name, target], Told(said: Persona.opening(name, l))) }
+            guard let url = SiteResolver.url(for: target) else { return (["failed", target], Told(said: Persona.failed(l))) }
             if let q = SiteResolver.searchQuery(url) {
                 let youtube = url.host?.contains("youtube") == true
-                return ([youtube ? "youtube-results" : "search", q], Persona.searching(q, l))
+                return ([youtube ? "youtube-results" : "search", q], Told(said: Persona.searching(q, l)))
             }
             let site = SiteResolver.displayName(for: url)
-            return (["open", site, target], Persona.opening(site, l))
+            return (["open", site, target], Told(said: Persona.opening(site, l)))
         }
     }
 }

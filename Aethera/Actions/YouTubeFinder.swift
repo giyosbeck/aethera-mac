@@ -4,12 +4,25 @@ import Foundation
 /// There is no key and no reading of YouTube's pages: DuckDuckGo's "!ducky" (its "I'm feeling lucky") names the first
 /// result on youtube.com, and YouTube's public oEmbed address gives its title. Only the words looked for are sent.
 enum YouTubeFinder {
-    /// The first video or playlist for `words`; nil when there is none, or no answer in time.
-    static func find(_ words: String) async -> URL? {
+    enum Found: Equatable, Sendable {
+        /// A video or a playlist.
+        case video(URL)
+        /// A channel's videos, the newest one first: what "someone's latest video" comes to. Thrown away until 2026-12-16.
+        case channel(URL, name: String?)
+        /// Nothing of YouTube's, or no answer in time.
+        case nothing
+    }
+
+    /// The first result for `words`. Asked again after 2 s: a connection that hangs takes 7 to 11 s, a new one 0.8 (3 of 12
+    /// searches on 2026-12-16).
+    static func find(_ words: String) async -> Found {
         var page = URLComponents(string: "https://duckduckgo.com/")
         page?.queryItems = [URLQueryItem(name: "q", value: "!ducky \(words) site:youtube.com")]
-        guard let url = page?.url, let html = await get(url, seconds: 4) else { return nil }
-        return target(inPage: String(decoding: html, as: UTF8.self))
+        guard let url = page?.url else { return .nothing }
+        for _ in 0..<2 {
+            if let html = await get(url, seconds: 2) { return target(inPage: String(decoding: html, as: UTF8.self)) }
+        }
+        return .nothing
     }
 
     /// The title YouTube shows for it, short enough to say. Not worth waiting long for: it is only said.
@@ -22,25 +35,53 @@ enum YouTubeFinder {
         return spoken(title)
     }
 
+    /// `seconds` is all it may take: a request's own timeout starts again with every piece that arrives.
     private static func get(_ url: URL, seconds: TimeInterval) async -> Data? {
         var request = URLRequest(url: url, timeoutInterval: seconds)
         request.setValue("Aethera (macOS)", forHTTPHeaderField: "User-Agent")
-        guard let (data, response) = try? await URLSession.shared.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        let asked = request
+        let answer = Task { try await URLSession.shared.data(for: asked) }
+        let limit = Task {
+            try await Task.sleep(for: .seconds(seconds))
+            answer.cancel()
+        }
+        defer { limit.cancel() }
+        guard let (data, response) = try? await answer.value, (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         return data
     }
 
     /// The address DuckDuckGo would send a browser on to ("…/l/?uddg=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3D…").
-    static func target(inPage html: String) -> URL? {
+    static func target(inPage html: String) -> Found {
         guard let m = html.firstMatch(of: #/uddg=([^&"'\s]+)/#), let address = String(m.output.1).removingPercentEncoding
-        else { return nil }
-        return playable(address)
+        else { return .nothing }
+        return playable(address).map(Found.video) ?? channel(address) ?? .nothing
     }
 
-    /// A video's or playlist's own address, rebuilt from its id; nil for a channel or any other page or site.
-    static func playable(_ address: String) -> URL? {
+    /// The address as YouTube's own; nil for any other site.
+    private static func youTube(_ address: String) -> (parts: URLComponents, host: String)? {
         guard let c = URLComponents(string: address), c.scheme?.hasPrefix("http") == true, let host = c.host?.lowercased(),
               host == "youtu.be" || host == "youtube.com" || host.hasSuffix(".youtube.com") else { return nil }
+        return (c, host)
+    }
+
+    /// A channel's page of videos, rebuilt from its handle, name or id, and what to call it ("@Some_Singer" → "Some Singer").
+    static func channel(_ address: String) -> Found? {
+        guard let (c, host) = youTube(address), host != "youtu.be" else { return nil }
+        let path = c.path.split(separator: "/").map(String.init)
+        let named = path.first?.hasPrefix("@") == true ? path.first.map { String($0.dropFirst()) } : nil
+        let kind = ["channel", "c", "user"].contains(path.first ?? "") && path.count > 1 ? path[0] : nil
+        guard let id = named ?? kind.map({ _ in path[1] }), id.wholeMatch(of: #/[\w.\-·]+/#) != nil else { return nil }
+        var page = URLComponents(string: "https://www.youtube.com")
+        page?.path = named != nil ? "/@\(id)/videos" : "/\(kind ?? "channel")/\(id)/videos"
+        guard let url = page?.url else { return nil }
+        let name = id.replacingOccurrences(of: #"(?<=\p{Ll})(?=\p{Lu})|[_.\-·]+"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespaces)
+        return .channel(url, name: kind == "channel" || name.isEmpty ? nil : name)
+    }
+
+    /// A video's or playlist's own address, rebuilt from its id; nil for any other page or site.
+    static func playable(_ address: String) -> URL? {
+        guard let (c, host) = youTube(address) else { return nil }
         let items = c.queryItems ?? [], path = c.path.split(separator: "/").map(String.init)
         let id = items.first { $0.name == "v" }?.value
             ?? (host == "youtu.be" ? path.first : nil)
@@ -60,13 +101,5 @@ enum YouTubeFinder {
         for word in plain where short.count + word.count < 60 { short += (short.isEmpty ? "" : " ") + word }
         short = short.trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: "-–—/,:")))
         return short.isEmpty ? nil : short
-    }
-
-    /// What came of it, for the reply. "Opened", never "playing": whether a browser starts it by itself is not known.
-    static func facts(_ words: String, found: Bool, title: String?, command: String) -> String {
-        let opened = !found ? "Opened YouTube's list of results for \"\(words)\"; no single video was picked."
-            : title.map { "Opened on YouTube: \"\($0)\"." } ?? "Opened the first YouTube video found for \"\(words)\"."
-        let spotify = command.range(of: #"(?i)spotif|спотиф"#, options: .regularExpression) != nil
-        return opened + (spotify ? " (A song can't be started by its name in Spotify, so it is on YouTube.)" : "")
     }
 }

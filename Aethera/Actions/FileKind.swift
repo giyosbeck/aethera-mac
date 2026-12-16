@@ -18,15 +18,16 @@ enum FileKind: String, CaseIterable, Sendable {
         }
     }
 
-    /// Plural noun for the facts ("32 images").
-    var noun: String {
-        switch self {
-        case .image: "images"
-        case .video: "videos"
-        case .pdf: "PDFs"
-        case .document: "documents"
-        case .audio: "audio files"
-        case .archive: "archives"
+    /// The noun after a number ("32 images", "изображений: 32", "32 ta rasm"); nil is anything in the folder.
+    static func noun(_ kind: FileKind?, _ l: SpokenLanguage) -> String {
+        switch kind {
+        case .image: Persona.pick(l, ru: "изображений", uz: "rasm", en: "images")
+        case .video: Persona.pick(l, ru: "видео", uz: "video", en: "videos")
+        case .pdf: Persona.pick(l, ru: "PDF", uz: "PDF", en: "PDFs")
+        case .document: Persona.pick(l, ru: "документов", uz: "hujjat", en: "documents")
+        case .audio: Persona.pick(l, ru: "аудиофайлов", uz: "audio fayl", en: "audio files")
+        case .archive: Persona.pick(l, ru: "архивов", uz: "arxiv", en: "archives")
+        case nil: Persona.pick(l, ru: "файлов и папок", uz: "fayl va papka", en: "items")
         }
     }
 

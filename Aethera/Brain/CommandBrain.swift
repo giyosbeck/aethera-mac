@@ -10,6 +10,11 @@ actor CommandBrain {
         let milliseconds: Int
     }
 
+    /// Instead of the connected AI (tests): the system prompt and the user's text in, its reply out.
+    private let standIn: (@Sendable (String, String) async throws -> String)?
+
+    init(ai standIn: (@Sendable (String, String) async throws -> String)? = nil) { self.standIn = standIn }
+
     /// Opens the connection ahead of a turn (Aethera on, notch hover, Talk). Throws `LLMError.notConnected` when no AI
     /// is set up, so a caller can say so instead of failing later.
     func prepare() async throws {
@@ -20,6 +25,7 @@ actor CommandBrain {
     /// One request to the connected AI; failures are logged by kind only (never the text — it may be private).
     private func ask(_ system: String, _ user: String, key: String, maxTokens: Int, timeout: Duration = .seconds(20),
                      stop: (@Sendable (String) -> Bool)? = nil, keepPartial: Bool = false) async throws -> String {
+        if let standIn { return try await standIn(system, user) }
         do {
             return try await LLMClient.shared.complete(system: system, user: user, maxTokens: maxTokens,
                                                        timeout: timeout, stop: stop, keepPartial: keepPartial)
@@ -29,38 +35,41 @@ actor CommandBrain {
         }
     }
 
-    /// An action's result said in Aethera's own words. `facts` is the reference ("Tashkent: 4°, cloudy, up to 7
-    /// today."). A wording that changed a fact, or repeats the previous reply, is regenerated once hotter; only then
-    /// are the facts themselves spoken — never a wrong fact.
-    func phrase(_ facts: String, userSaid: String, previous: String, language: SpokenLanguage) async -> String {
-        let user = "FACTS: \(facts)\nUSER SAID: \(userSaid)\nPREVIOUS: \(previous.isEmpty ? "-" : previous)"
-        for _ in 0..<2 {
-            // No AI or it failed → the facts themselves, at once (never a wrong fact, never a long wait).
-            guard let r = try? await ask(RouterPrompt.phraseSystem(language: language), user, key: "phrase",
-                                         maxTokens: 80, timeout: .seconds(8), stop: Self.sentenceDone)
-            else { return facts }
-            let text = Self.clean(Self.plain(r))
-            if Self.keepsFacts(text, of: facts), !Self.needsTranslation(text, to: language),
-               Speculator.key(text) != Speculator.key(previous) { return text }
-        }
-        // Facts from code are often English without a common English word ("Sound muted."): in Uzbek they are
-        // translated unless they already read as Uzbek — never English in the Uzbek voice (review 2026-12-15).
-        return await inLanguage(facts, language, force: language == .uzbek && !Self.readsUzbek(facts))
+    /// An action's result said in Aethera's own words, from its facts ("Tashkent: 4°, cloudy, up to 7 today."). One try:
+    /// a wording that changed a fact, came in another language, repeats the previous reply or takes too long gives way to
+    /// the line from code, which is already in the reply's language — never a wrong fact, never the English facts in the
+    /// Uzbek voice, and never a second and a third request while he waits (6.9 s to the first sound, 2026-12-16).
+    func phrase(_ told: Told, userSaid: String, previous: String, language: SpokenLanguage) async -> String {
+        let user = "FACTS: \(told.facts)\nUSER SAID: \(userSaid)\nPREVIOUS: \(previous.isEmpty ? "-" : previous)"
+        guard let r = try? await ask(RouterPrompt.phraseSystem(language: language), user, key: "phrase",
+                                     maxTokens: 80, timeout: .seconds(4), stop: Self.sentenceDone) else { return told.line }
+        let text = Self.clean(Self.plain(r))
+        // Judged by its own words: "Telegram closed." passed as Uzbek on the app's name alone.
+        let own = language == .uzbek && told.line != told.facts ? Self.without(told.facts, text) : text
+        let spoken = Self.keepsFacts(text, of: told.facts) && !Self.needsTranslation(text, to: language)
+            && (language != .uzbek || Self.readsUzbek(own)) && Speculator.key(text) != Speculator.key(previous)
+        return spoken ? text : told.line
+    }
+
+    /// `text` without the words the facts have too.
+    private nonisolated static func without(_ facts: String, _ text: String) -> String {
+        let words = { (s: String) in s.split { !$0.isLetter && !"'ʻʼ’".contains($0) }.map(String.init) }
+        let known = Set(words(facts.lowercased()))
+        return words(text).filter { !known.contains($0.lowercased()) }.joined(separator: " ")
     }
 
     /// The words always match the voice (owner 2026-11-14: English text read by the Russian voice). Model-written text
     /// in the other language is translated; if the translation can't be trusted (language, numbers), the original
     /// stays. Never for message texts read out word for word — those don't come through here.
-    func inLanguage(_ text: String, _ language: SpokenLanguage, force: Bool = false) async -> String {
-        guard force || Self.needsTranslation(text, to: language),
+    func inLanguage(_ text: String, _ language: SpokenLanguage) async -> String {
+        guard Self.needsTranslation(text, to: language),
               let out = await digest(system: RouterPrompt.translateSystem(language: language),
                                      key: "translate.\(language.rawValue)", text: text,
                                      maxTokens: min(240, text.count + 40)) else { return text }
         let t = Self.clean(out)
         // Names stay as written: a company named with an English word and "II" came back translated (self-test 2026-11-14).
         let names = Self.keyWords(text).allSatisfy { t.lowercased().contains($0) }
-        let fits = force ? Self.readsUzbek(t) : !Self.needsTranslation(t, to: language)
-        return fits && Self.sameNumbers(t, text) && names ? t : text
+        return !Self.needsTranslation(t, to: language) && Self.sameNumbers(t, text) && names ? t : text
     }
 
     /// A line the Uzbek voice can say as it stands: no Cyrillic, no common English word, nothing `needsTranslation`
@@ -208,12 +217,14 @@ actor CommandBrain {
             || w.contains { $0.range(of: uzbekVerb, options: .regularExpression) != nil }
     }
 
-    /// Names that carry the meaning: capitalised words and sites (youtube.com → youtube).
+    /// Names that carry the meaning: capitalised words and sites (youtube.com → youtube). "YouTube's" is YouTube: asked for
+    /// with its 's, no Uzbek or Russian wording ever passed (2026-12-16).
     nonisolated static func keyWords(_ facts: String) -> [String] {
         let tokens = facts.split(separator: " ")
         var keys: [String] = []
         for (i, raw) in tokens.enumerated() {
             let w = raw.trimmingCharacters(in: .punctuationCharacters.union(.symbols))
+                .replacingOccurrences(of: #"['’]s$"#, with: "", options: .regularExpression)
             guard !w.isEmpty else { continue }
             if w.contains(".") { keys.append(String(w.lowercased().split(separator: ".").first ?? "")); continue }
             if i > 0, let first = w.first, first.isUppercase { keys.append(w.lowercased()) }

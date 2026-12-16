@@ -95,7 +95,7 @@ struct LanguageMatchTests {
         #expect(!CommandBrain.readsUzbek(""))
         #expect(UzbekNumbers.spoken("0.125") == "nol butun mingdan " + UzbekNumbers.spoken("125"))
         let quit = Intent(tool: .appControl, args: ["quit", "Telegram"])
-        #expect(SelfTest.sampleFacts(quit, command: "Telegramni yop", .uzbek) == "Quitting Telegram.")
+        #expect(SelfTest.sampleFacts(quit, command: "Telegramni yop", .uzbek) == Told(facts: "Quitting Telegram.", line: "Telegram ilovasini yopyapman."))
     }
 
     @Test("No fallback outside Mixed: English in Russian mode, Russian in English mode, Uzbek in either is not answered")

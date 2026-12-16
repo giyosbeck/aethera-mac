@@ -6,14 +6,14 @@ import IOKit.ps
 
 /// Computer use, layer 1 (owner 2026-11-13: "it should really use the computer"): system facts, volume, apps, the
 /// YouTube player's keys and files — through macOS APIs, no screenshots or vision, each well under 100 ms.
-/// Every function returns plain FACTS; the speaking model words them (see CommandBrain.phrase).
+/// What each came to is `Told`: facts for the AI to word (CommandBrain.phrase) and a line of Persona's to say without it.
 @MainActor
 enum ComputerActions {
     // MARK: - System facts
 
-    static func battery() -> String {
-        guard let b = batteryStatus() else { return "This Mac has no battery information." }
-        return "Battery at \(b.level)%" + (b.charging ? ", charging." : b.plugged ? ", plugged in." : ", on battery.")
+    static func battery(_ l: SpokenLanguage) -> Told {
+        let b = batteryStatus()
+        return Told(l) { Persona.battery(b, $0) }
     }
 
     /// Level and power state (the notch home view shows it too). nil on Macs without a battery.
@@ -28,24 +28,30 @@ enum ComputerActions {
                 (d[kIOPSPowerSourceStateKey] as? String) == kIOPSACPowerValue)
     }
 
-    static func disk() -> String {
+    static func disk(_ l: SpokenLanguage) -> Told {
+        let space = diskSpace()
+        return Told(l) { Persona.disk(space, $0) }
+    }
+
+    private static func diskSpace() -> (free: Int64, total: Int64)? {
         let home = URL(fileURLWithPath: NSHomeDirectory())
         guard let v = try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey,
                                                           .volumeTotalCapacityKey]),
               let free = v.volumeAvailableCapacityForImportantUsage, let total = v.volumeTotalCapacity
-        else { return "Couldn't read the disk space." }
-        return "\(free / 1_000_000_000) GB free of \(Int64(total) / 1_000_000_000) GB."
+        else { return nil }
+        return (free / 1_000_000_000, Int64(total) / 1_000_000_000)
     }
 
-    static func runningApps() -> String {
+    static func runningApps(_ l: SpokenLanguage) -> Told {
         let apps = NSWorkspace.shared.runningApplications
             .filter { $0.activationPolicy == .regular }.compactMap(\.localizedName)
-        let front = NSWorkspace.shared.frontmostApplication?.localizedName ?? "none"
-        return "\(apps.count) apps open: \(apps.prefix(8).joined(separator: ", ")). In front: \(front)."
+        let front = NSWorkspace.shared.frontmostApplication?.localizedName
+        return Told(l) { Persona.running(apps, front: front, $0) }
     }
 
-    static func frontmost() -> String {
-        "In front: \(NSWorkspace.shared.frontmostApplication?.localizedName ?? "nothing")."
+    static func frontmost(_ l: SpokenLanguage) -> Told {
+        let front = NSWorkspace.shared.frontmostApplication?.localizedName
+        return Told(l) { Persona.front(front, $0) }
     }
 
     // MARK: - Volume (default output device, CoreAudio)
@@ -74,24 +80,26 @@ enum ComputerActions {
     }
 
     /// "up" / "down" (±15 %), "mute" / "unmute", or a number 0–100.
-    static func setVolume(_ spoken: String) -> String {
-        guard let dev = outputDevice() else { return "Couldn't find the sound output." }
+    static func setVolume(_ spoken: String, _ l: SpokenLanguage) -> Told {
+        guard let dev = outputDevice() else { return Told(l, Persona.noSoundOutput) }
         let s = spoken.lowercased()
         if s.contains("unmute") || s.contains("включи") || s.contains("mute") || s.contains("выключи") {
             var flag = UInt32(s.contains("unmute") || s.contains("включи") ? 0 : 1)
             var addr = volumeAddress(kAudioDevicePropertyMute)
             let r = AudioObjectSetPropertyData(dev, &addr, 0, nil, UInt32(MemoryLayout<UInt32>.size), &flag)
-            return r == noErr ? (flag == 1 ? "Sound muted." : "Sound unmuted.") : "This output can't be muted."
+            let muted = flag == 1
+            return r == noErr ? Told(l) { Persona.muted(muted, $0) } : Told(l, Persona.cannotMute)
         }
         let current = volume() ?? 0.5
         var target: Float32
         if let n = Int(s.filter(\.isNumber)) { target = Float32(min(100, max(0, n))) / 100 }
         else if s.range(of: "down|тише|lower|quiet", options: .regularExpression) != nil { target = max(0, current - 0.15) }
         else if s.range(of: "up|громче|loud|higher", options: .regularExpression) != nil { target = min(1, current + 0.15) }
-        else { return "The volume was not changed: \"\(spoken)\" is not a level." }
+        else { return Told(l) { Persona.notALevel(spoken, $0) } }
         var addr = volumeAddress(kAudioHardwareServiceDeviceProperty_VirtualMainVolume)
         let r = AudioObjectSetPropertyData(dev, &addr, 0, nil, UInt32(MemoryLayout<Float32>.size), &target)
-        return r == noErr ? "Volume set to \(Int((target * 100).rounded()))%." : "This output's volume can't be changed."
+        let percent = Int((target * 100).rounded())
+        return r == noErr ? Told(l) { Persona.volumeSet(percent, $0) } : Told(l, Persona.cannotSetVolume)
     }
 
     // MARK: - Apps
@@ -109,18 +117,25 @@ enum ComputerActions {
     }
 
     /// quit / hide / switch. Quitting asks the app to quit normally, so unsaved documents still get their own prompt.
-    static func app(_ action: String, _ name: String) -> String {
+    static func app(_ action: String, _ name: String, _ l: SpokenLanguage) -> Told {
         if action == "switch" || action == "open" {
-            if let app = runningApp(name) { app.activate(); return "Switched to \(app.localizedName ?? name)." }
-            if let url = AppLauncher.find(name) { AppLauncher.open(url); return "Opening \(url.deletingPathExtension().lastPathComponent)." }
-            return "Couldn't find \(name)."
+            if let app = runningApp(name) {
+                app.activate()
+                let title = app.localizedName ?? name
+                return Told(l) { Persona.switched(title, $0) }
+            }
+            if let url = AppLauncher.find(name) {
+                AppLauncher.open(url)
+                return Told(l) { Persona.opening(url.deletingPathExtension().lastPathComponent, $0) }
+            }
+            return Told(l) { Persona.notFound(name, $0) }
         }
-        guard let app = runningApp(name) else { return "\(name) isn't running." }
+        guard let app = runningApp(name) else { return Told(l) { Persona.notRunning(name, $0) } }
         let title = app.localizedName ?? name
-        if action == "hide" { app.hide(); return "\(title) hidden." }
+        if action == "hide" { app.hide(); return Told(l) { Persona.hidden(title, $0) } }
         // Closing is never what any other word falls through to ("minimize").
-        guard action == "quit" else { return "Nothing was done to \(title): Aethera can only quit, hide or switch to an app." }
-        return app.terminate() ? "Quitting \(title)." : "\(title) didn't quit."
+        guard action == "quit" else { return Told(l) { Persona.onlyQuitHideSwitch(title, $0) } }
+        return app.terminate() ? Told(l) { Persona.quitting(title, $0) } : Told(l) { Persona.didNotQuit(title, $0) }
     }
 
     // MARK: - YouTube player keys
@@ -128,17 +143,16 @@ enum ComputerActions {
     /// "Full screen my YouTube video", "play the video": YouTube's own player keys (f, k) in the browser in front —
     /// window full screen made the whole browser full screen and the video didn't play (owner 2026-11-13 11:29).
     /// nil when the front tab isn't YouTube.
-    static func youtubeKey(_ action: String) async -> String? {
+    static func youtubeKey(_ action: String, _ l: SpokenLanguage) async -> Told? {
         let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? ""
         let app = front == "com.google.Chrome" ? "Google Chrome" : front == "com.apple.Safari" ? "Safari" : nil
         guard let app else { return nil }
         let current = app == "Google Chrome" ? "active tab of front window" : "current tab of front window"
         let r = await ScriptActions.run("tell application \"\(app)\" to return URL of \(current)", timeout: 3)
         guard let url = r.output, url.contains("youtube.com/watch") || url.contains("youtube.com/shorts") else { return nil }
-        let key = action == "play" || action == "pause" ? "k" : "f"
-        _ = UIControl.pressKey(key)
-        return action == "play" || action == "pause" ? "Pressed play/pause in the YouTube player."
-            : "Switched the YouTube video's full screen."
+        let fullScreen = action != "play" && action != "pause"
+        _ = UIControl.pressKey(fullScreen ? "f" : "k")
+        return Told(l) { Persona.youTubeKey(fullScreen: fullScreen, $0) }
     }
 
     nonisolated static func mentionsVideo(_ command: String) -> Bool {
@@ -148,20 +162,20 @@ enum ComputerActions {
     // MARK: - Files
 
     /// count / list / size / recent for a standard folder (Downloads by default).
-    static func files(_ question: String, _ folderSpoken: String, command: String = "") -> String {
+    static func files(_ question: String, _ folderSpoken: String, command: String, _ l: SpokenLanguage) -> Told {
         let said = [question, folderSpoken, command].joined(separator: " ")
         let folder = FileFinder.folder(in: folderSpoken) ?? FileFinder.folder(in: said) ?? FileFinder.folder(in: "downloads")!
         let name = folder.lastPathComponent
         let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey, .isDirectoryKey, .contentTypeKey]
         guard let all = try? FileManager.default.contentsOfDirectory(
             at: folder, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]) else {
-            return "Couldn't read \(name)."
+            return Told(l) { Persona.cannotRead(name, $0) }
         }
         // "How many images…": only that kind is counted, and the facts say so — never a total passed off as it.
         let kind = FileKind.detect(said)
         let items = kind.map { k in all.filter { k.matches((try? $0.resourceValues(forKeys: [.contentTypeKey]))?.contentType) } }
             ?? all
-        let what = kind.map { "\($0.noun) (of \(all.count) items)" } ?? "items"
+        let counted: Persona.Counted = (items.count, kind, all.count, name)
         let q = (question + " " + command).lowercased()
         if q.contains("size") || q.contains("big") || q.contains("размер") || q.contains("вес") {
             var bytes: Int64 = 0
@@ -169,20 +183,21 @@ enum ComputerActions {
                 let size = (try? item.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
                 bytes += Int64(size)
             }
-            return "\(name) holds \(items.count) \(what), \(bytes / 1_000_000) MB in files at the top level."
+            let megabytes = bytes / 1_000_000
+            return Told(l) { Persona.files(counted, megabytes: megabytes, $0) }
         }
         func modified(_ url: URL) -> Date {
             (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
         }
         let byDate = items.sorted { modified($0) > modified($1) }
         let newest = byDate.map { $0.lastPathComponent }
-        if items.isEmpty { return "No \(kind?.noun ?? "items") in \(name)." }
+        if items.isEmpty { return Told(l) { Persona.noFiles(kind, in: name, $0) } }
         if q.contains("recent") || q.contains("latest") || q.contains("last") || q.contains("послед") || q.contains("нов") {
-            return "Newest \(kind?.noun ?? "items") in \(name): " + newest.prefix(3).joined(separator: "; ") + "."
+            return Told(l) { Persona.newest(newest, kind, in: name, $0) }
         }
         if q.contains("list") || q.contains("what") || q.contains("покажи") || q.contains("что") || q.contains("which") {
-            return "\(items.count) \(what) in \(name), newest: " + newest.prefix(5).joined(separator: "; ") + "."
+            return Told(l) { Persona.files(counted, newest: newest, $0) }
         }
-        return "\(items.count) \(what) in \(name)."
+        return Told(l) { Persona.files(counted, $0) }
     }
 }

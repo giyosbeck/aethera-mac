@@ -58,10 +58,9 @@ enum Persona {
             : pick(l, ru: "Сейчас ничего не играет.", uz: "Hozir hech narsa ijro etilmayapti.", en: "Nothing is playing now.")
     }
 
-    /// `minutesText` is the duration as the router wrote it; Uzbek says it from `seconds` instead (the router may
-    /// write it in English, which the Uzbek voice can't read).
+    /// `minutesText` is the duration as the router wrote it, often in English: Uzbek and Russian say it from `seconds`.
     static func timerSet(_ minutesText: String, seconds: TimeInterval, _ l: SpokenLanguage) -> String {
-        pick(l, ru: "Таймер на \(minutesText).", uz: "Taymer \(uzbekDuration(seconds))ga qoʻyildi.",
+        pick(l, ru: "Таймер на \(russianDuration(seconds)).", uz: "Taymer \(uzbekDuration(seconds))ga qoʻyildi.",
              en: "Timer, \(minutesText).")
     }
 
@@ -71,6 +70,17 @@ enum Persona {
         let parts = [(total / 3600, "soat"), (total % 3600 / 60, "daqiqa"), (total % 60, "soniya")]
             .filter { $0.0 > 0 }.map { "\($0.0) \($0.1)" }
         return parts.isEmpty ? "0 soniya" : parts.joined(separator: " ")
+    }
+
+    /// 300 → "5 минут", 60 → "1 минуту", 5400 → "1 час 30 минут": after "на".
+    static func russianDuration(_ seconds: TimeInterval) -> String {
+        let total = Int(seconds.rounded())
+        let parts = [(total / 3600, "час", "часа", "часов"), (total % 3600 / 60, "минуту", "минуты", "минут"),
+                     (total % 60, "секунду", "секунды", "секунд")].filter { $0.0 > 0 }.map { n, one, few, many in
+            let form = (11...14).contains(n % 100) ? many : n % 10 == 1 ? one : (2...4).contains(n % 10) ? few : many
+            return "\(n) \(form)"
+        }
+        return parts.isEmpty ? "0 секунд" : parts.joined(separator: " ")
     }
 
     static func timerDone(_ l: SpokenLanguage) -> String {

@@ -65,7 +65,7 @@ enum SelfTest {
             let language = args.indices.contains(i + 3) ? DashboardMaker.Language(rawValue: args[i + 3]) ?? .english : .english
             let made = DocumentReader.read(URL(fileURLWithPath: args[i + 1]))
                 .flatMap { DashboardMaker.make($0, language: language, in: URL(fileURLWithPath: args[i + 2])) }
-            print("{\"dashboard\":\(json(made?.url.path ?? "none")),\"facts\":\(json(made?.facts ?? ""))}")
+            print("{\"dashboard\":\(json(made?.url.path ?? "none")),\"rows\":\(made?.rows ?? 0)}")
             return true
         }
         if args.contains("--selftest-facts") {
@@ -216,7 +216,7 @@ enum SelfTest {
             var ok = 0, total = 0
             for f in ["Opened YouTube.", "Volume set to 40%.", "Found contract.pdf in Downloads.",
                       "Timer set for 10 minutes.", "Battery at 84%, charging."] {
-                let t = await brain.phrase(f, userSaid: "open youtube", previous: "", language: .russian)
+                let t = await brain.phrase(Told(said: f), userSaid: "open youtube", previous: "", language: .russian)
                 total += 1; if !CommandBrain.needsTranslation(t, to: .russian) { ok += 1 }
                 print("{\"facts\":\(json(f)),\"ru\":\(json(t))}")
             }
@@ -345,24 +345,24 @@ enum SelfTest {
 
     /// What ActionRunner would hand `phrase` for a routed case, without doing it (no app quits, no volume change):
     /// the runner's own Persona lines where it uses them, ComputerActions' English facts where those answer.
-    static func sampleFacts(_ intent: Intent, command: String, _ l: SpokenLanguage) -> String {
+    static func sampleFacts(_ intent: Intent, command: String, _ l: SpokenLanguage) -> Told {
         let arg = intent.arg(0) ?? command
         switch intent.tool {
-        case .timerSet: return TimeParser.duration(arg).map { Persona.timerSet(arg, seconds: $0, l) } ?? Persona.didNotCatch(l)
-        case .browserOpen: return Persona.opening(arg, l)
-        case .webSearch: return Persona.searching(arg, l)
-        case .musicControl: return Persona.music(arg, l)
-        case .youtubePlay: return YouTubeFinder.facts(arg, found: true, title: nil, command: command)
-        case .fileFind: return Persona.found("Aethera-narxlar.pdf", l)
-        case .volumeSet: return "Volume set to 60%."
-        case .appControl: return "Quitting \(intent.arg(1) ?? arg)."
+        case .timerSet: return Told(said: TimeParser.duration(arg).map { Persona.timerSet(arg, seconds: $0, l) } ?? Persona.didNotCatch(l))
+        case .browserOpen: return Told(said: Persona.opening(arg, l))
+        case .webSearch: return Told(said: Persona.searching(arg, l))
+        case .musicControl: return Told(said: Persona.music(arg, l))
+        case .youtubePlay: return Told(l) { Persona.youTube(arg, .video(URL(fileURLWithPath: "/")), title: nil, command: command, $0) }
+        case .fileFind: return Told(said: Persona.found("Aethera-narxlar.pdf", l))
+        case .volumeSet: return Told(l) { Persona.volumeSet(60, $0) }
+        case .appControl: return Told(l) { Persona.quitting(intent.arg(1) ?? arg, $0) }
         case .systemInfo:
             switch arg.lowercased() {
-            case "battery": return "Battery at 84%, charging."
-            case "disk": return "112 GB free of 494 GB."
-            default: return "4 apps open: Safari, Telegram, Mail, Notes. In front: Safari."
+            case "battery": return Told(l) { Persona.battery((84, true, true), $0) }
+            case "disk": return Told(l) { Persona.disk((112, 494), $0) }
+            default: return Told(l) { Persona.running(["Safari", "Telegram", "Mail", "Notes"], front: "Safari", $0) }
             }
-        default: return Persona.failed(l)
+        default: return Told(said: Persona.failed(l))
         }
     }
 
@@ -501,7 +501,7 @@ enum SelfTest {
             var previous = ""
             for _ in 0..<3 {
                 let t0 = ContinuousClock.now
-                let out = await brain.phrase(facts, userSaid: said, previous: previous, language: l)
+                let out = await brain.phrase(Told(said: facts), userSaid: said, previous: previous, language: l)
                 print("\(ms(t0.duration(to: .now))) ms | \(facts) → \(out)")
                 previous = out
             }
