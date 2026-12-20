@@ -92,9 +92,11 @@ if [[ -n "${REPO:-}" ]]; then
   python3 -I -c 'import json,sys; v,b,u,s,n=sys.argv[1:6]; print(json.dumps({"version":v,"build":b,"url":u,"sha256":s,"notes":n}))' \
     "$VERSION" "$BUILD" "https://github.com/$REPO/releases/download/$TAG/$(basename "$DMG")" "$SUM" \
     "$(head -1 "$APP/Contents/Resources/whatsnew.txt" 2>/dev/null)" > "$OUT/update.json"
+  # AETHERA_DRAFT=1: a draft (not public, not "latest") to check first; then `gh release edit $TAG --draft=false`.
+  DRAFT=false; [[ "${AETHERA_DRAFT:-}" == 1 ]] && DRAFT=true
   gh release create "$TAG" "$DMG" "$OUT/update.json" --repo "$REPO" --title "Aethera $VERSION ($BUILD)" \
-    --notes-file "$NOTES_FILE"
-  echo "published: https://github.com/$REPO/releases/tag/$TAG"
+    --notes-file "$NOTES_FILE" --draft="$DRAFT"
+  echo "published (draft=$DRAFT): https://github.com/$REPO/releases/tag/$TAG"
 else
   echo "note: no AETHERA_RELEASE_REPO in credentials — not published (updates stay off)."
 fi

@@ -130,6 +130,11 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   (10 min without input, Aethera idle, no timer running) — no button, no switch. A personal build has no feed and is
   never replaced. Login item: turned on once, at the installed copy's first launch, not on a Mac that already used
   Aethera.
+- Next version (first public release v0.1.0-65, 2026-12-20): on `main` with a new commit, `AETHERA_DRAFT=1
+  scripts/release.sh` → draft in `giyosbeck/aethera-releases`; check it (spctl, no `credentials` value in the .app), then
+  `gh release edit v<ver>-<build> --repo giyosbeck/aethera-releases --draft=false --latest`; installed copies replace
+  themselves within 12 h. Build = commit count: release only from `main`, never `master` (a higher build shipped once
+  makes every later release "older"). Keep `Vendor/tinyasr` current (`scripts/build-tinyasr.sh`).
 
 ### Domain rules
 - Latency target: ≤1 s from end of speech to reply start (1.5 s max). Every feature is measured against it.
