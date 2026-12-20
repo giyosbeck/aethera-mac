@@ -81,6 +81,28 @@ struct ClaudeMCPTests {
         #expect(bad.line.contains("damaged") && !bad.line.contains("MP4"))
     }
 
+    @Test("Claude's tool reads the user's media, not hidden files, ~/Library or system folders (a steered prompt can't)")
+    func toolPathGuard() throws {
+        let home = "/Users/someone"
+        for open in ["/Users/someone/Movies/a.mp4", "/Users/someone/Downloads/b.mkv", "/Volumes/Disk/c.mov",
+                     "/tmp/d.wav"] {
+            #expect(MCPServer.allowed(URL(fileURLWithPath: open), home: home), "\(open)")
+        }
+        for closed in ["/Users/someone/.ssh/x.mp4", "/Users/someone/Movies/.hidden/a.mp4",
+                       "/Users/someone/Library/Group Containers/memo.m4a", "/System/Library/Sounds/Ping.aiff",
+                       "/Library/Audio/a.wav", "/private/var/db/a.mp3", "/Applications/X.app/Contents/a.mp4"] {
+            #expect(!MCPServer.allowed(URL(fileURLWithPath: closed), home: home), "\(closed)")
+        }
+        // A symlink in an open folder pointing into a closed one is judged by where it points.
+        let dir = URL(fileURLWithPath: "/tmp").appendingPathComponent("aethera-link-\(UUID())", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let link = dir.appendingPathComponent("clip.m4a")
+        try FileManager.default.createSymbolicLink(atPath: link.path, withDestinationPath: "/System/Library/Sounds/Ping.aiff")
+        #expect(!MCPServer.allowed(link, home: home))
+        #expect(MCPServer.message(MCPServer.NotAllowed()).contains("hidden"))
+    }
+
     @Test("Claude is told any format works as it is (MKV, WebM, OGG…), so it never converts a file before calling")
     func toolTakesAnyFormat() throws {
         let description = try #require(MCPServer.tool["description"]?.string)

@@ -28,11 +28,19 @@ enum MediaAudio {
         "au", "snd", "gsm",
     ]
 
+    /// Playlists, stream redirectors and manifests name other files or web addresses (macOS calls .asx a video) —
+    /// never opened, so no decoder is sent anywhere by a file's contents.
+    nonisolated static let referenceExtensions: Set<String> = [
+        "m3u", "m3u8", "pls", "asx", "wax", "wvx", "wmx", "ram", "rpm", "xspf", "qtl", "sdp", "smil", "mpd", "ism",
+        "isml", "cue", "ffconcat",
+    ]
+
     /// An audio or video file by its name — what the shelf asks about.
     nonisolated static func isMedia(_ url: URL) -> Bool {
         let ext = url.pathExtension.lowercased()
+        if referenceExtensions.contains(ext) { return false }
         if otherMediaExtensions.contains(ext) { return true }
-        guard let type = UTType(filenameExtension: ext) else { return false }
+        guard let type = UTType(filenameExtension: ext), !type.conforms(to: .playlist) else { return false }
         return type.conforms(to: .audio) || type.conforms(to: .audiovisualContent)
     }
 
@@ -59,7 +67,10 @@ enum MediaAudio {
     /// All the file's sound tracks mixed to one channel, by AVFoundation. `progress`: 0…1 of the file's length decoded.
     nonisolated static func native(_ url: URL, progress: @Sendable (Double) -> Void = { _ in },
                                    stop: @Sendable () -> Bool = { false }) async throws -> [Float] {
-        let asset = AVURLAsset(url: url)
+        // Self-contained media only: a reference movie can't make AVFoundation open other files or web addresses.
+        let asset = AVURLAsset(url: url, options: [
+            AVURLAssetReferenceRestrictionsKey: AVAssetReferenceRestrictions.forbidAll.rawValue,
+        ])
         let tracks: [AVAssetTrack]
         let duration: Double
         do {

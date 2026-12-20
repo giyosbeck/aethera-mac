@@ -157,6 +157,22 @@ enum MCPServer {
         return (URL(fileURLWithPath: (path as NSString).expandingTildeInPath).standardizedFileURL, format, language)
     }
 
+    /// A path Claude's tool refuses (see `allowed`).
+    struct NotAllowed: Error {}
+
+    /// Where Claude's tool may read and write beside: a prompt that steers Claude must not make Aethera hear, and leave a
+    /// transcript next to, private files. Symlinks resolved; then no hidden folder or file (~/.ssh, .Trash…), not
+    /// ~/Library (app data: Messages, Mail, Voice Memos…) and not the system's own folders. Everything else — the home
+    /// folders, external drives under /Volumes, /tmp — is the user's media.
+    nonisolated static func allowed(_ url: URL, home: String = NSHomeDirectory()) -> Bool {
+        let real = url.resolvingSymlinksInPath()
+        if real.pathComponents.contains(where: { $0.hasPrefix(".") }) { return false }
+        let library = URL(fileURLWithPath: home).resolvingSymlinksInPath().appendingPathComponent("Library").path
+        let closed = [library, "/System", "/Library", "/Applications", "/usr", "/bin", "/sbin", "/opt", "/cores",
+                      "/private/etc", "/private/var", "/etc", "/var"]
+        return !closed.contains { real.path == $0 || real.path.hasPrefix($0 + "/") }
+    }
+
     /// The tool's answer: the saved file and its first lines, or what went wrong (isError).
     nonisolated static func callResult(_ outcome: Result<MediaTranscriber.Output, Error>) -> JSONValue {
         switch outcome {
@@ -190,6 +206,8 @@ enum MCPServer {
         case MediaTranscriber.Failure.modelMissing: "Aethera's speech models are missing — reinstall Aethera."
         case MediaTranscriber.Failure.cannotWrite:
             "Couldn't write the file next to the media or in ~/Documents/Aethera/Subtitles."
+        case is NotAllowed:
+            "Aethera only reads media in your own folders and drives — not hidden folders, ~/Library or system folders."
         case is CancellationError: "Cancelled."
         default: "Transcription failed: \(error.localizedDescription)"
         }
@@ -229,6 +247,10 @@ enum MCPServer {
     private static func call(id: JSONValue, arguments: JSONValue, token: JSONValue?, writer: LineWriter) async {
         guard let (url, format, language) = request(arguments) else {
             writer.send(error(id: id, code: -32602, "Give path (string); format srt, vtt or text; language uz, ru, en or auto."))
+            return
+        }
+        guard allowed(url) else {
+            writer.send(result(id: id, callResult(.failure(NotAllowed()))))
             return
         }
         let step = Step(), flag = StopFlag()

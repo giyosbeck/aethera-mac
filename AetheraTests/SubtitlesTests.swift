@@ -90,7 +90,8 @@ struct MediaFileTests {
                      "a.ogg", "a.oga", "a.opus", "a.flac", "a.amr", "a.wma", "a.3gp", "a.mts", "a.mpg", "a.ac3"] {
             #expect(MediaAudio.isMedia(URL(fileURLWithPath: "/tmp/\(name)")), "\(name)")
         }
-        for name in ["a.txt", "a.pdf", "a.srt", "a.app", "a", "go.mod", "a.zip"] {
+        for name in ["a.txt", "a.pdf", "a.srt", "a.app", "a", "go.mod", "a.zip",
+                     "a.m3u8", "a.m3u", "a.pls", "a.asx", "a.ram", "a.sdp", "a.mpd"] {  // playlists point elsewhere
             #expect(!MediaAudio.isMedia(URL(fileURLWithPath: "/tmp/\(name)")), "\(name)")
         }
     }
