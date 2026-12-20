@@ -1,7 +1,7 @@
 import Carbon.HIToolbox
 import SwiftUI
 
-@main
+/// Started by `AetheraMain` (the --mcp server branches off before it).
 struct AetheraApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 

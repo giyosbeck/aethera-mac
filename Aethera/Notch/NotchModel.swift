@@ -168,6 +168,8 @@ final class NotchModel {
     }
     /// A file is being dragged anywhere on screen — the notch opens on the shelf when it comes near.
     var dragging = false
+    /// A video or audio file dropped on the shelf: the subtitles question, then its progress (ShelfMediaJob).
+    var mediaJob: ShelfMediaJob?
 
     /// Wired by the app: a copy card's Copy button (dictation with no text field), the home view's Aethera button
     /// and timer cancel.

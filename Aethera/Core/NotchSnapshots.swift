@@ -27,6 +27,17 @@ enum NotchSnapshots {
                 m.shelf = [URL(fileURLWithPath: "/System/Applications/Notes.app"),
                            URL(fileURLWithPath: NSHomeDirectory() + "/Downloads")]
             }),
+            ("3f-shelf-video-ask", { m in
+                m.home = true
+                m.tab = .shelf
+                m.mediaJob = ShelfMediaJob(url: URL(fileURLWithPath: NSHomeDirectory() + "/Movies/Intervyu.mp4"))
+            }),
+            ("3g-shelf-video-working", { m in
+                m.home = true
+                m.tab = .shelf
+                m.mediaJob = ShelfMediaJob(url: URL(fileURLWithPath: NSHomeDirectory() + "/Movies/Intervyu.mp4"),
+                                           phase: .working(0.42))
+            }),
             ("3c-live-music", { m in
                 m.track = .init(title: "Midnight City", artist: "M83", app: "Spotify", playing: true, duration: 243,
                                 position: 81, positionAt: .now, id: "x")

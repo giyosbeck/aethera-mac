@@ -109,6 +109,39 @@ final class TinyASR: @unchecked Sendable {
         try await onQueue(model) { slot in try self.run(samples, slot, langs ?? model.langs) }
     }
 
+    /// A whole recording — a video or audio file dropped on the shelf, or Claude's `transcribe_media` (`MediaTranscriber`)
+    /// — in one file pass. Words keep the model's own letters (Uzbek ö ğ ç ş ʼ; `Subtitles.uzbekLetters` writes them).
+    /// `progress` gets tinyasr's 0…1 after each piece; between pieces the pass stops once `stop` says so
+    /// (CancellationError). The caller keeps its own instance, so a long file never holds up dictation's queue.
+    func transcribeLong(_ samples: [Float], model: Model, langs: String? = nil,
+                        progress: @escaping @Sendable (Double) -> Void,
+                        stop: @escaping @Sendable () -> Bool) async throws -> Result {
+        try await onQueue(model) { slot in
+            let models = try self.load(slot)
+            let start = ContinuousClock.now
+            let audio = Self.padded(samples, Self.pad)
+            let file = audio.withUnsafeBufferPointer {
+                tinyasr_file_new(models, $0.baseAddress, $0.count, langs ?? model.langs, 0)
+            }
+            guard let file else { throw Failure.loadFailed("tinyasr_file_new returned NULL") }
+            defer { tinyasr_file_free(file) }
+            var words: [WordTiming] = []
+            while let piece = tinyasr_file_next(file) {
+                words += Self.words(json: String(cString: piece), uzbek: false, shift: Double(Self.pad) / 16_000)
+                let done = tinyasr_file_progress(file)
+                if done >= 0 { progress(Double(done)) }
+                if stop() { throw CancellationError() }
+            }
+            let language = tinyasr_file_lang(file).map { String(cString: $0) } ?? ""
+            slot.lastUse = .now
+            let elapsed = start.duration(to: .now)
+            let spoken = words.filter { !Self.isBreak($0.word) }
+            return Result(text: spoken.map(\.word).joined(separator: " "), words: spoken,
+                          paragraphs: Self.paragraphs(words), language: language,
+                          seconds: Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18)
+        }
+    }
+
     // MARK: - On the model's queue
 
     private func onQueue<T: Sendable>(_ model: Model, _ work: @escaping @Sendable (Slot) throws -> T) async throws -> T {

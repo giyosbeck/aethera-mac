@@ -13,12 +13,13 @@ struct OnboardingTests {
         return (OnboardingModel(defaults: defaults), defaults, suite)
     }
 
-    @Test("Five steps in the owner's order — the screen choice only with two or more displays; every step has its own number")
+    @Test("Six steps in the owner's order (subtitles last since 2026-12-20) — the screen choice only with two or more displays; every step has its own number")
     func steps() throws {
         let (m, d, suite) = try fresh()
         defer { d.removePersistentDomain(forName: suite) }
-        let five: [OnboardingModel.Step] = [.welcome, .permissions, .cloud, .dictation, .talk]
-        #expect(m.steps == (m.displays.count > 1 ? [.welcome, .permissions, .cloud, .dictation, .screen, .talk] : five))
+        let six: [OnboardingModel.Step] = [.welcome, .permissions, .cloud, .dictation, .talk, .subtitles]
+        #expect(m.steps == (m.displays.count > 1
+            ? [.welcome, .permissions, .cloud, .dictation, .screen, .talk, .subtitles] : six))
         #expect(Set(OnboardingModel.Step.allCases.map(\.rawValue)).count == OnboardingModel.Step.allCases.count)
     }
 

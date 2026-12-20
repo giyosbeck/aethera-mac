@@ -54,6 +54,8 @@ enum SettingsSearch {
         Entry(title: "Conversation mode — keep listening after each answer until you go quiet", tab: .aethera,
               keywords: "talk follow up conversation listening разговор suhbat tinglash"),
         Entry(title: "Let me talk over Aethera (echo cancellation)", tab: .aethera, keywords: "echo interrupt эхо"),
+        Entry(title: "Subtitles", tab: .aethera,
+              keywords: "video srt vtt transcript claude mcp connect субтитры видео claude subtitr video matn ulash"),
         Entry(title: "Power mode", tab: .aethera,
               keywords: "performance battery economy fast memory производительность батарея unumdorlik quvvat"),
         Entry(title: "Microphone", tab: .permissions, keywords: "mic access микрофон"),

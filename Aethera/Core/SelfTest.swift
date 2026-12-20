@@ -295,6 +295,12 @@ enum SelfTest {
             fflush(stdout)
             return true
         }
+        if let i = args.firstIndex(of: "--selftest-media"), args.indices.contains(i + 1) {
+            // A video or audio file → .srt/.vtt/.txt beside it, as the shelf and Claude's tool do: --format, --lang.
+            let value = { (flag: String) in args.firstIndex(of: flag).flatMap { args.indices.contains($0 + 1) ? args[$0 + 1] : nil } }
+            await MediaSelfTest.run(URL(fileURLWithPath: args[i + 1]), format: value("--format"), language: value("--lang"))
+            return true
+        }
         if let i = args.firstIndex(of: "--selftest-dictation-auto"), args.indices.contains(i + 1) {
             await UzbekSelfTest.runAuto(directory: URL(fileURLWithPath: args[i + 1]), voice: args.contains("--voice"))
             return true

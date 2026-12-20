@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Settings → Aethera: conversation mode, echo cancellation, Uzbek replies and the power mode.
+/// Settings → Aethera: conversation mode, echo cancellation, Uzbek replies, subtitles (and Claude) and the power mode.
 struct AssistantTab: View {
     @Bindable var settings: AppSettings
 
@@ -21,6 +21,15 @@ struct AssistantTab: View {
                     model on this Mac and goes to your AI as you said it; text you dictate in Uzbek stays in Uzbek.
                     """)
                     .font(Tokens.Text.caption).foregroundStyle(.secondary)
+            }
+            Section("Subtitles") {
+                Text("""
+                    Drop a video or audio file on the notch shelf and choose With times: Aethera writes .srt \
+                    subtitles next to it — or the text only, .txt — here on this Mac, in the language chosen in General. \
+                    Claude can make them too once it is connected.
+                    """)
+                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
+                ClaudeConnectView()
             }
             Section("Performance") {
                 Picker("Power mode", selection: $settings.powerMode) {

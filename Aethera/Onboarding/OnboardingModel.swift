@@ -2,14 +2,15 @@ import AppKit
 import Observation
 
 /// First-run flow: five steps since 2026-12-14 (owner review) — hello and language, permissions, the AI, the dictation
-/// key, talking in the notch — plus the screen choice when there are two or more displays. The displays are polled
+/// key, talking in the notch — and subtitles from a video with «Connect to Claude» since 2026-12-20, plus the screen
+/// choice when there are two or more displays. The displays are polled
 /// once a second only while the window is open.
 @MainActor
 @Observable
 final class OnboardingModel {
     /// Raw values are stored ("onboarding.step"), so a new step gets a new number — its place is the declaration order.
     enum Step: Int, CaseIterable {
-        case welcome = 0, permissions = 14, cloud = 12, dictation = 15, screen = 5, talk = 16
+        case welcome = 0, permissions = 14, cloud = 12, dictation = 15, screen = 5, talk = 16, subtitles = 17
     }
 
     /// Steps that are gone, and where a tour stored on one carries on instead of starting over. Their numbers are

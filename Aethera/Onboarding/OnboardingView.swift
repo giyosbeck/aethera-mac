@@ -71,6 +71,11 @@ struct OnboardingView: View {
                         .toggleStyle(.switch)
                 }
             }
+        case .subtitles:
+            OnboardingStep(symbol: "captions.bubble", title: "Subtitles from a video",
+                           text: "Drop a video or audio file on the notch shelf and choose “With times”: Aethera writes .srt subtitles next to it, here on this Mac. Or connect Claude and ask it for them.") {
+                ClaudeConnectView().frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 

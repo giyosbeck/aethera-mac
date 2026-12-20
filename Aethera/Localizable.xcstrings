@@ -424,6 +424,22 @@
         }
       }
     },
+    "Already connected. Ask Claude for subtitles of a video.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже подключено. Попросите Claude сделать субтитры к видео."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allaqachon ulangan. Claude’dan videoga subtitr soʻrang."
+          }
+        }
+      }
+    },
     "Already switched on? Restart Aethera — macOS applies it after a restart.": {
       "localizations": {
         "ru": {
@@ -548,6 +564,326 @@
           "stringUnit": {
             "state": "translated",
             "value": "Batareya — kam quvvat"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bekor qilish"
+          }
+        }
+      }
+    },
+    "Claude Code: send it this line with “Connect the Aethera MCP”, and it runs it itself. Or paste it in Terminal.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code: отправьте ему эту строку со словами «Подключи Aethera MCP» — он выполнит её сам. Или вставьте её в Терминал."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code: unga shu qatorni «Aethera MCP’ni ulab ber» degan gap bilan yuboring — u oʻzi bajaradi. Yoki Terminal’ga qoʻying."
+          }
+        }
+      }
+    },
+    "Claude for Mac: press the button, then quit and reopen Claude.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude для Mac: нажмите кнопку, затем закройте и снова откройте Claude."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac uchun Claude: tugmani bosing, keyin Claude’ni yopib, qayta oching."
+          }
+        }
+      }
+    },
+    "Claude's settings file isn't valid JSON, so nothing was changed. Fix it in Claude → Settings → Developer.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл настроек Claude — некорректный JSON, поэтому ничего не изменено. Исправьте его в Claude → Settings → Developer."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude sozlamalar fayli toʻgʻri JSON emas, shuning uchun hech narsa oʻzgartirilmadi. Uni Claude → Settings → Developer boʻlimida tuzating."
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yopish"
+          }
+        }
+      }
+    },
+    "Connect to Claude": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключить к Claude"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude’ga ulash"
+          }
+        }
+      }
+    },
+    "Connected to Claude": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключено к Claude"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude’ga ulangan"
+          }
+        }
+      }
+    },
+    "Couldn't save the file.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить файл."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faylni saqlab boʻlmadi."
+          }
+        }
+      }
+    },
+    "Couldn't turn this file into text.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось превратить этот файл в текст."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu faylni matnga aylantirib boʻlmadi."
+          }
+        }
+      }
+    },
+    "Couldn't write Claude's settings file.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось записать файл настроек Claude."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude sozlamalar fayliga yozib boʻlmadi."
+          }
+        }
+      }
+    },
+    "Done. Quit and reopen Claude, then ask it for subtitles of a video.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово. Закройте и снова откройте Claude, затем попросите субтитры к видео."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tayyor. Claude’ni yopib qayta oching, keyin undan videoga subtitr soʻrang."
+          }
+        }
+      }
+    },
+    "Drop a video or audio file on the notch shelf and choose With times: Aethera writes .srt subtitles next to it — or the text only, .txt — here on this Mac, in the language chosen in General. Claude can make them too once it is connected.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащите видео или аудио на полку в вырезе и выберите «С таймкодами»: Aethera запишет рядом субтитры .srt — или только текст, .txt — прямо на этом Mac, на языке из вкладки «Основные». Claude тоже сможет их делать, когда будет подключён."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video yoki audio faylni notch’dagi javonga tashlang va «Vaqtlari bilan»ni tanlang: Aethera yoniga .srt subtitr yozadi — yoki faqat matnni, .txt — shu Mac’ning oʻzida, Umumiy boʻlimida tanlangan tilda. Claude ulangach, u ham subtitr qila oladi."
+          }
+        }
+      }
+    },
+    "Drop a video or audio file on the notch shelf and choose “With times”: Aethera writes .srt subtitles next to it, here on this Mac. Or connect Claude and ask it for them.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащите видео или аудио на полку в вырезе и выберите «С таймкодами»: Aethera запишет рядом субтитры .srt прямо на этом Mac. Или подключите Claude и попросите их у него."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video yoki audio faylni notch’dagi javonga tashlang va «Vaqtlari bilan»ni tanlang: Aethera yoniga .srt subtitr yozadi, shu Mac’ning oʻzida. Yoki Claude’ni ulang va undan soʻrang."
+          }
+        }
+      }
+    },
+    "Drop files here — a video or audio file can become subtitles": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащите файлы сюда — из видео или аудио можно сделать субтитры"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fayllarni shu yerga tashlang — video yoki audiodan subtitr qilish mumkin"
+          }
+        }
+      }
+    },
+    "How to connect Claude": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как подключить Claude"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude’ga qanday ulanadi"
+          }
+        }
+      }
+    },
+    "Just keep it": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Просто оставить"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shunchaki saqlash"
+          }
+        }
+      }
+    },
+    "macOS can't read this file. Export it as MP4 or MOV and drop it again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS не может прочитать этот файл. Сохраните его как MP4 или MOV и перетащите снова."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS bu faylni oʻqiy olmaydi. Uni MP4 yoki MOV qilib eksport qiling va qayta tashlang."
+          }
+        }
+      }
+    },
+    "Make subtitles (.srt)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сделать субтитры (.srt)"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitr qilish (.srt)"
+          }
+        }
+      }
+    },
+    "Move Aethera to the Applications folder first, then connect it to Claude.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала переместите Aethera в папку «Программы», затем подключите её к Claude."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avval Aethera’ni Applications (Dasturlar) papkasiga koʻchiring, keyin Claude’ga ulang."
+          }
+        }
+      }
+    },
+    "No speech was heard in this file.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В этом файле не слышно речи."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu faylda nutq eshitilmadi."
           }
         }
       }
@@ -904,6 +1240,150 @@
         }
       }
     },
+    "Saved next to the video": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранено рядом с видео"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video yoniga saqlandi"
+          }
+        }
+      }
+    },
+    "Subtitles": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Субтитры"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitrlar"
+          }
+        }
+      }
+    },
+    "Subtitles from a video": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Субтитры из видео"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videodan subtitr"
+          }
+        }
+      }
+    },
+    "Subtitles with times, or the text only?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Субтитры с таймкодами или только текст?"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtitr vaqtlari bilanmi yoki faqat matnmi?"
+          }
+        }
+      }
+    },
+    "Text only": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Только текст"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faqat matn"
+          }
+        }
+      }
+    },
+    "This file has no sound.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В этом файле нет звука."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu faylda ovoz yoʻq."
+          }
+        }
+      }
+    },
+    "Turn into text (.txt)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Превратить в текст (.txt)"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matnga aylantirish (.txt)"
+          }
+        }
+      }
+    },
+    "Turning speech into text… %lld%%": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Распознаю речь… %lld%%"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutq matnga aylantirilmoqda… %lld%%"
+          }
+        }
+      }
+    },
+    "With times": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С таймкодами"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaqtlari bilan"
+          }
+        }
+      }
+    },
     "Your own key": {
       "localizations": {
         "ru": {
@@ -1076,22 +1556,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ yuklanmoqda…"
-          }
-        }
-      }
-    },
-    "Drop files here": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перетащите файлы сюда"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fayllarni shu yerga tashlang"
           }
         }
       }

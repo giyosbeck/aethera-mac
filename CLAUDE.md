@@ -277,7 +277,23 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   thinking off (`between_tools`) for the voice's speed; other Claude models keep effort low; a saved pick wins.
   Stays on the Mac: tinyasr/tinylid, VAD, Smart Turn, TTS, Qwen3-Embedding 0.6B (memory recall, llama.cpp).
 
+- Subtitles from a file (owner 2026-12-20, for a video editor's edits — Whisper's Uzbek was poor; this brings back a
+  narrow part of what 7faac63 removed: transcript files only, no notes, speakers or AI). A video/audio file dropped on
+  the notch shelf asks "With times / Text only / Just keep it" (`ShelfMediaJob`; shelved media has the same two in its
+  menu). `MediaTranscriber`: AVFoundation decodes to 16 kHz mono in memory (no ffmpeg; MKV/WebM are unreadable and say
+  so), its own `TinyASR` instance runs `transcribeLong` (progress, stop between pieces) so dictation never waits, and
+  `.srt`/`.vtt`/`.txt` is written beside the media, never over a file (`Talk 2.srt`; unwritable folder →
+  ~/Documents/Aethera/Subtitles). Cues: ≤2 lines × 42 chars, ≤7 s, new cue on a 0.8 s pause or a sentence end
+  (`Subtitles`). Uzbek subtitles use oʻ gʻ ʼ (`Subtitles.uzbekLetters`), not the voices' plain apostrophe. Language =
+  Settings → Language (Mixed: tinylid picks). Claude: `Aethera --mcp` is a stdio MCP server with one tool,
+  `transcribe_media(path, language?, format?)`; Settings → Aethera → Subtitles and onboarding step 17 «Connect to
+  Claude» merge it into claude_desktop_config.json after a timestamped backup (`ClaudeConnect`; invalid JSON is left
+  alone; only the /Applications copy), and show the `claude mcp add` line for Claude Code.
+
 ### Known traps
+- `@main` is `AetheraMain` since 2026-12-20: `--mcp` branches off there before `AetheraApp.main()` — nothing of the app
+  (notch, updater, login item, LegacyCleanup, Keychain, settings writes) may run in that process. Its real stdout is
+  JSON-RPC only: fd 1 is pointed at stderr and replies go to a dup of the old stdout.
 - sherpa-onnx: `scripts/build-sherpa.sh` rebuilds v1.13.8 from source (`--no-tts` = what every build ships). Its
   keyword-spotter patch (upstream PR #3994) went with the wake word on 2026-12-14; the prebuilt stays in
   `Vendor/sherpa-onnx/lib.prebuilt`.
