@@ -13,10 +13,26 @@ enum FFmpegAudio {
         return url
     }
 
-    /// No stdin (under `--mcp` stdin is Claude's JSON-RPC stream), local files only (a playlist can't reach the network),
-    /// the path as a `file:` URL (a name like "http:x.mkv" stays a file), sound only, as 32-bit floats on stdout.
+    /// Containers with sound that ffmpeg may open — real audio and video files only. Left out on purpose: playlists and
+    /// references (hls, dash, concat, imf, sdp, rtp…), which would read other local files named inside a crafted
+    /// "video", and image, subtitle, tty and raw demuxers (no sound). Matched against every name a demuxer has
+    /// ("mov,mp4,m4a,3gp,3g2,mj2" → "mov"), and inherited by anything a demuxer opens.
+    nonisolated static let containers = [
+        "matroska", "mov", "avi", "asf", "flv", "live_flv", "ogg", "wav", "w64", "aiff", "caf", "au", "voc", "mp3",
+        "flac", "aac", "loas", "ac3", "eac3", "ac4", "dts", "dtshd", "truehd", "mlp", "amr", "amrnb", "amrwb", "ape",
+        "wv", "tta", "tak", "mpegts", "mpeg", "mxf", "rm", "dv", "nut", "gsm", "mpc", "mpc8", "dsf", "iff", "shn",
+        "ircam", "sox", "xwma", "oma", "spdif", "qcp", "codec2", "g722", "g723_1", "g726", "g726le", "g729", "ilbc",
+        "sln", "alaw", "mulaw", "bonk", "osq", "qoa", "iamf", "lc3", "sbc", "aptx", "aptx_hd", "wtv", "nuv", "nsv",
+        "gxf", "lxf", "swf", "bink", "smk", "thp", "ivr", "wsaud", "sol", "vag", "xa", "ast", "brstm", "bfstm", "hca",
+        "adx", "laf", "rka", "apac", "dfpwm", "hcom", "mmf", "musx", "nistsphere", "pvf", "rso", "s337m", "sds", "sdx",
+        "svag", "vqf", "xvag",
+    ].joined(separator: ",")
+
+    /// No stdin (under `--mcp` stdin is Claude's JSON-RPC stream), local files only (nothing reaches the network), real
+    /// media containers only (`containers`), the path as a `file:` URL (a name like "http:x.mkv" stays a file), sound
+    /// only, as 32-bit floats on stdout.
     nonisolated static func arguments(_ url: URL) -> [String] {
-        ["-nostdin", "-hide_banner", "-nostats", "-protocol_whitelist", "file,pipe",
+        ["-nostdin", "-hide_banner", "-nostats", "-protocol_whitelist", "file,pipe", "-format_whitelist", containers,
          "-i", "file:" + url.path,
          "-vn", "-sn", "-dn", "-ac", "1", "-ar", String(Int(MediaAudio.sampleRate)), "-f", "f32le", "pipe:1"]
     }

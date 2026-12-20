@@ -82,19 +82,18 @@ enum MediaTranscriber {
                     stop: @escaping @Sendable () -> Bool = { false }) async throws -> Output {
         let started = Date()
         guard FileManager.default.fileExists(atPath: url.path) else { throw Failure.notFound }
+        // Media names only, for Claude's tool too: a path it is handed (~/.ssh/…, a database) is never fed to a decoder.
+        guard MediaAudio.isMedia(url) else { throw Failure.notMedia }
         guard TinyASR.isInstalled() else { throw Failure.modelMissing }
-        // Any name is tried (Claude may pass "clip.xyz"; the shelf only asks about media names): the decoders decide,
-        // and a file that isn't media by name and can't be read is "not a video or audio file".
-        let named = MediaAudio.isMedia(url)
         let samples: [Float]
         do {
             samples = try await MediaAudio.samples(url, progress: { progress(.reading, $0 * 0.1) }, stop: stop)
         } catch MediaAudio.Failure.noAudio {
-            throw named ? Failure.noAudio : Failure.notMedia
+            throw Failure.noAudio
         } catch is CancellationError {
             throw CancellationError()
         } catch {
-            throw named ? Failure.unreadable : Failure.notMedia
+            throw Failure.unreadable
         }
         guard samples.count > 1_600 else { throw Failure.noSpeech }
         let (model, langs) = await choose(language, samples)

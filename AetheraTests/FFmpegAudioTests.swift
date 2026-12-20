@@ -22,6 +22,25 @@ struct FFmpegAudioTests {
         #expect(input == "file:/tmp/http:x.mkv")
         #expect(args.suffix(3) == ["-f", "f32le", "pipe:1"])
         #expect(args.contains("16000") && args.contains("-vn"))
+        let formats = (args.firstIndex(of: "-format_whitelist").map { args[$0 + 1] } ?? "").split(separator: ",")
+        for media in ["matroska", "mov", "avi", "asf", "flv", "ogg", "wav", "mp3", "flac", "mpegts"] {
+            #expect(formats.contains(Substring(media)), "\(media)")
+        }
+        for reference in ["hls", "dash", "concat", "image2", "tty", "sdp", "rtp", "imf"] {
+            #expect(!formats.contains(Substring(reference)), "\(reference)")
+        }
+        #expect(args.firstIndex(of: "-format_whitelist")! < args.firstIndex(of: "-i")!)
+    }
+
+    @Test("A crafted 'video' that is really a playlist of another local file is refused, not decoded",
+          .enabled(if: installed))
+    func playlistRefused() async throws {
+        let dir = try Self.folder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        _ = try Self.tone(in: dir, as: "other.flac", codec: "flac")
+        let crafted = dir.appendingPathComponent("holiday.mkv")
+        try Data("ffconcat version 1.0\nfile other.flac\n".utf8).write(to: crafted)
+        await #expect(throws: MediaAudio.Failure.unreadable) { try await MediaAudio.samples(crafted, ffmpeg: Self.ffmpeg) }
     }
 
     @Test("The length ffmpeg names drives the progress; N/A gives none")
