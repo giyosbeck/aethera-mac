@@ -157,20 +157,25 @@ enum MCPServer {
         return (URL(fileURLWithPath: (path as NSString).expandingTildeInPath).standardizedFileURL, format, language)
     }
 
-    /// A path Claude's tool refuses (see `allowed`).
+    /// A path Claude's tool refuses (see `openable`).
     struct NotAllowed: Error {}
 
     /// Where Claude's tool may read and write beside: a prompt that steers Claude must not make Aethera hear, and leave a
-    /// transcript next to, private files. Symlinks resolved; then no hidden folder or file (~/.ssh, .Trash…), not
-    /// ~/Library (app data: Messages, Mail, Voice Memos…) and not the system's own folders. Everything else — the home
-    /// folders, external drives under /Volumes, /tmp — is the user's media.
-    nonisolated static func allowed(_ url: URL, home: String = NSHomeDirectory()) -> Bool {
+    /// transcript next to, private files. Symlinks resolved, case ignored (macOS disks don't tell "Library" from
+    /// "LIBRARY"); then no hidden folder or file (~/.ssh, .Trash, .timemachine…), no account's Library on any disk
+    /// (…/Users/<name>/Library: Messages, Mail, Voice Memos…), no Time Machine backup and no system folder. Everything
+    /// else — home folders, external drives, /tmp — is the user's media: an allowlist of home folders would shut out
+    /// the external drives video editors work from. Returns the resolved file, which is what gets opened, so a symlink
+    /// swapped after the check can't redirect it.
+    nonisolated static func openable(_ url: URL) -> URL? {
         let real = url.resolvingSymlinksInPath()
-        if real.pathComponents.contains(where: { $0.hasPrefix(".") }) { return false }
-        let library = URL(fileURLWithPath: home).resolvingSymlinksInPath().appendingPathComponent("Library").path
-        let closed = [library, "/System", "/Library", "/Applications", "/usr", "/bin", "/sbin", "/opt", "/cores",
+        let parts = real.pathComponents.map { $0.lowercased() }
+        if parts.contains(where: { $0.hasPrefix(".") || $0 == "backups.backupdb" }) { return nil }
+        if parts.indices.contains(where: { $0 >= 2 && parts[$0] == "library" && parts[$0 - 2] == "users" }) { return nil }
+        let path = real.path.lowercased()
+        let closed = ["/system", "/library", "/applications", "/usr", "/bin", "/sbin", "/opt", "/cores",
                       "/private/etc", "/private/var", "/etc", "/var"]
-        return !closed.contains { real.path == $0 || real.path.hasPrefix($0 + "/") }
+        return closed.contains { path == $0 || path.hasPrefix($0 + "/") } ? nil : real
     }
 
     /// The tool's answer: the saved file and its first lines, or what went wrong (isError).
@@ -249,7 +254,7 @@ enum MCPServer {
             writer.send(error(id: id, code: -32602, "Give path (string); format srt, vtt or text; language uz, ru, en or auto."))
             return
         }
-        guard allowed(url) else {
+        guard let url = openable(url) else {
             writer.send(result(id: id, callResult(.failure(NotAllowed()))))
             return
         }
