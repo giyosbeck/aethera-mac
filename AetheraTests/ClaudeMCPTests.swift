@@ -94,6 +94,10 @@ struct ClaudeMCPTests {
                        "/private/var/db/a.mp3", "/Applications/X.app/Contents/a.mp4"] {
             #expect(MCPServer.openable(URL(fileURLWithPath: closed)) == nil, "\(closed)")
         }
+        // A home outside /Users keeps its Library closed too; its media folders stay open.
+        let elsewhere = "/Volumes/Home/someone"
+        #expect(MCPServer.openable(URL(fileURLWithPath: elsewhere + "/library/Messages/a.m4a"), home: elsewhere) == nil)
+        #expect(MCPServer.openable(URL(fileURLWithPath: elsewhere + "/Movies/a.mp4"), home: elsewhere) != nil)
         // A symlink in an open folder pointing into a closed one is judged by where it points.
         let dir = URL(fileURLWithPath: "/tmp").appendingPathComponent("aethera-link-\(UUID())", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

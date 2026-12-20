@@ -167,14 +167,16 @@ enum MCPServer {
     /// else — home folders, external drives, /tmp — is the user's media: an allowlist of home folders would shut out
     /// the external drives video editors work from. Returns the resolved file, which is what gets opened, so a symlink
     /// swapped after the check can't redirect it.
-    nonisolated static func openable(_ url: URL) -> URL? {
+    nonisolated static func openable(_ url: URL, home: String = NSHomeDirectory()) -> URL? {
         let real = url.resolvingSymlinksInPath()
         let parts = real.pathComponents.map { $0.lowercased() }
         if parts.contains(where: { $0.hasPrefix(".") || $0 == "backups.backupdb" }) { return nil }
         if parts.indices.contains(where: { $0 >= 2 && parts[$0] == "library" && parts[$0 - 2] == "users" }) { return nil }
         let path = real.path.lowercased()
-        let closed = ["/system", "/library", "/applications", "/usr", "/bin", "/sbin", "/opt", "/cores",
-                      "/private/etc", "/private/var", "/etc", "/var"]
+        // This account's own Library wherever its home is (a home outside /Users isn't caught by the rule above).
+        let library = URL(fileURLWithPath: home).resolvingSymlinksInPath().appendingPathComponent("Library").path
+        let closed = [library.lowercased(), "/system", "/library", "/applications", "/usr", "/bin", "/sbin", "/opt",
+                      "/cores", "/private/etc", "/private/var", "/etc", "/var"]
         return closed.contains { path == $0 || path.hasPrefix($0 + "/") } ? nil : real
     }
 
