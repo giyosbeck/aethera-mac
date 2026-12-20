@@ -8,78 +8,11 @@ instruction in-conversation, follow the user — but surface the conflict.
 
 ---
 
-## Rule 1 — Think Before Coding
-- State assumptions explicitly. If uncertain, ask rather than guess.
-- Present multiple interpretations when ambiguity exists.
-- Push back when a simpler approach exists.
-- Stop when confused. Name what is unclear.
+## Universal rules 1–12
 
-## Rule 2 — Simplicity First
-- Write the minimum code that solves the problem. Nothing speculative.
-- No features beyond what was asked. No abstractions for single-use code.
-- Test: would a senior engineer call this overcomplicated? If yes, simplify.
-
-## Rule 3 — Surgical Changes
-- Touch only what you must. Clean up only your own mess.
-- Do not "improve" adjacent code, comments, or formatting.
-- Do not refactor what is not broken. Match existing style.
-
-## Rule 4 — Goal-Driven Execution
-- Define success criteria before writing code. Loop until verified.
-- Do not follow prescribed steps blindly. Define success and iterate.
-- Strong success criteria let you operate independently.
-
-## Rule 5 — Use the model only for judgment calls
-- Use me for: classification, drafting, summarization, extraction from
-  unstructured text.
-- Do NOT use me for: routing, retries, status-code handling, deterministic
-  transforms.
-- If a status code already answers the question, plain code answers the
-  question.
-
-## Rule 6 — Context discipline
-- Large reads, searches and logs go to a subagent or context-mode; only the conclusion enters the main context.
-- When the context gets long (~60%+), summarize state and continue in a fresh session.
-- No fixed numeric token budget (removed 2026-11-26: the always-loaded files alone exceeded it).
-
-## Rule 7 — Surface conflicts, do not average them
-- If two existing patterns contradict, pick one — prefer the more recent or
-  better-tested — and explain why.
-- Flag the other pattern for cleanup.
-- Code that satisfies both rules at once is the worst code.
-
-## Rule 8 — Read before you write
-- Before adding code in a file, read the file's exports, the immediate caller,
-  and any obvious shared utilities.
-- If you do not understand why existing code is structured a certain way,
-  ask before adding to it.
-- "Looks orthogonal to me" is the most dangerous phrase in this codebase.
-
-## Rule 9 — Tests verify intent, not just behavior
-- Every test must encode WHY the behavior matters, not just WHAT it does.
-- A test that cannot fail when business logic changes is broken.
-- If `expect(getUserName()).toBe('John')` passes against a hardcoded return,
-  the test is worthless. Rewrite it.
-
-## Rule 10 — Checkpoint after every significant step
-- After completing each step of a multi-step task: summarize what was done,
-  what is verified, what is left.
-- Do not continue from a state you cannot describe back to me.
-- If you lose track, stop and restate.
-
-## Rule 11 — Match the codebase's conventions, even if you disagree
-- Conformance > taste inside the codebase.
-- snake_case if the codebase is snake_case. Class components if the codebase
-  uses class components. JavaScript style if the codebase is JS.
-- If you genuinely think a convention is harmful, surface it as a separate
-  conversation. Do not fork silently.
-
-## Rule 12 — Fail loud
-- If you cannot be sure something worked, say so explicitly.
-- "Migration completed" is wrong if records were skipped silently.
-- "Tests pass" is wrong if any were skipped or marked `.skip`.
-- "Feature works" is wrong if you did not verify the edge cases asked about.
-- Default to surfacing uncertainty, not hiding it.
+The 12 universal rules (think before coding, simplicity, surgical changes, … fail loud) live in
+`~/.claude/rules/shablon-strict.md` and load automatically in every session — not duplicated here
+(removed 2026-12-20 so they don't load twice).
 
 ---
 ## Project-specific rules
@@ -280,8 +213,10 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
 - Subtitles from a file (owner 2026-12-20, for a video editor's edits — Whisper's Uzbek was poor; this brings back a
   narrow part of what 7faac63 removed: transcript files only, no notes, speakers or AI). A video/audio file dropped on
   the notch shelf asks "With times / Text only / Just keep it" (`ShelfMediaJob`; shelved media has the same two in its
-  menu). `MediaTranscriber`: AVFoundation decodes to 16 kHz mono in memory (no ffmpeg; MKV/WebM are unreadable and say
-  so), its own `TinyASR` instance runs `transcribeLong` (progress, stop between pieces) so dictation never waits, and
+  menu). `MediaTranscriber`: AVFoundation decodes to 16 kHz mono in memory; whatever it can't read (MKV, WebM, AVI,
+  OGG/Opus, FLAC, WMV, AMR…, owner 2026-12-20 "any audio, any video") goes through the bundled ffmpeg
+  (`FFmpegAudio`: `Contents/MacOS/ffmpeg`, FFmpeg 9.1 static GPL-3.0 from `scripts/install-ffmpeg.sh`, sha256-pinned,
+  piped f32le, no stdin, `-protocol_whitelist file,pipe`; never a PATH ffmpeg). Its own `TinyASR` instance runs `transcribeLong` (progress, stop between pieces) so dictation never waits, and
   `.srt`/`.vtt`/`.txt` is written beside the media, never over a file (`Talk 2.srt`; unwritable folder →
   ~/Documents/Aethera/Subtitles). Cues: ≤2 lines × 42 chars, ≤7 s, new cue on a 0.8 s pause or a sentence end
   (`Subtitles`). Uzbek subtitles use oʻ gʻ ʼ (`Subtitles.uzbekLetters`), not the voices' plain apostrophe. Language =
