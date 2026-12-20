@@ -33,10 +33,13 @@ enum FFmpegAudio {
     /// only, as 32-bit floats on stdout. Raw samples carry no times, so `aresample=async=1:first_pts=0` puts silence
     /// where the sound has none — before a late start (an MKV whose audio begins 2 s in) and in gaps — or every subtitle
     /// after it would come early.
-    nonisolated static func arguments(_ url: URL) -> [String] {
+    /// `limit`: at most this many seconds (+1, so a longer file is told from one exactly that long) — also what stops a
+    /// crafted time jump from padding hours of silence.
+    nonisolated static func arguments(_ url: URL, limit: Double = MediaAudio.maxSeconds) -> [String] {
         ["-nostdin", "-hide_banner", "-nostats", "-protocol_whitelist", "file,pipe", "-format_whitelist", containers,
          "-i", "file:" + url.path,
-         "-vn", "-sn", "-dn", "-af", "aresample=async=1:first_pts=0", "-ac", "1", "-ar", String(Int(MediaAudio.sampleRate)), "-f", "f32le", "pipe:1"]
+         "-vn", "-sn", "-dn", "-af", "aresample=async=1:first_pts=0", "-ac", "1", "-ar", String(Int(MediaAudio.sampleRate)),
+         "-t", String(Int(limit) + 1), "-f", "f32le", "pipe:1"]
     }
 
     /// "  Duration: 00:01:02.34, start: …" → 62.34 s; nil for "N/A" or nothing yet.
@@ -50,10 +53,10 @@ enum FFmpegAudio {
     }
 
     /// `progress`: 0…1 of the file's length decoded (when ffmpeg names a length).
-    nonisolated static func samples(_ url: URL, executable: URL,
+    nonisolated static func samples(_ url: URL, executable: URL, limit: Double = MediaAudio.maxSeconds,
                                     progress: @Sendable (Double) -> Void = { _ in },
                                     stop: @escaping @Sendable () -> Bool = { false }) async throws -> [Float] {
-        let job = Job(executable: executable, arguments: arguments(url))
+        let job = Job(executable: executable, arguments: arguments(url, limit: limit))
         do { try job.process.run() } catch { throw MediaAudio.Failure.unreadable }
         // Cancel promptly even while ffmpeg is quiet (a slow demuxer): the read below returns at end of file.
         let watcher = Task.detached { [job] in
@@ -80,6 +83,11 @@ enum FFmpegAudio {
                 }
             }
             carry = Data(carry.dropFirst(count * MemoryLayout<Float>.size))
+            if Double(samples.count) > limit * MediaAudio.sampleRate {
+                job.process.terminate()
+                job.process.waitUntilExit()
+                throw MediaAudio.Failure.tooLong
+            }
             if let seconds = job.log.duration { progress(min(1, Double(samples.count) / MediaAudio.sampleRate / seconds)) }
         }
         if stop() {

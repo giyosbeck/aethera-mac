@@ -68,6 +68,7 @@ enum MediaTranscriber {
         case notMedia
         case unreadable
         case noAudio
+        case tooLong
         case noSpeech
         case modelMissing
         case cannotWrite
@@ -90,6 +91,8 @@ enum MediaTranscriber {
             samples = try await MediaAudio.samples(url, progress: { progress(.reading, $0 * 0.1) }, stop: stop)
         } catch MediaAudio.Failure.noAudio {
             throw Failure.noAudio
+        } catch MediaAudio.Failure.tooLong {
+            throw Failure.tooLong
         } catch is CancellationError {
             throw CancellationError()
         } catch {

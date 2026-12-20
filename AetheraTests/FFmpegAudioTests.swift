@@ -30,6 +30,22 @@ struct FFmpegAudioTests {
             #expect(!formats.contains(Substring(reference)), "\(reference)")
         }
         #expect(args.firstIndex(of: "-format_whitelist")! < args.firstIndex(of: "-i")!)
+        #expect(args.firstIndex(of: "-t").map { args[$0 + 1] } == "14401")  // 4 h + 1 s
+    }
+
+    @Test("Sound past the limit stops there and says 'too long' — a crafted time jump can't pad hours of silence into memory",
+          .enabled(if: installed))
+    func tooLongStops() async throws {
+        let dir = try Self.folder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let tone = try Self.tone(in: dir, as: "tone.flac", codec: "flac")
+        let late = dir.appendingPathComponent("late.mkv")
+        try Self.run(["-f", "lavfi", "-i", "color=c=black:s=64x64:r=25:d=3", "-itsoffset", "2", "-i", tone.path,
+                      "-map", "0:v", "-map", "1:a", "-c:v", "ffv1", "-c:a", "flac", late.path])
+        await #expect(throws: MediaAudio.Failure.tooLong) {
+            try await FFmpegAudio.samples(late, executable: Self.ffmpeg, limit: 1)
+        }
+        #expect(try await FFmpegAudio.samples(late, executable: Self.ffmpeg, limit: 5).count > 40_000)
     }
 
     @Test("Sound that starts 1 s into an MKV starts 1 s into the samples, so subtitles aren't early by that much",

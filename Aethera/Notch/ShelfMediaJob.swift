@@ -66,6 +66,8 @@ final class ShelfMediaJob {
         case MediaTranscriber.Failure.unreadable:
             String(localized: "Couldn't read this file — it may be damaged.")
         case MediaTranscriber.Failure.noAudio: String(localized: "This file has no sound.")
+        case MediaTranscriber.Failure.tooLong:
+            String(localized: "This file is longer than 4 hours. Cut it into parts and drop them one by one.")
         case MediaTranscriber.Failure.noSpeech: String(localized: "No speech was heard in this file.")
         case MediaTranscriber.Failure.modelMissing: String(localized: "Speech model not installed")
         case MediaTranscriber.Failure.cannotWrite: String(localized: "Couldn't save the file.")

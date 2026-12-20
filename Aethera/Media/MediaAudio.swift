@@ -11,9 +11,13 @@ enum MediaAudio {
         case unreadable
         /// The file opens but has no sound track.
         case noAudio
+        /// More than `maxSeconds` of sound — or a crafted file whose times jump hours ahead, padded with silence.
+        case tooLong
     }
 
     nonisolated static let sampleRate = 16_000.0
+    /// The longest sound read (4 h ≈ 0.9 GB of samples): past it decoding stops and says so, never a silent cut.
+    nonisolated static let maxSeconds = 4 * 3600.0
 
     /// Audio and video names macOS doesn't call audio or video (or may not, by version) — ffmpeg reads them all.
     /// Not "ts" (TypeScript; macOS decides it) nor "mod" (go.mod).
@@ -46,7 +50,7 @@ enum MediaAudio {
                                     stop: @escaping @Sendable () -> Bool = { false }) async throws -> [Float] {
         do {
             return try await native(url, progress: progress, stop: stop)
-        } catch let failure as Failure {
+        } catch let failure as Failure where failure != .tooLong {
             guard let ffmpeg else { throw failure }
             return try await FFmpegAudio.samples(url, executable: ffmpeg, progress: progress, stop: stop)
         }
@@ -100,6 +104,10 @@ enum MediaAudio {
                                            destination: raw.baseAddress! + before * MemoryLayout<Float>.size)
             }
             if status != kCMBlockBufferNoErr { samples.removeLast(count) }
+            if Double(samples.count) > maxSeconds * sampleRate {
+                reader.cancelReading()
+                throw Failure.tooLong
+            }
             if duration.isFinite, duration > 0 { progress(min(1, Double(samples.count) / sampleRate / duration)) }
         }
         if reader.status == .failed { throw Failure.unreadable }

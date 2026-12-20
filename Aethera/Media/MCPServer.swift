@@ -184,6 +184,8 @@ enum MCPServer {
         case MediaTranscriber.Failure.unreadable:
             "Couldn't read the sound of this file: it may be damaged or incomplete."
         case MediaTranscriber.Failure.noAudio: "The file has no sound track."
+        case MediaTranscriber.Failure.tooLong:
+            "The file's sound is longer than 4 hours: cut it into parts and transcribe them one by one."
         case MediaTranscriber.Failure.noSpeech: "No speech was heard in the file."
         case MediaTranscriber.Failure.modelMissing: "Aethera's speech models are missing — reinstall Aethera."
         case MediaTranscriber.Failure.cannotWrite:

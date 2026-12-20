@@ -4507,6 +4507,22 @@
         }
       }
     },
+    "This file is longer than 4 hours. Cut it into parts and drop them one by one.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл длиннее 4 часов. Разделите его на части и перетащите их по одной."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu fayl 4 soatdan uzun. Uni qismlarga boʻlib, birma-bir tashlang."
+          }
+        }
+      }
+    },
     "This model isn't available for your key — pick another.": {
       "localizations": {
         "ru": {
