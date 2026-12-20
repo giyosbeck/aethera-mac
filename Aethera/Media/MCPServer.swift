@@ -125,8 +125,9 @@ enum MCPServer {
             Aethera's on-device speech recognition (Telegram's tinyasr — strong in Uzbek, also Russian and English; \
             nothing leaves the Mac). The file is written next to the media (an existing file is never replaced: a \
             numbered name is used) and its path and first lines are returned. Subtitles have at most two lines of 42 \
-            characters, timed from the words themselves. Reads what macOS opens: MP4, MOV, M4V, M4A, MP3, WAV, AIFF \
-            — not MKV or WebM (export those as MP4 first). Uzbek is written in Latin letters with oʻ and gʻ.
+            characters, timed from the words themselves. Reads any video or audio format as it is — MP4, MOV, MKV, \
+            WebM, AVI, WMV, FLV, MP3, M4A, WAV, OGG/Opus, FLAC, AMR, WMA… (macOS's decoder first, the ffmpeg inside \
+            Aethera for the rest), so never convert a file first. Uzbek is written in Latin letters with oʻ and gʻ.
             """),
         "inputSchema": .object([
             "type": .string("object"),
@@ -181,7 +182,7 @@ enum MCPServer {
         case MediaTranscriber.Failure.notFound: "No file at that path."
         case MediaTranscriber.Failure.notMedia: "That is not a video or audio file."
         case MediaTranscriber.Failure.unreadable:
-            "macOS can't read this file (MKV and WebM aren't supported). Export it as MP4 or MOV and try again."
+            "Couldn't read the sound of this file: it may be damaged or incomplete."
         case MediaTranscriber.Failure.noAudio: "The file has no sound track."
         case MediaTranscriber.Failure.noSpeech: "No speech was heard in the file."
         case MediaTranscriber.Failure.modelMissing: "Aethera's speech models are missing — reinstall Aethera."

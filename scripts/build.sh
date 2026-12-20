@@ -220,6 +220,16 @@ cp "$MODELS/smart-turn-v3.2-cpu.onnx" "$TURN_OUT/"
 cp "$MODELS/tinylid/tinylid.bin" "$LID_OUT/"
 cp "$ROOT/LICENSE" "$LID_OUT/LICENSE"  # tinylid's LICENSE is the same GPL-3.0 text (checked 2026-12-14)
 echo "VAD, Smart Turn, tinylid: bundled ($(du -shc "$VAD_OUT" "$TURN_OUT" "$LID_OUT" | tail -1 | cut -f1))"
+# ffmpeg (FFmpeg 9.1 static, GPL-3.0, scripts/install-ffmpeg.sh) beside the app's binary: subtitles of any audio or
+# video file macOS can't read itself (MKV, WebM, AVI, OGG/Opus…; FFmpegAudio finds it with forAuxiliaryExecutable).
+# Pinned by sha256; signed on its own (hardened runtime, no entitlements) before the app seals it.
+FF="$ROOT/Vendor/ffmpeg/ffmpeg"
+[[ -x "$FF" ]] || { echo "error: no $FF — run scripts/install-ffmpeg.sh first" >&2; exit 1; }
+[[ "$(shasum -a 256 "$FF" | awk '{print $1}')" == "$(cat "$ROOT/Vendor/ffmpeg/ffmpeg.sha256")" ]] \
+  || { echo "error: $FF is not the pinned ffmpeg — run scripts/install-ffmpeg.sh" >&2; exit 1; }
+cp "$FF" "$APP/Contents/MacOS/ffmpeg"
+codesign "${SIGN_FLAGS[@]}" -s "$SIGN" "$APP/Contents/MacOS/ffmpeg"
+echo "ffmpeg: bundled ($(du -sh "$APP/Contents/MacOS/ffmpeg" | cut -f1))"
 # The media adapter framework lives in Resources (perl loads it, Aethera never links it) — signed like the rest.
 if [[ -d "$APP/Contents/Resources/mediaremote/MediaRemoteAdapter.framework" ]]; then
   codesign "${SIGN_FLAGS[@]}" -s "$SIGN" "$APP/Contents/Resources/mediaremote/MediaRemoteAdapter.framework"

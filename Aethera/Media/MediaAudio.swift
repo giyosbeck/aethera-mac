@@ -2,12 +2,12 @@ import AVFoundation
 import Foundation
 import UniformTypeIdentifiers
 
-/// The sound of an audio or video file as 16 kHz mono samples, decoded by AVFoundation in memory — no ffmpeg on the
-/// user's Mac, and nothing written to disk (no audio is ever saved, owner 2026-12-14). Reads what macOS reads: MP4, MOV,
-/// M4V, M4A, MP3, WAV, AIFF, CAF… Matroska (MKV) and WebM are not among them; they fail with `unreadable`.
+/// The sound of an audio or video file as 16 kHz mono samples, in memory — nothing written to disk (no audio is ever
+/// saved, owner 2026-12-14). AVFoundation first (MP4, MOV, M4V, M4A, MP3, WAV, AIFF, CAF…); whatever it can't read
+/// (MKV, WebM, AVI, WMV, FLV, OGG/Opus, FLAC, AMR, WMA…) goes through the ffmpeg inside the app (FFmpegAudio).
 enum MediaAudio {
     enum Failure: Error, Equatable {
-        /// macOS can't open the file (MKV, WebM, a damaged file).
+        /// Neither macOS nor the bundled ffmpeg can open the file (a damaged or non-media file).
         case unreadable
         /// The file opens but has no sound track.
         case noAudio
@@ -15,10 +15,19 @@ enum MediaAudio {
 
     nonisolated static let sampleRate = 16_000.0
 
-    /// An audio or video file by its name — what the shelf asks about and Claude's tool accepts.
+    /// Audio and video names macOS doesn't call audio or video (or may not, by version) — ffmpeg reads them all.
+    /// Not "ts" (TypeScript; macOS decides it) nor "mod" (go.mod).
+    nonisolated static let otherMediaExtensions: Set<String> = [
+        "mkv", "mka", "mk3d", "webm", "ogg", "oga", "ogv", "opus", "spx", "flac", "avi", "divx", "wmv", "wma", "asf",
+        "flv", "f4v", "f4a", "mts", "m2ts", "m2t", "mpg", "mpeg", "mpe", "vob", "3gp", "3g2", "amr", "awb", "ape", "wv",
+        "tta", "ac3", "eac3", "dts", "mxf", "rm", "rmvb", "ra", "dv", "nut", "aac", "mp2", "mpa", "caf", "voc", "w64",
+        "au", "snd", "gsm",
+    ]
+
+    /// An audio or video file by its name — what the shelf asks about.
     nonisolated static func isMedia(_ url: URL) -> Bool {
         let ext = url.pathExtension.lowercased()
-        if ["mkv", "webm"].contains(ext) { return true }
+        if otherMediaExtensions.contains(ext) { return true }
         guard let type = UTType(filenameExtension: ext) else { return false }
         return type.conforms(to: .audio) || type.conforms(to: .audiovisualContent)
     }
@@ -30,9 +39,22 @@ enum MediaAudio {
         return Int(min(seconds, 3 * 3600) * sampleRate) + 16_000
     }
 
-    /// All the file's sound tracks mixed to one channel. `progress`: 0…1 of the file's length decoded.
-    nonisolated static func samples(_ url: URL, progress: @Sendable (Double) -> Void = { _ in },
-                                    stop: @Sendable () -> Bool = { false }) async throws -> [Float] {
+    /// The file's sound as one channel: AVFoundation, and the bundled ffmpeg for what it can't read (or hears no sound
+    /// in — WebM opens with its video only). `ffmpeg`: nil = the one inside the app. `progress`: 0…1 of the length.
+    nonisolated static func samples(_ url: URL, ffmpeg: URL? = FFmpegAudio.bundled,
+                                    progress: @Sendable (Double) -> Void = { _ in },
+                                    stop: @escaping @Sendable () -> Bool = { false }) async throws -> [Float] {
+        do {
+            return try await native(url, progress: progress, stop: stop)
+        } catch let failure as Failure {
+            guard let ffmpeg else { throw failure }
+            return try await FFmpegAudio.samples(url, executable: ffmpeg, progress: progress, stop: stop)
+        }
+    }
+
+    /// All the file's sound tracks mixed to one channel, by AVFoundation. `progress`: 0…1 of the file's length decoded.
+    nonisolated static func native(_ url: URL, progress: @Sendable (Double) -> Void = { _ in },
+                                   stop: @Sendable () -> Bool = { false }) async throws -> [Float] {
         let asset = AVURLAsset(url: url)
         let tracks: [AVAssetTrack]
         let duration: Double

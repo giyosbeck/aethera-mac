@@ -117,6 +117,16 @@ under GPL-3.0 (`LICENSE`, since 2026-12-04). Built from source by `scripts/build
 `libtinyasr.dylib` in every build. The models ship inside the app since 2026-12-04 (`tinyasr/` in the app's
 Resources, with tinyasr's `LICENSE`).
 
+## FFmpeg
+
+Reading audio and video formats macOS can't open itself (MKV, WebM, AVI, WMV, FLV, OGG/Opus, FLAC, AMR, WMA…) for
+subtitles: the `ffmpeg` program of FFmpeg 9.1 (https://ffmpeg.org, © the FFmpeg developers), a static arm64 build by
+Martin Riedl (https://ffmpeg.martin-riedl.de, build 1795207104_9.1, `--enable-gpl --enable-version3`, no nonfree
+parts), so GPL-3.0 — the same licence as Aethera Mac. Fetched and pinned by sha256 by `scripts/install-ffmpeg.sh`;
+shipped unmodified as `Contents/MacOS/ffmpeg` and run as a separate program. Source: FFmpeg 9.1 from
+https://ffmpeg.org/download.html and the build scripts at https://ffmpeg.martin-riedl.de (`ffmpeg -buildconf` lists
+every library and option).
+
 ## tinylid
 
 Spoken language identification (Uzbek / Russian / English): tinylid by dkaraush

@@ -1,0 +1,124 @@
+import Foundation
+
+/// The sound of a file macOS can't read — MKV, WebM, AVI, WMV, FLV, OGG/Opus, FLAC, AMR, WMA… — through the ffmpeg
+/// inside the app (FFmpeg 9.1 static, GPL-3.0, THIRD_PARTY_NOTICES.md; scripts/install-ffmpeg.sh): 16 kHz mono floats
+/// read from a pipe, nothing written to disk (no audio is ever saved, owner 2026-12-14). MediaAudio tries AVFoundation
+/// first; this is its fallback, so any audio or video file works (owner 2026-12-20: "lyuboy audio, lyuboy video").
+enum FFmpegAudio {
+    /// The binary inside Aethera.app (Contents/MacOS/ffmpeg) — never one on PATH: a Homebrew ffmpeg on the developer's
+    /// Mac would hide a build that forgot to bundle it.
+    nonisolated static var bundled: URL? {
+        guard let url = Bundle.main.url(forAuxiliaryExecutable: "ffmpeg"),
+              FileManager.default.isExecutableFile(atPath: url.path) else { return nil }
+        return url
+    }
+
+    /// No stdin (under `--mcp` stdin is Claude's JSON-RPC stream), local files only (a playlist can't reach the network),
+    /// the path as a `file:` URL (a name like "http:x.mkv" stays a file), sound only, as 32-bit floats on stdout.
+    nonisolated static func arguments(_ url: URL) -> [String] {
+        ["-nostdin", "-hide_banner", "-nostats", "-protocol_whitelist", "file,pipe",
+         "-i", "file:" + url.path,
+         "-vn", "-sn", "-dn", "-ac", "1", "-ar", String(Int(MediaAudio.sampleRate)), "-f", "f32le", "pipe:1"]
+    }
+
+    /// "  Duration: 00:01:02.34, start: …" → 62.34 s; nil for "N/A" or nothing yet.
+    nonisolated static func duration(inLog log: String) -> Double? {
+        guard let range = log.range(of: #"Duration: (\d+):(\d{2}):(\d{2}(?:\.\d+)?)"#, options: .regularExpression)
+        else { return nil }
+        let parts = log[range].dropFirst("Duration: ".count).split(separator: ":").compactMap { Double($0) }
+        guard parts.count == 3 else { return nil }
+        let seconds = parts[0] * 3600 + parts[1] * 60 + parts[2]
+        return seconds > 0 ? seconds : nil
+    }
+
+    /// `progress`: 0…1 of the file's length decoded (when ffmpeg names a length).
+    nonisolated static func samples(_ url: URL, executable: URL,
+                                    progress: @Sendable (Double) -> Void = { _ in },
+                                    stop: @escaping @Sendable () -> Bool = { false }) async throws -> [Float] {
+        let job = Job(executable: executable, arguments: arguments(url))
+        do { try job.process.run() } catch { throw MediaAudio.Failure.unreadable }
+        // Cancel promptly even while ffmpeg is quiet (a slow demuxer): the read below returns at end of file.
+        let watcher = Task.detached { [job] in
+            while job.process.isRunning {
+                if stop() { job.process.terminate(); return }
+                try? await Task.sleep(for: .milliseconds(200))
+            }
+        }
+        defer { watcher.cancel() }
+        var samples: [Float] = []
+        var carry = Data()
+        let output = job.output.fileHandleForReading
+        while let chunk = try? output.read(upToCount: 1 << 16), !chunk.isEmpty {
+            if stop() { break }
+            carry.append(chunk)
+            let count = carry.count / MemoryLayout<Float>.size
+            guard count > 0 else { continue }
+            let before = samples.count
+            samples.append(contentsOf: repeatElement(0, count: count))
+            samples.withUnsafeMutableBytes { dst in
+                carry.withUnsafeBytes { src in
+                    (dst.baseAddress! + before * MemoryLayout<Float>.size)
+                        .copyMemory(from: src.baseAddress!, byteCount: count * MemoryLayout<Float>.size)
+                }
+            }
+            carry = Data(carry.dropFirst(count * MemoryLayout<Float>.size))
+            if let seconds = job.log.duration { progress(min(1, Double(samples.count) / MediaAudio.sampleRate / seconds)) }
+        }
+        if stop() {
+            job.process.terminate()
+            job.process.waitUntilExit()
+            throw CancellationError()
+        }
+        job.process.waitUntilExit()
+        job.finish()
+        if job.process.terminationStatus != 0, samples.isEmpty {
+            throw job.log.text.contains("does not contain any stream") ? MediaAudio.Failure.noAudio
+                                                                       : MediaAudio.Failure.unreadable
+        }
+        return samples
+    }
+
+    /// One ffmpeg run: the process, its stdout, and its stderr kept (the tail) so the pipe never fills and blocks it.
+    private final class Job: @unchecked Sendable {
+        let process = Process()
+        let output = Pipe()
+        let errors = Pipe()
+        let log = Log()
+
+        init(executable: URL, arguments: [String]) {
+            process.executableURL = executable
+            process.arguments = arguments
+            process.standardInput = FileHandle.nullDevice
+            process.standardOutput = output
+            process.standardError = errors
+            errors.fileHandleForReading.readabilityHandler = { [log] handle in
+                let data = handle.availableData
+                if data.isEmpty { handle.readabilityHandler = nil } else { log.append(data) }
+            }
+        }
+
+        func finish() {
+            errors.fileHandleForReading.readabilityHandler = nil
+            log.append((try? errors.fileHandleForReading.readToEnd()) ?? Data())
+        }
+    }
+
+    /// ffmpeg's messages: the length once named, and the last 16 KB (the error that matters is at the end).
+    private final class Log: @unchecked Sendable {
+        private let lock = NSLock()
+        private var tail = Data()
+        private var seconds: Double?
+
+        func append(_ data: Data) {
+            guard !data.isEmpty else { return }
+            lock.withLock {
+                tail.append(data)
+                if tail.count > 16_384 { tail = Data(tail.suffix(16_384)) }
+                if seconds == nil { seconds = FFmpegAudio.duration(inLog: String(decoding: tail, as: UTF8.self)) }
+            }
+        }
+
+        var duration: Double? { lock.withLock { seconds } }
+        var text: String { lock.withLock { String(decoding: tail, as: UTF8.self) } }
+    }
+}

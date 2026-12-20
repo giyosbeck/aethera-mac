@@ -64,7 +64,7 @@ final class ShelfMediaJob {
     nonisolated static func message(_ error: Error) -> String {
         switch error {
         case MediaTranscriber.Failure.unreadable:
-            String(localized: "macOS can't read this file. Export it as MP4 or MOV and drop it again.")
+            String(localized: "Couldn't read this file — it may be damaged.")
         case MediaTranscriber.Failure.noAudio: String(localized: "This file has no sound.")
         case MediaTranscriber.Failure.noSpeech: String(localized: "No speech was heard in this file.")
         case MediaTranscriber.Failure.modelMissing: String(localized: "Speech model not installed")

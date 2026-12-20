@@ -680,6 +680,22 @@
         }
       }
     },
+    "Couldn't read this file — it may be damaged.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать файл — возможно, он повреждён."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu faylni oʻqib boʻlmadi — u buzilgan boʻlishi mumkin."
+          }
+        }
+      }
+    },
     "Couldn't save the file.": {
       "localizations": {
         "ru": {
@@ -820,22 +836,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shunchaki saqlash"
-          }
-        }
-      }
-    },
-    "macOS can't read this file. Export it as MP4 or MOV and drop it again.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS не может прочитать этот файл. Сохраните его как MP4 или MOV и перетащите снова."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "macOS bu faylni oʻqiy olmaydi. Uni MP4 yoki MOV qilib eksport qiling va qayta tashlang."
           }
         }
       }

@@ -42,6 +42,8 @@ for f in tinyasr/en-ru-uk.tzf tinyasr/uz.tzf tinyasr/silero_vad.onnx tinyasr/tin
          smart-turn/smart-turn-v3.2-cpu.onnx tinylid/tinylid.bin tinylid/LICENSE; do
   [[ -f "$APP/Contents/Resources/$f" ]] || { echo "error: $f is not inside the app" >&2; exit 1; }
 done
+# ffmpeg reads every format macOS can't (subtitles of MKV, WebM, OGG…): without it those files fail on other Macs.
+[[ -x "$APP/Contents/MacOS/ffmpeg" ]] || { echo "error: MacOS/ffmpeg is not inside the app" >&2; exit 1; }
 
 notarize() {  # $1 = file; waits, prints Apple's log and fails unless Accepted
   local result status id

@@ -86,10 +86,11 @@ struct SubtitlesTests {
 struct MediaFileTests {
     @Test("Video and audio files are asked about; other files are shelved as before")
     func mediaKinds() {
-        for name in ["a.mp4", "a.MOV", "a.m4v", "a.mkv", "a.webm", "a.m4a", "a.mp3", "a.wav"] {
+        for name in ["a.mp4", "a.MOV", "a.m4v", "a.mkv", "a.webm", "a.m4a", "a.mp3", "a.wav", "a.avi", "a.wmv", "a.flv",
+                     "a.ogg", "a.oga", "a.opus", "a.flac", "a.amr", "a.wma", "a.3gp", "a.mts", "a.mpg", "a.ac3"] {
             #expect(MediaAudio.isMedia(URL(fileURLWithPath: "/tmp/\(name)")), "\(name)")
         }
-        for name in ["a.txt", "a.pdf", "a.srt", "a.app", "a"] {
+        for name in ["a.txt", "a.pdf", "a.srt", "a.app", "a", "go.mod", "a.zip"] {
             #expect(!MediaAudio.isMedia(URL(fileURLWithPath: "/tmp/\(name)")), "\(name)")
         }
     }

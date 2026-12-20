@@ -67,7 +67,7 @@ struct ClaudeMCPTests {
         #expect(MCPServer.request(.object([:]), defaults: d) == nil)
     }
 
-    @Test("The tool's answer names the saved file; a failure is isError with what to do (MKV → export as MP4)")
+    @Test("The tool's answer names the saved file; a failure is isError and says why (never \"convert it first\")")
     func callResult() {
         let ok = MCPServer.callResult(.success(.init(file: URL(fileURLWithPath: "/m/Talk.srt"), preview: "1\n00:00:00,000 --> 00:00:01,000\nSalom",
                                                      language: "uz-Latn", audioSeconds: 19.7, seconds: 1.2, cues: 4, words: 30)))
@@ -78,7 +78,14 @@ struct ClaudeMCPTests {
         #expect(text.hasPrefix("Saved: /m/Talk.srt") && text.contains("Salom"))
         let bad = MCPServer.callResult(.failure(MediaTranscriber.Failure.unreadable))
         #expect(bad["isError"] == .bool(true))
-        #expect(bad.line.contains("MP4"))
+        #expect(bad.line.contains("damaged") && !bad.line.contains("MP4"))
+    }
+
+    @Test("Claude is told any format works as it is (MKV, WebM, OGG…), so it never converts a file before calling")
+    func toolTakesAnyFormat() throws {
+        let description = try #require(MCPServer.tool["description"]?.string)
+        for format in ["MKV", "WebM", "AVI", "OGG", "FLAC"] { #expect(description.contains(format), "\(format)") }
+        #expect(!description.contains("export") && !description.contains("not MKV"))
     }
 
     // MARK: - Connect to Claude
