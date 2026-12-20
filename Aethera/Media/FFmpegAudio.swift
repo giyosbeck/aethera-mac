@@ -30,11 +30,13 @@ enum FFmpegAudio {
 
     /// No stdin (under `--mcp` stdin is Claude's JSON-RPC stream), local files only (nothing reaches the network), real
     /// media containers only (`containers`), the path as a `file:` URL (a name like "http:x.mkv" stays a file), sound
-    /// only, as 32-bit floats on stdout.
+    /// only, as 32-bit floats on stdout. Raw samples carry no times, so `aresample=async=1:first_pts=0` puts silence
+    /// where the sound has none — before a late start (an MKV whose audio begins 2 s in) and in gaps — or every subtitle
+    /// after it would come early.
     nonisolated static func arguments(_ url: URL) -> [String] {
         ["-nostdin", "-hide_banner", "-nostats", "-protocol_whitelist", "file,pipe", "-format_whitelist", containers,
          "-i", "file:" + url.path,
-         "-vn", "-sn", "-dn", "-ac", "1", "-ar", String(Int(MediaAudio.sampleRate)), "-f", "f32le", "pipe:1"]
+         "-vn", "-sn", "-dn", "-af", "aresample=async=1:first_pts=0", "-ac", "1", "-ar", String(Int(MediaAudio.sampleRate)), "-f", "f32le", "pipe:1"]
     }
 
     /// "  Duration: 00:01:02.34, start: …" → 62.34 s; nil for "N/A" or nothing yet.

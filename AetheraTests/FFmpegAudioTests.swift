@@ -32,6 +32,21 @@ struct FFmpegAudioTests {
         #expect(args.firstIndex(of: "-format_whitelist")! < args.firstIndex(of: "-i")!)
     }
 
+    @Test("Sound that starts 1 s into an MKV starts 1 s into the samples, so subtitles aren't early by that much",
+          .enabled(if: installed))
+    func lateSoundKeepsItsTime() async throws {
+        let dir = try Self.folder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let tone = try Self.tone(in: dir, as: "tone.flac", codec: "flac")
+        let late = dir.appendingPathComponent("late.mkv")
+        try Self.run(["-f", "lavfi", "-i", "color=c=black:s=64x64:r=25:d=2", "-itsoffset", "1", "-i", tone.path,
+                      "-map", "0:v", "-map", "1:a", "-c:v", "ffv1", "-c:a", "flac", late.path])
+        let samples = try await MediaAudio.samples(late, ffmpeg: Self.ffmpeg)
+        #expect(abs(samples.count - 32_000) < 800)
+        #expect((samples.prefix(14_400).map(abs).max() ?? 1) < 0.01)  // the first 0.9 s is the silence put there
+        #expect((samples.dropFirst(17_600).prefix(8_000).map(abs).max() ?? 0) > 0.3)  // the tone from 1.1 s on
+    }
+
     @Test("A crafted 'video' that is really a playlist of another local file is refused, not decoded",
           .enabled(if: installed))
     func playlistRefused() async throws {
