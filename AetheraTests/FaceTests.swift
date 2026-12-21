@@ -300,6 +300,14 @@ struct FaceEngineTests {
         #expect(small == 0 && stage > 0)
     }
 
+    @MainActor @Test("On a plain 1x monitor and in the closed notch it is drawn at twice its pixels: its edge was jagged (2026-12-21)")
+    func smoothEdges() {
+        #expect(FaceCanvas.pixels(30, on: 1) == 60)
+        #expect(FaceCanvas.pixels(236, on: 1) == 472)
+        #expect(FaceCanvas.pixels(32, on: 2) == 128)
+        #expect(FaceCanvas.pixels(236, on: 2) == 472)  // Retina, large: fine as it is
+    }
+
     @Test("A change of look passes through every shape between: no jump, and it ends as the new one")
     func morph() {
         var e = engine(.sprout, .calm)

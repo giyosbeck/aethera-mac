@@ -130,10 +130,16 @@ final class FaceCanvas: NSView {
         metal.frame = CGRect(x: room.bounds.midX + place.x - place.roomX - place.side / 2, y: 0, width: place.side, height: place.side)
         // Drawn at the larger of the two sizes while it grows or shrinks: a new size for every frame would throw the
         // pictures under way out.
-        let scale = window?.backingScaleFactor ?? 2
-        let pixels = (max(goal.side, place.side) * scale).rounded()
+        let screen = window?.backingScaleFactor ?? 2
+        let pixels = max(Self.pixels(goal.side, on: screen), Self.pixels(place.side, on: screen))
         if place == goal || pixels > metal.drawableSize.width { metal.drawableSize = CGSize(width: pixels, height: pixels) }
         CATransaction.commit()
+    }
+
+    /// How large it is drawn. Its edge is thinner than a pixel on a plain (1x) monitor and in the closed notch: drawn at
+    /// twice the size and scaled down it is smooth there too.
+    static func pixels(_ side: CGFloat, on screen: CGFloat) -> CGFloat {
+        (side * screen * (screen < 2 || side <= Tokens.Face.small ? 2 : 1)).rounded()
     }
 
     /// The head's middle on screen.

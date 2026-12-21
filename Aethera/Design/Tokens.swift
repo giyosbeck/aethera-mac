@@ -228,6 +228,8 @@ enum Tokens {
         /// Petting: this many points of strokes over it within `petWithin` seconds.
         static let petStroke: CGFloat = 700
         static let petWithin: TimeInterval = 2.5
+        /// Up to this size (the closed notch) it is drawn at twice its pixels.
+        static let small: CGFloat = 48
         /// Its picture in Settings and the tour.
         static let choice: CGFloat = 56
     }

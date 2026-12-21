@@ -34,6 +34,7 @@ colours, sizes or fonts. New token → add it here and in `Tokens.swift` first, 
 | Face | `sleepAfter` | 180 s | Quiet closed notch → asleep, not drawn at all |
 | Face | `notices` / `follows` / `reach` / `bored` | 320 pt / 0.8 s / 700×560 / 2.5 s | Its eyes follow the pointer: from how near and how long after it stopped (closed notch), how far turns the head fully, when it loses interest |
 | Face | `petStroke` / `petWithin` | 700 pt / 2.5 s | Stroking it with the pointer pets it |
+| Face | `small` | 48 pt | Up to this size, and on every 1x monitor, it is drawn at twice its pixels: smooth edges |
 | Face | `choice` | 56 | A look's picture in Settings and the tour |
 
 ## Components
