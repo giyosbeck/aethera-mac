@@ -197,30 +197,17 @@ OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## Aethera's character: dsh-notch-pet, Gobbl, Blob Atelier
+## Aethera's character: visi
 
-Aethera's notch character (`Aethera/Components/Avatar/`) is its own design — a lapis glass "A" with paper eyes and a
-redline mouth. Its drawing technique, redraw schedule and mood behaviours are adapted from three MIT projects (each
-file names its origin in a header comment):
-
-- dsh-notch-pet — https://github.com/hyzmm/dsh-notch-pet (commit 721678b): `Aethera/Components/Avatar/AvatarPainter.swift`
-  and `AvatarPose.swift` — the procedural SwiftUI face from `native/Sources/PetView.swift` (`PetAvatar`: glow behind
-  a gradient body with rim and sheen, capsule eyes squashed to blink, blink timing, tilt, smile).
-- Gobbl — https://github.com/jashjacob/gobbl (commit c80e208): `Aethera/Components/Avatar/AvatarSchedule.swift` — the
-  redraw schedule from `Gobbl/Pet/GobView.swift` (`GobSchedule`: every frame, only at blink boundaries, or never).
-- Blob Atelier — https://github.com/victoriawu-77/blob-atelier (commit c76954a): `Aethera/Components/Avatar/AvatarPose.swift`
-  — mood behaviours re-implemented from `src/engine.js` (listening leans in with bigger eyes, thinking looks up,
-  talking pulses in syllables, happy hops with squash and stretch, error shakes with "> <" eyes).
-
-Aethera is not affiliated with these projects. Their characters (DSH's robot, Gobbl's "Gob", Blob Atelier's blobs and
-its bundled assets) and Coucou's Mochi are not used.
+Aethera's notch character (`Aethera/Components/Visi/`) is a Swift and Metal port of visi —
+https://github.com/joshkim456/visi (commit a33c738): its figures, feelings, motion, colours and fragment shader.
+`VisiData.swift` and `VisiShader.swift` are generated from it by `bench/visi_export.mjs`, and
+`AetheraTests/Fixtures/visi-parity.json` is recorded from it. Aethera is not affiliated with the project.
 
 ```
 MIT License
 
-Copyright (c) 2026 WengXiang
-Copyright (c) 2026 Xeve
-Copyright (c) 2026 Victoria Wu
+Copyright (c) 2026 joshkim456
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

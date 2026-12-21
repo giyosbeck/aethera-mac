@@ -28,9 +28,6 @@ enum Tokens {
         static let lapisLight = SwiftUI.Color(red: 0x1E / 255, green: 0x42 / 255, blue: 0xC2 / 255)  // icon top
         static let redline = SwiftUI.Color(red: 0xE8 / 255, green: 0x44 / 255, blue: 0x2E / 255)     // #E8442E
         static let good = SwiftUI.Color(red: 0.16, green: 0.62, blue: 0.36)
-        /// Brand ink (text) and paper (background) — the avatar's shadow line and its eyes.
-        static let ink = SwiftUI.Color(red: 0x10 / 255, green: 0x18 / 255, blue: 0x28 / 255)        // #101828
-        static let paper = SwiftUI.Color(red: 0xF2 / 255, green: 0xF4 / 255, blue: 0xF6 / 255)      // #F2F4F6
         /// Lapis for text/tint on top of the window background: brand lapis in light mode, a lighter lapis in dark
         /// mode — plain #14319F on a dark window is unreadable (seen in onboarding, 2026-11-12).
         static let lapisOnBackground = SwiftUI.Color(nsColor: NSColor(name: nil) { appearance in
@@ -113,24 +110,35 @@ enum Tokens {
 
     enum Size {
         /// Expanded panel sizes per state (points). The collapsed size is the real notch, read from NSScreen.
-        static let listening = CGSize(width: 320, height: 92)
+        /// Talking with Aethera: one size for listening, thinking and the answer, so only the words change.
+        static let talk = CGSize(width: 440, height: 148)
+        /// Dictation: small, it only shows that it hears.
+        static let listening = CGSize(width: 360, height: 92)
+        /// The words it typed, or why it couldn't.
         static let result = CGSize(width: 440, height: 116)
+        /// The character's column at the island's left, in a conversation and in dictation.
+        static let faceColumn: CGFloat = 132
+        static let faceColumnSmall: CGFloat = 100
         /// Used on screens without a hardware notch (external displays).
         static let virtualNotch = CGSize(width: 180, height: 30)
         /// Panel window is created once at the largest size; SwiftUI animates the visible shape inside it. The
         /// transparent rest of it lets clicks through (see NotchPanelController's hover tracking).
         static let panelMax = CGSize(width: 800, height: 570)
         /// Cards (confirmations, results, lists) and the hover home view.
-        static let cardWidth: CGFloat = 460
+        static let cardWidth: CGFloat = 580
         static let cardMaxHeight: CGFloat = 300
-        static let home = CGSize(width: 580, height: 236)
+        static let home = CGSize(width: 600, height: 248)
+        /// The home view's left side: the character's stage.
+        static let stage: CGFloat = 214
         /// The browser inside the island (owner: "the browser must work inside the island, not in its own window").
         /// A peek: one line of text under the closed notch.
         static let peekWidth: CGFloat = 340
         static let peekLine: CGFloat = 26
+        /// Aethera's own news: the character stands beside the words.
+        static let peekOwnWidth: CGFloat = 400
         /// A peek with a title and a quieter line under it (song + artist).
         static let peekTwoLines: CGFloat = 44
-        static let artwork: CGFloat = 76
+        static let artwork: CGFloat = 44
         static let artworkSmall: CGFloat = 20
         /// A video's thumbnail in a notch ear: kept 16:9 instead of cropped to a square.
         static let artworkWide = CGSize(width: 32, height: 18)
@@ -138,10 +146,10 @@ enum Tokens {
         /// Live activity (a running timer): how far the notch grows on each side of the hardware notch.
         static let liveWing: CGFloat = 70
         /// The idle Aethera mark's ear, right of the hardware notch (owner 2026-11-14: the notch hid Aethera entirely).
-        static let markWing: CGFloat = 40
+        static let markWing: CGFloat = 44
         /// A live activity's ear right of the hardware notch (owner 2026-11-14: artwork and bars both on the right):
         /// media (music or video) is two small things; a countdown or a percentage needs a little more.
-        static let liveEarMedia: CGFloat = 80
+        static let liveEarMedia: CGFloat = 88
         static let liveEar: CGFloat = 100
         /// AE mark height beside words inside the island (190:100 symbol).
         static let markInline: CGFloat = 13
@@ -174,41 +182,53 @@ enum Tokens {
 
     /// Smart notch (NotchArbiter): how long live activities move and stay.
     enum Live {
-        /// Media's bars move this long after a play or a new track, then hold still while it keeps playing.
+        /// The character moves to the media this long after a play or a new track, then holds still while it keeps playing.
         static let mediaMoves: TimeInterval = 6
+        /// Paused media's artwork under its pause sign.
+        static let pausedOpacity = 0.4
         /// Paused media stays in the ear this long (hover to resume), then leaves.
         static let pausedStays: TimeInterval = 180
         /// A Space change (entering or leaving full screen) is read again this long after, when its animation is over.
         static let settleAfterSpaceChange: TimeInterval = 1
         /// Saving energy (battery, Low Power Mode): the idle character falls asleep after this instead of
-        /// `Avatar.sleepAfter`.
+        /// `Face.sleepAfter`.
         static let sleepAfterSaving: TimeInterval = 30
     }
 
-    /// Aethera's character in the notch (AetheraAvatar). It must cost nothing at rest: redraws only at blinks when
-    /// idle, none at all asleep; frames only while it listens or thinks, and briefly to speak,
-    /// hop, shake or change mood.
-    enum Avatar {
-        /// Character heights: the closed notch's ear (and the island's strip beside the camera), next to words
-        /// inside the island, and the large gallery sizes.
-        static let ear: CGFloat = 22
-        static let inline: CGFloat = 30
-        static let large: CGFloat = 96
-        /// Frames a second while it moves (listening, thinking, a mood change, a hop).
-        static let fps = 12.0
-        /// One blink every `blinkPeriod` seconds (idle), lasting `blinkLength`; busy moods blink a little faster.
-        static let blinkPeriod = 4.4
-        static let blinkPeriodBusy = 3.1
-        static let blinkLength = 0.16
-        /// Nothing happening for this long in the closed notch: it falls asleep and stops redrawing.
+    /// Aethera's character on the notch (AetheraFace): one creature that stands in the closed notch's ear, walks onto the
+    /// stage of the home view and comes closer to talk. At rest it costs nothing: it is drawn only while something moves.
+    enum Face {
+        /// How close the camera is: figure units from the picture's top to its foot, and of them above the head's middle.
+        struct Shot: Equatable, Sendable { var tall: Double, above: Double }
+        static let ear = Shot(tall: 0.42, above: 0.2)
+        static let stage = Shot(tall: 0.6, above: 0.25)
+        static let talk = Shot(tall: 0.56, above: 0.23)
+        /// While it speaks.
+        static let close = Shot(tall: 0.5, above: 0.21)
+
+        /// Frames a second: in a conversation or on the stage; everywhere else, and while saving energy.
+        static let fps = 60.0
+        static let quietFps = 30.0
+        /// The closed notch: it moves this long after a change, then holds still but for a stir now and then.
+        static let settles: TimeInterval = 2.4
+        static let stirs: TimeInterval = 0.7
+        static let glances: TimeInterval = 1.8
+        /// Seconds between stirs (a blink; every `glanceEvery`th one looks around).
+        static let restBetween: ClosedRange<TimeInterval> = 3.6...6.4
+        static let glanceEvery = 4
+        /// Nothing happening for this long in the closed notch: it falls asleep and is not drawn at all.
         static let sleepAfter: TimeInterval = 180
-        /// Mood change: a damped spring (Tokens.Motion.open's response/damping), settled within `transition`.
-        static let springResponse = 0.5
-        static let springDamping = 0.72
-        static let transition: TimeInterval = 0.7
-        /// Short moods: happy hops twice, an error shakes once, speech without a voice level moves this long.
-        static let happyFor: TimeInterval = 2.4
-        static let errorFor: TimeInterval = 0.9
-        static let speakingFor: TimeInterval = 8
+        /// The closed notch notices the pointer within this far (points), and watches it this long after it stopped.
+        static let notices: CGFloat = 320
+        static let follows: TimeInterval = 0.8
+        /// The pointer this far away turns the head all the way.
+        static let reach = CGSize(width: 700, height: 560)
+        /// It loses interest in a pointer that hasn't moved for this long, and faces you.
+        static let bored: TimeInterval = 2.5
+        /// Petting: this many points of strokes over it within `petWithin` seconds.
+        static let petStroke: CGFloat = 700
+        static let petWithin: TimeInterval = 2.5
+        /// Its picture in Settings and the tour.
+        static let choice: CGFloat = 56
     }
 }

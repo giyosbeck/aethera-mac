@@ -503,7 +503,7 @@ struct NotchCardTests {
 
     @Test("Rows get room; a long list never grows the notch past its maximum")
     func heights() {
-        let rows = NotchCard.result(for: .fileQuery, spoken: "x", facts: "3 files in Downloads, newest: a; b; c.")
+        let rows = NotchCard.result(for: .fileQuery, spoken: "x", facts: "5 files in Downloads, newest: a; b; c; d; e.")
         let r = NotchCard.result(for: .systemInfo, spoken: "Battery at 84%.", facts: "Battery at 84%.")
         #expect(rows.height > r.height)
         let huge = NotchCard(kind: .result, symbol: "x", title: "t", detail: "d", items: Array(repeating: "row", count: 40))
@@ -617,7 +617,8 @@ struct NotchCardRoomTests {
         let short = NotchCard(kind: .answer, symbol: "x", title: "Yes, sir.")
         #expect(long.titleLines == 4)
         #expect(short.titleLines == 1)
-        #expect(long.height - short.height == 3 * Tokens.Size.rowHeight)
+        #expect(long.height == max(96 + 3 * Tokens.Size.rowHeight, Tokens.Size.talk.height))
+        #expect(short.height == Tokens.Size.talk.height)  // the character beside it needs this much
     }
 }
 
@@ -668,7 +669,7 @@ struct NotchFeatureTests {
         #expect(NotchProgress.clock(81) == "1:21")
     }
 
-    @MainActor @Test("Media playing (music or video) widens the closed notch to the right only, artwork and bars together; a peek adds a line; home wins over both")
+    @MainActor @Test("Media playing (music or video) widens the closed notch to the right only, artwork and character together; a peek adds a line; home wins over both")
     func sizes() {
         let m = NotchModel()
         m.collapsedSize = CGSize(width: 185, height: 32)
@@ -732,8 +733,15 @@ struct IslandSizeTests {
         #expect(m.visibleSize == Tokens.Size.home)
         #expect(m.isInteractive && m.isExpanded)
         m.home = false
+        m.dictating = true
         m.state = .transcribing
         #expect(m.visibleSize == Tokens.Size.listening)
+        m.dictating = false
+        // A conversation keeps one size from listening to the answer: only the words change.
+        for state in [NotchState.listening, .thinking, .result("Done."), .error("x")] {
+            m.state = state
+            #expect(m.visibleSize == Tokens.Size.talk)
+        }
         m.state = .idle
         #expect(m.showsMarkOnly)  // back to the closed notch: just Aethera's mark beside the camera
         #expect(m.visibleSize.height == m.collapsedSize.height)
@@ -765,10 +773,9 @@ struct MediaArtworkTests {
         #expect(!SmallArtwork.isWide(.zero))
     }
 
-    @Test("A wide thumbnail and the bars fit in the media ear")
+    @Test("A wide thumbnail and the character fit in the media ear")
     func fits() {
-        let content = Tokens.Size.artworkWide.width + Tokens.Space.s + 4 * 3 + 3 * 2  // artwork, gap, MusicBars
-        #expect(content < Tokens.Size.liveEarMedia)
+        #expect(Tokens.Size.artworkWide.width + Tokens.Space.s + Tokens.Size.markWing <= Tokens.Size.liveEarMedia)
     }
 }
 
@@ -940,15 +947,5 @@ struct SettingsSearchTests {
         for label in labels {
             #expect(!SettingsSearch.results(label).isEmpty, "not found by search: \(label)")
         }
-    }
-}
-
-@Suite("Music bars")
-struct MusicBarsTests {
-    @Test("Bars still move between their two heights at 12 fps — cheaper, not frozen and never out of the ear")
-    func heights() {
-        let samples = stride(from: 0.0, to: 2.0, by: 1 / MusicBars.fps).map { MusicBars.height(bar: 0, at: $0) }
-        #expect(samples.allSatisfy { (5...12).contains($0) })
-        #expect((samples.max() ?? 0) - (samples.min() ?? 0) > 5)
     }
 }

@@ -50,6 +50,8 @@ enum SettingsSearch {
         Entry(title: "Aethera speaks", tab: .general,
               keywords: "language russian english uzbek oʻzbekcha mixed язык til gapiradi говорит"),
         Entry(title: "AI", tab: .general, keywords: "api key claude anthropic openai chatgpt gemini groq model ии нейросеть sun'iy intellekt"),
+        Entry(title: "Aethera's look", tab: .general,
+              keywords: "face character avatar notch лицо персонаж вид yuz qahramon koʻrinish avatar"),
         Entry(title: "Screen and notch placement", tab: .general, keywords: "display monitor экран ekran"),
         Entry(title: "Conversation mode — keep listening after each answer until you go quiet", tab: .aethera,
               keywords: "talk follow up conversation listening разговор suhbat tinglash"),

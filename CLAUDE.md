@@ -30,7 +30,11 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   (size from `NSScreen.safeAreaInsets` / `auxiliaryTopLeftArea`/`auxiliaryTopRightArea`), expands for listening,
   transcript, reply, confirmation cards, background tasks. Screens without a notch get a virtual notch pill at top
   centre. Menu-bar item only for settings. SwiftUI inside the panel; AppKit for the panel and hotkeys.
-  No continuous animation/timers at idle — waveform renders only while listening.
+  No continuous animation/timers at idle — waveform renders only while listening, the character only when `FacePace`
+  gives a reason. The character (since 2026-12-21) is a Swift/Metal port of visi (MIT): `Components/Visi/`, placed by
+  `Notch/FacePlacement`, directed by `Notch/FaceDirector`. The Metal toolchain isn't installed here: the shader is a
+  Swift string compiled at run time — never add a `.metal` file; `VisiShader.swift`/`VisiData.swift` come from
+  `node bench/visi_export.mjs <visi checkout>`.
   References: DynamicNotchKit (MIT), NotchDrop (MIT) — OK to reuse; boring.notch is GPL-3.0 — read only, never copy.
 - No Python / Node / Electron / sidecar servers in the shipped app. Python is allowed only in `bench/` (measurement and
   parity scripts).

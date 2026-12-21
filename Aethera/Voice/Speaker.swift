@@ -20,6 +20,8 @@ final class Speaker: NSObject {
     private(set) var isSpeaking = false
     /// What Aethera is saying right now (echo guard: the mic must not take Aethera's own words as a command).
     private(set) var currentText = ""
+    /// How loud the voice is at each moment (the character on the notch moves with it).
+    let envelope = VoiceEnvelope()
 
     /// Breath between sentences — back-to-back sentences sounded robotic.
     private static let sentencePause = 0.22
@@ -138,6 +140,7 @@ final class Speaker: NSObject {
         currentText = ""
         output.stopPlayback()
         standalone.stopPlayback()
+        envelope.stop()
     }
 
     /// Quieter while the user may be interrupting; back to normal if it was only echo or noise.
@@ -186,8 +189,10 @@ final class Speaker: NSObject {
             guard gen == generation else { return false }
             guard let buf else { continue }
             sound.note()
+            envelope.queue(buf.buffer)
             await target.play(buf)
             guard gen == generation else { return false }   // cut: don't wait for the next sentence to be rendered
+            envelope.played()
         }
         return gen == generation
     }
@@ -213,12 +218,14 @@ final class Speaker: NSObject {
                 guard let buf = SpeechAudio.buffer(samples, sampleRate: GapiringSynth.sampleRate) else { continue }
                 if key != nil { all += samples }
                 if started {
+                    envelope.queue(buf)
                     target.enqueue(PCMChunk(buffer: buf))
                 } else {
                     held.append(PCMChunk(buffer: buf))
                     heldSeconds += Double(samples.count) / GapiringSynth.sampleRate
                     if heldSeconds >= Self.streamLead {
                         sound.note()
+                        held.forEach { envelope.queue($0.buffer) }
                         held.forEach(target.enqueue)
                         held = []
                         started = true
@@ -231,6 +238,7 @@ final class Speaker: NSObject {
         // A cancelled task ends the loop without an error: count it as a cut, so a partial line is never kept.
         guard gen == generation, !Task.isCancelled else { return false }
         if !held.isEmpty { sound.note() }
+        held.forEach { envelope.queue($0.buffer) }
         held.forEach(target.enqueue)   // a line shorter than the lead
         stopStream = nil
         // A few silent samples after the last chunk: when they have played, everything before them has.
@@ -238,6 +246,7 @@ final class Speaker: NSObject {
             await target.play(PCMChunk(buffer: tail))
         }
         guard gen == generation else { return false }
+        envelope.played()
         if whole, let key, let buf = SpeechAudio.buffer(all, sampleRate: GapiringSynth.sampleRate) {
             remember(PCMChunk(buffer: buf), key)
         }

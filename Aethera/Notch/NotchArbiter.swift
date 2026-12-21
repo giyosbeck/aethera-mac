@@ -8,14 +8,14 @@ enum NotchPresentation: Equatable, Sendable {
     case home
     /// A few seconds of news under the notch (a new song, the charger, something Aethera remembered).
     case peek(NotchModel.Peek)
-    /// One live activity in the ear right of the camera. `moving`: it may animate (bars, the character).
+    /// One live activity in the ear right of the camera. `moving`: the character may move to it.
     case compact(LiveActivity, moving: Bool)
     /// Nothing worth showing: Aethera's mark alone.
     case mark
 }
 
-/// The one place that decides what the closed notch shows. Pure, like `AvatarMood.resolve` and `PeekQueue`, so every
-/// rule is a unit test. Time-based rules (a paused song leaving, the bars stopping) report their next moment in
+/// The one place that decides what the closed notch shows. Pure, like `FaceMood.resolve` and `PeekQueue`, so every
+/// rule is a unit test. Time-based rules (a paused song leaving, the character settling) report their next moment in
 /// `nextChange`; the model wakes once then — no timer runs between changes.
 enum NotchArbiter {
     struct Input: Equatable, Sendable {
@@ -54,7 +54,7 @@ enum NotchArbiter {
         return now < until
     }
 
-    /// The earliest future moment a rule changes what is shown (an activity leaves, the bars stop); nil = none.
+    /// The earliest future moment a rule changes what is shown (an activity leaves, the character settles); nil = none.
     static func nextChange(_ activities: [LiveActivity], now: Date) -> Date? {
         activities.flatMap { [$0.until, $0.movesUntil] }.compactMap { $0 }.filter { $0 > now }.min()
     }

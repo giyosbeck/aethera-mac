@@ -63,9 +63,10 @@ struct OnboardingView: View {
                 ScreenChoiceList(displays: model.displays, placement: placement, onChange: onPlacementChange)
             }
         case .talk:
-            OnboardingStep(symbol: "waveform", title: "Talk to Aethera",
-                           text: "Press “Talk to Aethera” in the notch and ask for something; the microphone closes again when the conversation ends. Aethera remembers what matters from your talks — see or forget it in its window → Memory.") {
+            OnboardingStep(title: "Talk to Aethera",
+                           text: "Point at the notch and Aethera comes out: click it, or press “Talk to Aethera”, and ask for something. The microphone closes again when the conversation ends. Pick the look you like: its eyes and colours show when it listens, thinks and answers. Aethera remembers what matters from your talks — see or forget it in its window → Memory.") {
                 VStack(spacing: Tokens.Space.m) {
+                    FaceChoice(settings: settings)
                     StatusPill(text: String(localized: "Talk: “What's my day?”"), kind: .info)
                     Toggle("Conversation mode — keep listening after each answer until you go quiet", isOn: $settings.followUp)
                         .toggleStyle(.switch)

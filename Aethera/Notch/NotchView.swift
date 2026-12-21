@@ -26,7 +26,6 @@ struct NotchView: View {
                 content
                     .transition(.opacity)
             }
-            .overlay(alignment: .top) { cardAvatar }
             .frame(width: model.visibleSize.width, height: model.visibleSize.height)
             .offset(x: model.shapeOffsetX)
             .padding(.top, model.hasNotch ? 0 : Tokens.Radius.islandGap)
@@ -40,6 +39,8 @@ struct NotchView: View {
             Spacer(minLength: 0)
         }
         .frame(width: Tokens.Size.panelMax.width, height: Tokens.Size.panelMax.height, alignment: .top)
+        // The character is one creature for the whole island: over it, and carried by the same spring.
+        .overlay { AetheraFace(model: model).animation(morph, value: model.facePlacement) }
         .onChange(of: size) { _, s in lastArea = s.width * s.height }
     }
 
@@ -58,22 +59,17 @@ struct NotchView: View {
                 NotchHomeView(model: model, home: home)
             case .peek(let peek):
                 NotchPeekView(model: model, peek: peek)
-            case .compact(let activity, let moving):
-                NotchLiveActivity(model: model, activity: activity, moving: moving)
+            case .compact(let activity, _):
+                NotchLiveActivity(model: model, activity: activity)
             case .mark, .busy:
-                NotchMarkEar(model: model)
+                Color.clear  // the character alone
             }
         } else if let card = model.card, showsCard {
-            padded(NotchCardView(card: card, levels: model.levels, listening: model.state == .listening) {
+            besideFace(NotchCardView(card: card, levels: model.levels, listening: model.state == .listening) {
                 model.answerCard($0)
             })
         } else {
-            // One character for every working state, so it keeps its identity (and blends its moods) from listening
-            // through thinking to the answer.
-            padded(HStack(spacing: Tokens.Space.m) {
-                AetheraAvatar(mood: model.avatarMood, level: model.levels.last ?? 0)
-                line
-            })
+            besideFace(line)
         }
     }
 
@@ -98,7 +94,7 @@ struct NotchView: View {
         case .thinking:
             NotchLabel(text: String(localized: "Thinking…"), role: .secondary)
         case .result(let text):
-            NotchLabel(text: text)
+            NotchLabel(text: text, lines: 4)
         case .error(let message):
             NotchLabel(text: message, role: .danger)
         case .idle:
@@ -106,19 +102,15 @@ struct NotchView: View {
         }
     }
 
-    /// Over a card the character sits in the strip right of the camera — where the closed notch keeps it — so the
-    /// card's own icon still says which tool ran.
-    @ViewBuilder
-    private var cardAvatar: some View {
-        if model.state != .idle, model.card != nil, showsCard {
-            AetheraAvatar(mood: model.avatarMood, level: model.levels.last ?? 0, height: Tokens.Avatar.ear)
-                .frame(width: Tokens.Size.markWing, height: model.collapsedSize.height)
-                .offset(x: model.hasNotch ? (model.collapsedSize.width + Tokens.Size.markWing) / 2 : 0)
-        }
-    }
-
-    /// Room for the island's round corners: nothing sits inside the curve.
-    private func padded(_ v: some View) -> some View {
-        v.padding(.horizontal, Tokens.Space.islandSide).padding(.top, Tokens.Space.xs).padding(.bottom, Tokens.Space.islandBottom)
+    /// The words' side of the island: right of the character's column, clear of the camera above and the round corners.
+    private func besideFace(_ words: some View) -> some View {
+        let small = model.dictating && model.visibleSize.height <= Tokens.Size.result.height
+        return words
+            .frame(maxWidth: .infinity, alignment: small ? .center : .leading)
+            .padding(.leading, (small ? Tokens.Size.faceColumnSmall : Tokens.Size.faceColumn) + Tokens.Space.s)
+            .padding(.trailing, Tokens.Space.islandSide)
+            .padding(.top, model.hasNotch ? model.collapsedSize.height : Tokens.Space.islandBottom)
+            .padding(.bottom, Tokens.Space.islandBottom)
+            .frame(maxHeight: .infinity)
     }
 }

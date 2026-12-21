@@ -27,7 +27,7 @@ struct NotchCard: Equatable, Sendable {
         h += CGFloat(titleLines - 1) * Tokens.Size.rowHeight
         h += CGFloat(items.count) * (Tokens.Size.rowHeight + 2)
         if kind == .copy { h += Tokens.Size.button + Tokens.Space.s }
-        return min(h, Tokens.Size.cardMaxHeight)
+        return min(max(h, Tokens.Size.talk.height), Tokens.Size.cardMaxHeight)  // room for the character beside it
     }
 
     /// The detail is one quoted line; a copy card shows up to three lines of the words.

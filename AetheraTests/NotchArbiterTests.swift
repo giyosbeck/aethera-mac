@@ -57,8 +57,8 @@ struct NotchArbiterTests {
         #expect(moving([timer], .init(fullScreen: true)) == false)
     }
 
-    @Test("The bars move for a few seconds after a play or a new song, then hold still while it keeps playing")
-    func barsSettle() {
+    @Test("The character moves for a few seconds after a play or a new song, then holds still while it keeps playing")
+    func motionSettles() {
         #expect(moving([media(ago: 1)]) == true)
         #expect(moving([media(ago: Tokens.Live.mediaMoves + 1)]) == false)
         // The arbiter wakes exactly when they stop — no timer ticks in between.
@@ -76,7 +76,7 @@ struct NotchArbiterTests {
         #expect(A.nextChange([pausedNow], now: now) == now.addingTimeInterval(Tokens.Live.pausedStays - 10))
     }
 
-    @Test("Smart notch off: as before — media shows whenever it plays, even in front or full screen, bars always moving; paused media leaves at once")
+    @Test("Smart notch off: as before — media shows whenever it plays, even in front or full screen, always moving; paused media leaves at once")
     func notSmart() {
         let off = NotchContext(frontmost: spotify, fullScreen: false, smart: false)
         #expect(shown([media(ago: 3600, smart: false)], off) == .media)
@@ -217,21 +217,6 @@ struct NotchModelArbiterTests {
         m.track = t
         m.context = NotchContext(frontmost: "com.apple.Safari")
         #expect(!m.hasLiveActivity)
-    }
-}
-
-/// A character that holds still (screen off, full screen, saving energy) is drawn once — never stuck mid-blink, which
-/// looked asleep beside a recording in the first snapshot.
-@Suite("Still character")
-struct StillCharacterTests {
-    @Test("Frozen at any moment, its eyes are open for both blink rhythms")
-    func eyesOpen() {
-        for step in 0..<2000 {
-            let still = AvatarClock.still(near: Date(timeIntervalSinceReferenceDate: 1_000_000 + Double(step) * 0.013))
-            let t = still.now.timeIntervalSinceReferenceDate
-            #expect(AvatarPose.blink(t, period: Tokens.Avatar.blinkPeriod) == 1)
-            #expect(AvatarPose.blink(t, period: Tokens.Avatar.blinkPeriodBusy) == 1)
-        }
     }
 }
 

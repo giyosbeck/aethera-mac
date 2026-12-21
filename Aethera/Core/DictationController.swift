@@ -370,7 +370,10 @@ final class DictationController {
         scheduleCollapse()
     }
 
-    private func show(_ state: NotchState) { model.state = state }
+    private func show(_ state: NotchState) {
+        model.dictating = state != .idle
+        model.state = state
+    }
     /// A finishing press's states; skipped once a new press has the notch (it shows listening).
     private func report(_ state: NotchState) { if activePress == nil { show(state) } }
 

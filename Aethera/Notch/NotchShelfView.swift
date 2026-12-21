@@ -7,7 +7,8 @@ import UniformTypeIdentifiers
 /// about first (owner 2026-12-20): subtitles with times (.srt), the text only (.txt), or just keep it here.
 struct NotchShelfView: View {
     let model: NotchModel
-    @State private var targeted = false
+    /// A file is over the notch (the whole open notch takes it: `TakesFiles`).
+    var targeted = false
 
     var body: some View {
         HStack(alignment: .top, spacing: Tokens.Space.s) {
@@ -21,36 +22,22 @@ struct NotchShelfView: View {
                                    systemImage: "tray.and.arrow.down")
                         .font(Tokens.Font.caption).foregroundStyle(Tokens.Color.textSecondary))
             } else {
-                if model.shelf.count <= 4 {
+                ViewThatFits(in: .horizontal) {
                     items
-                    Spacer(minLength: 0)
-                } else {
                     ScrollView(.horizontal, showsIndicators: false) { items }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 VStack(spacing: Tokens.Space.xs) {
                     NotchButton(symbol: "airplayaudio", title: String(localized: "AirDrop")) { Self.airDrop(model.shelf) }
                     NotchButton(symbol: "xmark", title: String(localized: "Clear")) { model.shelf = [] }
                 }
+                .fixedSize()
+                .layoutPriority(1)
             }
         }
         .padding(Tokens.Space.xs)
         .background(targeted ? Tokens.Color.surfaceHover : .clear,
                     in: RoundedRectangle(cornerRadius: Tokens.Radius.widget, style: .continuous))
-        .onDrop(of: [UTType.fileURL], isTargeted: $targeted) { providers in
-            for p in providers {
-                _ = p.loadObject(ofClass: NSURL.self) { item, _ in
-                    guard let url = (item as? NSURL) as URL?, url.isFileURL else { return }
-                    Task { @MainActor in
-                        if MediaAudio.isMedia(url), model.mediaJob == nil {
-                            model.mediaJob = ShelfMediaJob(url: url)
-                        } else if !model.shelf.contains(url) {
-                            model.shelf.append(url)
-                        }
-                    }
-                }
-            }
-            return true
-        }
     }
 
     private var items: some View {
@@ -80,22 +67,59 @@ struct NotchShelfView: View {
     }
 }
 
+/// Files dropped anywhere here go on the shelf, which then shows itself.
+struct TakesFiles: ViewModifier {
+    let model: NotchModel
+    @Binding var targeted: Bool
+    @Environment(\.faceIsStill) private var isPicture
+
+    func body(content: Content) -> some View {
+        if isPicture {
+            content  // ImageRenderer draws a "no" sign over a drop target
+        } else {
+            content.onDrop(of: [UTType.fileURL], isTargeted: $targeted) { providers in
+                model.tab = .shelf
+                for p in providers {
+                    _ = p.loadObject(ofClass: NSURL.self) { item, _ in
+                        guard let url = (item as? NSURL) as URL?, url.isFileURL else { return }
+                        Task { @MainActor in model.take(url) }
+                    }
+                }
+                return true
+            }
+        }
+    }
+}
+
+extension NotchModel {
+    /// A dropped file: a video or audio file is asked about first, anything else is kept.
+    func take(_ url: URL) {
+        if MediaAudio.isMedia(url), mediaJob == nil {
+            mediaJob = ShelfMediaJob(url: url)
+        } else if !shelf.contains(url) {
+            shelf.append(url)
+        }
+    }
+}
+
 /// The dropped video or audio file: the question, then its progress, or what went wrong.
 private struct ShelfMediaRow: View {
     let job: ShelfMediaJob
     let model: NotchModel
 
     var body: some View {
-        HStack(alignment: .center, spacing: Tokens.Space.s) {
-            Image(nsImage: NSWorkspace.shared.icon(forFile: job.url.path))
-                .resizable().frame(width: 40, height: 40)
-            VStack(alignment: .leading, spacing: Tokens.Space.xxs) {
-                Text(job.url.lastPathComponent).font(Tokens.Font.caption).foregroundStyle(Tokens.Color.textPrimary)
-                    .lineLimit(1).truncationMode(.middle)
-                status
+        VStack(alignment: .leading, spacing: Tokens.Space.m) {
+            HStack(alignment: .center, spacing: Tokens.Space.s) {
+                Image(nsImage: NSWorkspace.shared.icon(forFile: job.url.path))
+                    .resizable().frame(width: 40, height: 40)
+                VStack(alignment: .leading, spacing: Tokens.Space.xxs) {
+                    Text(job.url.lastPathComponent).font(Tokens.Font.body).foregroundStyle(Tokens.Color.textPrimary)
+                        .lineLimit(1).truncationMode(.middle)
+                    status
+                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
-            actions
+            HStack(spacing: Tokens.Space.s) { actions }
         }
         .padding(.horizontal, Tokens.Space.xs)
     }

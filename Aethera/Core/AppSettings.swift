@@ -186,6 +186,16 @@ final class AppSettings {
 
     @ObservationIgnored var onPowerMode: (() -> Void)?
 
+    /// Which of its seven looks Aethera's character wears.
+    var look: VisiCharacter {
+        didSet {
+            defaults.set(look.rawValue, forKey: "face.look")
+            onLook?(look)
+        }
+    }
+
+    @ObservationIgnored var onLook: ((VisiCharacter) -> Void)?
+
     /// Lets the app load the Uzbek model as soon as it is picked: Kotib's first load on a Mac took minutes (Core ML
     /// compiled it once; Kotib was removed 2026-12-04), which must not land on the first press.
     @ObservationIgnored var onLanguage: ((AssistantLanguage) -> Void)?
@@ -210,5 +220,6 @@ final class AppSettings {
         language = AssistantLanguage(rawValue: defaults.string(forKey: "assistant.language") ?? "")
             ?? (defaults.string(forKey: "dictation.language") == "uzbek" ? .uzbek : .automatic)
         powerMode = PowerMode(rawValue: defaults.string(forKey: "power.mode") ?? "") ?? .auto
+        look = VisiCharacter(rawValue: defaults.string(forKey: "face.look") ?? "") ?? .sprout
     }
 }

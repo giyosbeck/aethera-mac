@@ -5,23 +5,16 @@ import Foundation
 /// `NotchArbiter` decides, for all of them at once, what the ear shows (iPhone's Live Activities, own code).
 ///
 /// A new feature plugs in by declaring an activity and listing it in `NotchModel.activities`; the views draw any
-/// activity from its glyph and value, so they change only for a new kind of glyph or value.
+/// activity from its value, so they change only for a new kind of value.
 struct LiveActivity: Equatable, Sendable, Identifiable {
     enum Kind: String, Sendable { case timer, media }
 
-    /// The ear's left side.
-    enum Glyph: Equatable, Sendable {
-        case symbol(String)
-        /// The media's artwork (a note until it arrives).
-        case artwork
-    }
-
-    /// The ear's right side.
+    /// What the ear shows beside Aethera's character.
     enum Value: Equatable, Sendable {
         case countdown(to: Date)
-        /// Moving bars while media plays (still when it may not move).
-        case bars
-        /// Media paused: a quiet pause sign.
+        /// The artwork of what plays (a note until it arrives); the character moves to it.
+        case playing
+        /// Media paused: the artwork, dimmed under a pause sign.
         case paused
     }
 
@@ -29,7 +22,6 @@ struct LiveActivity: Equatable, Sendable, Identifiable {
     var id: String { kind.rawValue }
     /// Higher takes the ear; the others wait (the home view still shows them all).
     var priority: Int
-    var glyph: Glyph
     var value: Value
     /// How far the ear reaches right of the camera.
     var ear: CGFloat
@@ -54,21 +46,21 @@ extension LiveActivity {
     }
 
     static func timer(ending end: Date) -> LiveActivity {
-        LiveActivity(kind: .timer, priority: Rank.timer, glyph: .symbol("timer"), value: .countdown(to: end),
+        LiveActivity(kind: .timer, priority: Rank.timer, value: .countdown(to: end),
                      ear: Tokens.Size.liveEar, until: end)
     }
 
     /// Music or video from any app. `changedAt`: its last play, pause or new track.
-    /// - Smart: it steps aside while its own app is in front or an app fills the screen; the bars move for a few
-    ///   seconds after a change, then hold still (an hour of music no longer redraws the notch 12 times a second);
+    /// - Smart: it steps aside while its own app is in front or an app fills the screen; the character
+    ///   moves to it for a few seconds after a change, then holds still (an hour of music no longer redraws the notch 12 times a second);
     ///   paused, it stays a few minutes (hover to resume), then leaves.
-    /// - Not smart (Settings → Smart notch off): as before — shown whenever it plays, bars always moving.
+    /// - Not smart (Settings → Smart notch off): as before — shown whenever it plays, always moving.
     static func media(_ t: NotchModel.Track, changedAt: Date, smart: Bool) -> LiveActivity? {
         guard smart else {
-            return t.playing ? LiveActivity(kind: .media, priority: Rank.media, glyph: .artwork, value: .bars,
+            return t.playing ? LiveActivity(kind: .media, priority: Rank.media, value: .playing,
                                             ear: Tokens.Size.liveEarMedia) : nil
         }
-        return LiveActivity(kind: .media, priority: Rank.media, glyph: .artwork, value: t.playing ? .bars : .paused,
+        return LiveActivity(kind: .media, priority: Rank.media, value: t.playing ? .playing : .paused,
                             ear: Tokens.Size.liveEarMedia, staysInFullScreen: false,
                             hiddenWhileFrontmost: t.bundle.isEmpty ? nil : t.bundle,
                             until: t.playing ? nil : changedAt.addingTimeInterval(Tokens.Live.pausedStays),
@@ -87,6 +79,11 @@ struct NotchContext: Equatable, Sendable {
     var screenOff = false
     /// On battery, Low Power Mode, Reduce Motion or a hot Mac: motion only where it tells something.
     var saveEnergy = false
+    /// Reduce Motion: the character takes its new pose at once and holds it.
+    var reduceMotion = false
+    /// On battery with little left: the character is tired.
+    var lowBattery = false
+    static let lowBattery = 15
     /// Always on in the app since 2026-12-14 (the switch went); off only in self-tests that show the old behaviour.
     var smart = true
 }

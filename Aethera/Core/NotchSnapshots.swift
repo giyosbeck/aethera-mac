@@ -5,6 +5,13 @@ import SwiftUI
 /// without a second live Aethera on the owner's Mac.
 @MainActor
 enum NotchSnapshots {
+    private static let files = ["Notes", "Mail", "Music", "Maps"].map { URL(filePath: "/System/Applications/\($0).app") }
+
+    /// A screen without a hardware notch: the floating pill.
+    private static func pill(_ setup: @escaping (NotchModel) -> Void) -> (NotchModel) -> Void {
+        { m in m.hasNotch = false; m.collapsedSize = Tokens.Size.virtualNotch; setup(m) }
+    }
+
     static func render(to dir: URL) async {
         ShelfStore.persists = false
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -13,7 +20,38 @@ enum NotchSnapshots {
         let notch = CGSize(width: 185, height: 32)
         let cases: [(String, (NotchModel) -> Void)] = [
             ("1-idle", { _ in }),
-            ("1b-idle-no-notch", { m in m.hasNotch = false; m.collapsedSize = Tokens.Size.virtualNotch }),
+            ("1b-idle-no-notch", pill { _ in }),
+            ("n1-home", pill { $0.home = true }),
+            ("n2-shelf", pill { m in m.home = true; m.tab = .shelf; m.shelf = Self.files }),
+            ("n3-listening", pill { m in m.state = .listening; m.levels = (0..<24).map { Float(abs(sin(Double($0) / 3))) } }),
+            ("n4-card", pill { m in
+                m.state = .result("x")
+                m.card = .result(for: .fileQuery, spoken: "You have three PDFs in Downloads.",
+                                 facts: "3 files in Downloads, newest: invoice.pdf; contract.pdf; menu.pdf.")
+            }),
+            ("n5-own-news", pill { m in
+                m.showPeek(.init(symbol: "brain", text: "I'll remember that", detail: "Calls only after ten in the morning.",
+                                 mark: true, urgency: 2), for: 60)
+            }),
+            ("n6-song", pill { m in
+                let t = NotchModel.Track(title: "I Wonder", artist: "Kanye West", app: "Spotify", playing: true,
+                                         duration: 243, position: 3, positionAt: .now, id: "n")
+                m.track = t
+                m.showPeek(.song(t), for: 60)
+            }),
+            ("n7-music", pill { m in
+                m.track = .init(title: "t", artist: "a", app: "Spotify", playing: true, duration: 243, position: 3,
+                                positionAt: .now, id: "n")
+            }),
+            ("n8-broad-shoulders", pill { m in m.look = .keeper; m.state = .result("Timer set for 10 minutes.") }),
+            ("3j-home-broad-shoulders", { $0.home = true; $0.look = .keeper }),
+            ("3k-two-timers", { m in
+                m.home = true
+                m.timerEnds = [Date.now.addingTimeInterval(272), Date.now.addingTimeInterval(1500)]
+                m.track = .init(title: "Midnight City", artist: "M83", app: "Spotify", playing: true, duration: 243,
+                                position: 81, positionAt: .now, id: "x")
+            }),
+            ("3l-shelf-full", { m in m.home = true; m.tab = .shelf; m.shelf = Self.files }),
             ("2-live-timer", { $0.timerEnds = [Date.now.addingTimeInterval(272)] }),
             ("3-home", { m in
                 m.home = true
@@ -70,7 +108,7 @@ enum NotchSnapshots {
             ("3c3-music-still", { m in
                 m.track = .init(title: "Midnight City", artist: "M83", app: "Spotify", playing: true, duration: 243,
                                 position: 81, positionAt: .now, id: "x", bundle: "com.spotify.client")
-                m.mediaChangedAt = Date.now.addingTimeInterval(-60)  // playing a minute: the bars hold still
+                m.mediaChangedAt = Date.now.addingTimeInterval(-60)  // playing a minute: the character holds still
             }),
             ("3c4-music-app-in-front", { m in
                 m.track = .init(title: "Midnight City", artist: "M83", app: "Spotify", playing: true, duration: 243,
@@ -111,6 +149,21 @@ enum NotchSnapshots {
                 $0.state = .result("x")
                 $0.card = .copy("Send the contract to Lola by Friday and ask her to sign the second page as well.")
             }),
+            ("4d-dictating", {
+                $0.dictating = true
+                $0.state = .listening
+                $0.levels = (0..<24).map { Float(abs(sin(Double($0) / 3))) }
+            }),
+            ("4e-dictated", {
+                $0.dictating = true
+                $0.state = .result("Send the contract to Lola by Friday.")
+            }),
+            ("4f-error", { $0.state = .error("No microphone") }),
+            ("3h-home-quiet", { $0.home = true }),
+            ("3i-peek-own-news", { m in
+                m.showPeek(.init(symbol: "brain", text: "I'll remember that", detail: "Calls only after ten in the morning.",
+                                 mark: true, urgency: 2), for: 60)
+            }),
             ("9-problem", {
                 $0.state = .result("x")
                 $0.card = .result(for: .fileFind, spoken: "I couldn't find a file called budget.",
@@ -121,15 +174,18 @@ enum NotchSnapshots {
             let model = NotchModel()
             model.collapsedSize = notch
             setup(model)
-            guard let png = png(model, home: home, notch: notch) else { continue }
+            // The greeting shows where no player runs, whatever runs on this Mac.
+            guard let png = png(model, home: name.hasPrefix("3h") ? NotchHome() : home, notch: notch) else { continue }
             try? png.write(to: dir.appendingPathComponent("\(name).png"))
         }
-        AvatarSnapshots.render(to: dir.appendingPathComponent("avatar"), home: home, notch: notch)
+        for (name, view) in FaceSnapshots.sheets {
+            try? png(view)?.write(to: dir.appendingPathComponent("\(name).png"))
+        }
         print("notch snapshots: \(dir.path)")
     }
 
-    /// One notch state over a grey "menu bar", the hardware notch drawn on top. `clock` freezes the character.
-    static func png(_ model: NotchModel, home: NotchHome, notch: CGSize, clock: AvatarClock? = nil) -> Data? {
+    /// One notch state over a grey "menu bar", the hardware notch drawn on top.
+    static func png(_ model: NotchModel, home: NotchHome, notch: CGSize) -> Data? {
         NotchSurface.solid = true  // no backdrop for glass in ImageRenderer
         let view = ZStack(alignment: .top) {
             Color(white: 0.75)
@@ -141,8 +197,11 @@ enum NotchSnapshots {
         }
         .frame(width: Tokens.Size.panelMax.width, height: Tokens.Size.panelMax.height)
         .environment(\.colorScheme, .dark)
-        .environment(\.avatarClock, clock)
-        let renderer = ImageRenderer(content: view)
+        return png(view)
+    }
+
+    private static func png(_ view: some View) -> Data? {
+        let renderer = ImageRenderer(content: view.environment(\.faceIsStill, true))
         renderer.scale = 2
         guard let image = renderer.nsImage, let tiff = image.tiffRepresentation else { return nil }
         return NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])

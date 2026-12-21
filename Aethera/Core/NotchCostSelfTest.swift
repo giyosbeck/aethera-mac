@@ -4,7 +4,7 @@ import SwiftUI
 /// `--selftest-notch-cost [SECONDS] [--out FILE]`: what the closed notch costs while nothing happens and while media
 /// plays. Shows the real NotchView in a visible panel like the notch's own (bottom-left of the main screen, so it is
 /// really drawn — an occluded window would measure a vacuous zero) and records, per phase, this process's CPU time,
-/// the frames the character and the media bars drew, and WindowServer's CPU over the same time (it composites the
+/// the frames the character drew, and WindowServer's CPU over the same time (it composites the
 /// glass; other apps on screen move it too, so read it as a hint). Nothing else of the app starts.
 @MainActor
 enum NotchCostSelfTest {
@@ -45,14 +45,14 @@ enum NotchCostSelfTest {
         func measure(_ name: String, settle: TimeInterval = 3) async {
             try? await Task.sleep(for: .seconds(settle))
             let ws0 = windowServerSeconds()
-            let cpu0 = cpuSeconds(), avatar0 = AvatarPainter.draws, bars0 = MusicBars.frames, t0 = Date()
+            let cpu0 = cpuSeconds(), face0 = FaceCanvas.frames, t0 = Date()
             try? await Task.sleep(for: .seconds(seconds))
             let wall = Date().timeIntervalSince(t0)
             let cpu = cpuSeconds() - cpu0
-            let avatar = AvatarPainter.draws - avatar0, bars = MusicBars.frames - bars0
+            let face = FaceCanvas.frames - face0
             let ws = windowServerSeconds().flatMap { end in ws0.map { end - $0 } }
-            let row = String(format: "{\"phase\":\"%@\",\"seconds\":%.1f,\"cpu_percent\":%.3f,\"avatar_frames\":%d,\"bar_frames\":%d,\"windowserver_cpu_percent\":%@}",
-                             name, wall, 100 * cpu / wall, avatar, bars,
+            let row = String(format: "{\"phase\":\"%@\",\"seconds\":%.1f,\"cpu_percent\":%.3f,\"face_frames\":%d,\"windowserver_cpu_percent\":%@}",
+                             name, wall, 100 * cpu / wall, face,
                              ws.map { String(format: "%.2f", 100 * $0 / wall) } ?? "null")
             print(row)
             fflush(stdout)
@@ -62,11 +62,11 @@ enum NotchCostSelfTest {
         panel.contentView = NSHostingView(rootView: Color.clear)
         await measure("empty panel (process floor)")
         host(model())
-        await measure("closed notch, idle (mark blinks)")
+        await measure("closed notch, idle (stirs only)")
         // Media started 10 s before the phase: past any first moments of motion, the steady state it keeps for an hour.
         host(model(playing))
         await measure("closed notch, media playing in the background", settle: 10)
-        // Smart notch off: what every build did before it — the bars move for as long as anything plays.
+        // Smart notch off: what every build did before it — the character moves for as long as anything plays.
         host(model { playing($0); $0.context = NotchContext(smart: false) })
         await measure("smart notch off: media playing (as before)", settle: 10)
         host(model { playing($0); $0.context = NotchContext(frontmost: "com.spotify.client") })

@@ -45,7 +45,7 @@ struct NotchCardView: View {
                 .padding(.top, Tokens.Space.xs)
             }
         }
-        .frame(width: Tokens.Size.cardWidth - 2 * Tokens.Space.islandSide, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var tint: Color {

@@ -97,6 +97,9 @@ struct GeneralTab: View {
             Section("AI") {
                 AIProviderForm()
             }
+            Section("Aethera's look") {
+                FaceChoice(settings: settings).frame(maxWidth: .infinity)
+            }
             Section("Screen") {
                 ScreenChoiceList(displays: DisplayInfo.current(), placement: placement, onChange: onPlacementChange)
             }

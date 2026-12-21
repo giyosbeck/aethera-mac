@@ -85,7 +85,7 @@ final class NotchModel {
         /// A second, quieter line (the artist under a song title).
         var detail: String?
         var good = false
-        /// A new song: the ears show the artwork and the moving bars, like the live activity it turns into.
+        /// A new song: the ears show the artwork and the character moving to it, like the live activity it turns into.
         var music = false
         /// Aethera's own news (something it remembered): its mark instead of a symbol.
         var mark = false
@@ -125,7 +125,7 @@ final class NotchModel {
         didSet { rescheduleArbiter() }
     }
     /// "Now" for the arbiter's time rules: read again on every change that has one, and once at the next moment a
-    /// rule changes what is shown (a paused song leaving, the bars stopping) — nothing ticks in between.
+    /// rule changes what is shown (a paused song leaving, the character settling) — nothing ticks in between.
     private(set) var clock = Date()
     @ObservationIgnored private var arbiterWake: Task<Void, Never>?
 
@@ -168,6 +168,18 @@ final class NotchModel {
     }
     /// A file is being dragged anywhere on screen — the notch opens on the shelf when it comes near.
     var dragging = false
+
+    /// Which of its seven looks Aethera's character wears (AppSettings.look), and the button that shows the next one.
+    var look = VisiCharacter.sprout
+    @ObservationIgnored var onLook: (() -> Void)?
+    /// How often the character was petted (stroked with the pointer) since launch.
+    var pets = 0
+    /// Dictation holds the island, not a conversation: it stays small.
+    var dictating = false
+    /// How loud Aethera speaks at each moment; the character reads it as it draws.
+    @ObservationIgnored var voice: VoiceEnvelope?
+    /// The pointer moved, anywhere (the character may look at it). Not observed: it happens hundreds of times a second.
+    @ObservationIgnored var onPointer: ((CGPoint) -> Void)?
     /// A video or audio file dropped on the shelf: the subtitles question, then its progress (ShelfMediaJob).
     var mediaJob: ShelfMediaJob?
 
@@ -195,7 +207,7 @@ final class NotchModel {
     var showsMarkOnly: Bool { presentation == .mark }
 
     /// On a notched Mac the closed notch only ever grows to the right of the camera — the mark alone, or a live
-    /// activity (media artwork and bars — music or video —, a countdown) — so the left side never covers the app's
+    /// activity (media artwork — music or video —, a countdown) — so the left side never covers the app's
     /// menus (owner 2026-11-14). 0 = nothing beside the notch (expanded, or no hardware notch).
     var rightEar: CGFloat {
         guard hasNotch else { return 0 }
@@ -216,7 +228,8 @@ final class NotchModel {
             if home { return Tokens.Size.home }
             if peek != nil {
                 let lines = peek?.detail == nil ? Tokens.Size.peekLine : Tokens.Size.peekTwoLines
-                return CGSize(width: max(collapsedSize.width + 2 * Tokens.Size.liveWing, Tokens.Size.peekWidth),
+                let least = peek?.mark == true ? Tokens.Size.peekOwnWidth : Tokens.Size.peekWidth
+                return CGSize(width: max(collapsedSize.width + 2 * Tokens.Size.liveWing, least),
                               height: collapsedSize.height + lines)
             }
             // Exactly the hardware notch's height (owner 2026-11-14): only an ear beside it, nothing below.
@@ -227,11 +240,12 @@ final class NotchModel {
             return collapsedSize
         case .listening, .result:
             if let card { return CGSize(width: Tokens.Size.cardWidth, height: card.height) }
+            guard dictating else { return Tokens.Size.talk }
             return state == .listening ? Tokens.Size.listening : Tokens.Size.result
         case .preparing, .transcribing, .thinking:
-            return Tokens.Size.listening
+            return dictating ? Tokens.Size.listening : Tokens.Size.talk
         case .error:
-            return Tokens.Size.result
+            return dictating ? Tokens.Size.result : Tokens.Size.talk
         }
     }
 

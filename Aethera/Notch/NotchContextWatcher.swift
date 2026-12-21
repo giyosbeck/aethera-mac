@@ -69,9 +69,12 @@ final class NotchContextWatcher {
                                 ownPID: process.processIdentifier)
         let locked = (CGSessionCopyCurrentDictionary() as? [String: Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false
         c.screenOff = locked || CGDisplayIsAsleep(display) != 0
+        let battery = ComputerActions.batteryStatus()
         c.saveEnergy = process.isLowPowerModeEnabled || process.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue
             || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
-            || ComputerActions.batteryStatus().map { !$0.plugged } == true
+            || battery.map { !$0.plugged } == true
+        c.reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        c.lowBattery = battery.map { !$0.plugged && $0.level <= NotchContext.lowBattery } == true
         if c != model.context { model.context = c }
     }
 

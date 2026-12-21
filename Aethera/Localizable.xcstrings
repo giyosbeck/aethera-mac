@@ -130,9 +130,6 @@
         }
       }
     },
-    "%lld%%": {
-      "shouldTranslate": false
-    },
     "+%lld": {
       "shouldTranslate": false
     },
@@ -353,6 +350,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aethera oynasi"
+          }
+        }
+      }
+    },
+    "Aethera's look": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Облик Aethera"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera’ning koʻrinishi"
           }
         }
       }
@@ -584,6 +597,22 @@
         }
       }
     },
+    "Change its look": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сменить облик"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koʻrinishini almashtirish"
+          }
+        }
+      }
+    },
     "Claude Code: send it this line with “Connect the Aethera MCP”, and it runs it itself. Or paste it in Terminal.": {
       "localizations": {
         "ru": {
@@ -628,6 +657,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude sozlamalar fayli toʻgʻri JSON emas, shuning uchun hech narsa oʻzgartirilmadi. Uni Claude → Settings → Developer boʻlimida tuzating."
+          }
+        }
+      }
+    },
+    "Click me and say what you need.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите на меня и скажите, что нужно."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meni bosing va nima kerakligini ayting."
           }
         }
       }
@@ -808,6 +853,70 @@
         }
       }
     },
+    "Flame": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Огонёк"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olov"
+          }
+        }
+      }
+    },
+    "Good afternoon": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добрый день"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xayrli kun"
+          }
+        }
+      }
+    },
+    "Good evening": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добрый вечер"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xayrli kech"
+          }
+        }
+      }
+    },
+    "Good morning": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доброе утро"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xayrli tong"
+          }
+        }
+      }
+    },
     "How to connect Claude": {
       "localizations": {
         "ru": {
@@ -836,6 +945,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Shunchaki saqlash"
+          }
+        }
+      }
+    },
+    "Keeper": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хранитель"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qoʻriqchi"
+          }
+        }
+      }
+    },
+    "Lantern": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фонарик"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonar"
           }
         }
       }
@@ -884,6 +1025,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bu faylda nutq eshitilmadi."
+          }
+        }
+      }
+    },
+    "Now": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hozir"
           }
         }
       }
@@ -1240,6 +1397,38 @@
         }
       }
     },
+    "Play music": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить музыку"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musiqa qoʻyish"
+          }
+        }
+      }
+    },
+    "Point at the notch and Aethera comes out: click it, or press “Talk to Aethera”, and ask for something. The microphone closes again when the conversation ends. Pick the look you like: its eyes and colours show when it listens, thinks and answers. Aethera remembers what matters from your talks — see or forget it in its window → Memory.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наведите указатель на вырез — и Aethera выйдет: нажмите на неё или на «Спросить Aethera» и попросите что-нибудь. После разговора микрофон снова закрывается. Выберите облик по душе: по глазам и цвету видно, когда она слушает, думает и отвечает. Aethera запоминает важное из разговоров — смотрите или забывайте это в её окне → Память."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koʻrsatkichni notch’ga olib boring — Aethera chiqadi: uni yoki “Aethera’ga ayting” tugmasini bosing va biror narsa soʻrang. Suhbat tugagach mikrofon yana yopiladi. Yoqqan koʻrinishini tanlang: koʻzlari va rangidan tinglayotgani, oʻylayotgani va javob berayotgani bilinadi. Aethera suhbatlardagi muhim narsalarni eslab qoladi — ularni oynasidagi Xotira boʻlimida koʻring yoki unuttiring."
+          }
+        }
+      }
+    },
     "Saved next to the video": {
       "localizations": {
         "ru": {
@@ -1252,6 +1441,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "Video yoniga saqlandi"
+          }
+        }
+      }
+    },
+    "Sentinel": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Часовой"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posbon"
+          }
+        }
+      }
+    },
+    "Shelf": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Полка"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Javon"
+          }
+        }
+      }
+    },
+    "Sprout": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Росток"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nihol"
+          }
+        }
+      }
+    },
+    "Still up?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё не спите?"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hali uxlamadingizmi?"
           }
         }
       }
@@ -1364,6 +1617,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nutq matnga aylantirilmoqda… %lld%%"
+          }
+        }
+      }
+    },
+    "Visitor": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гость"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehmon"
+          }
+        }
+      }
+    },
+    "Warden": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страж"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soqchi"
           }
         }
       }
@@ -2264,22 +2549,6 @@
         }
       }
     },
-    "Nothing playing": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ничего не играет"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hech narsa ijro etilmayapti"
-          }
-        }
-      }
-    },
     "Nothing remembered yet": {
       "localizations": {
         "ru": {
@@ -2612,22 +2881,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nutq modeli tayyorlanmoqda…"
-          }
-        }
-      }
-    },
-    "Press “Talk to Aethera” in the notch and ask for something; the microphone closes again when the conversation ends. Aethera remembers what matters from your talks — see or forget it in its window → Memory.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нажмите «Спросить Aethera» в вырезе и попросите что-нибудь; после разговора микрофон снова закрывается. Aethera запоминает важное из разговоров — смотрите или забывайте это в её окне → Память."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notch’dagi “Aethera’ga ayting” tugmasini bosing va biror narsa soʻrang; suhbat tugagach mikrofon yana yopiladi. Aethera suhbatlardagi muhim narsalarni eslab qoladi — ularni oynasidagi Xotira boʻlimida koʻring yoki unuttiring."
           }
         }
       }

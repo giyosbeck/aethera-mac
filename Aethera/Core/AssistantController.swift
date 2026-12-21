@@ -577,6 +577,7 @@ final class AssistantController {
     /// Timer done etc. Waits for Aethera to finish talking instead of being dropped in a conversation.
     func announce(_ text: String, language: SpokenLanguage) async {
         while speaker.isSpeaking { try? await Task.sleep(for: .milliseconds(200)) }
+        model.dictating = false
         model.state = .result(text)
         await speaker.say(text, language: language)
         model.state = phase == .session ? .listening : .idle

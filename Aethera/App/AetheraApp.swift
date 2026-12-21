@@ -169,6 +169,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if language.usesUzbek { Task.detached(priority: .utility) { try? await uzbek.warmUp() } }
         }
         model.onLanguage = { [settings] in settings.language = settings.language.next }
+        model.look = settings.look
+        settings.onLook = { [weak model] in model?.look = $0 }
+        model.onLook = { [settings] in settings.look = settings.look.next }
+        model.voice = speaker.envelope  // the character moves with the voice
         let controller = DictationController(model: model, transcriber: transcriber, log: log, settings: settings,
                                              recorder: recorder, brain: brain, uzbek: uzbek)
         dictation = controller
@@ -190,7 +194,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         picker = ScreenPickerController(store: placement) { [weak panel] in panel?.reposition() }
         onboarding = OnboardingWindowController(settings: settings, placement: placement,
                                                 onPlacementChange: { [weak panel] in panel?.reposition() })
-        assistant.onSessionStart = { [weak panel] in panel?.prepareForInteraction() }
+        assistant.onSessionStart = { [weak panel, weak model] in
+            panel?.prepareForInteraction()
+            model?.dictating = false  // a conversation right after a dictation takes the big island
+        }
         mainWindow = MainWindowController(state: AppWindowState(log: log, memory: assistant.memory, settings: settings) { [weak assistant] text in
             await assistant?.typed(text)
         })

@@ -146,6 +146,7 @@ final class NotchPanelController {
     private func pointerMoved() {
         guard let geometry else { return }
         let p = NSEvent.mouseLocation
+        model.onPointer?(p)
         let shape = geometry.topCentredRect(size: model.visibleSize).offsetBy(dx: model.shapeOffsetX, dy: 0)
         // Carrying a file: the notch reaches further down so it is easy to hit, and opens on the shelf.
         let inside = model.dragging
