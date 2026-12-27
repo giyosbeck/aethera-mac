@@ -347,8 +347,15 @@ final class VideoQueue {
         Task {
             do {
                 var media: [Int: SourceMedia] = [:], context = EditContext()
+                let drawn = Set((edit.inserts ?? []).map(\.source))
                 for source in edit.sources {
-                    media[source.id] = try await SourceReader.open(source.url, id: source.id, cache: VideoPaths.cache, stop: project.stop).1
+                    do {
+                        media[source.id] = try await SourceReader.open(source.url, id: source.id, cache: VideoPaths.cache, stop: project.stop).1
+                    } catch let e where drawn.contains(source.id) && !(e is CancellationError) {
+                        // The footage is whole without it.
+                        project.add(note: String(localized: "The drawing “\(source.scene?.name ?? "")” is gone: remove it and draw it again."))
+                        continue
+                    }
                     if project.card?.recipe.each != nil { continue }
                     context.speech[source.id] = try? await SpeechReader.hear(media[source.id]!, source, language: language(), stop: project.stop) { p in
                         Task { @MainActor in if project.stage != .ready { project.stage = .hearing(p) } }
