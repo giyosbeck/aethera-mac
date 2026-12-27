@@ -226,7 +226,7 @@ enum Tokens {
         /// media (music or video) is two small things; a countdown or a percentage needs a little more.
         static let liveEarMedia: CGFloat = 88
         static let liveEar: CGFloat = 100
-        /// AE mark height beside words inside the island (190:100 symbol).
+        /// The globe mark beside words inside the island.
         static let markInline: CGFloat = 16
         static let rowHeight: CGFloat = 17
         static let button: CGFloat = 28
