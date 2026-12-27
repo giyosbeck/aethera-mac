@@ -56,6 +56,11 @@ final class MainWindowController: NSObject, NSWindowDelegate {
 
     private static let frameName = "AetheraMainWindow"
 
+    /// Files made meanwhile on the notch shelf or by Claude show up when the window is used again.
+    func windowDidBecomeKey(_ notification: Notification) {
+        Task { await state.loadWorks() }
+    }
+
     func windowWillClose(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
     }

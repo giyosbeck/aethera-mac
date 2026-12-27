@@ -43,6 +43,8 @@ struct ConversationsPage: View {
                 }
             }
             .scrollIndicators(.never)
+            .focusable()
+            .onMoveCommand(perform: store.move)
         }
         .padding(Tokens.Space.m)
         .frame(maxHeight: .infinity, alignment: .top)

@@ -62,6 +62,8 @@ struct DictationKeyRecorder: View {
             .buttonStyle(.glassSecondary)
         }
         .onDisappear(perform: stop)
+        // A closed window keeps its views: the next key typed there must not become the dictation key.
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didResignKeyNotification)) { _ in stop() }
     }
 
     private func start() {

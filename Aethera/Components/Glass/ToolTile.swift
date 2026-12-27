@@ -34,7 +34,7 @@ struct DropZone: View {
     let title: LocalizedStringKey
     let detail: LocalizedStringKey
     let choose: () -> Void
-    let take: (URL) -> Void
+    let take: ([URL]) -> Void
     @State private var targeted = false
 
     var body: some View {
@@ -57,9 +57,9 @@ struct DropZone: View {
         .overlay(shape.inset(by: Tokens.Space.s).stroke(targeted ? Tokens.AppColor.highlight : Tokens.Glass.edge,
                                                          style: StrokeStyle(lineWidth: targeted ? 2 : 1.5, dash: [6, 5])))
         .dropDestination(for: URL.self) { urls, _ in
-            guard let url = urls.first(where: \.isFileURL) else { return false }
-            take(url)
-            return true
+            let files = urls.filter(\.isFileURL)
+            if !files.isEmpty { take(files) }
+            return !files.isEmpty
         } isTargeted: { targeted = $0 }
     }
 }

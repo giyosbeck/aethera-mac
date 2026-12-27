@@ -20,13 +20,16 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     }
 
     func present() {
-        let view = OnboardingView(model: model, settings: settings, placement: placement,
-                                  onPlacementChange: onPlacementChange) { [weak self] in
+        let full = Tokens.Window.onboarding
+        let size = CGSize(width: full.width, height: min(full.height, (NSScreen.main?.visibleFrame.height ?? full.height) - Tokens.Space.l))
+        let finish = { [weak self] in
             self?.settings.onboardingCompleted = true
             self?.window?.close()
             self?.onFinish()
         }
-        let w = window ?? NSWindow(contentRect: CGRect(origin: .zero, size: Tokens.Window.onboarding),
+        let view = OnboardingView(model: model, settings: settings, placement: placement, onPlacementChange: onPlacementChange,
+                                  onFinish: { finish() }, height: size.height)
+        let w = window ?? NSWindow(contentRect: CGRect(origin: .zero, size: size),
                                    styleMask: [.titled, .closable, .fullSizeContentView],
                                    backing: .buffered, defer: false)
         w.titlebarAppearsTransparent = true
@@ -35,6 +38,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
         w.isReleasedWhenClosed = false
         w.delegate = self
         w.contentView = NSHostingView(rootView: view)
+        w.setContentSize(size)
         w.center()
         window = w
         if settings.onboardingCompleted { model.restartTour() }

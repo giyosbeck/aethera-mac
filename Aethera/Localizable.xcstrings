@@ -5668,6 +5668,22 @@
           }
         }
       }
+    },
+    "%lld more waiting": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё в очереди: %lld"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navbatda yana %lld ta"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

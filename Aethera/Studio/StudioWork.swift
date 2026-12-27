@@ -57,11 +57,19 @@ enum WorksLog {
         return paths.map { URL(fileURLWithPath: $0) }
     }
 
-    /// Newest first, each once.
+    /// Newest first, each once. The app and Claude's `--mcp` process both add here, so one waits for the other.
     nonisolated static func add(_ url: URL, to file: URL = file) {
         let path = url.standardizedFileURL.path
-        let paths = [path] + load(from: file).map(\.path).filter { $0 != path }
         try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let lock = Darwin.open(file.path + ".lock", O_CREAT | O_RDWR, 0o600)
+        if lock >= 0 { flock(lock, LOCK_EX) }
+        defer { if lock >= 0 { close(lock) } }  // closing unlocks
+        let old = load(from: file)
+        // A list that can't be read is put aside, not written over.
+        if old.isEmpty, let data = try? Data(contentsOf: file), (try? JSONDecoder().decode([String].self, from: data)) == nil {
+            try? data.write(to: file.appendingPathExtension("damaged"))
+        }
+        let paths = [path] + old.map(\.path).filter { $0 != path }
         do {
             try JSONEncoder().encode(Array(paths.prefix(limit))).write(to: file, options: .atomic)
         } catch {

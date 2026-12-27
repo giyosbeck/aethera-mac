@@ -7,7 +7,7 @@ struct SettingsPage: View {
 
     var body: some View {
         StudioPage(title: "Settings", subtitle: "Everything stays on this Mac, except what you ask the AI you connect.",
-                   width: Tokens.AppSize.settingsWidth) {
+                   width: Tokens.AppSize.settingsWidth, lazy: false) {
             GlassField.search("Search settings", text: $query)
             if query.trimmingCharacters(in: .whitespaces).isEmpty {
                 GlassTabs(tabs: SettingsTab.allCases, selection: $state.settingsTab, title: \.title)

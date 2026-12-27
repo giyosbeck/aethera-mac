@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 /// Past talks with Aethera as text, grouped into sessions (owner 2026-11-13: "the app needs a UI — the sessions as
 /// text"). Source: the conversation memory (memory.sqlite rounds) — the event log is for diagnostics only.
@@ -49,6 +50,14 @@ final class ConversationStore {
     var canType: Bool { send != nil }
 
     /// Newest session first; the search looks in both sides of the talk.
+    /// The arrow keys in the list.
+    func move(_ direction: MoveCommandDirection) {
+        let list = visible
+        guard direction == .up || direction == .down, !list.isEmpty else { return }
+        let now = list.firstIndex { $0.id == selection } ?? (direction == .down ? -1 : list.count)
+        selection = list[min(max(now + (direction == .down ? 1 : -1), 0), list.count - 1)].id
+    }
+
     var visible: [Session] {
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else { return sessions }

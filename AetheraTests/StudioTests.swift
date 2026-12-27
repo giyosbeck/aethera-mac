@@ -64,7 +64,7 @@ struct StudioPagesTests {
     ])
     func drop(_ name: String, _ page: AppSection) {
         let state = window(StudioMaker { _ in nil })
-        state.make(from: URL(fileURLWithPath: "/nowhere/\(name)"))
+        state.make(from: [URL(fileURLWithPath: "/nowhere/\(name)")])
         #expect(state.section == page)
     }
 
@@ -72,7 +72,7 @@ struct StudioPagesTests {
     func unusable() {
         let maker = StudioMaker { _ in nil }
         let state = window(maker)
-        state.make(from: URL(fileURLWithPath: "/nowhere/photo.png"))
+        state.make(from: [URL(fileURLWithPath: "/nowhere/photo.png")])
         #expect(state.section == .home && maker.problem?.isEmpty == false && maker.media == nil)
     }
 
@@ -84,7 +84,28 @@ struct StudioPagesTests {
         }
         #expect(maker.take(URL(fileURLWithPath: "/nowhere/a.xlsx")) == .dashboards)
         #expect(maker.busy)
-        #expect(maker.take(URL(fileURLWithPath: "/nowhere/b.mp4")) == nil && maker.media == nil)
+        #expect(maker.take(URL(fileURLWithPath: "/nowhere/b.mp4")) == .subtitles && maker.media == nil)
+        #expect(maker.waiting.count == 1 && maker.unfinished)
+    }
+
+    @Test("Files dropped together all get made, one after another: none is lost without a word")
+    func inLine() async throws {
+        let maker = StudioMaker { url in url.deletingPathExtension().appendingPathExtension("html") }
+        var made: [String] = []
+        maker.onMade = { made.append($0.lastPathComponent) }
+        for name in ["a.csv", "b.xlsx", "c.csv"] { _ = maker.take(URL(fileURLWithPath: "/nowhere/\(name)")) }
+        for _ in 0..<300 where maker.unfinished { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(made == ["a.html", "b.html", "c.html"] && !maker.unfinished)
+    }
+
+    @Test("A video being asked about isn't replaced by the next one; Cancel moves on to it")
+    func askedFirst() {
+        let maker = StudioMaker { _ in nil }
+        _ = maker.take(URL(fileURLWithPath: "/nowhere/a.mp4"))
+        _ = maker.take(URL(fileURLWithPath: "/nowhere/b.mp4"))
+        #expect(maker.media?.url.lastPathComponent == "a.mp4")
+        maker.cancelMedia()
+        #expect(maker.media?.url.lastPathComponent == "b.mp4" && maker.waiting.isEmpty)
     }
 
     @Test("A table without anything to chart ends in a reason, a good one in the file")

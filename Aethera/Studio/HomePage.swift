@@ -17,7 +17,7 @@ struct HomePage: View {
                 tools
                 DropZone(symbol: "square.and.arrow.down", title: "Drop a file here",
                          detail: "A video or audio file becomes subtitles, an Excel or CSV table becomes a dashboard.",
-                         choose: { if let url = StudioMaker.choose([.media, .table]) { state.make(from: url) } },
+                         choose: { state.make(from: StudioMaker.choose([.media, .table])) },
                          take: state.make)
                 MakerProblem(maker: state.maker)
                 if !state.works.isEmpty { latestWorks }

@@ -6,23 +6,33 @@ struct OnboardingView: View {
     let placement: PlacementStore
     let onPlacementChange: () -> Void
     let onFinish: () -> Void
+    /// Less than the usual height on a small screen: the step then scrolls and the buttons stay in reach.
+    var height = Tokens.Window.onboarding.height
 
     var body: some View {
         VStack(spacing: 0) {
             ProgressDots(count: model.steps.count, index: model.steps.firstIndex(of: model.step) ?? 0)
                 .padding(.top, Tokens.Space.l * 2)
-            Spacer(minLength: Tokens.Space.l)
-            stepContent
-                .frame(maxWidth: 480)
-                .transition(.opacity)
-                .id(model.step)
-            Spacer(minLength: Tokens.Space.l)
+            if height < Tokens.Window.onboarding.height {
+                ScrollView { step.padding(.vertical, Tokens.Space.l).frame(maxWidth: .infinity) }
+            } else {
+                Spacer(minLength: Tokens.Space.l)
+                step
+                Spacer(minLength: Tokens.Space.l)
+            }
             footer
                 .padding(Tokens.Space.l)
         }
-        .frame(width: Tokens.Window.onboarding.width, height: Tokens.Window.onboarding.height)
+        .frame(width: Tokens.Window.onboarding.width, height: height)
         .background { StudioBackdrop() }
         .animation(.easeInOut(duration: 0.2), value: model.step)
+    }
+
+    private var step: some View {
+        stepContent
+            .frame(maxWidth: 480)
+            .transition(.opacity)
+            .id(model.step)
     }
 
     @ViewBuilder

@@ -22,26 +22,38 @@ struct StudioPage<Trailing: View, Content: View>: View {
     let title: LocalizedStringKey
     let subtitle: LocalizedStringKey
     var width = Tokens.AppSize.pageMaxWidth
+    /// Rows are made as they come into view; false for a page with fields, whose half-typed text must outlive scrolling.
+    var lazy = true
     @ViewBuilder var trailing: () -> Trailing
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: Tokens.Space.l) {
-                PageHeader(title: title, subtitle: subtitle, trailing: trailing)
-                content()
-            }
+            stack
             .padding(.horizontal, Tokens.Space.xl).padding(.bottom, Tokens.Space.xl)
             .frame(maxWidth: width)
             .frame(maxWidth: .infinity)
         }
     }
+
+    @ViewBuilder private var stack: some View {
+        if lazy {
+            LazyVStack(alignment: .leading, spacing: Tokens.Space.l) { rows }
+        } else {
+            VStack(alignment: .leading, spacing: Tokens.Space.l) { rows }
+        }
+    }
+
+    @ViewBuilder private var rows: some View {
+        PageHeader(title: title, subtitle: subtitle, trailing: trailing)
+        content()
+    }
 }
 
 extension StudioPage where Trailing == EmptyView {
-    init(title: LocalizedStringKey, subtitle: LocalizedStringKey, width: CGFloat = Tokens.AppSize.pageMaxWidth,
+    init(title: LocalizedStringKey, subtitle: LocalizedStringKey, width: CGFloat = Tokens.AppSize.pageMaxWidth, lazy: Bool = true,
          @ViewBuilder content: @escaping () -> Content) {
-        self.init(title: title, subtitle: subtitle, width: width, trailing: { EmptyView() }, content: content)
+        self.init(title: title, subtitle: subtitle, width: width, lazy: lazy, trailing: { EmptyView() }, content: content)
     }
 }
 

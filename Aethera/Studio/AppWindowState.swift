@@ -73,7 +73,9 @@ struct StudioActions {
 @Observable
 @MainActor
 final class AppWindowState {
-    var section: AppSection = .home
+    var section: AppSection = .home {
+        didSet { if section != oldValue { maker.forgetProblem() } }
+    }
     let conversations: ConversationStore
     let maker: StudioMaker
     private(set) var dictations: [EventLog.Dictation] = []
@@ -125,9 +127,10 @@ final class AppWindowState {
         return works.filter { (kind == nil || $0.kind == kind) && (q.isEmpty || $0.name.localizedCaseInsensitiveContains(q)) }
     }
 
-    /// A file dropped or chosen anywhere in the Studio: the page that works on it opens.
-    func make(from url: URL) {
-        if let page = maker.take(url) { section = page }
+    /// Files dropped or chosen anywhere in the Studio: the page that works on the first one opens, the others wait.
+    func make(from urls: [URL]) {
+        let pages = urls.map(maker.take)
+        if let page = pages.compactMap(\.self).first { section = page }
     }
 
     /// Words typed on the first page: the conversation opens with the answer.
@@ -151,7 +154,7 @@ final class AppWindowState {
         dictationStats = DictationStats.compute(await log?.dictationRows() ?? [])
     }
 
-    private func loadWorks() async {
+    func loadWorks() async {
         let files = workFiles
         works = await Task.detached { StudioWork.collect(files()) }.value
     }

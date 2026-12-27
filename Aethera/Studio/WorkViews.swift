@@ -47,12 +47,22 @@ struct MakerProblem: View {
     }
 }
 
+/// How many files wait behind the one being worked on.
+private struct WaitingFiles: View {
+    let count: Int
+
+    var body: some View {
+        if count > 0 { StatusPill(text: String(localized: "\(count) more waiting"), kind: .info) }
+    }
+}
+
 /// The work made last, on top of the page that made it.
 private struct JustMade: View {
     let maker: StudioMaker
+    let kinds: Set<StudioWork.Kind>
 
     var body: some View {
-        if let url = maker.made, let work = StudioWork(url) {
+        if let url = maker.made, let work = StudioWork(url), kinds.contains(work.kind) {
             VStack(alignment: .leading, spacing: Tokens.Space.s) {
                 StatusPill(text: String(localized: "Ready"), kind: .ok)
                 WorkRow(work: work)
@@ -72,10 +82,11 @@ struct SubtitlesPage: View {
             } else {
                 DropZone(symbol: "film", title: "Drop a video or audio file here",
                          detail: "Subtitles with times (.srt), or the text only (.txt).",
-                         choose: { if let url = StudioMaker.choose([.media]) { state.make(from: url) } }, take: state.make)
+                         choose: { state.make(from: StudioMaker.choose([.media])) }, take: state.make)
             }
+            WaitingFiles(count: state.maker.waiting.count)
             MakerProblem(maker: state.maker)
-            JustMade(maker: state.maker)
+            JustMade(maker: state.maker, kinds: [.subtitles, .text])
             let earlier = state.works.filter { $0.kind != .dashboard && $0.url != state.maker.made?.standardizedFileURL }
             if !earlier.isEmpty {
                 Text("Made before").font(Tokens.Text.headline).foregroundStyle(Tokens.AppColor.textPrimary)
@@ -140,10 +151,11 @@ struct DashboardsPage: View {
             } else {
                 DropZone(symbol: "tablecells", title: "Drop an Excel or CSV file here",
                          detail: "Or say it: “make a dashboard from sales”.",
-                         choose: { if let url = StudioMaker.choose([.table]) { state.make(from: url) } }, take: state.make)
+                         choose: { state.make(from: StudioMaker.choose([.table])) }, take: state.make)
             }
+            WaitingFiles(count: state.maker.waiting.count)
             MakerProblem(maker: state.maker)
-            JustMade(maker: state.maker)
+            JustMade(maker: state.maker, kinds: [.dashboard])
             let earlier = state.works.filter { $0.kind == .dashboard && $0.url != state.maker.made?.standardizedFileURL }
             if !earlier.isEmpty {
                 Text("Made before").font(Tokens.Text.headline).foregroundStyle(Tokens.AppColor.textPrimary)

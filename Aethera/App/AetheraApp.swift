@@ -209,8 +209,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.onOpenApp = { [weak self] in self?.openWindow() }
         panel.show()
         WhatsNew.peekIfNew(on: model)
-        UpdateCenter.shared.startAutomatic { [weak model, weak assistant] in
+        // An update restarts the app: never in the middle of a talk, a timer or a file being made.
+        UpdateCenter.shared.startAutomatic { [weak model, weak assistant, weak self] in
             model?.state != .idle || assistant?.phase == .session || assistant?.runner.timers.isRunning == true
+                || model?.mediaJob?.isWorking == true || self?.mainWindow?.state.maker.unfinished == true
         }
         let monitor = HotkeyMonitor(key: { [settings] in (settings.dictationKey, settings.dictationShortcut) }) {
             [weak controller, weak panel] event in

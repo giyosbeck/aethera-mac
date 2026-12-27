@@ -19,6 +19,11 @@ final class ShelfMediaJob {
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private let flag = StopFlag()
 
+    var isWorking: Bool {
+        if case .working = phase { return true }
+        return false
+    }
+
     /// `phase`: the notch snapshots show a job under way.
     init(url: URL, phase: Phase = .asking) {
         self.url = url
