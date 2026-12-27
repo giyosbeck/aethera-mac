@@ -11,7 +11,7 @@ extension StyleCard {
                          draws: .init(often: 6, place: .beside, style: "aethera-day")),
                   "Split screen: every main point gets a drawing beside the speaker, one after another."),
         StyleCard("figures-reel", .own, "Figures come alive", "Every number you say is drawn and compared.",
-                  Recipe(ratio: .tall, pause: 0.35, captions: "bold", look: "punch", accent: .lapis, bar: true, titles: [.hook], length: 25...75,
+                  Recipe(ratio: .tall, pause: 0.35, captions: "bold", look: "punch", accent: .amber, bar: true, titles: [.hook], length: 25...75,
                          draws: .init(often: 6, style: "aethera-blue")),
                   "A data Reel: draw each figure that is said as a number, a comparison or a chart. Only figures that are really said."),
         StyleCard("board-lesson", .own, "Lesson at the board", "You on the left, the blackboard on the right.",

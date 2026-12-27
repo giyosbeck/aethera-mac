@@ -11141,18 +11141,18 @@
         }
       }
     },
-    "Talk to Aethera in the notch, dictate into any app, and in the Studio make finished videos from your footage or from a topic, subtitles from videos and dashboards from tables. Your voice is heard on this Mac; the AI you connect understands it and answers.": {
+    "Talk to Aethera in the notch, dictate into any app, and in the Studio make finished videos, with moving drawings in them, from your footage or from a topic, subtitles from videos and dashboards from tables. Your voice is heard on this Mac; the AI you connect understands it and answers.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Говорите с Aethera в вырезе, диктуйте в любое приложение, а в Студии получайте готовые видео из своих съёмок или по одной теме, субтитры из видео и дашборды из таблиц. Ваш голос распознаётся на этом Mac; подключённый вами ИИ понимает его и отвечает."
+            "value": "Говорите с Aethera в вырезе, диктуйте в любое приложение, а в Студии получайте готовые видео с живыми рисунками из своих съёмок или по одной теме, субтитры из видео и дашборды из таблиц. Ваш голос распознаётся на этом Mac; подключённый вами ИИ понимает его и отвечает."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notch’da Aethera bilan gaplashing, istalgan ilovaga diktovka qiling, Studioda esa oʻz yozuvlaringizdan yoki bitta mavzudan tayyor video, videodan subtitr, jadvaldan dashboard oling. Ovozingiz shu Mac’da eshitiladi; siz ulagan AI uni tushunib, javob beradi."
+            "value": "Notch’da Aethera bilan gaplashing, istalgan ilovaga diktovka qiling, Studioda esa oʻz yozuvlaringizdan yoki bitta mavzudan jonli rasmli tayyor video, videodan subtitr, jadvaldan dashboard oling. Ovozingiz shu Mac’da eshitiladi; siz ulagan AI uni tushunib, javob beradi."
           }
         }
       }

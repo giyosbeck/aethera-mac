@@ -150,6 +150,36 @@ struct VideoDrawingTests {
         #expect(plan.ops.count == 1, "a title over a drawing would be read by nobody")
     }
 
+    @Test("Words typed beside the player, and the brush at a sentence, end in a drawing — the brush even when the AI refuses", .timeLimit(.minutes(1))) @MainActor
+    func asked() async throws {
+        func project() -> VideoProject {
+            let project = VideoProject(name: "a", card: nil)
+            project.begin(Self.edit, Self.context, [:])
+            project.stage = .ready
+            project.illustrate = { p, wanted in
+                let inserts = wanted.enumerated().compactMap { $1.insert(id: $0 + 1, in: Self.edit, Self.context) }
+                await p.perform(inserts.map { .insert(Self.drawing($0.source), $0) })
+            }
+            return project
+        }
+        func settled(_ p: VideoProject) async throws { while p.asking { try await Task.sleep(for: .milliseconds(5)) } }
+
+        let wished = project()
+        wished.ask("2-gapga rasm chiz", director: Director { _, user, _ in
+            #expect(user.contains("2-gapga rasm chiz"))
+            return #"{"draw":[{"from":2,"kind":"statement","title":"Savdo"}],"note":"Chizdim."}"#
+        })
+        try await settled(wished)
+        #expect(wished.edit?.shownInserts.count == 1 && wished.note == "Chizdim.")
+        wished.undo()
+        #expect(wished.edit == Self.edit, "one undo takes the drawing off")
+
+        let brushed = project(), phrase = try #require(Phrases.split(Self.context, sources: [0]).dropFirst().first)
+        brushed.draw(phrase, director: Director { _, _, _ in throw LLMError.notConnected })
+        try await settled(brushed)
+        #expect(brushed.edit?.inserts?.count == 1 && abs((brushed.edit?.inserts?.first?.from ?? 0) - phrase.start) < 0.5)
+    }
+
     @Test("A film is drawn already: no drawing goes over it")
     func film() async throws {
         var film = Self.edit

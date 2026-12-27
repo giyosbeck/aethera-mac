@@ -40,7 +40,7 @@ struct OnboardingView: View {
         switch model.step {
         case .welcome:
             OnboardingStep(title: "Welcome to Aethera Studio",
-                           text: "Talk to Aethera in the notch, dictate into any app, and in the Studio make finished videos from your footage or from a topic, subtitles from videos and dashboards from tables. Your voice is heard on this Mac; the AI you connect understands it and answers.") {
+                           text: "Talk to Aethera in the notch, dictate into any app, and in the Studio make finished videos, with moving drawings in them, from your footage or from a topic, subtitles from videos and dashboards from tables. Your voice is heard on this Mac; the AI you connect understands it and answers.") {
                 GlassCard(spacing: Tokens.Space.m) {
                     InterfaceLanguagePicker()
                     LanguageChoice(settings: settings)
