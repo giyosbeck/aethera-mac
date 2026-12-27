@@ -36,6 +36,9 @@ enum InterfaceLanguage: String, CaseIterable, Identifiable, Sendable {
         return allCases.first { $0.code != nil && $0.code == prefix } ?? .system
     }
 
+    /// The language the windows are in now, whoever chose it.
+    static var shown: InterfaceLanguage { from(appleLanguages: Bundle.main.preferredLocalizations) }
+
     /// What to store as this app's `AppleLanguages`; nil = remove the override.
     func appleLanguages() -> [String]? { code.map { [$0] } }
 
@@ -66,22 +69,55 @@ struct InterfaceLanguagePicker: View {
     @State private var interfaceLanguage = InterfaceLanguage.current
 
     var body: some View {
-        SettingPicker("Interface language", selection: $interfaceLanguage) {
-            ForEach(InterfaceLanguage.allCases) { language in
-                if language == .system {
-                    Text("System").tag(language)
-                } else {
-                    Text(verbatim: language.endonym).tag(language)
-                }
-            }
+        SettingPicker("App language", selection: $interfaceLanguage) {
+            InterfaceLanguageNames()
         }
         .onChange(of: interfaceLanguage) { _, language in language.apply() }
         if interfaceLanguage != InterfaceLanguage.atLaunch {
             HStack {
                 SettingNote("Restart Aethera Studio to use the new language.")
                 Spacer()
-                Button("Restart Aethera Studio") { AppRelauncher.relaunch() }.buttonStyle(.glassSecondary)
+                Button("Restart Aethera Studio") { AppRelauncher.relaunch(to: AppSection.settings.rawValue) }.buttonStyle(.glassSecondary)
             }
+        }
+    }
+}
+
+private struct InterfaceLanguageNames: View {
+    var body: some View {
+        ForEach(InterfaceLanguage.allCases) { language in
+            if language == .system {
+                Text("System").tag(language)
+            } else {
+                Text(verbatim: language.endonym).tag(language)
+            }
+        }
+    }
+}
+
+/// The same choice at the foot of the Studio's sidebar, named in the language that is shown now.
+struct InterfaceLanguageMenu: View {
+    let section: AppSection
+    @State private var language = InterfaceLanguage.current
+    @State private var asking = false
+
+    var body: some View {
+        Menu {
+            Picker("App language", selection: $language) { InterfaceLanguageNames() }.pickerStyle(.inline).labelsHidden()
+        } label: {
+            Label { Text(verbatim: InterfaceLanguage.shown.endonym) } icon: { Image(systemName: "globe") }
+        }
+        .menuStyle(.button).buttonStyle(.glassSecondary).fixedSize()
+        .help("App language")
+        .accessibilityLabel(Text("App language"))
+        .accessibilityValue(Text(verbatim: InterfaceLanguage.shown.endonym))
+        .onChange(of: language) { _, language in
+            language.apply()
+            asking = language != .atLaunch
+        }
+        .alert("Restart Aethera Studio to use the new language.", isPresented: $asking) {
+            Button("Restart now") { AppRelauncher.relaunch(to: section.rawValue) }
+            Button("Later", role: .cancel) {}
         }
     }
 }

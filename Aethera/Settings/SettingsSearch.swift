@@ -45,7 +45,7 @@ enum SettingsSearch {
               keywords: "dictate fn globe hands free double tap your own key shortcut right option command диктовка клавиша diktovka tugma"),
         Entry(title: "Mute the Mac while you dictate", tab: .general, keywords: "sound audio volume звук ovoz"),
         Entry(title: "Clean-up level", tab: .general, keywords: "polish punctuation raw light grammar пунктуация"),
-        Entry(title: "Interface language", tab: .general,
+        Entry(title: "App language", tab: .general,
               keywords: "menus buttons ui menu язык интерфейса interfeys tili english русский oʻzbekcha"),
         Entry(title: "Aethera speaks", tab: .general,
               keywords: "language russian english uzbek oʻzbekcha mixed язык til gapiradi говорит"),

@@ -62,7 +62,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let videos = mainWindow?.state.videos, making = videos?.unfinished == true
         // A kill or an update has nobody to ask.
-        if making, !quitting, !Self.quitsAnyway() { return .terminateCancel }
+        if making, !quitting, !Self.quitsAnyway() {
+            AppRelauncher.stay()
+            return .terminateCancel
+        }
         videos?.close()
         assistant?.disable()
         // The now-playing perl child outlives _exit otherwise (left running after the 2026-11-17 install).
@@ -73,8 +76,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task {
             // The programs that were working on a video see the stop within a fifth of a second.
             if making { try? await Task.sleep(for: .milliseconds(500)) }
-            await Embedder.shared.unload()
             UserDefaults.standard.synchronize()
+            await AppRelauncher.openIfAsked()
+            await Embedder.shared.unload()
             // Everything is saved (SQLite commits per write). Skip C++ static teardown: llama's Metal device
             // crashed the app in it at Quit (crash report 2026-11-13 17:06).
             _exit(0)
@@ -249,6 +253,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         hotkeys = monitor
         if !settings.onboardingCompleted { showOnboarding() }
+        else if let page = AppRelauncher.asked(CommandLine.arguments).flatMap(AppSection.init) { openWindow(page) }
     }
 
     func showOnboarding() { onboarding?.present() }

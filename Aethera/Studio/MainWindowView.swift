@@ -50,6 +50,9 @@ private struct StudioSidebar: View {
         .listStyle(.sidebar)
         .scrollContentBackground(.hidden)
         .scrollIndicators(.never)
+        .safeAreaInset(edge: .bottom, alignment: .leading, spacing: 0) {
+            InterfaceLanguageMenu(section: section).padding(Tokens.Space.m)
+        }
         .padding(.top, Tokens.AppSize.titleBar)
         .environment(\.onGlass, true)
         .glassSurface(.pane, in: RoundedRectangle(cornerRadius: Tokens.Glass.paneRadius, style: .continuous))

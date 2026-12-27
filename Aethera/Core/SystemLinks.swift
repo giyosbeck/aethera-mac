@@ -29,12 +29,30 @@ enum SystemLinks {
 /// macOS often applies a new Accessibility grant only to a fresh process — this restarts Aethera cleanly.
 @MainActor
 enum AppRelauncher {
-    static func relaunch() {
+    /// The Studio page the next copy opens on.
+    nonisolated static let pageFlag = "--studio-page"
+    /// Set while a restart waits for the quit, which may still be refused (a video is being made): two copies never run.
+    private static var page: String?
+
+    static func relaunch(to page: String = "home") {
+        self.page = page
+        NSApp.terminate(nil)
+    }
+
+    static func stay() { page = nil }
+
+    /// The page this copy was started for; nil: nobody restarted it.
+    nonisolated static func asked(_ arguments: [String]) -> String? {
+        arguments.firstIndex(of: pageFlag).flatMap { arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil }
+    }
+
+    /// Called when the quit is certain.
+    static func openIfAsked() async {
+        guard let page else { return }
         let cfg = NSWorkspace.OpenConfiguration()
         cfg.createsNewApplicationInstance = true
-        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: cfg) { @Sendable _, _ in  // called on a background queue
-            DispatchQueue.main.async { NSApp.terminate(nil) }
-        }
+        cfg.arguments = [pageFlag, page]
+        _ = try? await NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: cfg)
     }
 }
 

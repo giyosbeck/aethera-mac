@@ -19,6 +19,12 @@ struct AppSettingsTests {
 
 @Suite("Interface language")
 struct InterfaceLanguageTests {
+    @Test("A restart for a new language comes back on the page it was asked from; any other launch opens no window")
+    func comesBack() {
+        #expect(AppRelauncher.asked(["Aethera", AppRelauncher.pageFlag, "video"]).flatMap(AppSection.init) == .video)
+        #expect(AppRelauncher.asked(["Aethera"]) == nil && AppRelauncher.asked(["Aethera", AppRelauncher.pageFlag]) == nil)
+    }
+
     @Test("System removes the override, so the Mac's own language order decides — never a frozen copy of it")
     func systemRemovesOverride() {
         #expect(InterfaceLanguage.system.appleLanguages() == nil)

@@ -21,7 +21,7 @@ struct PermissionList: View {
             PermissionRow("Accessibility", detail: "To notice the dictation key and type your words into any app.",
                           granted: ax) {
                 Button("Open settings", action: Permissions.askAccessibility)
-                Button("Restart Aethera Studio", action: AppRelauncher.relaunch)
+                Button("Restart Aethera Studio", action: { AppRelauncher.relaunch() })
             }
             if !ax { SettingNote("Already switched on? Restart Aethera Studio — macOS applies it after a restart.") }
             Divider()

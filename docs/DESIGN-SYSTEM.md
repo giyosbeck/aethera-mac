@@ -74,7 +74,7 @@ colours, sizes or fonts. New token → add it here and in `Tokens.swift` first, 
 | 2 | `StyleCardView` / `FilmStyleCard` | `Studio/Video/` | A montage style / a look of a drawn film; both move under the pointer |
 | 3 | `FilmDesk` / `VideoEditorPage` / `VideoTimeline` / `VideoScenes` / `VideoLookPanel` | `Studio/Video/` | Create from a topic / the editor: player, timeline (drawings as `Tokens.Video.drawing` chips above the pieces), scenes, look |
 | 2 | `StatTile` | `Components/StatTile.swift` | Big number + label + quiet detail (Dictations statistics) |
-| 4 | `StudioPage` / `MainWindowView` | `Components/Glass/GlassCard.swift`, `Studio/MainWindowView.swift` | One page's column / the floating glass sidebar of `AppSection`s + the chosen page |
+| 4 | `StudioPage` / `MainWindowView` | `Components/Glass/GlassCard.swift`, `Studio/MainWindowView.swift` | One page's column / the floating glass sidebar of `AppSection`s with the app's language (`InterfaceLanguageMenu`) at its foot + the chosen page |
 | 2 | `NotchCardView` `.note` | `Notch/NotchCardView.swift` | A finished note: first lines, Copy transcript, Open |
 
 Notch tokens added 2026-11-13: `Color.surface/surfaceHover/good`, `Radius.widget`, `Size.cardWidth/cardMaxHeight/home/

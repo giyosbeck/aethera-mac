@@ -1058,6 +1058,22 @@
         }
       }
     },
+    "Later": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позже"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyinroq"
+          }
+        }
+      }
+    },
     "Lesson at the board": {
       "localizations": {
         "ru": {
@@ -1518,6 +1534,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rasmni olib tashlash"
+          }
+        }
+      }
+    },
+    "Restart now": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перезапустить сейчас"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hozir qayta ishga tushirish"
           }
         }
       }
@@ -2338,18 +2370,18 @@
         }
       }
     },
-    "Interface language": {
+    "App language": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Язык интерфейса"
+            "value": "Язык приложения"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interfeys tili"
+            "value": "Ilova tili"
           }
         }
       }
