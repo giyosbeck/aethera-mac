@@ -75,7 +75,7 @@ struct OnboardingView: View {
             }
         case .talk:
             OnboardingStep(title: "Talk to Aethera",
-                           text: "Point at the notch and Aethera comes out: click it, or press “Talk to Aethera”, and ask for something. The microphone closes again when the conversation ends. Pick the look you like: its eyes and colours show when it listens, thinks and answers. Aethera remembers what matters from your talks — see or forget it in the Studio → Memory.") {
+                           text: "Point at the notch and Aethera comes out: click it, or press “Talk to Aethera”, and ask for something. The microphone closes again when the conversation ends. While a game or a film fills the screen Aethera is out of sight; your dictation key still works. Pick the look you like: its eyes and colours show when it listens, thinks and answers. Aethera remembers what matters from your talks — see or forget it in the Studio → Memory.") {
                 GlassCard(spacing: Tokens.Space.m) {
                     FaceChoice(settings: settings).frame(maxWidth: .infinity)
                     StatusPill(text: String(localized: "Talk: “What's my day?”"), kind: .info).frame(maxWidth: .infinity)

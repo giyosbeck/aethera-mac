@@ -12,6 +12,9 @@ enum NotchPresentation: Equatable, Sendable {
     case compact(LiveActivity, moving: Bool)
     /// Nothing worth showing: Aethera's mark alone.
     case mark
+    /// An app fills the notch's screen (a game, a film) and nobody called Aethera: nothing at all, not even the mark
+    /// (owner 2026-12-27). The panel is off the screen, and the pointer can't open it.
+    case away
 }
 
 /// The one place that decides what the closed notch shows. Pure, like `FaceMood.resolve` and `PeekQueue`, so every
@@ -27,7 +30,8 @@ enum NotchArbiter {
     }
 
     static func presentation(_ i: Input, now: Date) -> NotchPresentation {
-        if i.state != .idle { return .busy }
+        if i.state != .idle { return .busy }  // called with a key, it shows itself over a full-screen app too
+        if i.context.smart, i.context.fullScreen { return .away }
         if i.home { return .home }
         if let peek = i.peek { return .peek(peek) }
         guard let shown = live(i.activities, context: i.context, now: now) else { return .mark }
@@ -41,15 +45,14 @@ enum NotchArbiter {
 
     static func relevant(_ a: LiveActivity, context c: NotchContext, now: Date) -> Bool {
         if let until = a.until, now >= until { return false }
-        if c.fullScreen, !a.staysInFullScreen { return false }
         if let app = a.hiddenWhileFrontmost, app == c.frontmost { return false }
         return true
     }
 
-    /// Nothing moves where nobody sees it (screen off), over a full-screen app, or while saving energy; otherwise
-    /// until the activity's own `movesUntil`.
+    /// Nothing moves where nobody sees it (screen off) or while saving energy; otherwise until the activity's own
+    /// `movesUntil`.
     static func moves(_ a: LiveActivity, context c: NotchContext, now: Date) -> Bool {
-        if c.screenOff || c.fullScreen || c.saveEnergy { return false }
+        if c.screenOff || c.saveEnergy { return false }
         guard let until = a.movesUntil else { return true }
         return now < until
     }
@@ -64,7 +67,7 @@ enum NotchArbiter {
     static func allowsSongPeek(_ i: Input, now: Date) -> Bool {
         guard i.state == .idle, !i.home else { return false }
         guard i.context.smart else { return true }
-        if i.context.screenOff { return false }
+        if i.context.screenOff || i.context.fullScreen { return false }
         guard let media = i.activities.first(where: { $0.kind == .media }) else { return false }
         return relevant(media, context: i.context, now: now)
     }

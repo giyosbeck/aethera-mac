@@ -61,7 +61,7 @@ struct NotchView: View {
                 NotchPeekView(model: model, peek: peek)
             case .compact(let activity, _):
                 NotchLiveActivity(model: model, activity: activity)
-            case .mark, .busy:
+            case .mark, .away, .busy:
                 Color.clear  // the character alone
             }
         } else if let card = model.card, showsCard {

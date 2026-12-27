@@ -23,6 +23,7 @@ final class NotchModel {
             if state != .idle { home = false }
             // A new press or turn: the old words go.
             if state == .listening, card?.kind == .copy { card = nil }
+            settleAway()
         }
     }
     /// Recent microphone levels in 0...1, newest last. Only updated while listening.
@@ -91,6 +92,8 @@ final class NotchModel {
         var mark = false
         /// Higher goes first (PeekQueue): 0 songs and small news, 1 the charger, 2 what Aethera itself says.
         var urgency = 0
+        /// Only true at this moment (the charger): not kept for when the full-screen app is gone.
+        var fleeting = false
         /// How long it stays once it is on screen.
         var seconds: Double = 3
         var serial = UUID()
@@ -107,8 +110,15 @@ final class NotchModel {
         if p.music, !NotchArbiter.allowsSongPeek(arbiterInput, now: .now) { return }
         var p = p
         p.seconds = seconds
+        if isOverFullScreen {
+            if !p.music, !p.fleeting { kept.append(p) }
+            return
+        }
         if peeks.add(p) { present() }
     }
+
+    /// News from while an app filled the screen, shown when it no longer does.
+    @ObservationIgnored private var kept: [Peek] = []
 
     private func present() {
         peek = peeks.current
@@ -122,8 +132,29 @@ final class NotchModel {
 
     /// What around the notch decides what is worth showing (NotchContextWatcher).
     var context = NotchContext() {
-        didSet { rescheduleArbiter() }
+        didSet {
+            rescheduleArbiter()
+            settleAway()
+        }
     }
+    /// An app fills the notch's screen and nobody called Aethera: the panel leaves the screen.
+    private(set) var isAway = false
+    @ObservationIgnored var onAway: ((Bool) -> Void)?
+
+    private func settleAway() {
+        let away = presentation == .away
+        if away != isAway {
+            isAway = away
+            if away { home = false }
+            onAway?(away)
+        }
+        guard !kept.isEmpty, state == .idle, !isOverFullScreen else { return }
+        let news = kept
+        kept = []
+        news.forEach { showPeek($0, for: $0.seconds) }
+    }
+
+    private var isOverFullScreen: Bool { context.smart && context.fullScreen }
     /// "Now" for the arbiter's time rules: read again on every change that has one, and once at the next moment a
     /// rule changes what is shown (a paused song leaving, the character settling) — nothing ticks in between.
     private(set) var clock = Date()
@@ -213,7 +244,7 @@ final class NotchModel {
         guard hasNotch else { return 0 }
         switch presentation {
         case .compact(let activity, _): return activity.ear
-        case .mark: return Tokens.Size.markWing
+        case .mark, .away: return Tokens.Size.markWing
         case .busy, .home, .peek: return 0
         }
     }

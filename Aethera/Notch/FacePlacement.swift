@@ -41,7 +41,7 @@ struct FacePlacement: Equatable, Sendable {
         /// Nothing hangs below the notch.
         var closedNotch: Bool {
             switch presentation {
-            case .mark, .compact: true
+            case .mark, .compact, .away: true
             case .busy, .home, .peek: false
             }
         }
@@ -76,7 +76,7 @@ struct FacePlacement: Equatable, Sendable {
         case .compact(let activity, _):
             let end = i.hasNotch ? i.closed.width / 2 + activity.ear : i.island.width / 2
             return ear(i, x: end - Tokens.Size.markWing / 2)
-        case .mark:
+        case .mark, .away:
             return ear(i, x: i.hasNotch ? (i.closed.width + Tokens.Size.markWing) / 2 : 0)
         }
     }

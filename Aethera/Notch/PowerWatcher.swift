@@ -33,8 +33,9 @@ final class PowerWatcher {
         defer { plugged = b.plugged }
         guard let was = plugged, was != b.plugged, model.state == .idle, !model.home else { return }
         model.showPeek(b.plugged
-            ? .init(symbol: "battery.100.bolt", text: String(localized: "Charging · \(b.level)%"), good: true, urgency: 1)
-            : .init(symbol: Self.symbol(b.level), text: String(localized: "On battery · \(b.level)%"), urgency: 1))
+            ? .init(symbol: "battery.100.bolt", text: String(localized: "Charging · \(b.level)%"), good: true, urgency: 1, fleeting: true)
+            : .init(symbol: Self.symbol(b.level), text: String(localized: "On battery · \(b.level)%"), urgency: 1,
+                    fleeting: true))
     }
 
     static func symbol(_ level: Int) -> String {

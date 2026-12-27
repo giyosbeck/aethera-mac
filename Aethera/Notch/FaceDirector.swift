@@ -185,7 +185,7 @@ extension NotchModel {
         case .compact(let activity, let moving): moving && activity.value == .playing
         case .peek(let peek): peek.music && !context.saveEnergy
         case .home: track?.playing == true && !context.saveEnergy
-        case .busy, .mark: false
+        case .busy, .mark, .away: false
         }
         return s
     }

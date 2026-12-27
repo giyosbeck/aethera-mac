@@ -63,7 +63,7 @@ final class NotchPanelController {
                                                           object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.prepareForInteraction() }
         }
-        panel.orderFrontRegardless()
+        model.onAway = { [weak self] in self?.setAway($0) }
         trackPointer()
         model.onSeek = { [weak nowPlaying] in nowPlaying?.seek(to: $0) }
         nowPlaying.start()
@@ -74,6 +74,22 @@ final class NotchPanelController {
         }
         context = watcher
         watcher.start()
+        if !model.isAway { panel.orderFrontRegardless() }
+    }
+
+    /// Off the screen while an app fills it, and back the moment that ends or Aethera is called.
+    private func setAway(_ away: Bool) {
+        hoverTask?.cancel()
+        if away { panel.ignoresMouseEvents = true } else { panel.orderFrontRegardless() }
+        NSAnimationContext.runAnimationGroup { step in
+            step.duration = away ? Tokens.Motion.away : 0  // through the animator both ways: it stops a fade half done
+            panel.animator().alphaValue = away ? 0 : 1
+        } completionHandler: { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.model.isAway else { return }
+                self.panel.orderOut(nil)
+            }
+        }
     }
 
     /// Pointer moves (anywhere — global monitor; over the panel — local monitor). Event-driven: nothing runs while
@@ -101,6 +117,7 @@ final class NotchPanelController {
 
     private func dragEvent(_ e: NSEvent) {
         if e.type == .leftMouseUp {
+            context?.lookSoon()
             guard model.dragging else { return }
             Task { [weak self] in
                 try? await Task.sleep(for: .milliseconds(400))  // the drop lands first
@@ -117,7 +134,7 @@ final class NotchPanelController {
     }
 
     private func scrolled(_ e: NSEvent) {
-        guard e.hasPreciseScrollingDeltas, let geometry,
+        guard e.hasPreciseScrollingDeltas, !model.isAway, let geometry,
               NotchGeometry.hovers(NSEvent.mouseLocation, shape: geometry.topCentredRect(size: model.visibleSize).offsetBy(dx: model.shapeOffsetX, dy: 0))
         else { swipe = 0; return }
         if e.phase == .began { swipe = 0 }
@@ -144,7 +161,8 @@ final class NotchPanelController {
     }
 
     private func pointerMoved() {
-        guard let geometry else { return }
+        context?.lookSoon()
+        guard !model.isAway, let geometry else { return }
         let p = NSEvent.mouseLocation
         model.onPointer?(p)
         let shape = geometry.topCentredRect(size: model.visibleSize).offsetBy(dx: model.shapeOffsetX, dy: 0)

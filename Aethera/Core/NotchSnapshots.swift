@@ -123,11 +123,6 @@ enum NotchSnapshots {
                 paused.playing = false
                 m.track = paused  // paused just now: it stays a few minutes, still
             }),
-            ("3c6-video-full-screen", { m in
-                m.track = .init(title: "Interview", artist: "Channel", app: "Google Chrome", playing: true, duration: 600,
-                                position: 30, positionAt: .now, id: "v", bundle: "com.google.Chrome")
-                m.context = NotchContext(frontmost: "org.videolan.vlc", fullScreen: true)  // only the mark
-            }),
             ("3c8-music-smart-off-app-in-front", { m in
                 m.track = .init(title: "Midnight City", artist: "M83", app: "Spotify", playing: true, duration: 243,
                                 position: 81, positionAt: .now, id: "x", bundle: "com.spotify.client")

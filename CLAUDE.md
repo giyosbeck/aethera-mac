@@ -38,6 +38,8 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   `Notch/FacePlacement`, directed by `Notch/FaceDirector`. The Metal toolchain isn't installed here: the shader is a
   Swift string compiled at run time — never add a `.metal` file; `VisiShader.swift`/`VisiData.swift` come from
   `node bench/visi_export.mjs <visi checkout>`.
+  Full screen (owner 2026-12-27): while the app in use fills a screen, or any app fills the notch's, Aethera is gone — no
+  mark, no hover, no news (it waits) — until it is called with a key: `NotchArbiter` `.away`, seen by `NotchContextWatcher`.
   Everything else is the Studio window (`Aethera/Studio/`, owner 2026-12-27): all of it on Liquid Glass, only from the
   components in `docs/DESIGN-SYSTEM.md`; settings are a page of it. A new page = a case of `AppSection` (raw values are
   spoken commands' arguments, never rename one) in one `AppSection.Group`.

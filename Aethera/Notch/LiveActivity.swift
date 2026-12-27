@@ -28,8 +28,6 @@ struct LiveActivity: Equatable, Sendable, Identifiable {
 
     // When it is worth a place — declared here, applied by NotchArbiter against the context.
 
-    /// Stays while an app fills the screen (a timer); otherwise it steps aside over a movie.
-    var staysInFullScreen = true
     /// Steps aside while this app is in front: music in its own player — you are looking at it already.
     var hiddenWhileFrontmost: String?
     /// Leaves the ear at this moment (media paused a while ago, a timer that ran out).
@@ -51,7 +49,7 @@ extension LiveActivity {
     }
 
     /// Music or video from any app. `changedAt`: its last play, pause or new track.
-    /// - Smart: it steps aside while its own app is in front or an app fills the screen; the character
+    /// - Smart: it steps aside while its own app is in front; the character
     ///   moves to it for a few seconds after a change, then holds still (an hour of music no longer redraws the notch 12 times a second);
     ///   paused, it stays a few minutes (hover to resume), then leaves.
     /// - Not smart (Settings → Smart notch off): as before — shown whenever it plays, always moving.
@@ -61,7 +59,7 @@ extension LiveActivity {
                                             ear: Tokens.Size.liveEarMedia) : nil
         }
         return LiveActivity(kind: .media, priority: Rank.media, value: t.playing ? .playing : .paused,
-                            ear: Tokens.Size.liveEarMedia, staysInFullScreen: false,
+                            ear: Tokens.Size.liveEarMedia,
                             hiddenWhileFrontmost: t.bundle.isEmpty ? nil : t.bundle,
                             until: t.playing ? nil : changedAt.addingTimeInterval(Tokens.Live.pausedStays),
                             movesUntil: changedAt.addingTimeInterval(t.playing ? Tokens.Live.mediaMoves : 0))
@@ -73,7 +71,8 @@ extension LiveActivity {
 struct NotchContext: Equatable, Sendable {
     /// The app in front (bundle id).
     var frontmost: String?
-    /// An app fills the notch's screen (a full-screen video or app): only what must be seen stays, and nothing moves.
+    /// An app fills the notch's screen, or the app in use fills another (a game, a full-screen video): Aethera is gone
+    /// until it is called.
     var fullScreen = false
     /// The display sleeps or the Mac is locked: nobody sees the notch, so nothing moves and no song peeks.
     var screenOff = false

@@ -50,11 +50,54 @@ struct NotchArbiterTests {
         #expect(shown([chrome], .init(frontmost: spotify)) == .media)
     }
 
-    @Test("A full-screen app hides media (a movie needs no ear), and nothing moves over it")
+    /// Owner 2026-12-27, after a teammate force-quit Aethera because its pill sat on the game: "if the user does anything
+    /// full screen, we vanish too".
+    @Test("Over a full-screen app there is nothing, not even the mark — until Aethera is called")
     func fullScreen() {
-        #expect(shown([media()], .init(fullScreen: true)) == nil)
-        #expect(shown([media(), timer], .init(fullScreen: true)) == .timer)
-        #expect(moving([timer], .init(fullScreen: true)) == false)
+        let film = NotchContext(fullScreen: true)
+        func shows(_ i: A.Input) -> NotchPresentation { A.presentation(i, now: now) }
+        #expect(shows(.init(context: film)) == .away)
+        #expect(shows(.init(home: true, peek: .init(symbol: "brain", text: "News"), activities: [media()!, timer],
+                            context: film)) == .away)
+        for state in [NotchState.listening, .thinking, .result("Done"), .error("No")] {
+            #expect(shows(.init(state: state, context: film)) == .busy)
+        }
+        #expect(shows(.init()) == .mark)
+    }
+
+    @MainActor
+    @Test("The panel leaves and comes back once each time, and a call over a film brings it for as long as it lasts")
+    func comesAndGoes() {
+        let m = NotchModel()
+        var seen: [Bool] = []
+        m.onAway = { seen.append($0) }
+        m.home = true
+        m.context.fullScreen = true
+        #expect(m.isAway && !m.home)
+        m.context.frontmost = "com.valvesoftware.dota2"  // still the same game: nothing new to do
+        m.state = .listening
+        m.state = .transcribing
+        #expect(!m.isAway)
+        m.state = .idle
+        m.context.fullScreen = false
+        #expect(seen == [true, false, true, false])
+    }
+
+    @MainActor
+    @Test("News waits for the end of the film; a song and the charger are old by then")
+    func newsWaits() {
+        let m = NotchModel()
+        m.context.fullScreen = true
+        m.showPeek(.init(symbol: "brain", text: "I'll remember that", mark: true, urgency: 2), for: 5)
+        m.showPeek(.init(symbol: "battery.100.bolt", text: "Charging", urgency: 1, fleeting: true))
+        m.showPeek(.song(track()))
+        #expect(m.peek == nil)
+        // The film ends while Aethera is answering: the news doesn't run out behind the answer.
+        m.state = .result("Six o'clock")
+        m.context.fullScreen = false
+        #expect(m.peek == nil)
+        m.state = .idle
+        #expect(m.peek?.text == "I'll remember that" && m.peek?.seconds == 5 && m.peeksWaiting == 0)
     }
 
     @Test("The character moves for a few seconds after a play or a new song, then holds still while it keeps playing")
@@ -260,6 +303,67 @@ struct FullScreenTests {
         #expect(fills([menuBars[1], video], monitor))
         // Full screen on the other display doesn't count for this one.
         #expect(!fills([menuBars[1], video], laptop, inset: 32))
+    }
+
+    /// Recorded on macOS 27.3, 2026-12-27: the notched screen keeps its menu bar in the list, under a strip of the same size.
+    @Test("Full screen on a notched Mac: the menu bar is still listed, the Space tells")
+    func notchedFullScreen() {
+        let game = W(layer: 0, pid: 5, bounds: CGRect(x: 0, y: 33, width: 1512, height: 949))
+        let strip = W(layer: 25, pid: 98, bounds: CGRect(x: 0, y: 0, width: 1512, height: 33), isApp: false)
+        func gone(space: Bool, notch: CGDirectDisplayID, front: pid_t) -> Bool {
+            let screens = [NotchContextWatcher.Screen(id: 1, bounds: laptop, topInset: 32, fullScreenSpace: space),
+                           .init(id: 2, bounds: monitor, topInset: 0)]
+            return NotchContextWatcher.fillsAScreen(menuBars + [strip, game], screens: screens, notch: notch, front: front,
+                                                    ownPID: me)
+        }
+        #expect(gone(space: true, notch: 1, front: 6))
+        // The same window on an ordinary desktop (a big one, the Dock hidden) is work, not a film.
+        #expect(!gone(space: false, notch: 1, front: 5))
+        // The notch on the other screen: gone only while the full-screen app is the one in use.
+        #expect(gone(space: true, notch: 2, front: 5))
+        #expect(!gone(space: true, notch: 2, front: 6))
+    }
+
+    @Test("Which screens show a full-screen Space, as macOS words it")
+    func spaces() {
+        let list: [[String: Any]] = [["Display Identifier": "A", "Current Space": ["type": 0]],
+                                     ["Display Identifier": "B", "Current Space": ["type": 4]],
+                                     ["Display Identifier": "C"]]
+        #expect(FullScreenSpaces.screens(in: list) == ["B"])
+        #expect(FullScreenSpaces.screens(in: []).isEmpty)
+    }
+
+    @Test("A game raises its window over the menu bar, which stays listed under it on the other screen too")
+    func game() {
+        for level in [25, 1000, Int(CGShieldingWindowLevel())] {
+            let game = W(layer: level, pid: 5, bounds: monitor)
+            #expect(fills(menuBars + [game, stage], monitor))
+            #expect(!fills(menuBars + [game, stage], laptop, inset: 32))
+        }
+        // A little above ordinary windows, with the menu bar gone.
+        #expect(fills([W(layer: 3, pid: 5, bounds: monitor)], monitor))
+        // Under a menu bar that shows, it isn't full screen.
+        #expect(!fills(menuBars + [W(layer: 3, pid: 5, bounds: monitor)], monitor))
+    }
+
+    @Test("A clear window that a helper or the Dock lays over the whole screen is not an app filling it")
+    func overlay() {
+        #expect(!fills(menuBars + [W(layer: 1000, pid: 5, bounds: monitor, isApp: false)], monitor))
+        #expect(!fills([W(layer: 20, pid: 5, bounds: monitor, isApp: false)], monitor))
+        #expect(!fills(menuBars + [W(layer: 25, pid: 5, bounds: CGRect(x: -3440, y: -233, width: 3440, height: 300))], monitor))
+    }
+
+    @Test("The app in use fills one screen: gone from the other too. A film left running there while you work here: not")
+    func otherScreen() {
+        let screens = [NotchContextWatcher.Screen(id: 1, bounds: laptop, topInset: 32), .init(id: 2, bounds: monitor, topInset: 0)]
+        let film = W(layer: 0, pid: 5, bounds: monitor), mail = W(layer: 0, pid: 6, bounds: CGRect(x: 90, y: 60, width: 900, height: 700))
+        func gone(notch: CGDirectDisplayID, front: pid_t) -> Bool {
+            NotchContextWatcher.fillsAScreen([menuBars[1], film, mail], screens: screens, notch: notch, front: front, ownPID: me)
+        }
+        #expect(gone(notch: 1, front: 5))
+        #expect(!gone(notch: 1, front: 6))
+        // On the film's own screen it stays away, whatever is in front.
+        #expect(gone(notch: 2, front: 6))
     }
 
     @Test("Aethera's own panel never counts")

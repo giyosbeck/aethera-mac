@@ -5765,18 +5765,18 @@
         }
       }
     },
-    "Point at the notch and Aethera comes out: click it, or press “Talk to Aethera”, and ask for something. The microphone closes again when the conversation ends. Pick the look you like: its eyes and colours show when it listens, thinks and answers. Aethera remembers what matters from your talks — see or forget it in the Studio → Memory.": {
+    "Point at the notch and Aethera comes out: click it, or press “Talk to Aethera”, and ask for something. The microphone closes again when the conversation ends. While a game or a film fills the screen Aethera is out of sight; your dictation key still works. Pick the look you like: its eyes and colours show when it listens, thinks and answers. Aethera remembers what matters from your talks — see or forget it in the Studio → Memory.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Наведите указатель на вырез — и Aethera выйдет: нажмите на неё или на «Спросить Aethera» и попросите что-нибудь. После разговора микрофон снова закрывается. Выберите облик по душе: по глазам и цвету видно, когда она слушает, думает и отвечает. Aethera запоминает важное из разговоров — смотрите или забывайте это в Студии → «Память»."
+            "value": "Наведите указатель на вырез — и Aethera выйдет: нажмите на неё или на «Спросить Aethera» и попросите что-нибудь. После разговора микрофон снова закрывается. Пока игра или фильм идут на весь экран, Aethera не видно; клавиша диктовки работает. Выберите облик по душе: по глазам и цвету видно, когда она слушает, думает и отвечает. Aethera запоминает важное из разговоров — смотрите или забывайте это в Студии → «Память»."
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Koʻrsatkichni notch’ga olib boring — Aethera chiqadi: uni yoki “Aethera’ga ayting” tugmasini bosing va biror narsa soʻrang. Suhbat tugagach mikrofon yana yopiladi. Yoqqan koʻrinishni tanlang: koʻzlari va ranglari qachon tinglayotgani, oʻylayotgani va javob berayotganini koʻrsatadi. Aethera suhbatlardagi muhim narsalarni eslab qoladi — ularni Studio → Xotira boʻlimida koʻring yoki unuttiring."
+            "value": "Koʻrsatkichni notch’ga olib boring — Aethera chiqadi: uni yoki “Aethera’ga ayting” tugmasini bosing va biror narsa soʻrang. Suhbat tugagach mikrofon yana yopiladi. Oʻyin yoki film toʻliq ekranda boʻlsa, Aethera koʻrinmaydi; diktovka tugmasi ishlayveradi. Yoqqan koʻrinishni tanlang: koʻzlari va ranglari qachon tinglayotgani, oʻylayotgani va javob berayotganini koʻrsatadi. Aethera suhbatlardagi muhim narsalarni eslab qoladi — ularni Studio → Xotira boʻlimida koʻring yoki unuttiring."
           }
         }
       }

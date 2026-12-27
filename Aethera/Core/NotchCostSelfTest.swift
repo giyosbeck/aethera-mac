@@ -71,8 +71,6 @@ enum NotchCostSelfTest {
         await measure("smart notch off: media playing (as before)", settle: 10)
         host(model { playing($0); $0.context = NotchContext(frontmost: "com.spotify.client") })
         await measure("media playing, its app in front")
-        host(model { playing($0); $0.context = NotchContext(fullScreen: true) })
-        await measure("media playing, an app full screen")
         host(model { playing($0); $0.context = NotchContext(screenOff: true) })
         await measure("media playing, screen off or locked")
         host(model { $0.timerEnds = [Date.now.addingTimeInterval(3600)] })

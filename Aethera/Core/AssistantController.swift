@@ -574,11 +574,12 @@ final class AssistantController {
 
     // MARK: - Unprompted speech
 
-    /// Timer done etc. Waits for Aethera to finish talking instead of being dropped in a conversation.
+    /// Timer done etc. Waits for Aethera to finish talking instead of being dropped in a conversation. Over a full-screen
+    /// app it is only heard.
     func announce(_ text: String, language: SpokenLanguage) async {
         while speaker.isSpeaking { try? await Task.sleep(for: .milliseconds(200)) }
         model.dictating = false
-        model.state = .result(text)
+        if !model.isAway { model.state = .result(text) }
         await speaker.say(text, language: language)
         model.state = phase == .session ? .listening : .idle
     }

@@ -254,6 +254,8 @@ enum Tokens {
         /// Pointer on the notch this long before the home view opens; off it this long before it closes.
         static let hoverOpen: Duration = .milliseconds(120)
         static let hoverClose: Duration = .milliseconds(350)
+        /// The notch leaves the screen for a full-screen app.
+        static let away: TimeInterval = 0.25
     }
 
     /// Smart notch (NotchArbiter): how long live activities move and stay.
@@ -266,6 +268,8 @@ enum Tokens {
         static let pausedStays: TimeInterval = 180
         /// A Space change (entering or leaving full screen) is read again this long after, when its animation is over.
         static let settleAfterSpaceChange: TimeInterval = 1
+        /// The pointer moved: this long after, one look whether an app took the whole screen (a game tells nobody).
+        static let lookAfterPointer: TimeInterval = 1.5
         /// Saving energy (battery, Low Power Mode): the idle character falls asleep after this instead of
         /// `Face.sleepAfter`.
         static let sleepAfterSaving: TimeInterval = 30
