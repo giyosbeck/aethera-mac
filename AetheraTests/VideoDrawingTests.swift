@@ -153,8 +153,7 @@ struct VideoDrawingTests {
     @Test("A kept video opens though the files of its drawings are gone: of one still in it, and of one taken off as the note advises",
           .enabled(if: FFmpegAudioTests.installed), .timeLimit(.minutes(1))) @MainActor
     func reopened() async throws {
-        let clip = VideoPaths.made(VideoPaths.links).appendingPathComponent("\(UUID()).mp4")
-        try FFmpegAudioTests.run(["-f", "lavfi", "-i", "color=c=gray:s=320x180:r=25:d=6", "-c:v", "h264_videotoolbox", clip.path])
+        let clip = try Self.clip(["gray"], each: 6)
         defer { try? FileManager.default.removeItem(at: clip) }
         let footage = VideoEdit(sources: [.init(id: 0, url: clip, seconds: 6, width: 320, height: 180, hasSound: false)])
         let both = footage.applying([.insert(Self.drawing(1), .init(source: 1, over: 0, from: 1, until: 3, style: "atlas")),
@@ -174,6 +173,39 @@ struct VideoDrawingTests {
         #expect(project.stage == .ready && project.isOpen)
         #expect(project.note?.contains("Rasm 2") == true && project.note?.contains("Rasm 1") == false)
         #expect(try await project.composed(taken, longSide: 320).plan.inserts.isEmpty)
+    }
+
+    @Test("In the finished frames too: twice as fast, the second half of a drawing comes at half the time",
+          .enabled(if: FFmpegAudioTests.installed), .timeLimit(.minutes(1))) @MainActor
+    func keepsStep() async throws {
+        let files = [try Self.clip(["gray"], each: 8), try Self.clip(["black", "white"], each: 2)]
+        defer { files.forEach { try? FileManager.default.removeItem(at: $0) } }
+        let sources = files.enumerated().map { VideoEdit.Source(id: $0, url: $1, seconds: $0 == 0 ? 8 : 4, width: 320, height: 180, hasSound: false) }
+        let edit = VideoEdit(sources: [sources[0]]).applying(.insert(sources[1], .init(source: 1, over: 0, from: 2, until: 6, style: "atlas", speed: 1)))
+        let project = VideoProject(VideoRecord(id: UUID(), name: "a", edit: edit))
+        for source in sources { project.know(try await SourceReader.open(source.url, id: source.id, cache: VideoPaths.cache).1, source.id) }
+        for (speed, dark, light) in [(1.0, 3.0, 5.0), (2, 1.5, 2.5)] {
+            let ready = try await project.composed(edit.applying(.speed(speed, clip: nil)), longSide: 320)
+            let (first, second) = (try await Self.brightness(ready, at: dark), try await Self.brightness(ready, at: light))
+            #expect(first < 0.1 && second > 0.9, "\(speed)×")
+        }
+    }
+
+    /// A small film of plain colours, one after another.
+    private static func clip(_ colours: [String], each seconds: Int) throws -> URL {
+        let url = VideoPaths.made(VideoPaths.links).appendingPathComponent("\(UUID()).mp4")
+        let inputs = colours.flatMap { ["-f", "lavfi", "-i", "color=c=\($0):s=320x180:r=25:d=\(seconds)"] }
+        try FFmpegAudioTests.run(inputs + ["-filter_complex", "concat=n=\(colours.count):v=1:a=0", "-c:v", "h264_videotoolbox", url.path])
+        return url
+    }
+
+    private static func brightness(_ ready: ComposedEdit, at time: Double) async throws -> Double {
+        let image = try #require(await EditSaver.frame(ready, at: time))
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        try #require(context).draw(image, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return Double(pixel[0]) / 255
     }
 
     // MARK: Who asks for it
