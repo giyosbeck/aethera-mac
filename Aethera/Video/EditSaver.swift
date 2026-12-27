@@ -8,17 +8,34 @@ enum EditSaver {
     /// Bits a second for the picture: what YouTube asks for 1440p60, and enough for a phone screen at 1080p30.
     static func bitrate(_ size: CGSize, _ fps: Int32) -> Int { Int(size.width * size.height * Double(fps) * (fps > 30 ? 0.11 : 0.17)) }
 
+    /// The file while it is being written: hidden, and of this saving alone.
+    private static func part(in folder: URL) -> URL { folder.appendingPathComponent(".\(UUID().uuidString).part") }
+    static func isPart(_ name: String) -> Bool { name.hasPrefix(".") && name.contains(".part") }
+
+    /// What a saving needs on the disk: the file, twice while its index is moved to the front, and three copies of the sound.
+    static func room(_ edit: ComposedEdit) -> Int64 {
+        let seconds = edit.composition.duration.seconds, size = edit.video.renderSize
+        let picture = seconds * Double(bitrate(size, edit.video.frameDuration.timescale)) / 8, sound = seconds * VideoEdit.samples * 8
+        return Int64(picture * 2 + sound * 3) + 1_000_000_000
+    }
+
+    /// Returns where the file is: beside `url` when something else took that name in the meantime.
+    @discardableResult
     static func save(_ edit: ComposedEdit, to url: URL, progress: @escaping @Sendable (Double) -> Void = { _ in },
-                     stop: StopFlag? = nil) async throws {
-        let part = url.deletingLastPathComponent().appendingPathComponent(".\(url.lastPathComponent).part")
-        try? FileManager.default.removeItem(at: part)
+                     stop: StopFlag? = nil) async throws -> URL {
+        let folder = url.deletingLastPathComponent(), part = part(in: folder)
+        guard VideoPaths.hasRoom(room(edit)), VideoPaths.hasRoom(room(edit), in: folder) else { throw SourceReader.Failure.noDisk }
         let sound = try await SoundMaster.make(edit, stop: stop)
         defer { if let sound { try? FileManager.default.removeItem(at: sound) } }
         do {
             try await Run(edit, sound: sound, to: part, progress: progress, stop: stop).go()
-            _ = try FileManager.default.replaceItemAt(url, withItemAt: part)
+            let free = MediaTranscriber.free(url.deletingPathExtension().lastPathComponent, url.pathExtension, in: folder) ?? url
+            try FileManager.default.moveItem(at: part, to: free)
+            return free
         } catch {
-            try? FileManager.default.removeItem(at: part)
+            // The writer has a file of its own beside it ("….part.sb-…"), and leaves that one when the disk is full.
+            let left = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+            for name in left where name.hasPrefix(part.lastPathComponent) { try? FileManager.default.removeItem(at: folder.appendingPathComponent(name)) }
             throw error
         }
     }
@@ -96,9 +113,15 @@ enum EditSaver {
         func go() async throws {
             guard reader.startReading(), sound?.reader.startReading() != false, writer.startWriting() else { throw Failure.failed(text) }
             writer.startSession(atSourceTime: .zero)
-            async let a: Void = pump(picture.from, picture.to, "video.picture") { [progress, seconds] in progress(min(1, $0 / max(seconds, 0.1))) }
-            async let b: Void = pumpSound()
-            _ = await (a, b)
+            let pumps = [Pump(picture.from, picture.to, "video.picture") { [progress, seconds] in progress(min(1, $0 / max(seconds, 0.1))) }]
+                + (sound.map { [Pump($0.from, $0.to, "video.sound") { _ in }] } ?? [])
+            // A writer that failed (a full disk) asks for nothing more: nobody would ever end the pump that waits for it.
+            let watch = Task { [writer, stop] in
+                while writer.status == .writing, stop?.isSet != true { try await Task.sleep(for: .milliseconds(300)) }
+                for pump in pumps { pump.end() }
+            }
+            await withTaskGroup(of: Void.self) { group in for pump in pumps { group.addTask { await pump.run() } } }
+            watch.cancel()
             if stop?.isSet == true {
                 reader.cancelReading()
                 sound?.reader.cancelReading()
@@ -113,32 +136,45 @@ enum EditSaver {
             guard writer.status == .completed else { throw Failure.failed(text) }
         }
 
-        private func pumpSound() async {
-            if let sound { await pump(sound.from, sound.to, "video.sound") { _ in } }
+        private var text: String { (reader.error ?? sound?.reader.error ?? writer.error)?.localizedDescription ?? "unknown" }
+    }
+
+    /// Carries samples from a reader to the writer, on a queue of its own; everything it changes is changed there.
+    private final class Pump: @unchecked Sendable {
+        private let from: AVAssetReaderOutput
+        private let to: AVAssetWriterInput
+        private let queue: DispatchQueue
+        private let at: @Sendable (Double) -> Void
+        private var done: CheckedContinuation<Void, Never>?
+        private var ended = false
+
+        init(_ from: AVAssetReaderOutput, _ to: AVAssetWriterInput, _ name: String, _ at: @escaping @Sendable (Double) -> Void) {
+            (self.from, self.to, queue, self.at) = (from, to, DispatchQueue(label: name), at)
         }
 
-        private var text: String { (reader.error ?? sound?.reader.error ?? writer.error)?.localizedDescription ?? "unknown" }
-
-        private func pump(_ from: AVAssetReaderOutput, _ to: AVAssetWriterInput, _ name: String,
-                          _ at: @escaping @Sendable (Double) -> Void) async {
-            nonisolated(unsafe) let from = from
-            nonisolated(unsafe) let to = to
+        func run() async {
             await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
-                // The block is called again and again; it ends the input once, and the continuation with it.
-                nonisolated(unsafe) var ended = false
-                to.requestMediaDataWhenReady(on: DispatchQueue(label: name)) { [stop] in
-                    while to.isReadyForMoreMediaData, !ended {
-                        let sample = stop?.isSet == true ? nil : from.copyNextSampleBuffer()
-                        if let sample, to.append(sample) {
+                queue.async { [self] in
+                    self.done = done
+                    if ended { return finish() }
+                    to.requestMediaDataWhenReady(on: queue) { [self] in
+                        while to.isReadyForMoreMediaData, !ended {
+                            guard let sample = from.copyNextSampleBuffer(), to.append(sample) else { return finish() }
                             at(CMSampleBufferGetPresentationTimeStamp(sample).seconds)
-                        } else {
-                            ended = true
-                            to.markAsFinished()
-                            done.resume()
                         }
                     }
                 }
             }
+        }
+
+        func end() { queue.async { [self] in finish() } }
+
+        /// Once, whoever asks first: the input is closed and the one who waits goes on.
+        private func finish() {
+            if !ended { to.markAsFinished() }
+            ended = true
+            done?.resume()
+            done = nil
         }
     }
 }

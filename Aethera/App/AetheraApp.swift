@@ -60,6 +60,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Free the embedding model before exit: llama.cpp's Metal device aborts in its static destructor while a model
     /// is still loaded — every Quit showed up as a crash report (2026-11-12 23:28).
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let videos = mainWindow?.state.videos, making = videos?.unfinished == true
+        // A kill or an update has nobody to ask.
+        if making, !quitting, !Self.quitsAnyway() { return .terminateCancel }
+        videos?.close()
         assistant?.disable()
         // The now-playing perl child outlives _exit otherwise (left running after the 2026-11-17 install).
         MediaAdapter.shared.stop()
@@ -67,6 +71,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Quit never waits more than 5 s. Everything is already saved; the clean-up below is a courtesy.
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { _exit(0) }
         Task {
+            // The programs that were working on a video see the stop within a fifth of a second.
+            if making { try? await Task.sleep(for: .milliseconds(500)) }
             await Embedder.shared.unload()
             UserDefaults.standard.synchronize()
             // Everything is saved (SQLite commits per write). Skip C++ static teardown: llama's Metal device
@@ -74,6 +80,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             _exit(0)
         }
         return .terminateLater
+    }
+
+    private static func quitsAnyway() -> Bool {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "A video is still being made")
+        alert.informativeText = String(localized: "If you quit now, it is lost and has to be made again.")
+        alert.addButton(withTitle: String(localized: "Keep working"))
+        alert.addButton(withTitle: String(localized: "Quit anyway")).hasDestructiveAction = true
+        NSApp.activate()
+        return alert.runModal() == .alertSecondButtonReturn
     }
 
     /// Opening Aethera again (Finder, Spotlight, Launchpad) while it runs shows its window, like any Mac app.
@@ -85,6 +101,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// `kill`/`pkill` (installs, logout) quits like ⌘Q: without it the process exited with the model still loaded and
     /// llama's Metal device aborted in its static destructor (crash report 2026-11-13 16:04).
     private var termSignal: DispatchSourceSignal?
+    private var quitting = false
     /// F5: power source / Low Power Mode observers and the memory-pressure source.
     private var powerObservers: [NSObjectProtocol] = []
     private var memoryPressure: DispatchSourceMemoryPressure?
@@ -120,7 +137,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Not terminate() inside this handler: it runs as a main-queue item, and applicationShouldTerminate's 5 s
         // watchdog and clean-up Task wait on that same queue while AppKit waits for them — kill -TERM hung the app
         // until kill -9 (2026-11-29 install). A run-loop block leaves the main queue free during that wait.
-        source.setEventHandler { RunLoop.main.perform { MainActor.assumeIsolated { NSApp.terminate(nil) } } }
+        source.setEventHandler { [weak self] in
+            RunLoop.main.perform { MainActor.assumeIsolated {
+                self?.quitting = true
+                NSApp.terminate(nil)
+            } }
+        }
         source.resume()
         termSignal = source
     }

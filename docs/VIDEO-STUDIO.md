@@ -69,6 +69,17 @@ No zoom punch-ins (owner). 1.1× speed. 0.15 s of air before speech and 0.35 s a
 Captions inside the Instagram safe zone, on smoked glass. The first frame is a finished picture. The only sound files written
 are the finished video and its own parts. Footage never leaves the Mac; the AI gets words. No AI cost without a click.
 
+## When something goes wrong
+
+- **Stop** ends the wait at once, whatever is being waited for (`StopFlag.until`), and what was made stays editable: every
+  ending puts a fresh flag on the project.
+- **The disk** is asked for the finished file twice and the sound three times (`EditSaver.room`) before a saving starts. A
+  writer that fails in the middle asks for nothing more, so a watcher ends its pumps (tried on a disk filled mid-save).
+- **Sound that ends before its picture** (most files, by 4–130 ms) plays to its end; only the rest is silence.
+- **A video that failed** keeps what was asked for: "Try again". The text of a topic stays in its field until it is a script.
+- **An AI that refuses** drawings (no credit, too many requests) is not asked for the rest of the film; the note says so.
+- **Quitting** in the middle asks first; a kill or an update doesn't. All records are written on one queue, in order.
+
 ## Checks
 
 No AI is called and nothing is heard; `VideoPaths` keeps the owner's own videos out of it.

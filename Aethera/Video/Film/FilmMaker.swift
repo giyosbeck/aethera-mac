@@ -15,7 +15,7 @@ final class FilmMaker {
     /// What was wrong with a drawing: for the log, and for the self-test to print.
     var report: (String) -> Void = { Log.app.notice("\($0, privacy: .private)") }
     /// One order in five styles is one script and one voice.
-    private var scripts: [UUID: Film] = [:]
+    private var scripts: [UUID: (film: Film, note: String?)] = [:]
     private var said: [String: FilmSpeech] = [:]
     private var voice: (key: String, voice: FilmVoice)?
 
@@ -27,20 +27,23 @@ final class FilmMaker {
     // MARK: Script
 
     /// Without an AI the person's own text is the script; a bare topic can't be one.
-    func script(_ task: FilmOrder.Task) async throws -> (film: Film, note: String?) {
+    func script(_ task: FilmOrder.Task, _ stop: StopFlag = .init()) async throws -> (film: Film, note: String?) {
         if var ready = scripts[task.order] {
-            ready.style = task.style.id
-            return (ready, nil)
+            ready.film.style = task.style.id
+            return ready
         }
         do {
-            let film = try await writer.script(task)
-            scripts = [task.order: film]
+            let film = try await stop.until { [writer] in try await writer.script(task) }
+            scripts = [task.order: (film, nil)]
             return (film, nil)
         } catch let e where !(e is CancellationError) {
             var film = FilmWriter.plain(task)
             guard film.scenes.count > 2 else { throw e as? LLMError == .notConnected ? Failure.needsAI : e }
             film.drawnByAI = film.drawnByAI && !(e is LLMError)
-            return (film, VideoProject.message(e) + " " + String(localized: "Your own text was used as it is."))
+            let ready = (film, VideoProject.message(e) + " " + String(localized: "Your own text was used as it is."))
+            // The other looks of this order tell the same story, and don't ask again.
+            scripts = [task.order: ready]
+            return ready
         }
     }
 
@@ -77,6 +80,7 @@ final class FilmMaker {
         var before = ""
         /// What the person asked to change in the drawing.
         var wish = ""
+        var asksAI = true
 
         var size: CGSize { film.shape.pixels }
 
@@ -95,12 +99,16 @@ final class FilmMaker {
         let source: VideoEdit.Source
         let media: SourceMedia
         let speech: SpeechMap
+        /// Why the AI didn't draw it.
+        var refused: LLMError?
     }
 
     func take(_ shot: Shot, id: Int, in folder: URL, stop: StopFlag? = nil, progress: @escaping (Double) -> Void = { _ in }) async throws -> Take {
-        var shot = shot
-        if shot.film.drawnByAI, shot.scene.html == nil { shot.scene.html = try await drawing(shot, stop) }
-        if stop?.isSet == true { throw CancellationError() }
+        var shot = shot, refused: LLMError?
+        if shot.film.drawnByAI, shot.asksAI, shot.scene.html == nil {
+            do { shot.scene.html = try await drawing(shot, stop ?? .init()) } catch let e as LLMError { refused = e }
+        }
+        try stop?.check()
         let url = VideoPaths.made(folder).appendingPathComponent("\(UUID().uuidString).mp4")
         let fps = shot.film.shape.framesPerSecond
         do {
@@ -116,23 +124,27 @@ final class FilmMaker {
         if source.hasSound { media.voices[SourceMedia.key(1)] = try await SourceReader.voice(media, speed: 1, cache: VideoPaths.cache, stop: stop) }
         let (samples, words, language) = (shot.speech.samples, shot.speech.words, shot.film.language.rawValue)
         let map = await Task.detached { SpeechMap(words: words, levels: SpeechMap.levels(samples, rate: FilmSpeech.rate), language: language) }.value
-        SpeechReader.keep(map, for: url)
-        return Take(source: source, media: media, speech: map)
+        SpeechReader.keep(map, for: source)
+        return Take(source: source, media: media, speech: map, refused: refused)
     }
 
-    /// The AI's own drawing, tried out before it is filmed. nil: the ready-made layout is used.
-    private func drawing(_ shot: Shot, _ stop: StopFlag?) async throws -> String? {
-        guard var html = try? await writer.draw(shot.canvas) else { return nil }
+    /// The AI's own drawing, tried out before it is filmed. nil: the ready-made layout is used. Throws only what makes the
+    /// next request pointless too.
+    private func drawing(_ shot: Shot, _ stop: StopFlag) async throws -> String? {
+        let canvas = shot.canvas, writer = writer
+        var html: String
+        do { html = try await stop.until { try await writer.draw(canvas) } } catch FilmWriter.Failure.unreadable { return nil }
         var best: (html: String, problems: Int)?
         for round in 0...1 {
-            if stop?.isSet == true { throw CancellationError() }
+            try stop.check()
             let (problems, broken) = await trial(shot, html)
             if problems.isEmpty { return html }
             report("drawing of “\(shot.scene.title)”, try \(round + 1): \(problems.joined(separator: "; "))")
             if !broken, problems.count < best?.problems ?? 2 { best = (html, problems.count) }
-            guard round == 0, let again = try? await writer.repair(html, problems, shot.canvas) else { break }
+            guard round == 0, let again = try? await stop.until({ [html] in try await writer.repair(html, problems, canvas) }) else { break }
             html = again
         }
+        try stop.check()
         return best?.html
     }
 

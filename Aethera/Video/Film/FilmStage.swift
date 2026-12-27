@@ -117,7 +117,8 @@ final class FilmStage: NSObject, WKNavigationDelegate {
         return try await withCheckedThrowingContinuation { going in
             let once = Once(going)
             clock = Task { [patience] in
-                try? await Task.sleep(for: .seconds(patience))
+                // The Mac's sleep doesn't count: the page slept as well.
+                try? await Task.sleep(for: .seconds(patience), clock: .suspending)
                 if !Task.isCancelled { once.end(.failure(Failure.stuck)) }
             }
             start(once)

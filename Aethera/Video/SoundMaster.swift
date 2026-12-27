@@ -14,6 +14,7 @@ enum SoundMaster {
     static func make(_ edit: ComposedEdit, stop: StopFlag? = nil) async throws -> URL? {
         guard !edit.composition.tracks(withMediaType: .audio).isEmpty else { return nil }
         let raw = temporary()
+        var made = [raw]
         do {
             try await mix(edit, to: raw, stop: stop)
             guard var level = try await SourceReader.loudness(of: raw, "anull", stop: stop) else { return raw }
@@ -22,6 +23,7 @@ enum SoundMaster {
             for _ in 0..<3 where abs(SourceReader.loudness - level) > 0.4 {
                 gain = min(18, max(-24, gain + SourceReader.loudness - level))
                 let next = temporary()
+                made.append(next)
                 try await VideoFFmpeg.run(input: raw, ["-af", "volume=\(String(format: "%.2f", gain))dB,alimiter=limit=\(ceiling):attack=4:release=60:level=disabled",
                                                        "-c:a", "pcm_f32le"], to: next, stop: stop)
                 if best != raw { try? FileManager.default.removeItem(at: best) }
@@ -31,7 +33,7 @@ enum SoundMaster {
             if best != raw { try? FileManager.default.removeItem(at: raw) }
             return best
         } catch {
-            try? FileManager.default.removeItem(at: raw)
+            for file in made { try? FileManager.default.removeItem(at: file) }
             throw error
         }
     }

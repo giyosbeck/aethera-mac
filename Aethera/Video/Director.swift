@@ -105,7 +105,8 @@ struct Director: Sendable {
 
     /// (system, user, longest answer) → text. The app's AI client; tests pass their own.
     var ask: @Sendable (String, String, Int) async throws -> String = { system, user, tokens in
-        try await LLMClient.shared.complete(system: system, user: user, maxTokens: tokens, timeout: .seconds(180))
+        // A long script takes longer to write.
+        try await LLMClient.shared.complete(system: system, user: user, maxTokens: tokens, timeout: .seconds(max(180, tokens / 30)))
     }
 
     // MARK: Edit

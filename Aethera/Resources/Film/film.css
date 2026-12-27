@@ -10,7 +10,7 @@ body { color: var(--ink); font-family: var(--text); -webkit-font-smoothing: anti
 body.left #stage { align-items: flex-start; text-align: left }
 body.low #stage { justify-content: flex-end; align-items: flex-start; text-align: left }
 body.top #stage { justify-content: flex-start; align-items: flex-start; text-align: left }
-#stage > * { max-width: 100% }
+#stage > *, .plate > * { max-width: 100% }
 
 h1 { font-family: var(--display); font-weight: var(--weight); font-size: calc(var(--u) * var(--big)); line-height: var(--lead); letter-spacing: var(--track);
   text-transform: var(--case); font-style: var(--slant); text-wrap: balance; overflow-wrap: break-word }
@@ -36,7 +36,7 @@ li i { flex: none; width: calc(var(--u) * 9.4); height: calc(var(--u) * 9.4); di
 li i svg { width: 58%; height: 58% }
 li i svg * { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 3); width: 100%; text-align: left }
-.two section { padding: calc(var(--u) * 4); display: flex; flex-direction: column; gap: calc(var(--u) * 2.2) }
+.two section { min-width: 0; padding: calc(var(--u) * 4); display: flex; flex-direction: column; gap: calc(var(--u) * 2.2) }
 .two h2 { font: var(--weight) calc(var(--u) * 6.2)/1.1 var(--display); text-transform: var(--case) }
 .two p { font-size: calc(var(--u) * 4.7); color: var(--ink) }
 .two section:last-child h2 { color: var(--accent) }
@@ -47,6 +47,12 @@ body.wide .bars { height: calc(var(--u) * 48) }
 .bars s { display: block; text-decoration: none; background: color-mix(in srgb, var(--ink) 26%, var(--bg)); border-radius: var(--round) var(--round) 0 0; transform-origin: bottom }
 .bars div.top s { background: var(--accent) }
 .bars u { text-decoration: none; font: var(--weight) calc(var(--u) * 6)/1 var(--display); color: var(--ink) }
+.bars.lie, body.wide .bars.lie { flex-direction: column; align-items: stretch; height: auto; gap: calc(var(--u) * 3) }
+.bars.lie div { flex: none; height: auto; display: grid; grid-template-columns: 1fr auto; align-items: baseline; text-align: left; font-size: calc(var(--u) * 5); gap: calc(var(--u) * 1) calc(var(--u) * 3) }
+.bars.lie s { grid-column: 1 / -1; transform-origin: left; height: calc(var(--u) * 3.4); border-radius: var(--round) }
+body.wide .bars.lie div { grid-template-columns: 24% 1fr 20%; align-items: center }
+body.wide .bars.lie s { grid-area: 1 / 2; height: calc(var(--u) * 4.4) }
+body.wide .bars.lie u { grid-area: 1 / 3 }
 .quote::before { content: "“"; display: block; font: 400 calc(var(--u) * 26)/.62 Georgia, serif; height: calc(var(--u) * 11); color: var(--accent) }
 .rule { width: calc(var(--u) * 16); height: calc(var(--u) * .8); background: var(--accent); border-radius: 9em; flex: none }
 

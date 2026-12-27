@@ -7,6 +7,8 @@ struct FilmSpeech: Equatable, Sendable {
     /// When each sentence begins.
     var starts: [Double]
     var seconds: Double
+    /// The voice had no sound for a sentence of it (other letters than its own).
+    var mute = false
     static let rate = VideoEdit.samples
 }
 
@@ -29,15 +31,15 @@ struct FilmVoice: Sendable {
 
     /// One scene's words. Without a voice the words only take the time a viewer needs to read them.
     func say(_ text: String, least: Double) async throws -> FilmSpeech {
-        var samples = [Float](repeating: 0, count: Int(Self.before * FilmSpeech.rate)), words: [SpokenWord] = [], starts: [Double] = []
+        var samples = [Float](repeating: 0, count: Int(Self.before * FilmSpeech.rate)), words: [SpokenWord] = [], starts: [Double] = [], mute = false
         for sentence in SpeechAudio.sentences(text) where sentence.contains(where: \.isLetter) || sentence.contains(where: \.isNumber) {
             try Task.checkCancellation()
             let start = Double(samples.count) / FilmSpeech.rate
             let said: [Float]
-            if let read, voiced {
-                guard let (raw, rate) = await read(sentence), !raw.isEmpty else { throw Failure.noVoice }
+            if let read, voiced, let (raw, rate) = await read(sentence), !raw.isEmpty {
                 said = Self.trimmed(Self.resampled(raw, from: rate))
             } else {
+                mute = mute || voiced
                 said = [Float](repeating: 0, count: Int(Self.reading(sentence) * FilmSpeech.rate))
             }
             starts.append(start)
@@ -49,7 +51,7 @@ struct FilmVoice: Sendable {
         let seconds = (total * 30).rounded(.up) / 30
         let size = Int((seconds * FilmSpeech.rate).rounded())
         samples = samples.count >= size ? Array(samples[..<size]) : samples + [Float](repeating: 0, count: size - samples.count)
-        return FilmSpeech(samples: samples, words: words, starts: starts, seconds: seconds)
+        return FilmSpeech(samples: samples, words: words, starts: starts, seconds: seconds, mute: mute)
     }
 
     /// About three words a second, never less than a glance.

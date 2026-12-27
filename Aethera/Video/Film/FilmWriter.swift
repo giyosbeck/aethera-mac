@@ -51,7 +51,8 @@ struct FilmWriter: Sendable {
         The user's topic or text:
         \(task.topic)
         """
-        guard let film = Self.read(try await ask(Self.system, user, 7_000), task) else { throw Failure.unreadable }
+        // A scene takes about 150 tokens in English, twice that in Russian or Uzbek.
+        guard let film = Self.read(try await ask(Self.system, user, max(7_000, scenes * 350)), task) else { throw Failure.unreadable }
         return film
     }
 
@@ -72,7 +73,7 @@ struct FilmWriter: Sendable {
     /// No AI: every sentence is a scene, short neighbours together; a sentence with a figure shows the figure.
     static func plain(_ task: FilmOrder.Task) -> Film {
         let sentences = task.topic.components(separatedBy: .newlines).flatMap { line in
-            line.contains(where: \.isLetter) ? SpeechAudio.sentences(line) : []
+            line.contains(where: \.isLetter) ? SpeechAudio.sentences(line).flatMap { parted($0) } : []
         }
         var groups: [String] = []
         for s in sentences {
@@ -88,7 +89,16 @@ struct FilmWriter: Sendable {
             return scene.tidy(task.language)
         }
         return Film(title: FilmScene.short(sentences.first ?? task.topic, words: 6), style: task.style.id, language: task.language, shape: task.shape, voiced: task.voiced,
-                    drawnByAI: task.drawnByAI, scenes: Array(scenes.prefix(80)))
+                    drawnByAI: task.drawnByAI, scenes: scenes)
+    }
+
+    /// A sentence too long for one picture, in parts: after a comma if there is one near.
+    static func parted(_ sentence: String, most: Int = 32) -> [String] {
+        let words = sentence.split(whereSeparator: \.isWhitespace).map(String.init)
+        guard words.count > most else { return [sentence] }
+        let comma = words[most / 2..<most].lastIndex { $0.last.map { ",;:—–".contains($0) } == true }
+        let end = (comma ?? most - 1) + 1
+        return [words[..<end].joined(separator: " ")] + parted(words[end...].joined(separator: " "), most: most)
     }
 
     /// One scene written anew the way the person asks.
@@ -206,7 +216,8 @@ extension FilmScene {
         out.text = self.text.map { text($0, 16) }.flatMap { $0.isEmpty ? nil : $0 }
         out.items = items.prefix(6).map { text($0, 9) }.filter { !$0.isEmpty }
         (out.left, out.right) = (side(left), side(right))
-        out.bars = bars.prefix(8).map { Bar(label: text($0.label, 3), value: $0.value, text: $0.text) }
+        out.bars = bars.prefix(8).map { bar in Bar(label: text(bar.label, 3), value: bar.value, text: bar.text.map { text($0, 4) }) }
+        (out.number, out.unit) = (number.map { text($0, 6) }, unit.map { text($0, 4) })
         out.chapter = chapter.map { text($0, 4) }.flatMap { $0.isEmpty ? nil : $0 }
         out.say = text(say, 120)
         return out

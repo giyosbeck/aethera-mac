@@ -37,11 +37,8 @@ struct FilmDesk: View {
         return FilmStyle.all.filter { filter.takes($0) && (words.isEmpty || ($0.name + " " + $0.about).localizedStandardContains(words)) }
     }
 
-    private func start() {
-        state.videos.start(state.film)
-        // The next topic is often made the same way: only the words go.
-        state.film.topic = ""
-    }
+    /// The next topic is often made the same way: only the words go, and only once they are a script (`onScript`).
+    private func start() { state.videos.start(state.film) }
 
     /// "All" and the groups of looks.
     private enum Filter: Hashable, Identifiable {

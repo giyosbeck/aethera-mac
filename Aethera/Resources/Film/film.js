@@ -20,7 +20,8 @@ function words(text, at, step, letters) {
   let i = 0, key = false
   return String(text ?? '').split(/(\*[^*]+\*)/).filter(Boolean).map(part => {
     key = part.length > 2 && part.startsWith('*') && part.endsWith('*')
-    const inner = (key ? part.slice(1, -1) : part).split(/(\s+)/).map(w => {
+    // "250 000 000" is one word.
+    const inner = (key ? part.slice(1, -1) : part).split(/((?<!\d)\s+|\s+(?!\d{3}(?!\d)))/).map(w => {
       if (!w || /^\s+$/.test(w)) return w ? ' ' : ''
       const piece = (x, n) => `<span class="w in" style="--at:${(at + n * step).toFixed(3)}s">${safe(x)}</span>`
       if (!letters) return piece(w, i++)
@@ -58,7 +59,8 @@ const quote = () => { const e = el('div', 'quote'); e.append(title(C.title, 0.3)
 const rule = at => { const e = el('div', 'rule wide-in'); e.style.setProperty('--at', at + 's'); return e }
 function count(number, unit) {
   const e = el('div', 'num in'); e.style.setProperty('--at', '0.1s')
-  const text = String(number ?? ''), found = text.replace(/\s/g, '').match(/\d+(?:[.,]\d+)?/)
+  // "1,200,000", "250.000": groups of three are one figure; in English "3.141" is not.
+  const text = String(number ?? ''), found = text.replace(/\s/g, '').replace(/[1-9]\d{0,2}([.,])\d{3}(?:\1\d{3})*(?!\d)/, (m, mark) => F.language === 'en' && mark === '.' ? m : m.replace(/[.,]/g, '')).match(/\d+(?:[.,]\d+)?/)
   e.dataset.full = text + (unit ? ' ' + unit : '')
   e.textContent = e.dataset.full
   if (found) {
@@ -87,9 +89,16 @@ function sides() {
   return box
 }
 function bars() {
-  const all = C.bars || [], top = Math.max(1e-9, ...all.map(b => +b.value || 0)), box = el('div', 'bars')
+  const all = C.bars || [], top = Math.max(1e-9, ...all.map(b => +b.value || 0))
+  // Names too long to stand side by side: the bars lie, each under its name.
+  const each = (F.w / u - (F.h > F.w * 1.1 ? 16 : 24) - (S.plate && S.plate !== 'none' ? 12 : 0)) / Math.max(1, all.length) - 3
+  const lie = all.some(b => Math.max(String(b.label).length * 2.3, String(b.text ?? b.value).length * 3.5) > each), box = el('div', lie ? 'bars lie' : 'bars')
   all.forEach((b, i) => {
     const e = el('div', +b.value === top ? 'top' : ''), at = 0.5 + i * 0.14
+    if (lie) {
+      e.innerHTML = `<span class="in" style="--at:${at}s">${safe(b.label)}</span><u class="in" style="--at:${at + 0.4}s">${safe(b.text ?? b.value)}</u><s class="wide-in" style="--at:${at}s;width:${Math.max(2, 100 * (+b.value || 0) / top)}%"></s>`
+      return box.append(e)
+    }
     e.innerHTML = `<u class="in" style="--at:${at + 0.5}s">${safe(b.text ?? b.value)}</u><s class="grow" style="--at:${at}s;height:${Math.max(3, 74 * (+b.value || 0) / top)}%"></s><span>${safe(b.label)}</span>`
     box.append(e)
   })
@@ -225,9 +234,14 @@ function shrink(stage) {
 }
 /** Words too long for the frame get smaller, never cut. */
 function fit(stage) {
-  const h = [...stage.querySelectorAll('h1, li, .num, .two p')], loose = u * 2.5, room = () => stage.scrollHeight <= stage.clientHeight + loose && h.every(e => e.scrollWidth <= e.clientWidth + 2) && stage.scrollWidth <= stage.clientWidth + loose
+  // A figure never wraps, so it is brought to the width it has before anything else gets smaller for it.
+  stage.querySelectorAll('.num').forEach(e => {
+    const p = e.parentElement, s = getComputedStyle(p), free = (p.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) * (p.matches('.row') && F.w > F.h ? 0.6 : 1)
+    if (e.scrollWidth > free) e.dataset.size = e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * free / e.scrollWidth + 'px'
+  })
+  const h = [...stage.querySelectorAll('h1, li, .num, .two p, .two h2, .bars span, .bars u')], loose = u * 2.5, room = () => stage.scrollHeight <= stage.clientHeight + loose && h.every(e => e.scrollWidth <= e.clientWidth + 2) && stage.scrollWidth <= stage.clientWidth + loose
   document.getAnimations().forEach(a => { a.pause(); a.currentTime = 1e6 })
-  for (let k = 1; k > 0.4 && !room(); k -= 0.06) h.concat([...stage.querySelectorAll('.art, .bars')]).forEach(e => { e.dataset.size ??= getComputedStyle(e)[e.matches('.art, .bars') ? 'height' : 'fontSize']
+  for (let k = 1; k > 0.4 && !room(); k -= 0.06) h.concat([...stage.querySelectorAll('.art, .bars:not(.lie)')]).forEach(e => { e.dataset.size ??= getComputedStyle(e)[e.matches('.art, .bars') ? 'height' : 'fontSize']
     if (e.matches('.art')) e.style.width = e.style.height = parseFloat(e.dataset.size) * k + 'px'; else if (e.matches('.bars')) e.style.height = parseFloat(e.dataset.size) * k + 'px'; else e.style.fontSize = parseFloat(e.dataset.size) * k + 'px' })
 }
 /** Where the film is: one bar a chapter, filling up; the name of the one that is on. */

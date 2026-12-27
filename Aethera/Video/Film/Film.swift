@@ -65,6 +65,9 @@ struct FilmScene: Codable, Equatable, Identifiable, Sendable {
         var text: String?
     }
 
+    /// What the voice reads.
+    var spoken: String { say.isEmpty ? title.replacingOccurrences(of: "*", with: "") : say }
+
     var id = UUID()
     var kind = Kind.statement
     /// The words on screen; *stars* mark the ones that carry it.

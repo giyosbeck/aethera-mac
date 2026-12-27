@@ -21,6 +21,8 @@ struct VideoEdit: Codable, Equatable, Sendable {
         var hasSound = true
         /// Drawn by Aethera itself: what is said and shown in it, so it can be drawn again.
         var scene: FilmScene?
+        /// The language it was heard in: the words of the edit are counted in that transcript, whatever the setting is later.
+        var heard: String?
     }
 
     /// One piece of a source on the timeline; pieces follow each other without gaps.

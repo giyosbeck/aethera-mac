@@ -10740,6 +10740,134 @@
           }
         }
       }
+    },
+    "A video is still being made": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видео ещё создаётся"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video hali tayyorlanmoqda"
+          }
+        }
+      }
+    },
+    "If you quit now, it is lost and has to be made again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если выйти сейчас, оно пропадёт и его придётся делать заново."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hozir chiqsangiz, u yoʻqoladi va qaytadan qilish kerak boʻladi."
+          }
+        }
+      }
+    },
+    "Quit anyway": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё равно выйти"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baribir chiqish"
+          }
+        }
+      }
+    },
+    "Keep working": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Davom etsin"
+          }
+        }
+      }
+    },
+    "Try again": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ещё раз"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qayta urinish"
+          }
+        }
+      }
+    },
+    "Couldn't read the music file. Choose another one, or take the music off.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать файл музыки. Выберите другой или уберите музыку."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musiqa faylini oʻqib boʻlmadi. Boshqasini tanlang yoki musiqani olib tashlang."
+          }
+        }
+      }
+    },
+    "Some sentences couldn't be said aloud: they are only shown.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Некоторые предложения не удалось озвучить: они только показаны."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ba’zi gaplarni ovoz bilan aytib boʻlmadi: ular faqat koʻrsatiladi."
+          }
+        }
+      }
+    },
+    "The rest is drawn from ready-made layouts.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остальное нарисовано по готовым макетам."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qolgani tayyor andozalar bilan chiziladi."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

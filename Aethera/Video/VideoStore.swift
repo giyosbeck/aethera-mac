@@ -38,9 +38,10 @@ enum VideoPaths {
     static func sweep() { if let testing, !TestHost.isActive { try? FileManager.default.removeItem(at: testing) } }
 
     /// Room for a long video's working copies and the result.
-    static func hasRoom(_ bytes: Int64 = 3_000_000_000) -> Bool {
-        let free = try? cache.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage
-        return (free ?? .max) > bytes
+    static func hasRoom(_ bytes: Int64 = 3_000_000_000, in folder: URL = cache) -> Bool {
+        // The first counts what macOS would clear away for us, and is 0 on any disk but the Mac's own.
+        let free = try? folder.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey])
+        return max(free?.volumeAvailableCapacityForImportantUsage ?? 0, free?.volumeAvailableCapacity.map(Int64.init) ?? 0) > bytes
     }
 }
 
@@ -61,6 +62,10 @@ struct VideoRecord: Codable, Equatable, Identifiable, Sendable {
 }
 
 enum VideoStore {
+    /// Everything written or removed goes through here, one after another: an older state never lands on a newer one, and
+    /// a removed edit doesn't come back.
+    static let line = DispatchQueue(label: "video.store", qos: .utility)
+
     static func load(from folder: URL = VideoPaths.projects) -> [VideoRecord] {
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         return files.filter { $0.pathExtension == "json" }.compactMap { file in
@@ -90,9 +95,15 @@ enum VideoStore {
     /// Working copies nobody opened for days, and fetched videos and transcripts no edit uses any more.
     static func clean(keeping records: [VideoRecord]) {
         MediaCache.clean(VideoPaths.cache)
-        let used = Set(records.flatMap { $0.edit.sources.map(\.url) })
+        // What an app that was closed in the middle of saving left behind.
+        let results = (try? FileManager.default.contentsOfDirectory(at: VideoPaths.results, includingPropertiesForKeys: nil)) ?? []
+        MediaCache.clean(VideoPaths.results, days: 1, except: Set(results.map(\.lastPathComponent).filter { !EditSaver.isPart($0) }))
+        // An edit that can't be read (made by a newer version) still needs its files.
+        let kept = (try? FileManager.default.contentsOfDirectory(at: VideoPaths.projects, includingPropertiesForKeys: nil)) ?? []
+        guard kept.count(where: { $0.pathExtension == "json" }) <= records.count else { return }
+        let sources = records.flatMap(\.edit.sources), used = Set(sources.map(\.url))
         MediaCache.clean(VideoPaths.links, days: 1, except: Set(used.map { $0.deletingLastPathComponent().lastPathComponent }))
-        MediaCache.clean(VideoPaths.speech, days: 5, except: Set(used.map { MediaCache.name($0) + ".plist" }))
+        MediaCache.clean(VideoPaths.speech, days: 5, except: Set(sources.map { SpeechReader.file($0).lastPathComponent }))
         // Films taken off the list, and drawings replaced by later ones.
         let films = (try? FileManager.default.contentsOfDirectory(at: VideoPaths.scenes, includingPropertiesForKeys: nil)) ?? []
         let mine = Set(records.map(\.id.uuidString)), names = Set(used.map(\.lastPathComponent))
@@ -105,7 +116,7 @@ enum SpeechReader {
     static func hear(_ media: SourceMedia, _ source: VideoEdit.Source, language: MediaTranscriber.Language, folder: URL = VideoPaths.speech,
                      stop: StopFlag? = nil, progress: @escaping @Sendable (Double) -> Void = { _ in }) async throws -> SpeechMap {
         guard source.hasSound else { return SpeechMap(words: []) }
-        let file = folder.appendingPathComponent(MediaCache.name(source.url) + ".plist")
+        let language = source.heard.flatMap(MediaTranscriber.Language.init(rawValue:)) ?? language, file = Self.file(source, folder)
         if let data = try? Data(contentsOf: file), let ready = try? PropertyListDecoder().decode(SpeechMap.self, from: data) { return ready }
         guard TinyASR.isInstalled() else { throw MediaTranscriber.Failure.modelMissing }
         let stopped: @Sendable () -> Bool = { stop?.isSet == true }
@@ -117,14 +128,20 @@ enum SpeechReader {
             SpokenWord(text: model == .uzbek ? Subtitles.uzbekLetters($0.word) : $0.word, start: $0.startTime, end: $0.endTime)
         }
         let map = SpeechMap(words: words, levels: SpeechMap.levels(samples), language: model == .uzbek ? "uz" : heard.language).tightened()
-        keep(map, for: source.url, folder: folder)
+        keep(map, for: source, folder: folder)
         return map
     }
 
-    static func keep(_ map: SpeechMap, for url: URL, folder: URL = VideoPaths.speech) {
+    /// Heard in another language, a recording has other words.
+    static func file(_ source: VideoEdit.Source, _ folder: URL = VideoPaths.speech) -> URL {
+        folder.appendingPathComponent(([MediaCache.name(source.url)] + (source.heard.map { [$0] } ?? [])).joined(separator: "-") + ".plist")
+    }
+
+    static func keep(_ map: SpeechMap, for source: VideoEdit.Source, folder: URL = VideoPaths.speech) {
         let coder = PropertyListEncoder()
         coder.outputFormat = .binary
         guard let data = try? coder.encode(map) else { return }
-        try? data.write(to: VideoPaths.made(folder).appendingPathComponent(MediaCache.name(url) + ".plist"), options: .atomic)
+        VideoPaths.made(folder)
+        try? data.write(to: file(source, folder), options: .atomic)
     }
 }

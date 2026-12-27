@@ -55,10 +55,9 @@ struct SpeechMap: Codable, Equatable, Sendable {
     }
 
     /// Something as loud as the voice between two words: speech the model missed, a laugh, a demo's sound. Never cut.
-    func isLoud(_ from: Double, _ to: Double) -> Bool {
+    private func isLoud(_ from: Double, _ to: Double, _ limit: Float) -> Bool {
         let s = slice(from, to)
         guard !s.isEmpty else { return false }
-        let limit = voice - 8
         return Double(s.lazy.filter { $0 > limit }.count) * Self.step > max(0.25, (to - from) * 0.2)
     }
 
@@ -70,7 +69,9 @@ struct SpeechMap: Codable, Equatable, Sendable {
             gaps.append((a.end + Self.after, b.start - Self.before))
         }
         gaps.append((last.end + Self.after, seconds))
-        return gaps.filter { $0.1 - $0.0 > 0.1 && !isLoud($0.0, $0.1) }.map { $0.0...$0.1 }
+        // Once for all of them: it reads the whole recording.
+        let limit = voice - 8
+        return gaps.filter { $0.1 - $0.0 > 0.1 && !isLoud($0.0, $0.1, limit) }.map { $0.0...$0.1 }
     }
 
     /// "Eee", "um", "ну вот": sounds that carry nothing, in the three languages Aethera hears.

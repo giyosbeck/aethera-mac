@@ -5,7 +5,7 @@ import Vision
 /// Opens a file for editing: what it is, a copy macOS can read when it can't read the file itself, its voice at the speeds
 /// the edit uses, and where the faces are. Working files live in the cache folder and are only ever copies.
 enum SourceReader {
-    enum Failure: Error, Equatable { case unreadable, noPicture, noDisk }
+    enum Failure: Error, Equatable { case unreadable, noPicture, noMusic, noDisk }
 
     // MARK: Opening
 

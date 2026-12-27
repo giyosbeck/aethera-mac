@@ -69,10 +69,14 @@ enum EditComposer {
 
     // MARK: Tracks
 
-    /// Sources that may lie on one track: the scenes of a film are all alike, and forty tracks would be too many for macOS.
-    private static func groups(_ edit: VideoEdit) -> [Set<Int>] {
+    /// Sources that may lie on one track: a film has forty scenes and a trip as many clips, and forty tracks are too many for
+    /// macOS. Many files share two tracks, taking turns.
+    static func groups(_ edit: VideoEdit) -> [Set<Int>] {
         let used = Set(edit.clips.map(\.source)), scenes = used.filter { edit.source($0)?.scene != nil }
-        return used.subtracting(scenes).sorted().map { [$0] } + (scenes.isEmpty ? [] : [scenes])
+        let files = used.subtracting(scenes).sorted()
+        let apart = files.count <= 4 ? files.map { Set([$0]) }
+            : [0, 1].map { turn in Set(files.enumerated().filter { $0.offset % 2 == turn }.map(\.element)) }
+        return apart + (scenes.isEmpty ? [] : [scenes])
     }
 
     /// One picture track per group, with gaps where another one plays.
@@ -84,9 +88,9 @@ enum EditComposer {
             else { throw Failure.nothing }
             let segments = pieces(edit, group) { clip, target in
                 let m = media[clip.source]!
-                return AVCompositionTrackSegment(url: m.url, trackID: m.videoTrack,
-                                                 sourceTimeRange: CMTimeRange(start: time(clip.start), duration: time(clip.end - clip.start)),
-                                                 targetTimeRange: target)
+                return [AVCompositionTrackSegment(url: m.url, trackID: m.videoTrack,
+                                                  sourceTimeRange: CMTimeRange(start: time(clip.start), duration: time(clip.end - clip.start)),
+                                                  targetTimeRange: target)]
             }
             try track.validateSegments(segments)
             track.segments = segments
@@ -102,12 +106,14 @@ enum EditComposer {
             guard group.contains(where: { media[$0]?.voices.isEmpty == false }),
                   let track = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else { return nil }
             let segments = pieces(edit, group) { clip, target in
-                guard let v = media[clip.source]?.voices[SourceMedia.key(clip.speed)] else { return AVCompositionTrackSegment(timeRange: target) }
+                guard let v = media[clip.source]?.voices[SourceMedia.key(clip.speed)] else { return [AVCompositionTrackSegment(timeRange: target)] }
                 let start = time(clip.start / clip.speed)
-                // The sound of a file may end a little before its picture.
-                guard (start + target.duration).seconds <= v.seconds else { return AVCompositionTrackSegment(timeRange: target) }
-                return AVCompositionTrackSegment(url: v.url, trackID: v.track,
-                                                 sourceTimeRange: CMTimeRange(start: start, duration: target.duration), targetTimeRange: target)
+                // The sound of most files ends a little before their picture: what there is plays, the rest is silence.
+                let left = CMTime(value: Int64(v.seconds * VideoEdit.samples), timescale: scale) - start, length = min(left, target.duration)
+                guard length > .zero else { return [AVCompositionTrackSegment(timeRange: target)] }
+                let sound = AVCompositionTrackSegment(url: v.url, trackID: v.track, sourceTimeRange: CMTimeRange(start: start, duration: length),
+                                                      targetTimeRange: CMTimeRange(start: target.start, duration: length))
+                return [sound] + (length < target.duration ? [AVCompositionTrackSegment(timeRange: CMTimeRange(start: target.start + length, end: target.end))] : [])
             }
             try track.validateSegments(segments)
             track.segments = segments
@@ -116,10 +122,10 @@ enum EditComposer {
     }
 
     private static func pieces(_ edit: VideoEdit, _ sources: Set<Int>,
-                               _ make: (VideoEdit.Clip, CMTimeRange) -> AVCompositionTrackSegment) -> [AVCompositionTrackSegment] {
-        edit.placed.map { p in
+                               _ make: (VideoEdit.Clip, CMTimeRange) -> [AVCompositionTrackSegment]) -> [AVCompositionTrackSegment] {
+        edit.placed.flatMap { p in
             let target = CMTimeRange(start: time(p.at), duration: time(p.clip.length))
-            return sources.contains(p.clip.source) ? make(p.clip, target) : AVCompositionTrackSegment(timeRange: target)
+            return sources.contains(p.clip.source) ? make(p.clip, target) : [AVCompositionTrackSegment(timeRange: target)]
         }
     }
 

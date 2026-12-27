@@ -51,12 +51,12 @@ actor LinkFetcher {
         return ready
     }
 
-    /// Every option is ours: no settings file, no plug-ins, no playlist, no live stream; H.264 up to 1080p, which every Mac
-    /// plays without converting.
+    /// Every option is ours: no settings file, no plug-ins, no playlist, no live stream; H.264, which every Mac
+    /// plays without converting, 1080 on the short side (a Short is 1080 × 1920).
     static func arguments(_ link: VideoLink, deno: URL, to folder: URL, ffmpeg: URL? = FFmpegAudio.bundled) -> [String] {
         ["--ignore-config", "--no-plugin-dirs", "--no-playlist", "--no-cache-dir", "--no-warnings", "--newline", "--no-mtime",
          "--js-runtimes", "deno:" + deno.path, "--match-filters", "!is_live & duration<\(Int(mostSeconds))", "--max-filesize", mostBytes,
-         "-f", "bv*[vcodec^=avc1][height<=1080]+ba[ext=m4a]/b[ext=mp4]/bv*[height<=1080]+ba/b", "--merge-output-format", "mp4",
+         "-f", "bv*[vcodec^=avc1]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b", "-S", "res:1080", "--merge-output-format", "mp4",
          "--restrict-filenames", "-o", folder.path + "/video.%(ext)s", "--print-to-file", "%(title)s", folder.path + "/title.txt"]
             + (ffmpeg.map { ["--ffmpeg-location", $0.path] } ?? []) + ["--", link.url.absoluteString]
     }
@@ -89,9 +89,10 @@ actor LinkFetcher {
         if FileManager.default.isExecutableFile(atPath: program.path) { return program }
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            let (sums, _) = try await URLSession.shared.data(from: tool.release.appendingPathComponent(tool.sums))
+            let stop = stop ?? StopFlag()
+            let (sums, _) = try await stop.until { try await URLSession.shared.data(from: tool.release.appendingPathComponent(tool.sums)) }
             guard let wanted = Self.sum(of: tool.asset, in: String(decoding: sums, as: UTF8.self)) else { throw Failure.tools }
-            let (file, _) = try await URLSession.shared.download(from: tool.release.appendingPathComponent(tool.asset))
+            let (file, _) = try await stop.until { try await URLSession.shared.download(from: tool.release.appendingPathComponent(tool.asset)) }
             defer { try? FileManager.default.removeItem(at: file) }
             progress(0.9)
             guard try Self.sha256(file) == wanted else { throw Failure.tools }

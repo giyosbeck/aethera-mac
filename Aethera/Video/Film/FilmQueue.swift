@@ -15,8 +15,9 @@ extension VideoQueue {
     func film(_ task: FilmOrder.Task, _ project: VideoProject) async throws {
         let stop = project.stop
         project.stage = .writing
-        let (film, note) = try await maker.script(task)
+        let (film, note) = try await maker.script(task, stop)
         (project.film, project.note, project.name) = (film, note, film.title)
+        onScript(task.topic)
         try stop.check()
 
         // The words on screen are the words said: captions would only repeat them.
@@ -24,8 +25,12 @@ extension VideoQueue {
         var speeches: [FilmSpeech] = []
         for (i, scene) in film.scenes.enumerated() {
             project.stage = .voicing(Double(i) / Double(film.scenes.count))
-            speeches.append(try await maker.speak(scene.say.isEmpty ? scene.title : scene.say, film))
+            speeches.append(try await maker.speak(scene.spoken, film))
             try stop.check()
+        }
+        if speeches.contains(where: \.mute) {
+            guard !speeches.allSatisfy(\.mute) else { throw FilmMaker.Failure.noVoice(film.language) }
+            project.add(note: String(localized: "Some sentences couldn't be said aloud: they are only shown."))
         }
         let takes = try await draw(shots(film, task, speeches, captions), project)
         project.stage = .editing
@@ -53,10 +58,15 @@ extension VideoQueue {
     private func draw(_ shots: [FilmMaker.Shot], _ project: VideoProject) async throws -> [FilmMaker.Take] {
         let folder = VideoPaths.scenes(project.id), stop = project.stop, maker = maker
         let progress = DrawingProgress(shots.map(\.speech.seconds)) { project.stage = .drawing($0) }
-        var done: [Int: FilmMaker.Take] = [:], shown = 0, next = 0
+        var done: [Int: FilmMaker.Take] = [:], shown = 0, next = 0, refusals = 0, told = false
         func finished(_ i: Int, _ take: FilmMaker.Take) {
             done[i] = take
             progress.part(i, 1)
+            if let why = take.refused {
+                refusals += why == .timeout || why == .empty ? 1 : 2
+                if refusals >= 2, !told { project.add(note: VideoProject.message(why) + " " + String(localized: "The rest is drawn from ready-made layouts.")) }
+                told = refusals >= 2
+            }
             // In the film's own order: nobody is shown the third scene before the second.
             let ready = (0..<shots.count).map { done[$0] }.prefix { $0 != nil }.compactMap(\.self)
             guard ready.count > shown else { return }
@@ -69,7 +79,13 @@ extension VideoQueue {
                 while next < shots.count {
                     let i = next
                     next += 1
-                    finished(i, try await maker.take(shots[i], id: i, in: folder, stop: stop) { progress.part(i, $0) })
+                    var shot = shots[i]
+                    // An AI without credit, or one that doesn't answer, is not asked forty times.
+                    shot.asksAI = refusals < 2
+                    do { finished(i, try await maker.take(shot, id: i, in: folder, stop: stop) { progress.part(i, $0) }) } catch {
+                        next = shots.count
+                        throw error
+                    }
                 }
             }
         }
@@ -87,30 +103,36 @@ extension VideoQueue {
     func redraw(_ clip: UUID, of project: VideoProject, as changed: FilmScene, wish: String = "") {
         guard !project.stage.isWorking, let edit = project.edit, let at = edit.clips.firstIndex(where: { $0.id == clip }),
               let film = project.film, let style = FilmStyle.named(film.style) else { return }
-        project.stop = StopFlag()
+        let stop = StopFlag()
+        project.stop = stop
         project.note = nil
         project.stage = .writing
         Task {
             do {
                 var scene = changed
-                if !wish.isEmpty { scene = try await maker.writer.change(scene, wish, film) }
+                if !wish.isEmpty { scene = try await stop.until { [scene, writer = maker.writer] in try await writer.change(scene, wish, film) } }
                 // The old drawing shows the old words.
                 scene.html = nil
                 project.stage = .voicing(0)
-                let speech = try await maker.speak(scene.say.isEmpty ? scene.title : scene.say, film)
+                let speech = try await maker.speak(scene.spoken, film)
                 let scenes = edit.clips.map { edit.source($0.source)?.scene ?? FilmScene() }
                 let chapters = style.chapters == true || edit.seconds > 100 ? FilmMaker.chapters(scenes, edit.clips.map(\.length)) : []
-                let shot = FilmMaker.Shot(scene: scene, style: style, film: film, speech: speech, start: edit.placed[at].at, captions: edit.captions != nil,
+                // "Show it as a map" is a drawing only the AI can make, whatever the rest of the film is drawn with.
+                var drawn = film
+                if !wish.isEmpty { drawn.drawnByAI = true }
+                let shot = FilmMaker.Shot(scene: scene, style: style, film: drawn, speech: speech, start: edit.placed[at].at, captions: edit.captions != nil,
                                           last: at == edit.clips.count - 1, chapters: chapters, before: at > 0 ? scenes[at - 1].show : "", wish: wish)
                 project.stage = .drawing(0)
                 let id = (edit.sources.map(\.id).max() ?? 0) + 1
-                let take = try await maker.take(shot, id: id, in: VideoPaths.scenes(project.id), stop: project.stop) { project.stage = .drawing($0) }
+                let take = try await maker.take(shot, id: id, in: VideoPaths.scenes(project.id), stop: stop) { project.stage = .drawing($0) }
                 project.know(take.speech, id, take.media)
+                project.note = take.refused.map(VideoProject.message)
                 project.stage = .ready
                 project.apply([.scene(take.source, clip: clip)], byAI: true)
             } catch {
                 project.note = error is CancellationError ? nil : VideoProject.message(error)
                 project.stage = .ready
+                project.stop = StopFlag()
             }
             if !running { maker.rest() }
         }
@@ -133,10 +155,6 @@ private final class DrawingProgress {
         parts[i] = max(parts[i], done)
         show(zip(parts, seconds).reduce(0) { $0 + $1.0 * $1.1 } / max(0.001, seconds.reduce(0, +)))
     }
-}
-
-extension StopFlag {
-    func check() throws { if isSet { throw CancellationError() } }
 }
 
 extension VideoEdit {

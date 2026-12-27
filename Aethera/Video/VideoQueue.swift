@@ -17,12 +17,26 @@ final class VideoQueue {
             if let project = opened { reopen(project) }
         }
     }
-    private(set) var running = false
+    private(set) var running = false {
+        didSet {
+            // The Mac doesn't fall asleep over a video that is being made; the screen may.
+            if running, awake == nil { awake = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "Making a video") }
+            if !running, let was = awake {
+                ProcessInfo.processInfo.endActivity(was)
+                awake = nil
+            }
+        }
+    }
+    @ObservationIgnored private var awake: NSObjectProtocol?
     enum Job { case edit(VideoOrder.Task), film(FilmOrder.Task) }
     @ObservationIgnored private var line: [(job: Job, lead: VideoProject)] = []
     @ObservationIgnored let maker: FilmMaker
     /// A finished file for the Works page.
     @ObservationIgnored var onMade: (URL) -> Void = { _ in }
+    /// The script of this topic is written: the words have been used.
+    @ObservationIgnored var onScript: (String) -> Void = { _ in }
+    /// What was asked for, while the app runs: a video that failed can be tried again.
+    private var asked: [VideoProject.ID: Job] = [:]
     @ObservationIgnored private let director: Director
     @ObservationIgnored private let language: @Sendable () -> MediaTranscriber.Language
     @ObservationIgnored private var loaded = false
@@ -50,9 +64,27 @@ final class VideoQueue {
     func add(_ new: [(Job, VideoProject)]) {
         projects.insert(contentsOf: new.map { kept($0.1) }, at: 0)
         line += new.map { ($0.0, $0.1) }
+        for (job, project) in new { asked[project.id] = job }
         // One video: straight to where it can be watched.
         if new.count == 1 { open = new[0].1.id }
         next()
+    }
+
+    /// Nothing came of it, and what was asked for is still known.
+    func canRetry(_ project: VideoProject) -> Bool { project.stage.isOver && project.edit == nil && asked[project.id] != nil }
+
+    func retry(_ project: VideoProject) {
+        guard canRetry(project), let job = asked[project.id] else { return }
+        (project.stage, project.note, project.stop) = (.waiting, nil, StopFlag())
+        line.append((job, project))
+        next()
+    }
+
+    /// The app is about to quit: programs it started end with it, and the last step is on the disk.
+    func close() {
+        for project in projects { project.stop.set() }
+        line = []
+        VideoStore.line.sync {}
     }
 
     func cancel(_ project: VideoProject) {
@@ -66,13 +98,14 @@ final class VideoQueue {
         cancel(project)
         if open == project.id { open = nil }
         projects.removeAll { $0 === project }
-        VideoStore.remove(project.id)
+        asked[project.id] = nil
+        VideoStore.line.async { [id = project.id] in VideoStore.remove(id) }
     }
 
     private func kept(_ project: VideoProject) -> VideoProject {
         project.keep = { p in
             guard let record = p.record else { return }
-            Task.detached(priority: .utility) { VideoStore.save(record) }
+            VideoStore.line.async { VideoStore.save(record) }
         }
         return project
     }
@@ -117,6 +150,8 @@ final class VideoQueue {
             let kind = (error as? LLMError)?.kind ?? "\((error as NSError).domain) \((error as NSError).code)"
             Log.app.error("video not made: \(kind, privacy: .public) \(String(describing: error), privacy: .private)")
         }
+        // Stopped is not finished: what was made can still be changed and saved.
+        project.stop = StopFlag()
     }
 
     private struct Ready {
@@ -128,7 +163,7 @@ final class VideoQueue {
     /// Fetched, opened and heard.
     private func prepare(_ task: VideoOrder.Task, _ lead: VideoProject) async throws -> Ready {
         var sources: [VideoEdit.Source] = [], media: [Int: SourceMedia] = [:], context = EditContext()
-        let count = Double(task.inputs.count), stop = lead.stop
+        let count = Double(task.inputs.count), stop = lead.stop, language = language()
         for (i, input) in task.inputs.enumerated() {
             @Sendable func part(_ p: Double) -> Double { (Double(i) + p) / count }
             let url: URL
@@ -143,9 +178,10 @@ final class VideoQueue {
                 if task.inputs.count == 1 { lead.name = got.title }
             }
             lead.stage = .opening(part(0))
-            let (source, one) = try await SourceReader.open(url, id: i, cache: VideoPaths.cache, stop: stop) { p in
+            var (source, one) = try await SourceReader.open(url, id: i, cache: VideoPaths.cache, stop: stop) { p in
                 Task { @MainActor in if case .opening = lead.stage { lead.stage = .opening(part(p)) } }
             }
+            source.heard = language.rawValue
             sources.append(source)
             media[i] = one
             // The footage is on screen while it is being listened to.
@@ -154,13 +190,13 @@ final class VideoQueue {
         for source in sources where task.card.recipe.each == nil {
             lead.stage = .hearing(Double(source.id) / count)
             do {
-                context.speech[source.id] = try await SpeechReader.hear(media[source.id]!, source, language: language(), stop: stop) { p in
+                context.speech[source.id] = try await SpeechReader.hear(media[source.id]!, source, language: language, stop: stop) { p in
                     Task { @MainActor in if case .hearing = lead.stage { lead.stage = .hearing((Double(source.id) + p) / count) } }
                 }
-            } catch let e as MediaTranscriber.Failure {
+            } catch let e where e is MediaTranscriber.Failure || e is MediaAudio.Failure {
                 lead.note = ShelfMediaJob.message(e)
             }
-            if stop.isSet { throw CancellationError() }
+            try stop.check()
         }
         return Ready(edit: VideoEdit(sources: sources), context: context, media: media)
     }
@@ -173,7 +209,9 @@ final class VideoQueue {
         let wanted: Int = switch task.count { case .one: 1; case .some(let n): n; case .all: 10 }
         var moments: [Director.Moment] = []
         do {
-            moments = try await director.moments(wanted, seconds: length, brief: task.card.brief, wanted: task.wanted, edit: ready.edit, context: ready.context)
+            moments = try await lead.stop.until { [director] in
+                try await director.moments(wanted, seconds: length, brief: task.card.brief, wanted: task.wanted, edit: ready.edit, context: ready.context)
+            }
         } catch let e where !(e is CancellationError) {
             // Honest: without an AI nobody can say which minute is the best one.
             lead.note = VideoProject.message(e) + " " + String(localized: "The whole video was edited instead of its best part.")
@@ -215,7 +253,9 @@ final class VideoQueue {
         project.stage = .thinking
         do {
             let titles = task.card.recipe.titles.subtracting(hooked ? [.hook] : [])
-            let plan = try await director.plan(brief: task.card.brief, wanted: task.wanted, titles: titles, edit: edit, context: project.context)
+            let plan = try await project.stop.until { [director, context = project.context] in
+                try await director.plan(brief: task.card.brief, wanted: task.wanted, titles: titles, edit: edit, context: context)
+            }
             project.stage = .editing
             await project.perform(plan.ops)
             project.note = plan.note ?? project.note
@@ -243,16 +283,18 @@ final class VideoQueue {
         let folder = VideoPaths.made(VideoPaths.results)
         guard let target = MediaTranscriber.free(Self.fileName(project), "mp4", in: folder) else { throw MediaTranscriber.Failure.cannotWrite }
         let ready = try await project.composed(edit)
-        try await EditSaver.save(ready, to: target, progress: { p in
+        let file = try await EditSaver.save(ready, to: target, progress: { p in
             Task { @MainActor in if case .saving(let was) = project.stage, p > was + 0.005 { project.stage = .saving(p) } }
         }, stop: project.stop)
         // What was written is opened again: a file that is too short is a failure, not a result.
-        let length = try await AVURLAsset(url: target).load(.duration).seconds
+        let length = try await AVURLAsset(url: file).load(.duration).seconds
         guard abs(length - edit.seconds) < 0.5 else { throw EditSaver.Failure.failed("\(length) s of \(edit.seconds) s") }
         await poster(project, edit)
-        project.saved(target)
+        project.saved(file)
+        // Stop pressed on the last frame came too late, and must not stop what is done next.
+        project.stop = StopFlag()
         project.stage = .ready
-        onMade(target)
+        onMade(file)
     }
 
     /// "Save again" beside the player.
@@ -290,6 +332,7 @@ final class VideoQueue {
                     context.speech[source.id] = try? await SpeechReader.hear(media[source.id]!, source, language: language(), stop: project.stop) { p in
                         Task { @MainActor in if project.stage != .ready { project.stage = .hearing(p) } }
                     }
+                    try project.stop.check()
                 }
                 project.begin(edit, context, media)
                 project.stage = .ready

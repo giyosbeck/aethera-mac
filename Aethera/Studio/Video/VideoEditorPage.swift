@@ -44,6 +44,8 @@ struct VideoEditorPage: View {
             else if working { ProgressView().controlSize(.small) }
             if project.stage.isWorking {
                 Button("Stop") { videos.cancel(project) }.buttonStyle(.glassSecondary)
+            } else if videos.canRetry(project) {
+                Button("Try again", systemImage: "arrow.clockwise") { videos.retry(project) }.buttonStyle(.glassPrimary)
             } else {
                 if let file = project.file {
                     Button("Show in Finder", systemImage: "folder") { NSWorkspace.shared.activateFileViewerSelecting([file]) }.buttonStyle(.glassSecondary)
@@ -65,7 +67,7 @@ struct VideoEditorPage: View {
             PlayerSurface(player: project.player)
             if !project.isOpen {
                 VStack(spacing: Tokens.Space.m) {
-                    if case .failed = project.stage { Image(systemName: "exclamationmark.triangle").font(Tokens.Text.largeTitle) } else { ProgressView().controlSize(.large) }
+                    if let symbol = project.stage.symbol { Image(systemName: symbol).font(Tokens.Text.largeTitle) } else { ProgressView().controlSize(.large) }
                     Text(project.stage.title).font(Tokens.Text.body)
                 }
                 .foregroundStyle(Tokens.Video.onPicture).environment(\.colorScheme, .dark)
@@ -104,7 +106,8 @@ struct VideoEditorPage: View {
             RowButton(symbol: "scissors", label: "Split here (B)") { project.apply([.split(at: project.time)]) }
                 .keyboardShortcut("b", modifiers: []).disabled(working)
             RowButton(symbol: "trash", label: "Remove the chosen piece") { if let id = project.selected { project.apply([.removeClip(id)]) } }
-                .keyboardShortcut(.delete, modifiers: []).disabled(project.selected == nil || working)
+                // `.delete` is another code than the one the ⌫ key sends.
+                .keyboardShortcut("\u{7F}", modifiers: []).disabled(project.selected == nil || working)
         }
     }
 

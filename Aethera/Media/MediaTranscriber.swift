@@ -168,4 +168,20 @@ final class StopFlag: @unchecked Sendable {
     private var stopped = false
     var isSet: Bool { lock.withLock { stopped } }
     func set() { lock.withLock { stopped = true } }
+
+    func check() throws { if isSet { throw CancellationError() } }
+
+    /// Work that knows nothing of this flag (an AI's answer, a download), given up as soon as the person presses Stop.
+    func until<T: Sendable>(_ work: @escaping @Sendable () async throws -> T) async throws -> T {
+        try check()
+        return try await withThrowingTaskGroup(of: T.self) { both in
+            both.addTask(operation: work)
+            both.addTask {
+                while !self.isSet { try await Task.sleep(for: .milliseconds(150)) }
+                throw CancellationError()
+            }
+            defer { both.cancelAll() }
+            return try await both.next()!
+        }
+    }
 }

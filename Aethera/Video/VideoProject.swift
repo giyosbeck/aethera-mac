@@ -20,6 +20,17 @@ final class VideoProject: Identifiable {
             default: true
             }
         }
+
+        /// It ended without a video.
+        var isOver: Bool { symbol != nil }
+
+        var symbol: String? {
+            switch self {
+            case .failed: "exclamationmark.triangle"
+            case .stopped: "stop.circle"
+            default: nil
+            }
+        }
     }
 
     let id: UUID
@@ -86,6 +97,9 @@ final class VideoProject: Identifiable {
         (self.context, self.media) = (context, media)
         update()
     }
+
+    /// One more thing worth knowing, beside what is already said.
+    func add(note more: String) { note = [note, more].compactMap(\.self).joined(separator: " ") }
 
     func forget() { (history, built) = (nil, nil) }
 
@@ -230,8 +244,12 @@ final class VideoProject: Identifiable {
         for source in edit.sources where source.hasSound {
             for speed in Set(edit.clips.filter { $0.source == source.id }.map(\.speed)) { try await voice(source.id, speed) }
         }
-        if let wanted = edit.music?.url, music?.url != wanted, let voice = try? await SourceReader.music(wanted, cache: VideoPaths.cache) {
-            music = (wanted, voice)
+        if let wanted = edit.music?.url, music?.url != wanted {
+            do { music = (wanted, try await SourceReader.music(wanted, cache: VideoPaths.cache, stop: stop)) } catch {
+                try stop.check()
+                // The player goes on without it; a finished video without its music would pass for a good one.
+                if longSide == nil { throw SourceReader.Failure.noMusic }
+            }
         }
         let (context, media, voice) = (context, media, edit.music.flatMap { m in music?.url == m.url ? music?.voice : nil })
         return try await Task.detached(priority: .userInitiated) {
@@ -258,6 +276,7 @@ final class VideoProject: Identifiable {
         case let e as LLMError: e.message
         case is CancellationError: String(localized: "Stopped.")
         case SourceReader.Failure.noPicture, SourceReader.Failure.unreadable: String(localized: "Couldn't read this video.")
+        case SourceReader.Failure.noMusic: String(localized: "Couldn't read the music file. Choose another one, or take the music off.")
         case SourceReader.Failure.noDisk: String(localized: "Not enough free space on the disk.")
         case LinkFetcher.Failure.tools: String(localized: "Couldn't fetch the downloader. Check the internet and try again.")
         case LinkFetcher.Failure.tooLong: String(localized: "This video is longer than 4 hours.")
@@ -268,7 +287,7 @@ final class VideoProject: Identifiable {
         case FilmMaker.Failure.noVoice: String(localized: "The voice couldn't be loaded.")
         case Director.Failure.unreadable, FilmWriter.Failure.unreadable: String(localized: "The AI's answer couldn't be used. Try again.")
         case is MediaTranscriber.Failure: ShelfMediaJob.message(error)
-        case VideoFFmpeg.Failure.failed(let why): String(localized: "Something went wrong: \(why.split(separator: "\n").last.map(String.init) ?? "")")
+        case VideoFFmpeg.Failure.failed(let why), EditSaver.Failure.failed(let why), FilmRenderer.Failure.failed(let why): String(localized: "Something went wrong: \(why.split(separator: "\n").last.map(String.init) ?? "")")
         default: String(localized: "Something went wrong: \(error.localizedDescription)")
         }
     }

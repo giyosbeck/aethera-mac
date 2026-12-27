@@ -120,6 +120,7 @@ final class AppWindowState {
         self.workFiles = workFiles
         conversations = ConversationStore(memory: memory, send: send)
         maker.onMade = { [weak self] _ in Task { await self?.loadWorks() } }
+        videos.onScript = { [weak self] topic in if self?.film.words == topic { self?.film.topic = "" } }
         videos.onMade = { [weak self] file in
             WorksLog.add(file)
             Task { await self?.loadWorks() }
