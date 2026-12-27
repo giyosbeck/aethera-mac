@@ -21,9 +21,12 @@ struct VideoInsert: Codable, Equatable, Sendable, Identifiable {
     var place = Place.whole
     /// A `FilmStyle`'s id.
     var style: String
+    /// How fast the footage was played when it was drawn: its points come in with the words at any speed.
+    var speed: Double?
 
     /// Gone before it is understood.
     static let shortest = 1.2
+    static let blink = 0.8
 }
 
 extension VideoInsert.Place {
@@ -41,6 +44,8 @@ extension VideoInsert.Place {
 struct ShownInsert: Equatable, Sendable {
     let insert: VideoInsert
     let range: ClosedRange<Double>
+    /// Seconds of the drawing for one on the timeline.
+    var rate = 1.0
     /// It slides in and out; right after another drawing it is simply there.
     var enters = true
     var leaves = true
@@ -85,14 +90,19 @@ extension VideoEdit {
     /// The drawings one after another: each ends where its own film does, or where the next one begins.
     var shownInserts: [ShownInsert] {
         let all = (inserts ?? []).compactMap { i in room(for: i).map { (insert: i, range: $0) } }.sorted { $0.range.lowerBound < $1.range.lowerBound }
-        let shown = all.enumerated().compactMap { n, one -> ShownInsert? in
-            let next = n + 1 < all.count ? all[n + 1].range.lowerBound : .infinity
-            let end = min(one.range.upperBound, one.range.lowerBound + (source(one.insert.source)?.seconds ?? 0), next)
-            return end - one.range.lowerBound >= VideoInsert.shortest ? ShownInsert(insert: one.insert, range: one.range.lowerBound...end) : nil
+        var shown: [ShownInsert] = []
+        for (n, one) in all.enumerated() {
+            let next = all.dropFirst(n + 1).first, rate = rate(one.insert), long = (source(one.insert.source)?.seconds ?? 0) / rate
+            // The speaker for the blink between two drawings is a flash: one stays a little longer or the next comes sooner.
+            let before = shown.last.flatMap { $0.insert.place == one.insert.place ? $0.range.upperBound : nil } ?? -.infinity
+            let start = one.range.lowerBound - before < VideoInsert.blink / 4 ? before : one.range.lowerBound
+            var end = min(one.range.upperBound, start + long, next?.range.lowerBound ?? .infinity)
+            if let next, next.insert.place == one.insert.place, next.range.lowerBound - end < VideoInsert.blink { end = min(start + long, next.range.lowerBound) }
+            if end - start >= VideoInsert.shortest { shown.append(ShownInsert(insert: one.insert, range: start...end, rate: rate)) }
         }
         func joined(_ a: ShownInsert?, _ b: ShownInsert?) -> Bool {
             guard let a, let b else { return false }
-            return a.insert.place == b.insert.place && b.range.lowerBound - a.range.upperBound < 0.15
+            return a.insert.place == b.insert.place && b.range.lowerBound - a.range.upperBound < 0.01
         }
         return shown.enumerated().map { n, one in
             var one = one
@@ -101,4 +111,12 @@ extension VideoEdit {
             return one
         }
     }
+
+    private func rate(_ insert: VideoInsert) -> Double {
+        guard let drawn = insert.speed, drawn > 0, let now = speed(of: insert.over, at: insert.from) else { return 1 }
+        return now / drawn
+    }
+
+    /// Of the piece in which this moment is, or of the first one after it.
+    func speed(of source: Int, at time: Double) -> Double? { clips.first { $0.source == source && $0.end > time + 0.02 }?.speed }
 }

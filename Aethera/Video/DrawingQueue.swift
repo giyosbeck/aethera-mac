@@ -6,7 +6,10 @@ extension VideoQueue {
     func draw(_ wanted: [VideoDrawing], in project: VideoProject) async throws {
         guard let edit = project.edit else { return }
         let shots = Self.shots(wanted, edit, project.context, name: project.name)
-        guard !shots.isEmpty else { return }
+        guard !shots.isEmpty else {
+            if !wanted.isEmpty { project.add(note: String(localized: "There is no room for a drawing there.")) }
+            return
+        }
         let stop = project.stop, maker = maker
         let progress = DrawingProgress(shots.map(\.shot.speech.seconds)) { project.stage = .drawing($0) }
         var refused = false

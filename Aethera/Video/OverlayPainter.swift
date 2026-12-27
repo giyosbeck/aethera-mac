@@ -34,8 +34,10 @@ final class OverlayPainter: @unchecked Sendable {
 
     /// `height`: where a drawing leaves room for them.
     func caption(_ cue: CaptionCue, index: Int, at time: Double, _ plan: EditPlan, _ frame: CGSize, over drawing: ShownInsert? = nil, height: Double? = nil) -> Layer? {
+        // It slides in from below in a tall frame and from the right in a wide one: only then does it lie under the words.
+        let under = drawing.map { $0.presence(at: time) > (frame.height > frame.width ? 0.35 : 0.9) } ?? false
         let style = CaptionStyle.named(plan.edit.captions?.style ?? "").on(
-            light: drawing.map { FilmStyle.light.contains($0.insert.style) } ?? false, alone: drawing?.insert.place.area(in: frame).size == frame)
+            light: under && drawing.map { FilmStyle.light.contains($0.insert.style) } ?? false, alone: drawing?.insert.place.area(in: frame).size == frame)
         let short = min(frame.width, frame.height)
         let now = cue.words.lastIndex { $0.start <= time } ?? 0
         let state = style.motion == .none ? 0 : now

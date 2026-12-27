@@ -35,13 +35,15 @@ struct VideoDrawing: Equatable, Sendable {
     /// Up to `most` sentences that call for a picture, not too close to each other and never the first one.
     static func plain(_ phrases: [Phrase], _ language: (Int) -> FilmLanguage, most: Int, _ wanted: Recipe.Drawings, captions: Bool) -> [VideoDrawing] {
         var used: Set<String> = [], last: Phrase?
-        return Array(phrases.dropFirst().compactMap { p -> VideoDrawing? in
+        let all = phrases.dropFirst().compactMap { p -> VideoDrawing? in
             guard last.map({ $0.source != p.source || p.start - $0.end > 5 }) ?? true, p.to - p.from >= 2,
                   let one = plain(p, language(p.source), place: wanted.place, style: wanted.style, captions: captions, whole: false),
                   used.insert(one.scene.act ?? one.scene.number ?? "").inserted else { return nil }
             last = p
             return one
-        }.prefix(most))
+        }
+        // Spread over the whole video, not all at its beginning.
+        return all.count > most ? (0..<max(most, 0)).map { all[$0 * all.count / most] } : all
     }
 
     // MARK: Where and how long
@@ -51,14 +53,15 @@ struct VideoDrawing: Equatable, Sendable {
         guard let words = context.speech[source]?.words, words.indices.contains(from), words.indices.contains(to), from <= to,
               let footage = edit.source(source) else { return nil }
         var insert = VideoInsert(source: id, over: source, from: max(0, words[from].start - Self.air.before), until: min(footage.seconds, words[to].end + Self.air.after),
-                                 place: place, style: style ?? edit.inserts?.last?.style ?? Self.usual)
+                                 place: place, style: style ?? edit.inserts?.last?.style ?? Self.usual,
+                                 speed: edit.speed(of: source, at: words[from].start))
         guard edit.stretch(of: source, insert.from, insert.until) != nil else { return nil }
         for _ in 0..<10 {
             let missing = Self.least - (edit.room(for: insert).map { $0.upperBound - $0.lowerBound } ?? 0)
             guard missing > 0.01, insert.until < footage.seconds else { break }
             insert.until = min(footage.seconds, insert.until + max(0.3, missing))
         }
-        insert.until = min(insert.until, insert.from + Self.longest * (edit.clips.first { $0.source == source }?.speed ?? 1))
+        insert.until = min(insert.until, insert.from + Self.longest * (insert.speed ?? 1))
         return edit.room(for: insert) == nil ? nil : insert
     }
 

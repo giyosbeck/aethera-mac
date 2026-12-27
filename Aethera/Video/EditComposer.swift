@@ -110,7 +110,7 @@ enum EditComposer {
             let m = media[one.insert.source]!, target = CMTimeRange(start: max(at, time(one.range.lowerBound)), end: time(one.range.upperBound))
             let gap = target.start > at ? [AVCompositionTrackSegment(timeRange: CMTimeRange(start: at, end: target.start))] : []
             at = target.end
-            return gap + [AVCompositionTrackSegment(url: m.url, trackID: m.videoTrack, sourceTimeRange: CMTimeRange(start: .zero, duration: target.duration),
+            return gap + [AVCompositionTrackSegment(url: m.url, trackID: m.videoTrack, sourceTimeRange: CMTimeRange(start: .zero, duration: CMTimeMultiplyByFloat64(target.duration, multiplier: one.rate)),
                                                     targetTimeRange: target)]
         }
         try track.validateSegments(segments)

@@ -1778,6 +1778,22 @@
         }
       }
     },
+    "There is no room for a drawing there.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для рисунка здесь нет места."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U yerda rasm uchun joy yoʻq."
+          }
+        }
+      }
+    },
     "This file has no sound.": {
       "localizations": {
         "ru": {

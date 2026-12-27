@@ -155,7 +155,7 @@ struct FFmpegAudioTests {
         return out
     }
 
-    private static func run(_ args: [String]) throws {
+    static func run(_ args: [String]) throws {
         let p = Process()
         p.executableURL = ffmpeg
         p.arguments = ["-nostdin", "-hide_banner", "-loglevel", "error", "-y"] + args

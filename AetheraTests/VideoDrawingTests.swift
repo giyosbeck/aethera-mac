@@ -41,7 +41,21 @@ struct VideoDrawingTests {
         let two = Self.with([(4, 9), (8, 12)]).shownInserts
         #expect(two.map(\.range) == [4...8, 8...12])
         #expect(two.map(\.enters) == [true, false] && two.map(\.leaves) == [false, true])
+        let near = Self.with([(4, 7.9), (8, 12), (13, 16)]).shownInserts
+        #expect(near.map(\.range) == [4...8, 8...12, 13...16], "a tenth of a second of the speaker between them would be a flash")
+        #expect(near.map(\.leaves) == [false, true, true])
+        // The second was drawn later, when the first one had no second to spare.
+        #expect(Self.edit.applying([.insert(Self.drawing(1, seconds: 3.9), .init(source: 1, over: 0, from: 4, until: 7.9, style: "atlas")),
+                                    .insert(Self.drawing(2), .init(source: 2, over: 0, from: 8, until: 12, style: "atlas"))]).shownInserts.map(\.range) == [4...7.9, 7.9...12])
         #expect(two[0].presence(at: 4) == 0 && two[0].presence(at: 6) == 1 && two[0].presence(at: 7.99) == 1)
+    }
+
+    @Test("Sped up afterwards, a drawing plays faster too: its points still come in with their words")
+    func rate() throws {
+        let drawn = Self.edit.applying(.insert(Self.drawing(1, seconds: 6), .init(source: 1, over: 0, from: 10, until: 16, style: "atlas", speed: 1)))
+        let fast = drawn.applying(.speed(2, clip: nil)).shownInserts, slow = drawn.applying(.speed(0.5, clip: nil)).shownInserts
+        #expect(drawn.shownInserts.map(\.rate) == [1] && fast.map(\.rate) == [2] && slow.map(\.rate) == [0.5])
+        #expect(fast.map(\.range) == [5...8] && slow.map(\.range) == [20...32])
     }
 
     @Test("The opening line and the closing title have the screen to themselves")
@@ -134,6 +148,32 @@ struct VideoDrawingTests {
         #expect(room.upperBound - room.lowerBound >= VideoDrawing.least - 0.02 && insert.from <= 8 && insert.style == "atlas")
         #expect(one.insert(id: 1, in: Self.edit.applying(.cutTime(from: 7, to: 10)), Self.context) == nil)
         #expect(VideoDrawing(scene: FilmScene(title: "a"), source: 0, from: 50, to: 90).insert(id: 1, in: Self.edit, Self.context) == nil)
+    }
+
+    @Test("A kept video opens though the files of its drawings are gone: of one still in it, and of one taken off as the note advises",
+          .enabled(if: FFmpegAudioTests.installed), .timeLimit(.minutes(1))) @MainActor
+    func reopened() async throws {
+        let clip = VideoPaths.made(VideoPaths.links).appendingPathComponent("\(UUID()).mp4")
+        try FFmpegAudioTests.run(["-f", "lavfi", "-i", "color=c=gray:s=320x180:r=25:d=6", "-c:v", "h264_videotoolbox", clip.path])
+        defer { try? FileManager.default.removeItem(at: clip) }
+        let footage = VideoEdit(sources: [.init(id: 0, url: clip, seconds: 6, width: 320, height: 180, hasSound: false)])
+        let both = footage.applying([.insert(Self.drawing(1), .init(source: 1, over: 0, from: 1, until: 3, style: "atlas")),
+                                     .insert(Self.drawing(2), .init(source: 2, over: 0, from: 4, until: 6, style: "atlas"))])
+        let taken = both.applying(.removeInsert(try #require(both.inserts?.first).id))
+        #expect(taken.sources.count == 3, "undo still needs it")
+
+        let record = VideoRecord(id: UUID(), name: "a", edit: taken)
+        VideoStore.save(record)
+        defer { VideoStore.remove(record.id) }
+        let queue = VideoQueue()
+        queue.load()
+        queue.open = record.id
+        let project = try #require(queue.opened)
+        defer { queue.open = nil }
+        while project.stage != .ready, !project.stage.isOver { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(project.stage == .ready && project.isOpen)
+        #expect(project.note?.contains("Rasm 2") == true && project.note?.contains("Rasm 1") == false)
+        #expect(try await project.composed(taken, longSide: 320).plan.inserts.isEmpty)
     }
 
     // MARK: Who asks for it

@@ -347,13 +347,14 @@ final class VideoQueue {
         Task {
             do {
                 var media: [Int: SourceMedia] = [:], context = EditContext()
-                let drawn = Set((edit.inserts ?? []).map(\.source))
-                for source in edit.sources {
+                let played = Set(edit.clips.map(\.source)), drawn = Set((edit.inserts ?? []).map(\.source))
+                // A drawing that was taken off or drawn anew is still among the sources; nobody needs its file.
+                for source in edit.sources where source.scene == nil || played.union(drawn).contains(source.id) {
                     do {
                         media[source.id] = try await SourceReader.open(source.url, id: source.id, cache: VideoPaths.cache, stop: project.stop).1
-                    } catch let e where drawn.contains(source.id) && !(e is CancellationError) {
-                        // The footage is whole without it.
-                        project.add(note: String(localized: "The drawing “\(source.scene?.name ?? "")” is gone: remove it and draw it again."))
+                    } catch let e where !played.contains(source.id) && !(e is CancellationError) {
+                        // The video is whole without it.
+                        if drawn.contains(source.id) { project.add(note: String(localized: "The drawing “\(source.scene?.name ?? "")” is gone: remove it and draw it again.")) }
                         continue
                     }
                     if project.card?.recipe.each != nil { continue }

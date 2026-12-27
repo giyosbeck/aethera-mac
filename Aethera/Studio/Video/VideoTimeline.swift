@@ -50,7 +50,7 @@ struct VideoTimeline: View {
 
     private var summary: String {
         guard let edit = project.edit else { return "" }
-        let drawn = Set((edit.inserts ?? []).map(\.source)), whole = edit.sources.filter { !drawn.contains($0.id) }.reduce(0) { $0 + $1.seconds }
+        let played = Set(edit.clips.map(\.source)), whole = edit.sources.filter { $0.scene == nil || played.contains($0.id) }.reduce(0) { $0 + $1.seconds }
         return String(localized: "Pieces: \(edit.clips.count) · \(EditOp.time(edit.seconds)) out of \(EditOp.time(whole))")
     }
 

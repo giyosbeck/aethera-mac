@@ -49,7 +49,7 @@ extension Director {
     static func drawings(_ a: DirectorAnswer, phrases: [Phrase], edit: VideoEdit, context: EditContext) -> [VideoDrawing] {
         guard edit.sources.first?.scene == nil else { return [] }
         let byID = Dictionary(phrases.map { ($0.id, $0) }, uniquingKeysWith: { x, _ in x }), style = a.drawLook.flatMap(FilmStyle.named)?.id
-        return (a.draw ?? []).compactMap { d -> VideoDrawing? in
+        return (a.draw ?? []).prefix(Recipe.Drawings.most).compactMap { d -> VideoDrawing? in
             guard let first = byID[d.from], let last = byID[max(d.from, d.to)], first.source == last.source else { return nil }
             var scene = d.scene
             scene.say = (context.speech[first.source]?.words[first.from...last.to] ?? []).map(\.text).joined(separator: " ")

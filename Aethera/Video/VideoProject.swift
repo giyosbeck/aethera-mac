@@ -156,7 +156,7 @@ final class VideoProject: Identifiable {
 
     func ask(_ words: String, director: Director = .init()) {
         work { [self] edit in
-            let plan = try await director.plan(brief: card?.brief ?? StyleCard.words.brief, wanted: words, titles: [], edit: edit, context: context)
+            let plan = try await plan(words, director, edit)
             let changed = await perform(plan.ops)
             note = plan.note ?? (changed || !plan.drawings.isEmpty ? nil : String(localized: "Nothing changed. Say it another way."))
             try await illustrate(self, plan.drawings)
@@ -167,20 +167,30 @@ final class VideoProject: Identifiable {
     func draw(_ phrase: Phrase, director: Director = .init()) {
         work { [self] edit in
             let wish = "One drawing over phrase \(phrase.id), and nothing else: send only \"draw\"."
-            let plan = try? await director.plan(brief: card?.brief ?? StyleCard.words.brief, wanted: wish, titles: [], edit: edit, context: context)
+            var drawings: [VideoDrawing] = []
+            do { drawings = try await plan(wish, director, edit).drawings } catch let e where !(e is CancellationError) {
+                add(note: Self.message(e) + " " + String(localized: "The rest is drawn from ready-made layouts."))
+            }
             let own = VideoDrawing.plain(phrase, Director.language(phrase.source, context), captions: edit.captions != nil)
-            try await illustrate(self, plan.flatMap { $0.drawings.isEmpty ? nil : $0.drawings } ?? [own].compactMap(\.self))
+            try await illustrate(self, drawings.isEmpty ? [own].compactMap(\.self) : drawings)
+        }
+    }
+
+    /// Stop ends the wait for the AI at once.
+    private func plan(_ words: String, _ director: Director, _ edit: VideoEdit) async throws -> (ops: [EditOp], drawings: [VideoDrawing], note: String?) {
+        try await stop.until { [brief = card?.brief ?? StyleCard.words.brief, context] in
+            try await director.plan(brief: brief, wanted: words, titles: [], edit: edit, context: context)
         }
     }
 
     /// Something asked for beside the player: one thing at a time, and Stop ends it.
     private func work(_ what: @escaping (VideoEdit) async throws -> Void) {
         guard !asking, let edit else { return }
-        asking = true
-        note = nil
+        let before = stage
+        (asking, note, stage) = (true, nil, .thinking)
         Task {
-            do { try await what(edit) } catch { note = Self.message(error) }
-            if stage.isWorking { stage = .ready }
+            do { try await what(edit) } catch let e where !(e is CancellationError) { note = Self.message(e) } catch {}
+            if stage.isWorking { stage = before }
             if stop.isSet { stop = StopFlag() }
             asking = false
         }

@@ -70,7 +70,9 @@ struct Recipe: Equatable, Sendable {
         /// A `FilmStyle`'s id.
         var style: String
 
-        func count(_ seconds: Double) -> Int { min(24, max(1, Int((seconds / 60 * often).rounded()))) }
+        /// However long the video and whatever the AI wants: each may cost a request.
+        static let most = 24
+        func count(_ seconds: Double) -> Int { min(Self.most, max(1, Int((seconds / 60 * often).rounded()))) }
     }
 
     var needsAI: Bool { !titles.isEmpty || length != nil || words == .key }
