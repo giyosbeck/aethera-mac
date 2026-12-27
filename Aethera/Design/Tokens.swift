@@ -23,6 +23,7 @@ enum Tokens {
 
     /// Aethera brand palette (company/brand/BRAND.md). Used in onboarding, settings and the app icon.
     enum Brand {
+        static let blue = SwiftUI.Color(red: 0, green: 0, blue: 0xFE / 255)                         // #0000FE, the logo and the app icon
         static let lapis = SwiftUI.Color(red: 0x14 / 255, green: 0x31 / 255, blue: 0x9F / 255)       // #14319F
         static let lapisDeep = SwiftUI.Color(red: 0x0D / 255, green: 0x22 / 255, blue: 0x70 / 255)   // #0D2270
         static let lapisLight = SwiftUI.Color(red: 0x1E / 255, green: 0x42 / 255, blue: 0xC2 / 255)  // icon top
@@ -226,7 +227,7 @@ enum Tokens {
         static let liveEarMedia: CGFloat = 88
         static let liveEar: CGFloat = 100
         /// AE mark height beside words inside the island (190:100 symbol).
-        static let markInline: CGFloat = 13
+        static let markInline: CGFloat = 16
         static let rowHeight: CGFloat = 17
         static let button: CGFloat = 28
         static let icon: CGFloat = 16

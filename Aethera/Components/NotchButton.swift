@@ -6,7 +6,7 @@ struct NotchButton: View {
     enum Role { case plain, primary, danger }
 
     var symbol: String?
-    /// Aethera's own AE mark as the icon (Talk to Aethera, the Aethera window).
+    /// Aethera's own globe mark as the icon (Talk to Aethera, the Aethera window).
     var mark = false
     var title: String?
     var role: Role = .plain
@@ -17,8 +17,8 @@ struct NotchButton: View {
         Button(action: action) {
             HStack(spacing: Tokens.Space.xs) {
                 if mark {
-                    AEMark().fill(foreground)
-                        .frame(width: Tokens.Size.markInline * 1.9, height: Tokens.Size.markInline)
+                    AetheraMark().fill(foreground)
+                        .frame(width: Tokens.Size.markInline, height: Tokens.Size.markInline)
                 }
                 if let symbol { Image(systemName: symbol).font(Tokens.Font.body) }
                 if let title { Text(title).font(Tokens.Font.body) }
