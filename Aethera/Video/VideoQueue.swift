@@ -112,7 +112,11 @@ final class VideoQueue {
 
     private func fail(_ project: VideoProject, _ error: Error) {
         project.stage = error is CancellationError || project.stop.isSet ? .stopped : .failed(VideoProject.message(error))
-        if !(error is CancellationError) { Log.app.error("video not made: \(String(describing: error), privacy: .public)") }
+        // A provider's message can echo the request, a file error names the person's file: publicly the kind only.
+        if !(error is CancellationError) {
+            let kind = (error as? LLMError)?.kind ?? "\((error as NSError).domain) \((error as NSError).code)"
+            Log.app.error("video not made: \(kind, privacy: .public) \(String(describing: error), privacy: .private)")
+        }
     }
 
     private struct Ready {

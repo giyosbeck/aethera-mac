@@ -66,7 +66,7 @@ enum VideoStore {
         return files.filter { $0.pathExtension == "json" }.compactMap { file in
             guard let data = try? Data(contentsOf: file) else { return nil }
             do { return try JSONDecoder().decode(VideoRecord.self, from: data) } catch {
-                Log.app.error("video edit not read: \(error.localizedDescription, privacy: .public)")
+                Log.app.error("video edit not read: \(error.localizedDescription, privacy: .private)")
                 return nil
             }
         }
@@ -75,7 +75,7 @@ enum VideoStore {
 
     static func save(_ record: VideoRecord, to folder: URL = VideoPaths.projects) {
         do { try JSONEncoder().encode(record).write(to: VideoPaths.made(folder).appendingPathComponent("\(record.id).json"), options: .atomic) } catch {
-            Log.app.error("video edit not saved: \(error.localizedDescription, privacy: .public)")
+            Log.app.error("video edit not saved: \(error.localizedDescription, privacy: .private)")
         }
     }
 

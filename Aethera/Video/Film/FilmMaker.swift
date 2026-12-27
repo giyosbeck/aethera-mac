@@ -13,7 +13,7 @@ final class FilmMaker {
     let writer: FilmWriter
     private let reader: Voices.Reader?
     /// What was wrong with a drawing: for the log, and for the self-test to print.
-    var report: (String) -> Void = { Log.app.notice("\($0, privacy: .public)") }
+    var report: (String) -> Void = { Log.app.notice("\($0, privacy: .private)") }
     /// One order in five styles is one script and one voice.
     private var scripts: [UUID: Film] = [:]
     private var said: [String: FilmSpeech] = [:]

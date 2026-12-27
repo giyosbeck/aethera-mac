@@ -6,7 +6,8 @@ import AVFoundation
 /// `--film TEXT_FILE --card STYLE… [--shape 9:16] [--drawings FILE]` makes a film instead; `--drawings` holds the AI's
 /// drawings, parted by lines of `=====`; the first line of each is a piece of its scene's title. `--silent`: nobody speaks;
 /// `--again TEXT`: the second scene is drawn again with this title, then taken back.
-/// `--film-cards DIR` draws the picture of every look's card.
+/// `--ai DIR` tries the real requests: each is written there as N.ask.txt and goes on when somebody has put N.answer.txt
+/// beside it. `--film-cards DIR` draws the picture of every look's card.
 @MainActor
 enum VideoSelfTest {
     static func run(_ args: [String], first: Int) async {
@@ -25,15 +26,18 @@ enum VideoSelfTest {
         film.captions = !args.contains("--no-captions")
         film.voiced = !args.contains("--silent")
         let drawings = Drawings(values("--drawings").first.flatMap { try? String(contentsOfFile: $0, encoding: .utf8) })
-        film.drawnByAI = drawings.any
+        let mail = values("--ai").first.map { Mail(URL(fileURLWithPath: $0)) }
+        film.drawnByAI = drawings.any || (mail != nil && !args.contains("--templates"))
         guard order.ready || film.ready, let out = values("--out").first else { return print(#"{"error":"files, --card and --out DIR"}"#) }
         let maker = FilmMaker(writer: FilmWriter { system, user, _ in
+            if let mail { return try await mail.ask(system, user) }
             if system == FilmWriter.drawing { return try await drawings.next(user) }
             guard let answer else { throw LLMError.notConnected }
             return answer
         })
         let language = values("--lang").first.flatMap { MediaTranscriber.Language.named($0) } ?? .saved()
-        let queue = VideoQueue(director: Director { _, _, _ in
+        let queue = VideoQueue(director: Director { system, user, _ in
+            if let mail { return try await mail.ask(system, user) }
             guard let answer else { throw LLMError.notConnected }
             return answer
         }, maker: maker, language: { language })
@@ -100,6 +104,26 @@ enum VideoSelfTest {
         for one in all { await one.value }
         print("{\"cards\":\(FilmStyle.all.count),\"seconds\":\(Int(Date().timeIntervalSince(started)))}")
         VideoPaths.sweep()
+    }
+
+    /// Requests and answers as files, for whoever stands in for the AI.
+    private actor Mail {
+        private let folder: URL
+        private var asked = 0
+
+        init(_ folder: URL) { self.folder = VideoPaths.made(folder) }
+
+        func ask(_ system: String, _ user: String) async throws -> String {
+            asked += 1
+            let number = asked, answer = folder.appendingPathComponent("\(number).answer.txt")
+            try Data("SYSTEM:\n\(system)\n\nUSER:\n\(user)\n".utf8).write(to: folder.appendingPathComponent("\(number).ask.txt"), options: .atomic)
+            print("? \(number)")
+            for _ in 0..<3_000 {
+                if let text = try? String(contentsOf: answer, encoding: .utf8) { return text }
+                try await Task.sleep(for: .milliseconds(200))
+            }
+            throw LLMError.notConnected
+        }
     }
 
     /// The AI's drawings; the second one for a scene is its repair.

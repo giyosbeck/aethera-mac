@@ -57,6 +57,8 @@ the AI's own thinking time.
 
 yt-dlp (Unlicense) and Deno (MIT), which YouTube's player needs, are fetched on first use from their own GitHub releases
 into App Support and only run when their SHA-256 is the one the release names; both change too often to be sealed in the app.
+That catches a damaged or swapped download, not a takeover of those projects' own release pages: the same trust as
+installing them by hand.
 `VideoLink` keeps only the id of the video. Arguments are ours: no user settings, plug-ins, playlists or live streams, caps
 on size and length. When a video fails, yt-dlp is fetched anew at the next try. The page says: your own videos, or ones you
 have permission for. This is the one exception to "no Python in the shipped app" (CLAUDE.md): nothing of it is shipped.
