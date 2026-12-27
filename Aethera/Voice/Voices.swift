@@ -39,4 +39,24 @@ enum Voices {
     static func usable(for language: SpokenLanguage, installed: (Voice) -> Bool = Voices.installed) -> [Voice] {
         chain(for: language).filter(installed)
     }
+
+    typealias Reader = @Sendable (String) async -> ([Float], Double)?
+
+    /// A voice as text in, samples out: for the videos Aethera makes and for the self-tests. The neural voices only.
+    static func reader(_ voice: Voice) -> Reader? {
+        switch voice {
+        case .tinyVoca(let v):
+            guard let dir = TinyVocaSynth.bundledDirectory, let synth = try? TinyVocaSynth(directory: dir) else { return nil }
+            return { text in (await synth.synthesize(text, voice: v, speed: Speaker.pace), TinyVocaSynth.sampleRate) }
+        case .tinyVocaRussian:
+            guard let dir = TinyVocaSynth.bundledRussianDirectory, let synth = try? TinyVocaSynth.russian(directory: dir)
+            else { return nil }
+            return { text in (await synth.synthesize(text, voice: .m2, speed: Speaker.pace), TinyVocaSynth.sampleRate) }
+        case .gapiring:
+            guard let dir = GapiringSynth.bundledDirectory, let synth = try? GapiringSynth(directory: dir) else { return nil }
+            return { text in (await synth.synthesize(text), GapiringSynth.sampleRate) }
+        case .apple:
+            return nil
+        }
+    }
 }

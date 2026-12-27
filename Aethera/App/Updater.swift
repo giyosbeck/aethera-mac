@@ -132,8 +132,9 @@ enum Updater {
         p.arguments = args
         p.standardOutput = FileHandle.nullDevice
         p.standardError = FileHandle.nullDevice
+        let exit = ProcessExit(p)
         do { try p.run() } catch { return -1 }
-        p.waitUntilExit()
+        exit.wait()
         return p.terminationStatus
     }
 }

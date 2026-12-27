@@ -18,6 +18,7 @@ enum ScriptActions {
                 p.standardInput = input
                 p.standardOutput = out
                 p.standardError = err
+                let exit = ProcessExit(p)
                 do { try p.run() } catch {
                     cont.resume(returning: (nil, "osascript did not start"))
                     return
@@ -28,7 +29,7 @@ enum ScriptActions {
                 DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: kill)
                 let stdout = out.fileHandleForReading.readDataToEndOfFile()
                 let stderr = err.fileHandleForReading.readDataToEndOfFile()
-                p.waitUntilExit()
+                exit.wait()
                 kill.cancel()
                 if p.terminationReason == .uncaughtSignal {
                     cont.resume(returning: (nil, "timed out after \(Int(timeout)) s"))

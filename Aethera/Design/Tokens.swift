@@ -113,6 +113,29 @@ enum Tokens {
         static let statLabel: CGFloat = 140
     }
 
+    /// The video desk and its editor.
+    enum Video {
+        static let card = CGSize(width: 158, height: 196)
+        static let pageWidth: CGFloat = 1080
+        static let cardRadius: CGFloat = 16
+        static let poster = CGSize(width: 54, height: 54)
+        static let panel: CGFloat = 300
+        static let search: CGFloat = 200
+        /// The narrowest a question of the Create side gets; two stand beside each other in a wide window.
+        static let question: CGFloat = 400
+        static let strip: CGFloat = 58
+        static let titles: CGFloat = 20
+        static let playhead: CGFloat = 2
+        static let handle: CGFloat = 9
+        /// Points a second on the timeline.
+        static let zoom: ClosedRange<Double> = 2...160
+        static let player = SwiftUI.Color.black
+        static let onPicture = SwiftUI.Color.white
+        static let shade = SwiftUI.Color.black.opacity(0.55)
+        static let wave = SwiftUI.Color.white.opacity(0.75)
+        static let clip = Brand.lapis.opacity(0.55)
+    }
+
     enum Window {
         /// The Studio, and the smallest it can get.
         static let main = CGSize(width: 1120, height: 740)

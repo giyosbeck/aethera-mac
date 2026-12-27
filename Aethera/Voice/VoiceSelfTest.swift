@@ -22,7 +22,7 @@ enum VoiceSelfTest {
         try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
         for (language, sentences) in cases {
             for voice in Voices.usable(for: language) {
-                guard let render = renderer(voice) else { continue }
+                guard let render = Voices.reader(voice) else { continue }
                 _ = await render("Warm up.")
                 for (i, text) in sentences.enumerated() {
                     let t0 = ContinuousClock.now
@@ -56,23 +56,6 @@ enum VoiceSelfTest {
         }
     }
 
-    /// The neural voices only: Apple's are the system's, and their timing says nothing about Aethera.
-    static func renderer(_ voice: Voices.Voice) -> ((String) async -> ([Float], Double)?)? {
-        switch voice {
-        case .tinyVoca(let v):
-            guard let dir = TinyVocaSynth.bundledDirectory, let synth = try? TinyVocaSynth(directory: dir) else { return nil }
-            return { text in (await synth.synthesize(text, voice: v, speed: Speaker.pace), TinyVocaSynth.sampleRate) }
-        case .tinyVocaRussian:
-            guard let dir = TinyVocaSynth.bundledRussianDirectory, let synth = try? TinyVocaSynth.russian(directory: dir)
-            else { return nil }
-            return { text in (await synth.synthesize(text, voice: .m2, speed: Speaker.pace), TinyVocaSynth.sampleRate) }
-        case .gapiring:
-            guard let dir = GapiringSynth.bundledDirectory, let synth = try? GapiringSynth(directory: dir) else { return nil }
-            return { text in (await synth.synthesize(text), GapiringSynth.sampleRate) }
-        case .apple:
-            return nil
-        }
-    }
 
     /// Linear interpolation: enough for the speech model to hear a voice back, not for listening.
     static func resampled(_ samples: [Float], from rate: Double, to target: Double) -> [Float] {

@@ -40,6 +40,27 @@ struct GlassField: View {
     }
 }
 
+/// Tier 1 — a longer text to write: grows with it, then scrolls.
+struct GlassEditor: View {
+    let prompt: LocalizedStringKey
+    @Binding var text: String
+    var lines = 3...10
+
+    init(_ prompt: LocalizedStringKey, text: Binding<String>, lines: ClosedRange<Int> = 3...10) {
+        self.prompt = prompt
+        _text = text
+        self.lines = lines
+    }
+
+    var body: some View {
+        TextField(prompt, text: $text, axis: .vertical)
+            .textFieldStyle(.plain).font(Tokens.Text.message).lineLimit(lines)
+            .padding(Tokens.Space.m)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .glassSurface(.control, in: RoundedRectangle(cornerRadius: Tokens.Glass.insetRadius, style: .continuous))
+    }
+}
+
 /// Tier 2 — write to Aethera: a glass bar with a send button, on the Studio's first page and under a conversation.
 struct GlassComposer: View {
     let prompt: LocalizedStringKey

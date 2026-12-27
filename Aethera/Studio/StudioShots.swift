@@ -28,6 +28,7 @@ enum StudioShots {
             for section in AppSection.allCases where only == nil || only == section.rawValue {
                 demo.state.section = section
                 await shoot(window, to: dir.appendingPathComponent("\(section.rawValue)-\(mode).png"))
+                if section == .video { await video(demo.state, window, mode, to: dir) }
             }
             window.orderOut(nil)
             for step in OnboardingModel.Step.allCases where only == nil || only == "onboarding" {
@@ -40,7 +41,53 @@ enum StudioShots {
             }
         }
         if only == nil || only == "notch" { await notch(to: dir) }
+        if only == nil || only == "moving" { await moving(to: dir) }
+        VideoPaths.sweep()
         print("{\"studio_shots\":\"\(dir.path)\"}")
+    }
+
+    /// The Create side with its looks, then a film made from a text (no AI is asked) open in the editor.
+    private static func video(_ state: AppWindowState, _ window: NSWindow, _ mode: String, to dir: URL) async {
+        state.videoSide = .create
+        state.film.styles = ["line-explainer", "star-explainer"]
+        state.film.topic = "Kofe sizga aslida hech qanday kuch bermaydi, faqat charchoqni yashiradi.\nKun boʻyi miyangizda uyquni chaqiradigan modda yigʻiladi.\nKofeinning yarmi tanadan 5 soatda chiqib ketadi.\nShuning uchun tushdan keyin kofe ichmagan maʼqul."
+        for style in FilmStyle.all.prefix(20) { _ = await FilmPictures.shared.still(style) }
+        await shoot(window, to: dir.appendingPathComponent("video-create-\(mode).png"))
+        if state.videos.projects.isEmpty {
+            state.film.styles = ["line-explainer"]
+            state.videos.start(state.film)
+            while let film = state.videos.projects.first, film.stage.isWorking || film.stage == .waiting { try? await Task.sleep(for: .milliseconds(300)) }
+        }
+        state.videos.open = state.videos.projects.first?.id
+        try? await Task.sleep(for: .seconds(2))
+        state.videos.opened?.seek(1.5)
+        await shoot(window, to: dir.appendingPathComponent("video-editor-\(mode).png"))
+        state.videos.open = nil
+        await shoot(window, to: dir.appendingPathComponent("video-list-\(mode).png"))
+        state.videoSide = .edit
+        let args = CommandLine.arguments
+        guard let i = args.firstIndex(of: "--footage"), args.indices.contains(i + 1) else { return }
+        if state.videos.projects.count == 1 {
+            state.order.add([URL(fileURLWithPath: args[i + 1])])
+            state.order.styles = [StyleCard.all[0].id]
+            await shoot(window, to: dir.appendingPathComponent("video-order-\(mode).png"))
+            state.videos.start(state.order)
+            while let new = state.videos.projects.first, new.stage.isWorking || new.stage == .waiting { try? await Task.sleep(for: .milliseconds(300)) }
+        }
+        state.videos.open = state.videos.projects.first?.id
+        try? await Task.sleep(for: .seconds(2))
+        state.videos.opened?.seek(3)
+        await shoot(window, to: dir.appendingPathComponent("video-montage-\(mode).png"))
+        state.videos.open = nil
+    }
+
+    /// Cards under the pointer: the same samples, moving.
+    private static func moving(to dir: URL) async {
+        let looks = ["line-explainer", "star-explainer"].compactMap(FilmStyle.named) + Array(FilmStyle.all.suffix(2))
+        let view = HStack { ForEach(looks) { FilmMotion(style: $0).frame(width: Tokens.Video.card.width, height: Tokens.Video.card.height) } }
+        let window = open(view, size: CGSize(width: 660, height: 230), .darkAqua)
+        for i in 0..<3 { await shoot(window, to: dir.appendingPathComponent("moving-\(i).png")) }
+        window.orderOut(nil)
     }
 
     /// The open notch over a bright page: its glass and the buttons on it.

@@ -18,7 +18,10 @@ struct StudioDemo {
         let works = seedWorks(in: folder.appendingPathComponent("Works"))
         let settings = AppSettings(defaults: defaults)
         settings.language = .uzbek  // the reply picker shows too
-        let state = AppWindowState(log: log, memory: memory, settings: settings, placement: PlacementStore(defaults: defaults),
+        // No AI is asked for a picture.
+        let videos = VideoQueue(director: Director { _, _, _ in throw LLMError.notConnected },
+                                maker: FilmMaker(writer: FilmWriter { _, _, _ in throw LLMError.notConnected }))
+        let state = AppWindowState(log: log, memory: memory, settings: settings, placement: PlacementStore(defaults: defaults), videos: videos,
                                    workFiles: { works }) { _ in "Demo reply." }
         await state.refresh()
         return StudioDemo(state: state, defaults: defaults, folder: folder, suite: suite)

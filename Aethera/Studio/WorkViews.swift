@@ -78,7 +78,7 @@ struct SubtitlesPage: View {
     var body: some View {
         StudioPage(title: "Subtitles", subtitle: "Speech becomes text here on this Mac. The file is saved beside the video.") {
             if let job = state.maker.media {
-                MediaJobCard(job: job, maker: state.maker)
+                MediaJobCard(job: job, maker: state.maker, editVideo: state.editVideo)
             } else {
                 DropZone(symbol: "film", title: "Drop a video or audio file here",
                          detail: "Subtitles with times (.srt), or the text only (.txt).",
@@ -87,7 +87,7 @@ struct SubtitlesPage: View {
             WaitingFiles(count: state.maker.waiting.count)
             MakerProblem(maker: state.maker)
             JustMade(maker: state.maker, kinds: [.subtitles, .text])
-            let earlier = state.works.filter { $0.kind != .dashboard && $0.url != state.maker.made?.standardizedFileURL }
+            let earlier = state.works.filter { [.subtitles, .text].contains($0.kind) && $0.url != state.maker.made?.standardizedFileURL }
             if !earlier.isEmpty {
                 Text("Made before").font(Tokens.Text.headline).foregroundStyle(Tokens.AppColor.textPrimary)
                 ForEach(earlier) { WorkRow(work: $0) }
@@ -100,6 +100,7 @@ struct SubtitlesPage: View {
 private struct MediaJobCard: View {
     let job: ShelfMediaJob
     let maker: StudioMaker
+    let editVideo: (URL) -> Void
 
     var body: some View {
         GlassCard(spacing: Tokens.Space.m) {
@@ -130,6 +131,7 @@ private struct MediaJobCard: View {
         case .asking:
             Button("With times") { maker.write(.srt) }.buttonStyle(.glassPrimary)
             Button("Text only") { maker.write(.text) }.buttonStyle(.glassSecondary)
+            Button("Edit the video") { editVideo(job.url) }.buttonStyle(.glassSecondary)
             Button("Cancel", action: maker.cancelMedia).buttonStyle(.glassSecondary)
         case .working: Button("Cancel", action: maker.cancelMedia).buttonStyle(.glassSecondary)
         case .failed: Button("Close", action: maker.cancelMedia).buttonStyle(.glassSecondary)
@@ -170,12 +172,13 @@ struct WorksPage: View {
     @Bindable var state: AppWindowState
 
     private enum Filter: String, CaseIterable, Identifiable {
-        case all, subtitles, text, dashboard
+        case all, video, subtitles, text, dashboard
         var id: Self { self }
         var kind: StudioWork.Kind? { StudioWork.Kind(rawValue: rawValue) }
         var title: String {
             switch self {
             case .all: String(localized: "All")
+            case .video: String(localized: "Videos")
             case .subtitles: String(localized: "Subtitles")
             case .text: String(localized: "Texts")
             case .dashboard: String(localized: "Dashboards")
@@ -188,7 +191,7 @@ struct WorksPage: View {
             if state.works.isEmpty {
                 GlassCard {
                     EmptyState(symbol: "tray", title: "Nothing made yet",
-                               detail: "Subtitles, texts and dashboards you make show up here.")
+                               detail: "Videos, subtitles, texts and dashboards you make show up here.")
                     HStack {
                         Spacer()
                         Button("Go to the Studio") { state.section = .home }.buttonStyle(.glassPrimary).controlSize(.large)

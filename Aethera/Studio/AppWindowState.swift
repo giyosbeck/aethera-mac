@@ -3,7 +3,7 @@ import AppKit
 /// The pages of Aethera Studio, in sidebar order. Raw values are spoken commands' arguments ("open my dictations") — never
 /// rename one.
 enum AppSection: String, CaseIterable, Identifiable, Sendable {
-    case home, conversations, dictations, subtitles, dashboards, works, memory, skills, settings
+    case home, conversations, dictations, video, subtitles, dashboards, works, memory, skills, settings
 
     var id: Self { self }
 
@@ -16,7 +16,7 @@ enum AppSection: String, CaseIterable, Identifiable, Sendable {
             switch self {
             case .start: [.home]
             case .voice: [.conversations, .dictations]
-            case .make: [.subtitles, .dashboards]
+            case .make: [.video, .subtitles, .dashboards]
             case .library: [.works, .memory]
             case .app: [.skills, .settings]
             }
@@ -37,6 +37,7 @@ enum AppSection: String, CaseIterable, Identifiable, Sendable {
         case .home: String(localized: "Studio")
         case .conversations: String(localized: "Conversations")
         case .dictations: String(localized: "Dictations")
+        case .video: String(localized: "Video")
         case .subtitles: String(localized: "Subtitles")
         case .dashboards: String(localized: "Dashboards")
         case .works: String(localized: "Works")
@@ -51,6 +52,7 @@ enum AppSection: String, CaseIterable, Identifiable, Sendable {
         case .home: "square.grid.2x2"
         case .conversations: "bubble.left.and.bubble.right"
         case .dictations: "mic"
+        case .video: "film.stack"
         case .subtitles: "captions.bubble"
         case .dashboards: "chart.bar.doc.horizontal"
         case .works: "tray.full"
@@ -78,6 +80,11 @@ final class AppWindowState {
     }
     let conversations: ConversationStore
     let maker: StudioMaker
+    let videos: VideoQueue
+    /// What is being put together on the Video page: from footage, or from a topic.
+    var videoSide = VideoSide.edit
+    var order = VideoOrder()
+    var film = FilmOrder()
     private(set) var dictations: [EventLog.Dictation] = []
     private(set) var dictationStats = DictationStats()
     /// The Dictations page's search field.
@@ -101,7 +108,7 @@ final class AppWindowState {
     @ObservationIgnored private let workFiles: @Sendable () -> [URL]
 
     init(log: EventLog?, memory: MemoryStore?, settings: AppSettings, placement: PlacementStore,
-         actions: StudioActions = .init(), maker: StudioMaker = .init(),
+         actions: StudioActions = .init(), maker: StudioMaker = .init(), videos: VideoQueue = .init(),
          workFiles: @escaping @Sendable () -> [URL] = AppWindowState.savedWorks, send: ((String) async -> String?)?) {
         self.log = log
         self.memory = memory
@@ -109,9 +116,14 @@ final class AppWindowState {
         self.placement = placement
         self.actions = actions
         self.maker = maker
+        self.videos = videos
         self.workFiles = workFiles
         conversations = ConversationStore(memory: memory, send: send)
         maker.onMade = { [weak self] _ in Task { await self?.loadWorks() } }
+        videos.onMade = { [weak self] file in
+            WorksLog.add(file)
+            Task { await self?.loadWorks() }
+        }
     }
 
     func refresh() async {
@@ -131,6 +143,14 @@ final class AppWindowState {
     func make(from urls: [URL]) {
         let pages = urls.map(maker.take)
         if let page = pages.compactMap(\.self).first { section = page }
+    }
+
+    /// A video dropped for subtitles, edited instead.
+    func editVideo(_ url: URL) {
+        maker.cancelMedia()
+        order.add([url])
+        videoSide = .edit
+        section = .video
     }
 
     /// Words typed on the first page: the conversation opens with the answer.

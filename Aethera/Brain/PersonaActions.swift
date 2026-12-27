@@ -261,6 +261,7 @@ extension Persona {
         case .conversations: pick(l, ru: "разговоры", uz: "suhbatlar", en: section.rawValue)
         case .dictations: pick(l, ru: "диктовки", uz: "diktovkalar", en: section.rawValue)
         case .home: AppName.studio
+        case .video: pick(l, ru: "видео", uz: "video", en: section.rawValue)
         case .subtitles: pick(l, ru: "субтитры", uz: "subtitrlar", en: section.rawValue)
         case .dashboards: pick(l, ru: "дашборды", uz: "dashboardlar", en: section.rawValue)
         case .works: pick(l, ru: "работы", uz: "ishlar", en: section.rawValue)

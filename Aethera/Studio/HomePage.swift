@@ -36,6 +36,9 @@ struct HomePage: View {
                 ToolTile(symbol: "mic", title: "Dictate", detail: "Speak, and the text appears in any app") {
                     state.section = .dictations
                 }
+                ToolTile(symbol: "film.stack", title: "Video", detail: "Your footage or a topic becomes a finished video") {
+                    state.section = .video
+                }
                 ToolTile(symbol: "captions.bubble", title: "Subtitles", detail: "From a video or audio file") {
                     state.section = .subtitles
                 }

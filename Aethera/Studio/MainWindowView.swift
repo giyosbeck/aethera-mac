@@ -22,6 +22,7 @@ struct MainWindowView: View {
         case .home: HomePage(state: state)
         case .conversations: ConversationsPage(store: state.conversations)
         case .dictations: DictationsPage(state: state)
+        case .video: VideoPage(state: state)
         case .subtitles: SubtitlesPage(state: state)
         case .dashboards: DashboardsPage(state: state)
         case .works: WorksPage(state: state)

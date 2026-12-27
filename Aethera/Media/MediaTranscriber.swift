@@ -117,7 +117,7 @@ enum MediaTranscriber {
     }
 
     /// Mixed: tinylid on the file's speech picks the Uzbek model or the Russian/English one.
-    private static func choose(_ language: Language, _ samples: [Float]) async -> (TinyASR.Model, String) {
+    static func choose(_ language: Language, _ samples: [Float]) async -> (TinyASR.Model, String) {
         if let fixed = language.model { return fixed }
         let heard = await AutoDictationEngine.language(samples)
         return AutoDictationEngine.asksUzbek(heard) && heard != nil

@@ -85,17 +85,17 @@ enum FFmpegAudio {
             carry = Data(carry.dropFirst(count * MemoryLayout<Float>.size))
             if Double(samples.count) > limit * MediaAudio.sampleRate {
                 job.process.terminate()
-                job.process.waitUntilExit()
+                job.exit.wait()
                 throw MediaAudio.Failure.tooLong
             }
             if let seconds = job.log.duration { progress(min(1, Double(samples.count) / MediaAudio.sampleRate / seconds)) }
         }
         if stop() {
             job.process.terminate()
-            job.process.waitUntilExit()
+            job.exit.wait()
             throw CancellationError()
         }
-        job.process.waitUntilExit()
+        job.exit.wait()
         job.finish()
         if job.process.terminationStatus != 0, samples.isEmpty {
             throw job.log.text.contains("does not contain any stream") ? MediaAudio.Failure.noAudio
@@ -105,13 +105,15 @@ enum FFmpegAudio {
     }
 
     /// One ffmpeg run: the process, its stdout, and its stderr kept (the tail) so the pipe never fills and blocks it.
-    private final class Job: @unchecked Sendable {
+    final class Job: @unchecked Sendable {
         let process = Process()
         let output = Pipe()
         let errors = Pipe()
         let log = Log()
+        let exit: ProcessExit
 
         init(executable: URL, arguments: [String]) {
+            exit = ProcessExit(process)
             process.executableURL = executable
             process.arguments = arguments
             process.standardInput = FileHandle.nullDevice
@@ -130,7 +132,7 @@ enum FFmpegAudio {
     }
 
     /// ffmpeg's messages: the length once named, and the last 16 KB (the error that matters is at the end).
-    private final class Log: @unchecked Sendable {
+    final class Log: @unchecked Sendable {
         private let lock = NSLock()
         private var tail = Data()
         private var seconds: Double?

@@ -3,8 +3,8 @@
 A studio with a voice assistant for macOS. Click "Talk to Aethera" in the notch and speak Uzbek, Russian or English — it opens
 apps and sites, finds songs and videos on YouTube, sets timers and makes dashboards from your spreadsheets, and
 answers in the language you speak. Hold fn (or a key you choose) to dictate text into any app. The assistant, Aethera, lives in the MacBook
-notch; the Studio window turns videos into subtitles and tables into dashboards, and keeps your conversations, dictations,
-works and memories in one place.
+notch; the Studio window edits your footage in the style you pick (or draws a whole video from a topic), turns videos into
+subtitles and tables into dashboards, and keeps your conversations, dictations, works and memories in one place.
 
 Your voice is heard on the Mac: speech recognition and spoken-language identification use Telegram's open on-device
 models. Understanding and answers come from the AI service you connect in Settings → AI (Claude, ChatGPT, Gemini,
@@ -22,6 +22,10 @@ you ask for by name is looked up on DuckDuckGo and YouTube.
 | Voice activity, end of turn | Silero VAD through [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), [Smart Turn](https://github.com/pipecat-ai/smart-turn) v3.2 — both bundled in the app |
 | Voice | tiny-voca for English; tiny-voca-ru for Russian (Evgeniy Chetvertkov, Apache-2.0; trained on [tiny-voca-ru-dataset](https://huggingface.co/datasets/egnch/tiny-voca-ru-dataset), CC BY 4.0; stress from ruaccent, MIT); [Gapiring](https://gapi.uz) Edge by Gapi (CC BY 4.0, an adaptation of Kyutai Pocket TTS) for Uzbek — one voice per language, listed in `Aethera/Voice/Voices.swift` |
 | Now Playing in the notch | [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter), bundled in the app |
+
+Videos are edited, drawn and saved on the Mac; the AI service gets the words of a video, never its picture or sound. A
+YouTube link is fetched with [yt-dlp](https://github.com/yt-dlp/yt-dlp), which the app downloads the first time it is
+needed: use it for your own videos or ones you have permission for.
 
 Full list with licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

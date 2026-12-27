@@ -335,6 +335,51 @@ Memory search by meaning: https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF 
 `scripts/install-models.sh` downloads it to this Mac. Copyright Alibaba Cloud (Qwen team). Apache License 2.0 — the
 full text is below.
 
+## The looks of drawn videos
+
+The 176 looks of the Video page's "Create" side (`Aethera/Resources/Film/styles.json`) are drawn by Aethera's own code
+(`film.js`, `film.css`). Their palettes and descriptions were collected from the projects below and reworked; the `source`
+field of every look names its origin (four are Aethera's own). None of these projects' code, fonts or pictures is included.
+
+- MIT: lumtekvn/lumreels (Copyright (c) 2026 Lumtek); doorlessai/explainer-video (Copyright (c) 2026 Crazy Mei);
+  alchaincyf/huashu-motion (Copyright (c) 2026 Huashu); alchaincyf/huashu-art-motion (Copyright (c) 2026 alchaincyf);
+  artemnovitckii/claude-animation-skills (Copyright (c) 2026 Artem Novitckii); doorlessai/stickman-video-director
+  (Copyright (c) 2026 Stickman Video Director contributors); charlie947/motion-graphics-skills (Copyright (c) 2026 Charlie
+  Hills). The licence text is the MIT text under "Coucou" above, with these copyright lines.
+- Apache-2.0 (text at the end of this file): nexu-io/openmotion and nexu-io/html-video; heygen-com/hyperframes (Copyright
+  2026 HeyGen, Inc.); alexgreensh/anidoodle (Copyright 2026 Alex Greenshpun); Vincentwei1021/video-shotcraft (Copyright
+  2026 Wei Yihao). Changed by Aethera: colours adjusted for contrast, descriptions shortened, everything drawn anew.
+
+## Lucide
+
+Source: https://github.com/lucide-icons/lucide — the lines of its icons (`Aethera/Resources/Film/icons.json`, made by
+`scripts/film_icons.py`), for the pictures in drawn videos. ISC License; icons that come from Feather: MIT, Copyright (c)
+2013-present Cole Bemis.
+
+```
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
+## yt-dlp and Deno (fetched, not included)
+
+The first time a YouTube link is used, Aethera fetches yt-dlp (https://github.com/yt-dlp/yt-dlp, Unlicense; its macOS
+program also holds parts under other licences, listed in that project) and Deno (https://github.com/denoland/deno, MIT)
+from their own GitHub releases and checks each against the SHA-256 the release names. Neither is part of Aethera.
+
 ## Apache License 2.0
 
 The licence of sherpa-onnx and Qwen3-Embedding-0.6B (and of tiny-voca, above):

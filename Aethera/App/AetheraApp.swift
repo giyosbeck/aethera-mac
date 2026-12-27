@@ -213,6 +213,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         UpdateCenter.shared.startAutomatic { [weak model, weak assistant, weak self] in
             model?.state != .idle || assistant?.phase == .session || assistant?.runner.timers.isRunning == true
                 || model?.mediaJob?.isWorking == true || self?.mainWindow?.state.maker.unfinished == true
+                || self?.mainWindow?.state.videos.unfinished == true
         }
         let monitor = HotkeyMonitor(key: { [settings] in (settings.dictationKey, settings.dictationShortcut) }) {
             [weak controller, weak panel] event in

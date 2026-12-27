@@ -3,12 +3,13 @@ import Foundation
 /// Something made in the Studio: a file on this Mac. The Studio keeps no copies — only where each file is.
 struct StudioWork: Identifiable, Equatable, Sendable {
     enum Kind: String, CaseIterable, Identifiable, Sendable {
-        case subtitles, text, dashboard
+        case video, subtitles, text, dashboard
         var id: Self { self }
 
         /// By the file's extension; nil: not something the Studio makes.
         init?(_ url: URL) {
             switch url.pathExtension.lowercased() {
+            case "mp4": self = .video
             case "srt", "vtt": self = .subtitles
             case "txt": self = .text
             case "html": self = .dashboard
@@ -18,6 +19,7 @@ struct StudioWork: Identifiable, Equatable, Sendable {
 
         var symbol: String {
             switch self {
+            case .video: "film"
             case .subtitles: "captions.bubble"
             case .text: "doc.text"
             case .dashboard: "chart.bar.doc.horizontal"

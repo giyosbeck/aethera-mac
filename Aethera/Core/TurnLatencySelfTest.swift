@@ -94,7 +94,7 @@ enum TurnLatencySelfTest {
         }
 
         init?(_ text: String, voice: SpokenLanguage) async {
-            guard let engine = Voices.usable(for: voice).first, let render = VoiceSelfTest.renderer(engine),
+            guard let engine = Voices.usable(for: voice).first, let render = Voices.reader(engine),
                   let (raw, rate) = await render(text), !raw.isEmpty else { return nil }
             samples = VoiceSelfTest.resampled(raw, from: rate, to: AudioRecorder.sampleRate)
             speechEnd = Self.lastWord(samples)

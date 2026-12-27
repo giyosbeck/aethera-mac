@@ -66,9 +66,10 @@ enum DocumentReader {
         let out = Pipe()
         p.standardOutput = out
         p.standardError = FileHandle.nullDevice
+        let exit = ProcessExit(p)
         do { try p.run() } catch { return nil }
         let data = out.fileHandleForReading.readDataToEndOfFile()
-        p.waitUntilExit()
+        exit.wait()
         return p.terminationStatus == 0 && !data.isEmpty ? data : nil
     }
 }

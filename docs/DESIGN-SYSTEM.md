@@ -67,6 +67,12 @@ colours, sizes or fonts. New token → add it here and in `Tokens.swift` first, 
 | 2 | `GlassCard` / `PageHeader` / `EmptyState` | `Components/Glass/GlassCard.swift` | A pane on a page / its title / nothing here yet |
 | 2 | `ToolTile` / `DropZone` | `Components/Glass/ToolTile.swift` | One tool on the first page / a place to drop a file |
 | 2 | `GlassSection`, `SettingRow`, `SettingToggle`, `SettingPicker`, `SettingNote` | `Components/Glass/GlassSettings.swift` | Everything on a settings page |
+| 1 | `GlassEditor` | `Components/Glass/GlassField.swift` | Several lines of text (a film's topic, a scene's words) |
+| 1 | `Chip` / `FlowRow` | `Studio/Video/VideoPage.swift` | A chosen file or style, with a cross / things side by side that wrap |
+| 1 | `MusicButton` | `Studio/Video/VideoPage.swift` | Add music, or the chosen song as a chip |
+| 2 | `PictureCard` | `Studio/Video/PictureCard.swift` | A card with a picture, a name and a line; ringed when chosen |
+| 2 | `StyleCardView` / `FilmStyleCard` | `Studio/Video/` | A montage style / a look of a drawn film; both move under the pointer |
+| 3 | `FilmDesk` / `VideoEditorPage` / `VideoTimeline` / `VideoScenes` / `VideoLookPanel` | `Studio/Video/` | Create from a topic / the editor: player, timeline, scenes, look |
 | 2 | `StatTile` | `Components/StatTile.swift` | Big number + label + quiet detail (Dictations statistics) |
 | 4 | `StudioPage` / `MainWindowView` | `Components/Glass/GlassCard.swift`, `Studio/MainWindowView.swift` | One page's column / the floating glass sidebar of `AppSection`s + the chosen page |
 | 2 | `NotchCardView` `.note` | `Notch/NotchCardView.swift` | A finished note: first lines, Copy transcript, Open |

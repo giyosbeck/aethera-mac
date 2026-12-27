@@ -43,7 +43,11 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   spoken commands' arguments, never rename one) in one `AppSection.Group`.
   References: DynamicNotchKit (MIT), NotchDrop (MIT) — OK to reuse; boring.notch is GPL-3.0 — read only, never copy.
 - No Python / Node / Electron / sidecar servers in the shipped app. Python is allowed only in `bench/` (measurement and
-  parity scripts).
+  parity scripts) and `scripts/film_*.py` (data files). One exception (owner 2026-12-27, "just paste the YouTube link"):
+  yt-dlp and Deno are fetched at the first link, checked by SHA-256, and never shipped.
+- Video (`Aethera/Video/`, `Aethera/Studio/Video/`, owner 2026-12-27: montage AND creation): read `docs/VIDEO-STUDIO.md`
+  first. An edit changes only through `EditOp`; the player and the saved file share one renderer; a style is data. Wait for
+  a program with `ProcessExit`, never `Process.waitUntilExit()` (it hangs off the main thread).
 - Engines (in-process, embedded dylibs/frameworks; licences in THIRD_PARTY_NOTICES.md): tinyasr + tinylid (Telegram's
   STT and spoken-language ID, Rust), llama.cpp (only Qwen3-Embedding for memory recall), sherpa-onnx + onnxruntime
   (Silero VAD, Smart Turn), tiny-voca and tiny-voca-ru (English and Russian voices), Gapiring on that onnxruntime
