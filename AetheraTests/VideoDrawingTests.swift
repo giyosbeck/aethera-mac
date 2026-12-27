@@ -252,6 +252,49 @@ struct VideoDrawingTests {
         #expect(brushed.edit?.inserts?.count == 1 && abs((brushed.edit?.inserts?.first?.from ?? 0) - phrase.start) < 0.5)
     }
 
+    @Test("Stop ends the wait for an AI that never answers: nothing changes, nothing is said, and the next wish starts afresh",
+          .timeLimit(.minutes(1))) @MainActor
+    func stopped() async throws {
+        let silent = Director { _, _, _ in try await Task.sleep(for: .seconds(600)); return "{}" }
+        let phrase = try #require(Phrases.split(Self.context, sources: [0]).dropFirst().first)
+        for ask in [{ $0.ask("rasm chiz", director: silent) }, { $0.draw(phrase, director: silent) }] as [@MainActor (VideoProject) -> Void] {
+            let project = VideoProject(name: "a", card: nil)
+            project.begin(Self.edit, Self.context, [:])
+            project.stage = .ready
+            project.illustrate = { _, _ in Issue.record("nothing is drawn after Stop") }
+            ask(project)
+            #expect(project.asking && project.stage == .thinking && project.stage.isWorking, "the page shows Stop")
+            try await Task.sleep(for: .milliseconds(50))
+            VideoQueue().cancel(project)
+            while project.asking { try await Task.sleep(for: .milliseconds(5)) }
+            #expect(project.stage == .ready && project.note == nil && project.edit == Self.edit && !project.stop.isSet)
+        }
+    }
+
+    @Test("A brush at words that are no longer in the video says so instead of doing nothing") @MainActor
+    func noRoom() async throws {
+        let project = VideoProject(name: "a", card: nil)
+        project.begin(Self.edit.applying(.cutTime(from: 0, to: 8)), Self.context, [:])
+        try await VideoQueue().draw([VideoDrawing(scene: FilmScene(title: "a"), source: 0, from: 0, to: 4)], in: project)
+        #expect(project.note != nil && project.edit?.inserts == nil)
+    }
+
+    @Test("However many drawings the AI wants, a video gets at most two dozen")
+    func capped() async throws {
+        let all = (0..<60).map { #"{"from":\#($0 % 12 + 1),"kind":"statement","title":"a"}"# }.joined(separator: ",")
+        let plan = try await Director { _, _, _ in "{\"draw\":[\(all)]}" }.plan(brief: "", wanted: "", titles: [], edit: Self.edit, context: Self.context)
+        #expect(plan.drawings.count == Recipe.Drawings.most)
+    }
+
+    @Test("Without an AI they are spread over the whole video, not used up at its beginning")
+    func spread() {
+        let phrases = (0..<30).map { i in
+            Phrase(id: i + 1, source: 0, from: i * 5, to: i * 5 + 4, text: "Savdo \(i + 10) foizga oshdi albatta.", start: Double(i) * 10, end: Double(i) * 10 + 4, closes: true)
+        }
+        let chosen = VideoDrawing.plain(phrases, { _ in .uzbek }, most: 3, .init(often: 3, style: "atlas"), captions: true).map(\.from)
+        #expect(chosen.count == 3 && (chosen.last ?? 0) >= 90 && Set(chosen).count == 3)
+    }
+
     @Test("A film is drawn already: no drawing goes over it")
     func film() async throws {
         var film = Self.edit
