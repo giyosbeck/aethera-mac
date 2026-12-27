@@ -7,6 +7,10 @@ enum SecretStore {
     nonisolated static let account = "aethera"
     private nonisolated(unsafe) static var cache: [String: String]?
     private static let lock = NSLock()
+    /// The runs that only draw pictures never open the Keychain: a test build asking for it puts macOS's password prompt
+    /// on the owner's screen, and the pictures show no key anyway.
+    private nonisolated static let closed = !Set(CommandLine.arguments)
+        .isDisjoint(with: ["--selftest-window", "--selftest-studio-shots"])
 
     nonisolated static func get(_ key: String) -> String? {
         lock.lock()
@@ -16,6 +20,7 @@ enum SecretStore {
 
     /// nil removes the key.
     nonisolated static func set(_ key: String, _ value: String?) {
+        guard !closed else { return }
         lock.lock()
         defer { lock.unlock() }
         var all = loaded()
@@ -30,6 +35,7 @@ enum SecretStore {
     /// then nothing is written, so a refused Keychain prompt never wipes the AI keys, and the caller can try again.
     @discardableResult
     nonisolated static func remove(_ keys: [String]) -> Bool {
+        guard !closed else { return false }
         lock.lock()
         defer { lock.unlock() }
         let all: [String: String]
@@ -55,6 +61,7 @@ enum SecretStore {
 
     /// Caller holds the lock.
     private nonisolated static func loaded() -> [String: String] {
+        if closed { return [:] }
         if let cache { return cache }
         let all = Keychain.get(account).flatMap { try? JSONDecoder().decode([String: String].self, from: Data($0.utf8)) }
             ?? [:]

@@ -22,7 +22,7 @@ struct FaceChoice: View {
             .frame(width: side, height: side)
             .background(Tokens.Color.notch, in: shape)
             .clipShape(shape)
-            .overlay(shape.strokeBorder(settings.look == look ? Tokens.Brand.lapisOnBackground : .clear, lineWidth: Tokens.Space.xxs))
+            .overlay(shape.strokeBorder(settings.look == look ? Tokens.AppColor.highlight : .clear, lineWidth: Tokens.Space.xxs))
             .contentShape(shape)
     }
 }

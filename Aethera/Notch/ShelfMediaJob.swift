@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// A video or audio file dropped on the shelf (owner 2026-12-20, for a video editor's subtitles): "with times or text only?",
+/// A video or audio file dropped on the shelf or in the Studio (owner 2026-12-20, for a video editor's subtitles): "with times or text only?",
 /// then the work with its progress and Cancel, then the file saved next to the media — and put on the shelf, ready to
 /// drag into the video editor. The work runs off the main thread; the notch may close meanwhile.
 @MainActor
@@ -44,7 +44,9 @@ final class ShelfMediaJob {
             }.value
             guard let self, !flag.isSet else { return }
             switch outcome {
-            case .success(let out): done(out.file)
+            case .success(let out):
+                WorksLog.add(out.file)
+                done(out.file)
             case .failure(let error): self.phase = .failed(Self.message(error))
             }
         }

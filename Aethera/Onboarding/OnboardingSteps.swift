@@ -9,15 +9,13 @@ struct LanguageChoice: View {
 
     var body: some View {
         VStack(spacing: Tokens.Space.m) {
-            VStack(spacing: 0) {
+            ChoiceList {
                 ForEach(AppSettings.AssistantLanguage.allCases) { language in
                     ChoiceRow(title: language.title, detail: detail(language), isSelected: settings.language == language) {
                         settings.language = language
                     }
-                    Divider()
                 }
             }
-            .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: Tokens.Space.s))
         }
     }
 
@@ -39,15 +37,14 @@ struct DictationTryBox: View {
 
     var body: some View {
         TextEditor(text: $text)
-            .font(Tokens.Text.body)
-            .frame(height: 64)
-            .padding(Tokens.Space.xs)
-            .background(Tokens.AppColor.card, in: RoundedRectangle(cornerRadius: Tokens.Space.s))
-            .overlay(RoundedRectangle(cornerRadius: Tokens.Space.s).stroke(Tokens.AppColor.border))
+            .font(Tokens.Text.body).scrollContentBackground(.hidden)
+            .frame(height: 56)
+            .padding(Tokens.Space.s)
+            .glassSurface(.control, in: RoundedRectangle(cornerRadius: Tokens.Glass.insetRadius, style: .continuous))
             .overlay(alignment: .topLeading) {
                 if text.isEmpty {
                     Text("Try it here").font(Tokens.Text.body).foregroundStyle(.secondary)
-                        .padding(Tokens.Space.s).allowsHitTesting(false)
+                        .padding(Tokens.Space.m).allowsHitTesting(false)
                 }
             }
     }

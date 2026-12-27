@@ -11,16 +11,16 @@ struct AetheraApp: App {
         } label: {
             Image("MenuBarIcon")
         }
-        Settings {
-            SettingsView(settings: delegate.settings, placement: delegate.placement,
-                         onPlacementChange: { delegate.placementChanged() },
-                         onShowOnboarding: { delegate.showOnboarding() },
-                         onOpenWindow: { delegate.openWindow($0) })
+        .commands {
+            // Settings are a page of the Studio, not a window of their own; ⌘, stays where every Mac app has it.
+            CommandGroup(replacing: .appSettings) {
+                Button("Settings…") { delegate.openWindow(.settings) }.keyboardShortcut(",")
+            }
         }
     }
 }
 
-/// Menu-bar menu: quick status and shortcuts; the product UI is the notch, configuration is in Settings (⌘,).
+/// Menu-bar menu: quick status and shortcuts; the product UI is the notch, what is made and kept is in the Studio.
 private struct MenuContent: View {
     let delegate: AppDelegate
 
@@ -30,13 +30,13 @@ private struct MenuContent: View {
             Button("Finish setup…") { delegate.showOnboarding() }
         }
         Divider()
-        Button("Open Aethera") { delegate.openWindow() }
+        Button("Open Aethera Studio") { delegate.openWindow() }
             .keyboardShortcut("o")
-        SettingsLink { Text("Settings…") }
+        Button("Settings…") { delegate.openWindow(.settings) }
             .keyboardShortcut(",")
         Button("Screen…") { delegate.chooseScreen() }
         Divider()
-        Button("Quit Aethera") { NSApplication.shared.terminate(nil) }
+        Button("Quit Aethera Studio") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
     }
 }
@@ -193,12 +193,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.panel = panel
         picker = ScreenPickerController(store: placement) { [weak panel] in panel?.reposition() }
         onboarding = OnboardingWindowController(settings: settings, placement: placement,
-                                                onPlacementChange: { [weak panel] in panel?.reposition() })
+                                                onPlacementChange: { [weak panel] in panel?.reposition() },
+                                                onFinish: { [weak self] in self?.openWindow(.home) })
         assistant.onSessionStart = { [weak panel, weak model] in
             panel?.prepareForInteraction()
             model?.dictating = false  // a conversation right after a dictation takes the big island
         }
-        mainWindow = MainWindowController(state: AppWindowState(log: log, memory: assistant.memory, settings: settings) { [weak assistant] text in
+        let actions = StudioActions(talk: { [weak model] in model?.onTalk?() },
+                                    placementChanged: { [weak self] in self?.placementChanged() },
+                                    showTour: { [weak self] in self?.showOnboarding() })
+        mainWindow = MainWindowController(state: AppWindowState(log: log, memory: assistant.memory, settings: settings,
+                                                                placement: placement, actions: actions) { [weak assistant] text in
             await assistant?.typed(text)
         })
         model.onOpenApp = { [weak self] in self?.openWindow() }

@@ -186,7 +186,7 @@ enum NotchSnapshots {
 
     /// One notch state over a grey "menu bar", the hardware notch drawn on top.
     static func png(_ model: NotchModel, home: NotchHome, notch: CGSize) -> Data? {
-        NotchSurface.solid = true  // no backdrop for glass in ImageRenderer
+        GlassRendering.flat = true  // no backdrop for glass in ImageRenderer
         let view = ZStack(alignment: .top) {
             Color(white: 0.75)
             Color(white: 0.9).frame(height: notch.height)  // the menu bar

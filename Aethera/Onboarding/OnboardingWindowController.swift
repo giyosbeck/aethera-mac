@@ -9,11 +9,14 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
     private let settings: AppSettings
     private let placement: PlacementStore
     private let onPlacementChange: () -> Void
+    private let onFinish: () -> Void
 
-    init(settings: AppSettings, placement: PlacementStore, onPlacementChange: @escaping () -> Void) {
+    init(settings: AppSettings, placement: PlacementStore, onPlacementChange: @escaping () -> Void,
+         onFinish: @escaping () -> Void) {
         self.settings = settings
         self.placement = placement
         self.onPlacementChange = onPlacementChange
+        self.onFinish = onFinish
     }
 
     func present() {
@@ -21,6 +24,7 @@ final class OnboardingWindowController: NSObject, NSWindowDelegate {
                                   onPlacementChange: onPlacementChange) { [weak self] in
             self?.settings.onboardingCompleted = true
             self?.window?.close()
+            self?.onFinish()
         }
         let w = window ?? NSWindow(contentRect: CGRect(origin: .zero, size: Tokens.Window.onboarding),
                                    styleMask: [.titled, .closable, .fullSizeContentView],

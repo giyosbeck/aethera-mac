@@ -1,6 +1,54 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "CFBundleDisplayName": {
+      "comment": "The app's name in Finder, the Dock and permission questions (the file stays Aethera.app)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera Studio"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera Studio"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera Studio"
+          }
+        }
+      }
+    },
+    "CFBundleName": {
+      "comment": "The app's name in its own menu",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera Studio"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera Studio"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera Studio"
+          }
+        }
+      }
+    },
     "NSAppleEventsUsageDescription": {
       "comment": "Info.plist privacy prompt, shown by macOS",
       "extractionState": "manual",

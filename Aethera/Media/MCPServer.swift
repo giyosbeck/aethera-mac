@@ -272,6 +272,7 @@ enum MCPServer {
                                                             "total": .int(100)])]))
                 }, stop: { flag.isSet })
             } onCancel: { flag.set() }
+            WorksLog.add(out.file)  // the Studio's library shows what Claude had made too
             outcome = .success(out)
         } catch {
             outcome = .failure(error)

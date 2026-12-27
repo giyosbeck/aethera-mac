@@ -21,7 +21,10 @@ Aethera — VoiceOS-style voice assistant for macOS (Talk button in the notch; t
 on the Mac; understanding and replies come from the AI the user connects in Settings → AI (owner 2026-12-14: the local
 Qwen 2B/4B were removed — "any API: Claude, OpenAI…"). Personal tool first, commercial product later.
 Research + decisions: the private Aethera HQ repo, `company/research/2026-11-12-voiceos-tahlil.html` (v3).
-Product name: Aethera (owner decision 2026-11-12). Nothing Jarvis-related in the product (owner 2026-11-17): no Jarvis
+Product name: **Aethera Studio** (owner 2026-12-27); the assistant in it is still Aethera. The new name is only what
+people read (`AppName`, `InfoPlist.xcstrings`): bundle id `uz.aethera.mac`, `Aethera.app`, the module, App Support
+`Aethera/`, the MCP server's name and the releases stay, because the updater, permissions, Keychain and Claude's
+config of installed copies depend on them. Never rename those. Nothing Jarvis-related in the product (owner 2026-11-17): no Jarvis
 voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Internal types are named Assistant* (renamed from Jarvis* on 2026-11-17; UserDefaults keys like `jarvis.enabled` and stored raw values stay for compatibility).
 
 ### Stack
@@ -35,6 +38,9 @@ voice, wake word, persona or "sir"/"сэр" — a calm, friendly assistant. Inte
   `Notch/FacePlacement`, directed by `Notch/FaceDirector`. The Metal toolchain isn't installed here: the shader is a
   Swift string compiled at run time — never add a `.metal` file; `VisiShader.swift`/`VisiData.swift` come from
   `node bench/visi_export.mjs <visi checkout>`.
+  Everything else is the Studio window (`Aethera/Studio/`, owner 2026-12-27): all of it on Liquid Glass, only from the
+  components in `docs/DESIGN-SYSTEM.md`; settings are a page of it. A new page = a case of `AppSection` (raw values are
+  spoken commands' arguments, never rename one) in one `AppSection.Group`.
   References: DynamicNotchKit (MIT), NotchDrop (MIT) — OK to reuse; boring.notch is GPL-3.0 — read only, never copy.
 - No Python / Node / Electron / sidecar servers in the shipped app. Python is allowed only in `bench/` (measurement and
   parity scripts).

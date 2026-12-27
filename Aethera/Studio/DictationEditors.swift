@@ -30,10 +30,10 @@ struct WordsEditor: View {
                    add: "Add word", onAdd: { rows.append(Row(heard: "", meant: "")) }) {
             ForEach($rows) { $row in
                 HStack(spacing: Tokens.Space.s) {
-                    TextField("Heard (e.g. aetera)", text: $row.heard).textFieldStyle(.roundedBorder)
+                    GlassField("Heard (e.g. aetera)", text: $row.heard)
                     Image(systemName: "arrow.right").foregroundStyle(Tokens.AppColor.textSecondary)
-                    TextField("Meant (e.g. Aethera)", text: $row.meant).textFieldStyle(.roundedBorder)
-                    RemoveButton { rows.removeAll { $0.id == row.id } }
+                    GlassField("Meant (e.g. Aethera)", text: $row.meant)
+                    RowButton(symbol: "minus.circle", label: "Remove") { rows.removeAll { $0.id == row.id } }
                 }
             }
         }
@@ -64,7 +64,7 @@ struct AppStylesEditor: View {
                         ForEach(AppSettings.DictationPolish.allCases) { Text($0.short).tag($0) }
                     }
                     .labelsHidden().fixedSize()
-                    RemoveButton { settings.dictationAppStyles[id] = nil }
+                    RowButton(symbol: "minus.circle", label: "Remove") { settings.dictationAppStyles[id] = nil }
                 }
             }
         }
@@ -101,21 +101,14 @@ private struct EditorCard<Rows: View>: View {
     @ViewBuilder let rows: () -> Rows
 
     var body: some View {
-        AppCard {
+        GlassCard(spacing: Tokens.Space.m) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title).font(Tokens.Text.headline).foregroundStyle(Tokens.AppColor.textPrimary)
                 Spacer()
-                Button(add, action: onAdd)
+                Button(add, action: onAdd).buttonStyle(.glassSecondary)
             }
             Text(detail).font(Tokens.Text.body).foregroundStyle(Tokens.AppColor.textSecondary)
             rows()
         }
-    }
-}
-
-private struct RemoveButton: View {
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) { Image(systemName: "minus.circle") }.buttonStyle(.borderless).help("Remove")
     }
 }

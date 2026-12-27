@@ -1,8 +1,10 @@
-# Aethera Mac
+# Aethera Studio
 
-A voice assistant for macOS. Click "Talk to Aethera" in the notch and speak Uzbek, Russian or English — it opens
+A studio with a voice assistant for macOS. Click "Talk to Aethera" in the notch and speak Uzbek, Russian or English — it opens
 apps and sites, finds songs and videos on YouTube, sets timers and makes dashboards from your spreadsheets, and
-answers in the language you speak. Hold fn (or a key you choose) to dictate text into any app. Its UI lives in the MacBook notch.
+answers in the language you speak. Hold fn (or a key you choose) to dictate text into any app. The assistant, Aethera, lives in the MacBook
+notch; the Studio window turns videos into subtitles and tables into dashboards, and keeps your conversations, dictations,
+works and memories in one place.
 
 Your voice is heard on the Mac: speech recognition and spoken-language identification use Telegram's open on-device
 models. Understanding and answers come from the AI service you connect in Settings → AI (Claude, ChatGPT, Gemini,

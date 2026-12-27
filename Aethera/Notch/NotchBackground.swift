@@ -8,17 +8,11 @@ struct NotchBackground<S: Shape>: View {
     let shape: S
 
     var body: some View {
-        if #available(macOS 26.0, *), !NotchSurface.solid {
+        if #available(macOS 26.0, *), !GlassRendering.flat {
             shape.fill(Tokens.Color.glassScrim)
                 .glassEffect(.regular, in: shape)
         } else {
             shape.fill(Tokens.Color.notch)
         }
     }
-}
-
-/// `--selftest-notch` snapshots set `solid`: `ImageRenderer` has no live backdrop, so the glass draws nothing there
-/// and the island would vanish from the layout check.
-enum NotchSurface {
-    nonisolated(unsafe) static var solid = false
 }

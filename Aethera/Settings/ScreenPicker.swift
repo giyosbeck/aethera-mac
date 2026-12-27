@@ -40,18 +40,17 @@ struct ScreenPickerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Tokens.Space.s) {
-            Text("Where should Aethera live?").font(.headline)
-            Text("Several displays are connected. You can change this later in the menu bar → Screen.")
-                .font(Tokens.Font.caption).foregroundStyle(.secondary)
-            VStack(spacing: 0) {
+            Text("Where should Aethera live?").font(Tokens.Text.title).foregroundStyle(Tokens.AppColor.textPrimary)
+            SettingNote("Several displays are connected. You can change this later in the menu bar → Screen.")
+            ChoiceList {
                 ForEach(options) { o in
                     ChoiceRow(title: o.title, detail: o.detail, isSelected: o.mode == current) { onPick(o.mode) }
-                    if o != options.last { Divider() }
                 }
             }
         }
         .padding(Tokens.Space.l)
-        .frame(width: 380)
+        .frame(width: Tokens.Window.screenPicker)
+        .background { StudioBackdrop() }
     }
 }
 
@@ -76,8 +75,11 @@ final class ScreenPickerController: NSObject, NSWindowDelegate {
             self?.window?.close()
             self?.onChange()
         }
-        let w = window ?? NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        w.title = "Aethera"
+        let w = window ?? NSWindow(contentRect: .zero, styleMask: [.titled, .closable, .fullSizeContentView],
+                                   backing: .buffered, defer: false)
+        w.title = AppName.studio
+        w.titlebarAppearsTransparent = true
+        w.titleVisibility = .hidden
         w.contentView = NSHostingView(rootView: view)
         w.delegate = self
         w.isReleasedWhenClosed = false

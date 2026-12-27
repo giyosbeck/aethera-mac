@@ -7,7 +7,7 @@ struct StatTile: View {
     var detail: LocalizedStringKey?
 
     var body: some View {
-        AppCard(fill: true) {
+        GlassCard(fill: true) {
             Text(value).font(Tokens.Text.largeTitle).foregroundStyle(Tokens.AppColor.textPrimary)
                 .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
             Text(label).font(Tokens.Text.headline).foregroundStyle(Tokens.AppColor.textPrimary)

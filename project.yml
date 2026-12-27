@@ -61,7 +61,9 @@ targets:
     info:
       path: Aethera/Info.plist
       properties:
+        # The file name, so Finder looks the shown name up in InfoPlist.xcstrings: "Aethera Studio" (see Core/AppName.swift).
         CFBundleDisplayName: Aethera
+        LSHasLocalizedDisplayName: true
         CFBundleShortVersionString: "0.1.0"
         CFBundleVersion: "1"
         LSUIElement: true

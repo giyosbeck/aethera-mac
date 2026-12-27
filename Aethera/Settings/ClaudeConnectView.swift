@@ -14,29 +14,24 @@ struct ClaudeConnectView: View {
         VStack(alignment: .leading, spacing: Tokens.Space.s) {
             if let binary {
                 Text("How to connect Claude").font(Tokens.Text.headline)
-                Text("Claude for Mac: press the button, then quit and reopen Claude.")
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
+                SettingNote("Claude for Mac: press the button, then quit and reopen Claude.")
                 HStack(spacing: Tokens.Space.s) {
                     Button(connected ? "Connected to Claude" : "Connect to Claude") { connect() }
-                        .buttonStyle(BrandButtonStyle(variant: connected ? .secondary : .primary))
+                        .buttonStyle(GlassButtonStyle(variant: connected ? .secondary : .primary))
                     if let note {
-                        Text(note).font(Tokens.Text.caption).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        SettingNote(verbatim: note)
                     }
                 }
-                Text("Claude Code: send it this line with “Connect the Aethera MCP”, and it runs it itself. Or paste it in Terminal.")
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                SettingNote("Claude Code: send it this line with “Connect the Aethera MCP”, and it runs it itself. Or paste it in Terminal.")
                 HStack(spacing: Tokens.Space.s) {
                     Text(ClaudeConnect.claudeCodeCommand(binary))
                         .font(Tokens.Text.caption.monospaced()).textSelection(.enabled)
                         .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     Button(copied ? "Copied" : "Copy") { copy(ClaudeConnect.claudeCodeCommand(binary)) }
-                        .buttonStyle(BrandButtonStyle(variant: .secondary))
+                        .buttonStyle(.glassSecondary)
                 }
             } else {
-                Text("Move Aethera to the Applications folder first, then connect it to Claude.")
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
+                SettingNote("Move Aethera Studio to the Applications folder first, then connect it to Claude.")
             }
         }
     }

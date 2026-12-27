@@ -89,7 +89,7 @@ final class ActionRunner {
 
         case .appWindow:
             guard let window = MainWindowController.shared else { return Told(l, Persona.windowNotReady) }
-            let section = AppSection(rawValue: (intent.arg(0) ?? "").lowercased()) ?? .conversations
+            let section = AppSection(rawValue: (intent.arg(0) ?? "").lowercased()) ?? .home
             window.present(section)
             return Told(l) { Persona.window(section, $0) }
 

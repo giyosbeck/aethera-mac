@@ -66,7 +66,7 @@ struct InterfaceLanguagePicker: View {
     @State private var interfaceLanguage = InterfaceLanguage.current
 
     var body: some View {
-        Picker("Interface language", selection: $interfaceLanguage) {
+        SettingPicker("Interface language", selection: $interfaceLanguage) {
             ForEach(InterfaceLanguage.allCases) { language in
                 if language == .system {
                     Text("System").tag(language)
@@ -78,10 +78,9 @@ struct InterfaceLanguagePicker: View {
         .onChange(of: interfaceLanguage) { _, language in language.apply() }
         if interfaceLanguage != InterfaceLanguage.atLaunch {
             HStack {
-                Text("Restart Aethera to use the new language.")
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
+                SettingNote("Restart Aethera Studio to use the new language.")
                 Spacer()
-                Button("Restart Aethera") { AppRelauncher.relaunch() }
+                Button("Restart Aethera Studio") { AppRelauncher.relaunch() }.buttonStyle(.glassSecondary)
             }
         }
     }

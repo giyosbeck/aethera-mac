@@ -27,7 +27,8 @@ enum Tokens {
         static let lapisDeep = SwiftUI.Color(red: 0x0D / 255, green: 0x22 / 255, blue: 0x70 / 255)   // #0D2270
         static let lapisLight = SwiftUI.Color(red: 0x1E / 255, green: 0x42 / 255, blue: 0xC2 / 255)  // icon top
         static let redline = SwiftUI.Color(red: 0xE8 / 255, green: 0x44 / 255, blue: 0x2E / 255)     // #E8442E
-        static let good = SwiftUI.Color(red: 0.16, green: 0.62, blue: 0.36)
+        static let good = readable(light: (0.05, 0.42, 0.22), dark: (0.45, 0.88, 0.58))
+        static let needed = readable(light: (0.72, 0.13, 0.08), dark: (1.0, 0.58, 0.52))
         /// Lapis for text/tint on top of the window background: brand lapis in light mode, a lighter lapis in dark
         /// mode — plain #14319F on a dark window is unreadable (seen in onboarding, 2026-11-12).
         static let lapisOnBackground = SwiftUI.Color(nsColor: NSColor(name: nil) { appearance in
@@ -35,40 +36,90 @@ enum Tokens {
                 ? NSColor(srgbRed: 0x8F / 255, green: 0xA8 / 255, blue: 0xFF / 255, alpha: 1)
                 : NSColor(srgbRed: 0x14 / 255, green: 0x31 / 255, blue: 0x9F / 255, alpha: 1)
         })
+
+        /// A colour for text: dark enough on light glass, light enough on dark (4.5:1).
+        private static func readable(light: (CGFloat, CGFloat, CGFloat), dark: (CGFloat, CGFloat, CGFloat)) -> SwiftUI.Color {
+            SwiftUI.Color(nsColor: NSColor(name: nil) { appearance in
+                let c = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
+                return NSColor(srgbRed: c.0, green: c.1, blue: c.2, alpha: 1)
+            })
+        }
     }
 
-    /// The Aethera window: system colours, so light and dark mode both work; brand lapis for the owner's side.
+    /// Liquid Glass (Aethera Studio, owner 2026-12-27: "everything is a component adapted to Liquid Glass"). Glass itself
+    /// has no colour here: these are what lies under it, on it, and in its place where there is none.
+    enum Glass {
+        /// Lapis light under the panes: glass over one flat colour looks like plastic.
+        static let veil = white(light: 0.38, dark: 0)
+        static let auroraTop = Brand.lapisLight.opacity(0.34)
+        static let auroraSide = Color.accent.opacity(0.26)
+        static let auroraFoot = Brand.lapis.opacity(0.22)
+        /// Accent glass: the one main action, the chosen tab.
+        static let tint = Brand.lapis
+        /// On glass nothing is glass again: fields, rows and quiet buttons are a light fill with a thin edge.
+        /// White in both modes — a dark fill on light glass looks like dirt.
+        static let inset = white(light: 0.42, dark: 0.07)
+        static let insetHover = white(light: 0.72, dark: 0.13)
+        static let edge = SwiftUI.Color.primary.opacity(0.10)
+        static let selected = Brand.lapisOnBackground.opacity(0.20)
+        /// Snapshots draw panes with this (a picture has no backdrop for glass).
+        static let flat = SwiftUI.Color(nsColor: .controlBackgroundColor)
+        /// Panes and big tiles / rows, fields and pictures on them. Buttons and fields on the window are capsules.
+        static let paneRadius: CGFloat = 22
+        static let insetRadius: CGFloat = 12
+        /// Panes this close flow into each other when they move.
+        static let merge: CGFloat = 12
+        static let field: CGFloat = 34
+        static let hairline: CGFloat = 0.5
+
+        private static func white(light: CGFloat, dark: CGFloat) -> SwiftUI.Color {
+            SwiftUI.Color(nsColor: NSColor(name: nil) { appearance in
+                let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+                return NSColor(white: 1, alpha: isDark ? dark : light)
+            })
+        }
+    }
+
+    /// The Studio's text: system colours, so light and dark mode both work; brand lapis for the owner's side.
     enum AppColor {
-        static let background = SwiftUI.Color(nsColor: .windowBackgroundColor)
-        static let card = SwiftUI.Color(nsColor: .controlBackgroundColor)
-        static let border = SwiftUI.Color(nsColor: .separatorColor)
         static let textPrimary = SwiftUI.Color(nsColor: .labelColor)
         static let textSecondary = SwiftUI.Color(nsColor: .secondaryLabelColor)
         static let userBubble = Brand.lapis
         static let userText = SwiftUI.Color.white
-        static let assistantBubble = SwiftUI.Color(nsColor: .quaternaryLabelColor).opacity(0.6)
+        static let assistantBubble = Glass.insetHover
         static let highlight = Brand.lapisOnBackground
     }
 
     enum AppSize {
-        static let sidebar = (min: CGFloat(180), ideal: CGFloat(200), max: CGFloat(240))
-        static let sessionList: CGFloat = 270
+        static let sidebar: CGFloat = 212
+        /// The window's own buttons lie on the sidebar's glass; its rows start under them.
+        static let titleBar: CGFloat = 46
+        static let sessionList: CGFloat = 260
         static let bubbleMaxWidth: CGFloat = 520
-        static let radius: CGFloat = 12
         static let bubbleRadius: CGFloat = 16
-        static let pageMaxWidth: CGFloat = 820
+        static let pageMaxWidth: CGFloat = 860
         static let symbol: CGFloat = 34
         static let skillCard: CGFloat = 300
+        /// The Studio's tools on its first page: four beside each other, two by two in a small window.
+        static let toolTile: CGFloat = 170
+        static let toolSymbol: CGFloat = 20
+        /// The character greeting on the first page.
+        static let hero: CGFloat = 104
+        static let dropZone: CGFloat = 104
+        /// The symbol of a finished work.
+        static let workIcon: CGFloat = 36
+        static let settingsWidth: CGFloat = 640
         /// App names beside their bars on the Dictations page.
         static let statLabel: CGFloat = 140
     }
 
     enum Window {
-        /// The Aethera window (conversations, browser, dictations…), and the smallest it can get.
-        static let main = CGSize(width: 1040, height: 700)
-        static let mainMin = CGSize(width: 780, height: 520)
-        static let onboarding = CGSize(width: 660, height: 600)
-        static let settings = CGSize(width: 560, height: 420)
+        /// The Studio, and the smallest it can get.
+        static let main = CGSize(width: 1120, height: 740)
+        static let mainMin = CGSize(width: 820, height: 560)
+        static let onboarding = CGSize(width: 680, height: 740)
+        /// The licences sheet.
+        static let notices = CGSize(width: 560, height: 420)
         static let screenPicker: CGFloat = 380
     }
 

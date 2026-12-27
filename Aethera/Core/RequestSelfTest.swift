@@ -317,7 +317,7 @@ enum RequestSelfTest {
                 }
                 return (["info", a.lowercased()], told)
             case "app_window":
-                let section = AppSection(rawValue: a.lowercased()) ?? .conversations
+                let section = AppSection(rawValue: a.lowercased()) ?? .home
                 return (["window", section.rawValue], Told(l) { Persona.window(section, $0) })
             default: return ([i.tool.rawValue] + i.args, Told(said: ""))
             }

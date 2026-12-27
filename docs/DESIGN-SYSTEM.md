@@ -58,20 +58,33 @@ colours, sizes or fonts. New token → add it here and in `Tokens.swift` first, 
 | 3 | `AetheraFace` | `Components/AetheraFace.swift` | Aethera's character, one for the whole notch, drawn over the island. Where it stands: `FacePlacement`; what it does: `FaceDirector` from a `FaceScene`; how often it is drawn: `FacePace` (all pure, tested). `FaceCanvas` owns the Metal layer; `VisiEngine` + `VisiRenderer` (`Components/Visi/`) are the port of visi |
 | 1 | `FaceStill` | `Components/AetheraFace.swift` | The character as a picture (choices, snapshots) |
 | 2 | `FaceChoice` | `Components/FaceChoice.swift` | The seven looks to choose from: Settings → General, the tour |
-| 1 | `MessageBubble` | `Components/AppCard.swift` | One side of a conversation (owner: lapis, right; Aethera: left) |
-| 2 | `AppCard` (`fill:`) | `Components/AppCard.swift` | Rounded panel on a page of the Aethera window |
-| 2 | `PageHeader` | `Components/AppCard.swift` | Page title + subtitle + trailing buttons |
-| 2 | `EmptyState` | `Components/AppCard.swift` | Symbol + title + how to fill an empty page |
+| 0 | `glassSurface(_:in:)` | `Design/GlassSurface.swift` | The only place that calls `glassEffect`: `pane` / `control` / `accent`. On a pane (`\.onGlass`) it is a light fill with an edge, never glass on glass |
+| 0 | `GlassGroup` / `StudioBackdrop` | `Design/GlassSurface.swift` | Neighbouring panes drawn together / what lies under all glass in a window |
+| 1 | `.glassPrimary` / `.glassSecondary` / `RowButton` | `Components/Glass/GlassButton.swift` | The one main action (lapis glass) / every other button / a symbol at the end of a row |
+| 1 | `GlassTabs` / `GlassField` / `GlassComposer` | `Components/Glass/` | One of a few / a line of text (`.search`) / a message with its Send button |
+| 1 | `ContentRow` | `Components/Glass/GlassCard.swift` | A line of a long list: a light fill, not glass |
+| 1 | `MessageBubble` / `StatusPill` / `ChoiceRow` | `Components/` | One side of a conversation / allowed, needed, info / one choice with a line under it |
+| 2 | `GlassCard` / `PageHeader` / `EmptyState` | `Components/Glass/GlassCard.swift` | A pane on a page / its title / nothing here yet |
+| 2 | `ToolTile` / `DropZone` | `Components/Glass/ToolTile.swift` | One tool on the first page / a place to drop a file |
+| 2 | `GlassSection`, `SettingRow`, `SettingToggle`, `SettingPicker`, `SettingNote` | `Components/Glass/GlassSettings.swift` | Everything on a settings page |
 | 2 | `StatTile` | `Components/StatTile.swift` | Big number + label + quiet detail (Dictations statistics) |
-| 4 | `MainWindowView` | `AppWindow/MainWindowView.swift` | Sidebar of `AppSection`s + the chosen page |
+| 4 | `StudioPage` / `MainWindowView` | `Components/Glass/GlassCard.swift`, `Studio/MainWindowView.swift` | One page's column / the floating glass sidebar of `AppSection`s + the chosen page |
 | 2 | `NotchCardView` `.note` | `Notch/NotchCardView.swift` | A finished note: first lines, Copy transcript, Open |
 
 Notch tokens added 2026-11-13: `Color.surface/surfaceHover/good`, `Radius.widget`, `Size.cardWidth/cardMaxHeight/home/
 liveWing/rowHeight/button/icon`, `Font.title/mono`, `Motion.hoverOpen/hoverClose`. Check layouts without a live app:
 `Aethera --selftest-notch DIR` renders every notch state to PNG.
-Aethera window (2026-11-13): `AppColor.*` (system colours — light + dark), `AppSize.*`, `Window.main/mainMin`,
-`Text.headline/message`. `Aethera --selftest-window DIR` renders every page (demo data, light + dark); the sidebar's
-translucent material doesn't show in those snapshots — check the real window for it.
+## Aethera Studio: Liquid Glass (owner, 2026-12-27)
+
+Every window (Studio, settings, the tour) stands on `StudioBackdrop` and is made of glass panes with components on them.
+- Glass floats above content: sidebar, cards, tabs, composer, tiles. Long lists are `ContentRow`s.
+- Never glass on glass: `GlassCard` sets `\.onGlass`, and `glassSurface` draws a fill there by itself.
+- One lapis button per page (`.glassPrimary`); everything else is `.glassSecondary`.
+- Below macOS 26 glass is `.regularMaterial`. Text colours come from tokens that keep 4.5:1 in light and dark.
+- Tokens: `Glass.*` (veil, aurora, tint, inset, edge, radii), `AppColor.*`, `AppSize.*`, `Window.*`, `Text.*`.
+- Check: `--selftest-window DIR` draws every page flat (layout, demo data, light + dark); a drawn picture has no glass, so
+  a Debug build's `--selftest-studio-shots DIR [--only PAGE]` photographs the real windows.
+
 2026-11-13 (owner: "everything sticks to the borders"): `Space.islandSide/islandBottom`, taller listening/result/cards,
 `Radius.widget` 14.
 2026-11-17 Notes (`Size.recordDot`, the Notes / Stop notes button, the recording mood) — removed with call notes on

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The settings window's tabs, in order.
+/// The tabs of the Settings page, in order.
 enum SettingsTab: String, CaseIterable, Identifiable, Sendable {
     case general, aethera, permissions, data, about
     var id: Self { self }
@@ -26,7 +26,7 @@ enum SettingsSearch {
         let displayTitle: String
         let tab: SettingsTab
         var keywords = ""
-        /// Lives in the Aethera window, not in Settings: the result opens that page instead of a tab.
+        /// Lives on another page of the Studio: the result opens that page instead of a tab.
         var window: AppSection?
         var id: String { "\(tab.rawValue)/\(title)" }
 
@@ -40,7 +40,7 @@ enum SettingsSearch {
     }
 
     static let entries: [Entry] = [
-        Entry(title: "Open Aethera at login", tab: .general, keywords: "startup launch автозапуск"),
+        Entry(title: "Open Aethera Studio at login", tab: .general, keywords: "startup launch автозапуск"),
         Entry(title: "Dictation key", tab: .general,
               keywords: "dictate fn globe hands free double tap your own key shortcut right option command диктовка клавиша diktovka tugma"),
         Entry(title: "Mute the Mac while you dictate", tab: .general, keywords: "sound audio volume звук ovoz"),
@@ -69,7 +69,7 @@ enum SettingsSearch {
         Entry(title: "Documents folder", tab: .permissions, keywords: "files dashboards документы hujjatlar"),
         Entry(title: "What Aethera records", tab: .data, keywords: "privacy collection logs приватность"),
         Entry(title: "Remember automatically", tab: .data, keywords: "memory facts память xotira"),
-        Entry(title: "Words and app styles (Aethera window → Dictations)", tab: .general,
+        Entry(title: "Words and app styles", tab: .general,
               keywords: "vocabulary replace style per app словарь lugʻat uslub", window: .dictations),
         Entry(title: "Version and acknowledgements", tab: .about, keywords: "licence license credits coucou"),
     ]

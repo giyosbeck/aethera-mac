@@ -13,7 +13,7 @@ struct OnboardingView: View {
                 .padding(.top, Tokens.Space.l * 2)
             Spacer(minLength: Tokens.Space.l)
             stepContent
-                .frame(maxWidth: 440)
+                .frame(maxWidth: 480)
                 .transition(.opacity)
                 .id(model.step)
             Spacer(minLength: Tokens.Space.l)
@@ -21,6 +21,7 @@ struct OnboardingView: View {
                 .padding(Tokens.Space.l)
         }
         .frame(width: Tokens.Window.onboarding.width, height: Tokens.Window.onboarding.height)
+        .background { StudioBackdrop() }
         .animation(.easeInOut(duration: 0.2), value: model.step)
     }
 
@@ -28,32 +29,32 @@ struct OnboardingView: View {
     private var stepContent: some View {
         switch model.step {
         case .welcome:
-            OnboardingStep(title: "Welcome to Aethera",
-                           text: "Your assistant lives in the notch: press “Talk to Aethera” there and say what you need, or dictate into any app. Your voice is heard on this Mac; the AI you connect understands it and answers.") {
-                VStack(spacing: Tokens.Space.m) {
-                    InterfaceLanguagePicker().fixedSize()
+            OnboardingStep(title: "Welcome to Aethera Studio",
+                           text: "Talk to Aethera in the notch, dictate into any app, and turn videos into subtitles and tables into dashboards in the Studio. Your voice is heard on this Mac; the AI you connect understands it and answers.") {
+                GlassCard(spacing: Tokens.Space.m) {
+                    InterfaceLanguagePicker()
                     LanguageChoice(settings: settings)
                 }
             }
         case .permissions:
             OnboardingStep(symbol: "lock.shield.fill", title: "Permissions",
                            text: "Aethera needs the microphone and Accessibility to dictate and talk. macOS asks for the others the first time you use them.") {
-                PermissionList()
+                GlassCard { PermissionList() }
             }
         case .cloud:
             OnboardingStep(symbol: "sparkles", title: "Connect an AI",
                            text: "Aethera understands you and answers with an AI service you choose — Claude, ChatGPT, Gemini, Groq or another. Pick one and paste its API key; the steps are below. You can change it any time in Settings → AI.") {
-                AIProviderForm()
+                GlassCard { AIProviderForm() }
             }
         case .dictation:
             OnboardingStep(symbol: "keyboard", title: "Dictate anywhere",
                            text: "Pick your key and how much the text is cleaned up, then try it in the box below: click it, hold the key, speak and let go.") {
-                VStack(alignment: .leading, spacing: Tokens.Space.s) {
+                GlassCard(spacing: Tokens.Space.m) {
                     DictationKeyPicker(settings: settings)
-                    Picker("Clean-up", selection: $settings.dictationPolish) {
+                    SettingPicker("Clean-up", selection: $settings.dictationPolish) {
                         ForEach(AppSettings.DictationPolish.allCases) { Text($0.title).tag($0) }
                     }
-                    Toggle("Mute the Mac while you dictate", isOn: $settings.dictationMutesMac)
+                    SettingToggle("Mute the Mac while you dictate", isOn: $settings.dictationMutesMac)
                     DictationTryBox()
                 }
             }
@@ -64,18 +65,17 @@ struct OnboardingView: View {
             }
         case .talk:
             OnboardingStep(title: "Talk to Aethera",
-                           text: "Point at the notch and Aethera comes out: click it, or press “Talk to Aethera”, and ask for something. The microphone closes again when the conversation ends. Pick the look you like: its eyes and colours show when it listens, thinks and answers. Aethera remembers what matters from your talks — see or forget it in its window → Memory.") {
-                VStack(spacing: Tokens.Space.m) {
-                    FaceChoice(settings: settings)
-                    StatusPill(text: String(localized: "Talk: “What's my day?”"), kind: .info)
-                    Toggle("Conversation mode — keep listening after each answer until you go quiet", isOn: $settings.followUp)
-                        .toggleStyle(.switch)
+                           text: "Point at the notch and Aethera comes out: click it, or press “Talk to Aethera”, and ask for something. The microphone closes again when the conversation ends. Pick the look you like: its eyes and colours show when it listens, thinks and answers. Aethera remembers what matters from your talks — see or forget it in the Studio → Memory.") {
+                GlassCard(spacing: Tokens.Space.m) {
+                    FaceChoice(settings: settings).frame(maxWidth: .infinity)
+                    StatusPill(text: String(localized: "Talk: “What's my day?”"), kind: .info).frame(maxWidth: .infinity)
+                    SettingToggle("Conversation mode — keep listening after each answer until you go quiet", isOn: $settings.followUp)
                 }
             }
         case .subtitles:
             OnboardingStep(symbol: "captions.bubble", title: "Subtitles from a video",
-                           text: "Drop a video or audio file on the notch shelf and choose “With times”: Aethera writes .srt subtitles next to it, here on this Mac. Or connect Claude and ask it for them.") {
-                ClaudeConnectView().frame(maxWidth: .infinity, alignment: .leading)
+                           text: "Drop a video or audio file in the Studio or on the notch shelf and choose “With times”: Aethera writes .srt subtitles next to it, here on this Mac. Or connect Claude and ask it for them.") {
+                GlassCard { ClaudeConnectView() }
             }
         }
     }
@@ -83,15 +83,16 @@ struct OnboardingView: View {
     private var footer: some View {
         HStack {
             if model.canGoBack {
-                Button("Back") { model.back() }.buttonStyle(BrandButtonStyle(variant: .secondary))
+                Button("Back") { model.back() }.buttonStyle(.glassSecondary)
             }
             Spacer()
-            Button(model.isLast ? "Start using Aethera" : "Continue") {
+            Button(model.isLast ? "Open the Studio" : "Continue") {
                 model.isLast ? onFinish() : model.next()
             }
-            .buttonStyle(BrandButtonStyle())
+            .buttonStyle(.glassPrimary)
             .keyboardShortcut(.defaultAction)
         }
+        .controlSize(.large)
     }
 }
 
@@ -120,7 +121,7 @@ struct OnboardingStep<Visual: View, Actions: View>: View {
                     .font(.system(size: 30, weight: .semibold))
                     .foregroundStyle(.white)
                     .frame(width: 64, height: 64)
-                    .background(Tokens.Brand.lapis, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .glassSurface(.accent, in: RoundedRectangle(cornerRadius: Tokens.Glass.paneRadius, style: .continuous))
             }
             Text(title).font(Tokens.Text.largeTitle)
             Text(text).font(Tokens.Text.body).foregroundStyle(.secondary).multilineTextAlignment(.center)
@@ -139,10 +140,12 @@ struct ProgressDots: View {
         HStack(spacing: Tokens.Space.s) {
             ForEach(0..<count, id: \.self) { i in
                 Capsule()
-                    .fill(i == index ? Tokens.Brand.lapis : Color.secondary.opacity(0.3))
+                    .fill(i == index ? Tokens.AppColor.highlight : Tokens.Glass.selected)
                     .frame(width: i == index ? 22 : 8, height: 8)
             }
         }
+        .padding(.horizontal, Tokens.Space.m).padding(.vertical, Tokens.Space.s)
+        .glassSurface(.pane, in: Capsule())
         .animation(.easeInOut(duration: 0.2), value: index)
     }
 }
@@ -155,7 +158,7 @@ struct ScreenChoiceList: View {
     @State private var current: PlacementMode?
 
     var body: some View {
-        VStack(spacing: 0) {
+        ChoiceList {
             ForEach(PlacementOption.all(for: displays)) { o in
                 ChoiceRow(title: o.title, detail: o.detail, isSelected: o.mode == current) {
                     placement.mode = o.mode
@@ -163,10 +166,8 @@ struct ScreenChoiceList: View {
                     current = o.mode
                     onChange()
                 }
-                Divider()
             }
         }
-        .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: Tokens.Space.s))
         .onAppear { current = placement.mode }
     }
 }

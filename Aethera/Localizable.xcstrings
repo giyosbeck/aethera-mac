@@ -213,9 +213,6 @@
         }
       }
     },
-    "Aethera": {
-      "shouldTranslate": false
-    },
     "Aethera forgets these %lld exchanges. This can't be undone; summaries made earlier may still mention them.": {
       "localizations": {
         "en": {
@@ -338,22 +335,6 @@
         }
       }
     },
-    "Aethera window": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Окно Aethera"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera oynasi"
-          }
-        }
-      }
-    },
     "Aethera's look": {
       "localizations": {
         "ru": {
@@ -366,22 +347,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aethera’ning koʻrinishi"
-          }
-        }
-      }
-    },
-    "After a conversation Aethera keeps what matters: facts about you and your work, how you want it to answer, what's going on. Each needs your own words as proof; see or forget them in the Aethera window → Memory. Off: Aethera learns nothing new.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "После разговора Aethera сохраняет важное: факты о вас и вашей работе, как вы хотите, чтобы она отвечала, что происходит. Для каждого нужны ваши собственные слова как подтверждение; смотрите или забывайте их в окне Aethera → Память. Выкл.: Aethera ничего нового не запоминает."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suhbatdan keyin Aethera muhim narsalarni saqlaydi: siz va ishingiz haqidagi faktlar, qanday javob berishini istashingiz, nimalar boʻlayotgani. Har biriga dalil sifatida oʻz soʻzlaringiz kerak; ularni Aethera oynasi → Xotira boʻlimida koʻring yoki unuttiring. Oʻchiq: Aethera yangi narsa oʻrganmaydi."
           }
         }
       }
@@ -453,22 +418,6 @@
         }
       }
     },
-    "Already switched on? Restart Aethera — macOS applies it after a restart.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Уже включили? Перезапустите Aethera — macOS применяет это после перезапуска."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allaqachon yoqdingizmi? Aethera’ni qayta ishga tushiring — macOS buni qayta ishga tushirilgandan keyin qoʻllaydi."
-          }
-        }
-      }
-    },
     "Any of the three — each phrase is checked, a little slower": {
       "localizations": {
         "ru": {
@@ -497,22 +446,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ilova uslublari"
-          }
-        }
-      }
-    },
-    "Ask about any Word, Excel, PDF or CSV file — “what's the total in the sales Excel?”": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Спрашивайте о любом файле Word, Excel, PDF или CSV — «какая сумма в Excel с продажами?»"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Istalgan Word, Excel, PDF yoki CSV fayl haqida soʻrang — “savdo Excel’ida jami qancha?”"
           }
         }
       }
@@ -805,38 +738,6 @@
         }
       }
     },
-    "Drop a video or audio file on the notch shelf and choose With times: Aethera writes .srt subtitles next to it — or the text only, .txt — here on this Mac, in the language chosen in General. Claude can make them too once it is connected.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перетащите видео или аудио на полку в вырезе и выберите «С таймкодами»: Aethera запишет рядом субтитры .srt — или только текст, .txt — прямо на этом Mac, на языке из вкладки «Основные». Claude тоже сможет их делать, когда будет подключён."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video yoki audio faylni notch’dagi javonga tashlang va «Vaqtlari bilan»ni tanlang: Aethera yoniga .srt subtitr yozadi — yoki faqat matnni, .txt — shu Mac’ning oʻzida, Umumiy boʻlimida tanlangan tilda. Claude ulangach, u ham subtitr qila oladi."
-          }
-        }
-      }
-    },
-    "Drop a video or audio file on the notch shelf and choose “With times”: Aethera writes .srt subtitles next to it, here on this Mac. Or connect Claude and ask it for them.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перетащите видео или аудио на полку в вырезе и выберите «С таймкодами»: Aethera запишет рядом субтитры .srt прямо на этом Mac. Или подключите Claude и попросите их у него."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video yoki audio faylni notch’dagi javonga tashlang va «Vaqtlari bilan»ni tanlang: Aethera yoniga .srt subtitr yozadi, shu Mac’ning oʻzida. Yoki Claude’ni ulang va undan soʻrang."
-          }
-        }
-      }
-    },
     "Drop files here — a video or audio file can become subtitles": {
       "localizations": {
         "ru": {
@@ -993,22 +894,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Subtitr qilish (.srt)"
-          }
-        }
-      }
-    },
-    "Move Aethera to the Applications folder first, then connect it to Claude.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сначала переместите Aethera в папку «Программы», затем подключите её к Claude."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avval Aethera’ni Applications (Dasturlar) papkasiga koʻchiring, keyin Claude’ga ulang."
           }
         }
       }
@@ -1409,22 +1294,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Musiqa qoʻyish"
-          }
-        }
-      }
-    },
-    "Point at the notch and Aethera comes out: click it, or press “Talk to Aethera”, and ask for something. The microphone closes again when the conversation ends. Pick the look you like: its eyes and colours show when it listens, thinks and answers. Aethera remembers what matters from your talks — see or forget it in its window → Memory.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Наведите указатель на вырез — и Aethera выйдет: нажмите на неё или на «Спросить Aethera» и попросите что-нибудь. После разговора микрофон снова закрывается. Выберите облик по душе: по глазам и цвету видно, когда она слушает, думает и отвечает. Aethera запоминает важное из разговоров — смотрите или забывайте это в её окне → Память."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Koʻrsatkichni notch’ga olib boring — Aethera chiqadi: uni yoki “Aethera’ga ayting” tugmasini bosing va biror narsa soʻrang. Suhbat tugagach mikrofon yana yopiladi. Yoqqan koʻrinishini tanlang: koʻzlari va rangidan tinglayotgani, oʻylayotgani va javob berayotgani bilinadi. Aethera suhbatlardagi muhim narsalarni eslab qoladi — ularni oynasidagi Xotira boʻlimida koʻring yoki unuttiring."
           }
         }
       }
@@ -2421,22 +2290,6 @@
         }
       }
     },
-    "No dashboards yet": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Дашбордов пока нет"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hali dashboardlar yoʻq"
-          }
-        }
-      }
-    },
     "No setting matches “%@”": {
       "localizations": {
         "ru": {
@@ -2613,38 +2466,6 @@
         }
       }
     },
-    "Open Aethera": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открыть Aethera"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera’ni ochish"
-          }
-        }
-      }
-    },
-    "Open Aethera at login": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открывать Aethera при входе"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tizimga kirganda Aethera’ni ochish"
-          }
-        }
-      }
-    },
     "Open Keyboard settings": {
       "localizations": {
         "ru": {
@@ -2737,22 +2558,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Odamlar"
-          }
-        }
-      }
-    },
-    "Per-app levels and your words: Aethera window → Dictations.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Уровни для приложений и ваши слова: окно Aethera → Диктовки."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ilovalar boʻyicha daraja va soʻzlaringiz: Aethera oynasi → Diktovkalar."
           }
         }
       }
@@ -2881,22 +2686,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nutq modeli tayyorlanmoqda…"
-          }
-        }
-      }
-    },
-    "Quit Aethera": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Завершить Aethera"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera’dan chiqish"
           }
         }
       }
@@ -3093,38 +2882,6 @@
         }
       }
     },
-    "Restart Aethera": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перезапустить Aethera"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera’ni qayta ishga tushirish"
-          }
-        }
-      }
-    },
-    "Restart Aethera to use the new language.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Перезапустите Aethera, чтобы применить новый язык."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yangi tilni qoʻllash uchun Aethera’ni qayta ishga tushiring."
-          }
-        }
-      }
-    },
     "Save": {
       "localizations": {
         "ru": {
@@ -3153,22 +2910,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tejaldi"
-          }
-        }
-      }
-    },
-    "Say “Aethera, make a dashboard from sales”.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скажите «Aethera, сделай дашборд по продажам»."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“Aethera, savdodan dashboard yasa” deng."
           }
         }
       }
@@ -3573,22 +3314,6 @@
         }
       }
     },
-    "Start using Aethera": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Начать работу с Aethera"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera’dan foydalanishni boshlash"
-          }
-        }
-      }
-    },
     "System": {
       "localizations": {
         "ru": {
@@ -3941,22 +3666,6 @@
         }
       }
     },
-    "Welcome to Aethera": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Добро пожаловать в Aethera"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aethera’ga xush kelibsiz"
-          }
-        }
-      }
-    },
     "What Aethera records": {
       "localizations": {
         "ru": {
@@ -4081,22 +3790,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Daqiqasiga soʻz"
-          }
-        }
-      }
-    },
-    "Words and app styles (Aethera window → Dictations)": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Слова и стили приложений (окно Aethera → Диктовки)"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Soʻzlar va ilova uslublari (Aethera oynasi → Diktovkalar)"
           }
         }
       }
@@ -4840,22 +4533,6 @@
         }
       }
     },
-    "Your assistant lives in the notch: press “Talk to Aethera” there and say what you need, or dictate into any app. Your voice is heard on this Mac; the AI you connect understands it and answers.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ваш ассистент живёт в вырезе экрана: нажмите там «Спросить Aethera» и скажите, что нужно, или диктуйте в любое приложение. Голос распознаётся на этом Mac; понимает и отвечает ИИ, который вы подключите."
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yordamchingiz notch’da yashaydi: u yerdagi “Aethera’ga ayting” tugmasini bosing va kerakli narsani ayting yoki istalgan ilovaga diktovka qiling. Ovozingiz shu Mac’da eshitiladi; siz ulaydigan AI uni tushunib, javob beradi."
-          }
-        }
-      }
-    },
     "replied in %@ s": {
       "localizations": {
         "ru": {
@@ -5060,6 +4737,934 @@
           "stringUnit": {
             "state": "translated",
             "value": "«Maxfiylik va xavfsizlik»ni ochish"
+          }
+        }
+      }
+    },
+    "%@ has no table Aethera can read.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В «%@» нет таблицы, которую Aethera может прочитать."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ichida Aethera oʻqiy oladigan jadval yoʻq."
+          }
+        }
+      }
+    },
+    "A video or audio file becomes subtitles, an Excel or CSV table becomes a dashboard.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видео или аудио станет субтитрами, таблица Excel или CSV — дашбордом."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video yoki audio subtitrga, Excel yoki CSV jadvali dashboardga aylanadi."
+          }
+        }
+      }
+    },
+    "Aethera makes subtitles from video and audio files, and dashboards from Excel and CSV files.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera делает субтитры из видео и аудио, а дашборды — из файлов Excel и CSV."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera video va audiodan subtitr, Excel va CSV fayllaridan dashboard qiladi."
+          }
+        }
+      }
+    },
+    "After a conversation Aethera keeps what matters: facts about you and your work, how you want it to answer, what's going on. Each needs your own words as proof; see or forget them in Memory. Off: Aethera learns nothing new.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После разговора Aethera сохраняет важное: факты о вас и вашей работе, как вы хотите, чтобы она отвечала, что происходит. Для каждого нужны ваши собственные слова как подтверждение; смотрите или забывайте их в разделе «Память». Выкл.: Aethera ничего нового не запоминает."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suhbatdan keyin Aethera muhim narsalarni saqlaydi: siz va ishingiz haqidagi faktlar, qanday javob berishini istashingiz, nimalar boʻlayotgani. Har biriga dalil sifatida oʻz soʻzlaringiz kerak; ularni Xotira boʻlimida koʻring yoki unuttiring. Oʻchiq boʻlsa, Aethera yangi narsa eslab qolmaydi."
+          }
+        }
+      }
+    },
+    "All": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hammasi"
+          }
+        }
+      }
+    },
+    "All works": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все работы"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hamma ishlar"
+          }
+        }
+      }
+    },
+    "Already switched on? Restart Aethera Studio — macOS applies it after a restart.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже включили? Перезапустите Aethera Studio — macOS применяет это после перезапуска."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allaqachon yoqdingizmi? Aethera Studioni qayta ishga tushiring — macOS buni qayta ishga tushirilgandan keyin qoʻllaydi."
+          }
+        }
+      }
+    },
+    "Ask out loud, hear the answer": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спросите вслух и услышьте ответ"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovoz bilan soʻrang, javobni eshiting"
+          }
+        }
+      }
+    },
+    "Choose a file…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать файл…"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fayl tanlash…"
+          }
+        }
+      }
+    },
+    "Dashboard": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дашборд"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dashboard"
+          }
+        }
+      }
+    },
+    "Dictate": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диктовать"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktovka qilish"
+          }
+        }
+      }
+    },
+    "Dictation": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диктовка"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diktovka"
+          }
+        }
+      }
+    },
+    "Drop a file here": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащите файл сюда"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faylni shu yerga tashlang"
+          }
+        }
+      }
+    },
+    "Drop a video or audio file here": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащите сюда видео или аудио"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video yoki audioni shu yerga tashlang"
+          }
+        }
+      }
+    },
+    "Drop a video or audio file in the Studio or on the notch shelf and choose With times: Aethera writes .srt subtitles next to it — or the text only, .txt — here on this Mac, in the language chosen in General. Claude can make them too once it is connected.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащите видео или аудио в Студию или на полку в вырезе и выберите «С таймкодами»: Aethera запишет рядом субтитры .srt — или только текст, .txt — прямо на этом Mac, на языке из вкладки «Основные». Claude тоже сможет их делать, когда будет подключён."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video yoki audioni Studioga yoki notch’dagi javonga tashlang va «Vaqtlari bilan»ni tanlang: Aethera yoniga .srt subtitr yozadi — yoki faqat matnni, .txt — shu Mac’ning oʻzida, Asosiy boʻlimida tanlangan tilda. Claude ulansa, u ham qila oladi."
+          }
+        }
+      }
+    },
+    "Drop a video or audio file in the Studio or on the notch shelf and choose “With times”: Aethera writes .srt subtitles next to it, here on this Mac. Or connect Claude and ask it for them.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащите видео или аудио в Студию или на полку в вырезе и выберите «С таймкодами»: Aethera запишет рядом субтитры .srt прямо на этом Mac. Или подключите Claude и попросите их у него."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video yoki audioni Studioga yoki notch’dagi javonga tashlang va «Vaqtlari bilan»ni tanlang: Aethera yoniga .srt subtitr yozadi, shu Mac’ning oʻzida. Yoki Claude’ni ulang va undan soʻrang."
+          }
+        }
+      }
+    },
+    "Drop an Excel or CSV file here": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащите сюда файл Excel или CSV"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excel yoki CSV faylni shu yerga tashlang"
+          }
+        }
+      }
+    },
+    "Everything made here. Drag a file straight into another app.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё, что сделано здесь. Файл можно перетащить прямо в другое приложение."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shu yerda qilingan hamma narsa. Faylni toʻgʻridan-toʻgʻri boshqa ilovaga tortib oʻtkazing."
+          }
+        }
+      }
+    },
+    "Everything stays on this Mac, except what you ask the AI you connect.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё остаётся на этом Mac, кроме того, что вы спрашиваете у подключённого ИИ."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hammasi shu Mac’da qoladi, faqat ulagan AI’ingizdan soʻraganlaringiz unga boradi."
+          }
+        }
+      }
+    },
+    "From a video or audio file": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Из видео или аудио"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video yoki audiodan"
+          }
+        }
+      }
+    },
+    "From an Excel or CSV table": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Из таблицы Excel или CSV"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excel yoki CSV jadvalidan"
+          }
+        }
+      }
+    },
+    "Go to the Studio": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перейти в Студию"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studioga oʻtish"
+          }
+        }
+      }
+    },
+    "Key numbers, a chart and the table, on one page you can open in any browser.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Главные цифры, график и таблица — на одной странице, которая открывается в любом браузере."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asosiy raqamlar, grafik va jadval — istalgan brauzerda ochiladigan bitta sahifada."
+          }
+        }
+      }
+    },
+    "Language": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Язык"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Til"
+          }
+        }
+      }
+    },
+    "Latest works": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последние работы"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oxirgi ishlar"
+          }
+        }
+      }
+    },
+    "Library": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Библиотека"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kutubxona"
+          }
+        }
+      }
+    },
+    "Made before": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сделано раньше"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oldin qilinganlar"
+          }
+        }
+      }
+    },
+    "Make": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaratish"
+          }
+        }
+      }
+    },
+    "Making the dashboard…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Делаю дашборд…"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dashboard tayyorlanmoqda…"
+          }
+        }
+      }
+    },
+    "Move Aethera Studio to the Applications folder first, then connect it to Claude.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала переместите Aethera Studio в папку «Программы», затем подключите к Claude."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avval Aethera Studioni Applications papkasiga koʻchiring, keyin Claude’ga ulang."
+          }
+        }
+      }
+    },
+    "Nothing found": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничего не найдено"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hech narsa topilmadi"
+          }
+        }
+      }
+    },
+    "Nothing made yet": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока ничего не сделано"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hali hech narsa qilinmagan"
+          }
+        }
+      }
+    },
+    "Open Aethera Studio": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть Aethera Studio"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera Studioni ochish"
+          }
+        }
+      }
+    },
+    "Open Aethera Studio at login": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывать Aethera Studio при входе в систему"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tizimga kirganda Aethera Studio ochilsin"
+          }
+        }
+      }
+    },
+    "Open the Studio": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть Студию"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studioni ochish"
+          }
+        }
+      }
+    },
+    "Or say it: “make a dashboard from sales”.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Или скажите: «сделай дашборд по продажам»."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yoki ayting: “savdodan dashboard yasa”."
+          }
+        }
+      }
+    },
+    "Per-app levels and your words: Dictations in the sidebar.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уровни для приложений и ваши слова: «Диктовки» в боковой панели."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ilovalar boʻyicha daraja va soʻzlaringiz: yon paneldagi Diktovkalar."
+          }
+        }
+      }
+    },
+    "Point at the notch and Aethera comes out: click it, or press “Talk to Aethera”, and ask for something. The microphone closes again when the conversation ends. Pick the look you like: its eyes and colours show when it listens, thinks and answers. Aethera remembers what matters from your talks — see or forget it in the Studio → Memory.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наведите указатель на вырез — и Aethera выйдет: нажмите на неё или на «Спросить Aethera» и попросите что-нибудь. После разговора микрофон снова закрывается. Выберите облик по душе: по глазам и цвету видно, когда она слушает, думает и отвечает. Aethera запоминает важное из разговоров — смотрите или забывайте это в Студии → «Память»."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koʻrsatkichni notch’ga olib boring — Aethera chiqadi: uni yoki “Aethera’ga ayting” tugmasini bosing va biror narsa soʻrang. Suhbat tugagach mikrofon yana yopiladi. Yoqqan koʻrinishni tanlang: koʻzlari va ranglari qachon tinglayotgani, oʻylayotgani va javob berayotganini koʻrsatadi. Aethera suhbatlardagi muhim narsalarni eslab qoladi — ularni Studio → Xotira boʻlimida koʻring yoki unuttiring."
+          }
+        }
+      }
+    },
+    "Quit Aethera Studio": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершить Aethera Studio"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera Studiodan chiqish"
+          }
+        }
+      }
+    },
+    "Ready": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tayyor"
+          }
+        }
+      }
+    },
+    "Restart Aethera Studio": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перезапустить Aethera Studio"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera Studioni qayta ishga tushirish"
+          }
+        }
+      }
+    },
+    "Restart Aethera Studio to use the new language.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перезапустите Aethera Studio, чтобы применить новый язык."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yangi tilni qoʻllash uchun Aethera Studioni qayta ishga tushiring."
+          }
+        }
+      }
+    },
+    "Search works": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск по работам"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ishlardan qidirish"
+          }
+        }
+      }
+    },
+    "Send": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправить"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yuborish"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройки"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sozlamalar"
+          }
+        }
+      }
+    },
+    "Speak, and the text appears in any app": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Говорите — текст появится в любом приложении"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gapiring — matn istalgan ilovada chiqadi"
+          }
+        }
+      }
+    },
+    "Speech becomes text here on this Mac. The file is saved beside the video.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Речь становится текстом прямо на этом Mac. Файл сохраняется рядом с видео."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutq shu Mac’ning oʻzida matnga aylanadi. Fayl video yoniga saqlanadi."
+          }
+        }
+      }
+    },
+    "Studio": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Студия"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Studio"
+          }
+        }
+      }
+    },
+    "Subtitles with times (.srt), or the text only (.txt).": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Субтитры с таймкодами (.srt) или только текст (.txt)."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaqtlari bilan subtitr (.srt) yoki faqat matn (.txt)."
+          }
+        }
+      }
+    },
+    "Subtitles, texts and dashboards you make show up here.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь появятся ваши субтитры, тексты и дашборды."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qilgan subtitr, matn va dashboardlaringiz shu yerda chiqadi."
+          }
+        }
+      }
+    },
+    "Talk to Aethera in the notch, dictate into any app, and turn videos into subtitles and tables into dashboards in the Studio. Your voice is heard on this Mac; the AI you connect understands it and answers.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Говорите с Aethera в вырезе, диктуйте в любое приложение, а в Студии превращайте видео в субтитры и таблицы в дашборды. Голос распознаётся на этом Mac; понимает и отвечает подключённый вами ИИ."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notch’da Aethera bilan gaplashing, istalgan ilovaga diktovka qiling, Studioda esa videoni subtitrga, jadvalni dashboardga aylantiring. Ovozingiz shu Mac’da eshitiladi; siz ulagan AI uni tushunib, javob beradi."
+          }
+        }
+      }
+    },
+    "Texts": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тексты"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matnlar"
+          }
+        }
+      }
+    },
+    "Voice": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Голос"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovoz"
+          }
+        }
+      }
+    },
+    "Welcome to Aethera Studio": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добро пожаловать в Aethera Studio"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera Studioga xush kelibsiz"
+          }
+        }
+      }
+    },
+    "What Aethera knows about you. Forget anything, any time.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что Aethera знает о вас. Забыть можно что угодно и когда угодно."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aethera siz haqingizda nimalarni biladi. Istalganini istalgan payt unuttiring."
+          }
+        }
+      }
+    },
+    "What shall we make?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что сделаем?"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nima qilamiz?"
+          }
+        }
+      }
+    },
+    "Words and app styles": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слова и стили приложений"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soʻzlar va ilova uslublari"
+          }
+        }
+      }
+    },
+    "Works": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Работы"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ishlar"
           }
         }
       }

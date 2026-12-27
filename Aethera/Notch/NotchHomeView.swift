@@ -124,7 +124,7 @@ struct NotchNowTab: View {
                 NotchButton(symbol: "play.fill") { home.media("play") }.help("Play music").accessibilityLabel("Play music")
             }
             NotchButton(symbol: "theatermasks.fill") { model.onLook?() }.help("Change its look").accessibilityLabel("Change its look")
-            NotchButton(symbol: "macwindow") { model.onOpenApp?() }.help("Open Aethera").accessibilityLabel("Open Aethera")
+            NotchButton(symbol: "macwindow") { model.onOpenApp?() }.help("Open Aethera Studio").accessibilityLabel("Open Aethera Studio")
         }
     }
 
@@ -271,7 +271,7 @@ private extension Double {
     var clamped: Double { Swift.min(1, Swift.max(0, self)) }
 }
 
-/// A rounded panel inside the notch home view.
+/// A rounded panel inside the notch home view: a light fill with a thin edge, for the island under it is the glass.
 struct NotchWidget<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
@@ -280,6 +280,9 @@ struct NotchWidget<Content: View>: View {
             .padding(.horizontal, Tokens.Space.m)
             .padding(.vertical, Tokens.Space.s + 2)
             .frame(maxWidth: .infinity, alignment: .topLeading)
-            .background(Tokens.Color.surface, in: RoundedRectangle(cornerRadius: Tokens.Radius.widget, style: .continuous))
+            .background(Tokens.Color.surface, in: shape)
+            .overlay(shape.strokeBorder(Tokens.Color.surfaceHover, lineWidth: Tokens.Glass.hairline))
     }
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: Tokens.Radius.widget, style: .continuous) }
 }

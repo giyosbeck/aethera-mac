@@ -247,20 +247,27 @@ extension Persona {
                     en: "Made a dashboard from \(file): \(rows) rows\(drawn); saved in \(folder).")
     }
 
-    // MARK: - Aethera's own window
+    // MARK: - Aethera Studio, its own window
 
     static func windowNotReady(_ l: SpokenLanguage) -> String {
-        pick(l, ru: "Окно Aethera ещё не готово.", uz: "Aethera oynasi hali tayyor emas.", en: "The Aethera window isn't ready yet.")
+        pick(l, ru: "Aethera Studio ещё не готова.", uz: "Aethera Studio hali tayyor emas.", en: "Aethera Studio isn't ready yet.")
     }
 
     static func window(_ section: AppSection, _ l: SpokenLanguage) -> String {
+        if section == .home {
+            return pick(l, ru: "Открыл Aethera Studio.", uz: "Aethera Studioni ochdim.", en: "Opened Aethera Studio.")
+        }
         let name = switch section {
         case .conversations: pick(l, ru: "разговоры", uz: "suhbatlar", en: section.rawValue)
         case .dictations: pick(l, ru: "диктовки", uz: "diktovkalar", en: section.rawValue)
+        case .home: AppName.studio
+        case .subtitles: pick(l, ru: "субтитры", uz: "subtitrlar", en: section.rawValue)
         case .dashboards: pick(l, ru: "дашборды", uz: "dashboardlar", en: section.rawValue)
+        case .works: pick(l, ru: "работы", uz: "ishlar", en: section.rawValue)
+        case .settings: pick(l, ru: "настройки", uz: "sozlamalar", en: section.rawValue)
         case .memory: pick(l, ru: "память", uz: "xotira", en: section.rawValue)
         case .skills: pick(l, ru: "умения", uz: "imkoniyatlar", en: section.rawValue)
         }
-        return pick(l, ru: "Открыл окно Aethera: \(name).", uz: "Aethera oynasini ochdim: \(name).", en: "Opened the Aethera window at \(name).")
+        return pick(l, ru: "Открыл Aethera Studio: \(name).", uz: "Aethera Studioni ochdim: \(name).", en: "Opened Aethera Studio at \(name).")
     }
 }

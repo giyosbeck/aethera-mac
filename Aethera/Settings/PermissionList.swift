@@ -21,13 +21,9 @@ struct PermissionList: View {
             PermissionRow("Accessibility", detail: "To notice the dictation key and type your words into any app.",
                           granted: ax) {
                 Button("Open settings", action: Permissions.askAccessibility)
-                Button("Restart Aethera", action: AppRelauncher.relaunch)
+                Button("Restart Aethera Studio", action: AppRelauncher.relaunch)
             }
-            if !ax {
-                Text("Already switched on? Restart Aethera — macOS applies it after a restart.")
-                    .font(Tokens.Text.caption).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            if !ax { SettingNote("Already switched on? Restart Aethera Studio — macOS applies it after a restart.") }
             Divider()
             Text("Asked the first time you use them").font(Tokens.Text.caption.weight(.semibold))
             PermissionRow("Music and Spotify", detail: "Show and control what's playing.")
@@ -36,6 +32,7 @@ struct PermissionList: View {
             PermissionRow("Documents folder", detail: "Dashboards are saved in Documents → Aethera.")
             Button("Open Privacy & Security", action: SystemLinks.openAutomation)
         }
+        .buttonStyle(.glassSecondary)
         .onReceive(tick) { _ in
             mic = Permissions.microphoneGranted
             ax = Permissions.accessibilityGranted

@@ -10,20 +10,19 @@ struct DictationKeyPicker: View {
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        Picker("Dictation key", selection: $settings.dictationKey) {
+        SettingPicker("Dictation key", selection: $settings.dictationKey) {
             ForEach(DictationKeyMode.allCases) { Text($0.title).tag($0) }
         }
         if settings.dictationKey == .custom {
-            LabeledContent("Your key") { DictationKeyRecorder(shortcut: $settings.dictationShortcut) }
+            SettingRow("Your key") { DictationKeyRecorder(shortcut: $settings.dictationShortcut) }
         }
-        Text(hint).font(Tokens.Text.caption).foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
+        SettingNote(verbatim: hint)
         if settings.dictationKeyLabel == "fn" {
             // macOS also reacts to fn unless "Press 🌐 key to" is "Do Nothing".
-            LabeledContent("fn key action") {
+            SettingRow("fn key action") {
                 HStack {
                     StatusPill(text: fn?.label ?? String(localized: "Unknown"), kind: fn == .doNothing ? .ok : .needed)
-                    if fn != .doNothing { Button("Open Keyboard settings", action: SystemLinks.openKeyboard) }
+                    if fn != .doNothing { Button("Open Keyboard settings", action: SystemLinks.openKeyboard).buttonStyle(.glassSecondary) }
                 }
             }
             .onReceive(tick) { _ in fn = FnKeyUsage.current }
@@ -55,11 +54,12 @@ struct DictationKeyRecorder: View {
     var body: some View {
         HStack(spacing: Tokens.Space.s) {
             if refused {
-                Text("That key can't dictate").font(Tokens.Text.caption).foregroundStyle(.secondary)
+                SettingNote("That key can't dictate")
             }
             Button(recording ? String(localized: "Press a key…") : (shortcut?.label ?? String(localized: "Record a key"))) {
                 recording ? stop() : start()
             }
+            .buttonStyle(.glassSecondary)
         }
         .onDisappear(perform: stop)
     }

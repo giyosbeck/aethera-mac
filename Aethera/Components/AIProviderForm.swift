@@ -30,20 +30,20 @@ struct AIProviderForm: View {
     private let defaults = UserDefaults.standard
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Tokens.Space.s) {
+        VStack(alignment: .leading, spacing: Tokens.Space.m) {
             StatusPill(text: pill, kind: pillKind)
             // Bindings that act only on the user's own picks (loading the saved choice must not re-save it).
-            Picker("Service", selection: Binding(get: { provider }, set: { choose($0) })) {
+            SettingPicker("Service", selection: Binding(get: { provider }, set: { choose($0) })) {
                 ForEach(LLMProvider.allCases) { Text($0.title).tag($0) }
             }
             .disabled(state == .checking)
             if provider == .custom {
-                TextField("Address, e.g. https://openrouter.ai/api/v1", text: $base)
+                GlassField("Address, e.g. https://openrouter.ai/api/v1", text: $base)
                     .disabled(state == .checking)
             }
             keyRow
             if !models.isEmpty {
-                Picker("Model", selection: Binding(get: { model }, set: { pick($0) })) {
+                SettingPicker("Model", selection: Binding(get: { model }, set: { pick($0) })) {
                     ForEach(models, id: \.self) { Text($0).tag($0) }
                 }
                 .disabled(state == .checking)
@@ -51,16 +51,15 @@ struct AIProviderForm: View {
             if case .failed(let why) = state {
                 Text(why).font(Tokens.Text.caption).foregroundStyle(Tokens.Brand.redline)
             }
-            Text(Self.howTo(provider))
-                .font(Tokens.Text.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            Text("""
+            SettingNote(verbatim: Self.howTo(provider))
+            SettingNote("""
                 What you ask Aethera goes to this service: your words, and — when a request needs them — your documents' \
                 text and memories. Its own privacy terms apply. A song or video you name is looked up on DuckDuckGo and YouTube. \
                 Hearing your voice, \
                 Aethera's voice and memory search stay on this Mac.
                 """)
-                .font(Tokens.Text.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
+        .buttonStyle(.glassSecondary)
         .task { await load(nil) }
     }
 
@@ -84,8 +83,8 @@ struct AIProviderForm: View {
         // In use on the key built into this copy: your own key can still replace it.
         if state != .loading, !inUse || (!ownKey && provider != .custom) {
             HStack {
-                SecureField(provider.keyPrefix.isEmpty ? String(localized: "Paste your API key")
-                            : String(localized: "Paste your API key (\(provider.keyPrefix)…)"), text: $draft)
+                GlassField(provider.keyPrefix.isEmpty ? "Paste your API key" : "Paste your API key (\(provider.keyPrefix)…)",
+                           text: $draft, symbol: "key", secret: true)
                 Button(useSaved && !inUse ? String(localized: "Use this service") : String(localized: "Save")) { save() }
                     .disabled(!canSave)
             }

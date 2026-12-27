@@ -180,6 +180,12 @@ enum SelfTest {
             await WindowSnapshots.render(to: URL(fileURLWithPath: args[i + 1]))
             return true
         }
+        #if DEBUG
+        if let i = args.firstIndex(of: "--selftest-studio-shots"), args.indices.contains(i + 1) {
+            await StudioShots.run(args, to: URL(fileURLWithPath: args[i + 1]))
+            return true
+        }
+        #endif
         if args.contains("--selftest-face-tour") { await FaceTour.run(); return true }
         if args.contains("--selftest-face-cost") { await FaceCostSelfTest.run(args); return true }
         if args.contains("--selftest-notch-cost") { await NotchCostSelfTest.run(args); return true }
