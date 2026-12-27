@@ -19,23 +19,21 @@ struct FilmAct: Equatable, Sendable {
         return all.first { $0.name == asked }
     }
 
-    /// The picture a sentence calls for: the one most of its words ask for; of equal ones the word that comes first decides.
+    /// The picture a sentence calls for: the one most of its words ask for; of equal ones the first in
+    /// the list, where what happens stands before things.
     static func fitting(_ text: String, _ language: FilmLanguage) -> FilmAct? {
         let one = text.lowercased().replacingOccurrences(of: "[ʼ’'`]", with: "ʻ", options: .regularExpression)
         let words = one.components(separatedBy: CharacterSet.letters.union(CharacterSet(charactersIn: "ʻ")).inverted).filter { !$0.isEmpty }
-        let found = all.compactMap { act -> (act: FilmAct, hits: Int, first: Int)? in
-            let stems = act.stems[language] ?? []
-            let hits = words.indices.filter { i in stems.contains { (words[i] + "=").hasPrefix($0) } }
-            return hits.first.map { (act, hits.count, $0) }
-        }
-        return found.max { ($0.hits, -$0.first) < ($1.hits, -$1.first) }?.act
+        let found = all.map { act in (act: act, hits: words.count { word in act.stems[language, default: []].contains { (word + "=").hasPrefix($0) } }) }
+        let most = found.map(\.hits).max() ?? 0
+        return most > 0 ? found.first { $0.hits == most }?.act : nil
     }
 
     /// "leak (something is lost bit by bit), …"
     static let list = all.map { "\($0.name) (\($0.meaning))" }.joined(separator: ", ")
 
     static let all: [FilmAct] = [
-        .init("leak", "something is lost bit by bit", "leak losing loses lost waste", "утеч утек потер теря убыт", "yoʻqot isrof zarar"),
+        .init("leak", "something is lost bit by bit", "leak losing loses lost waste", "утеч утек потер теря убыт", "yoʻqot isrof zarar oqib="),
         .init("fill", "something is saved up", "saving savings collect", "накоп копит собира", "yigʻ jamgʻar toʻpla"),
         .init("scale", "two things are weighed", "compar balance worth weigh", "весы баланс сравн", "tarozi muvozanat solishtir arziy"),
         .init("domino", "one thing topples the next", "domino consequence crisis", "домино последств кризис", "oqibat inqiroz"),

@@ -59,7 +59,7 @@ struct FilmLooksTests {
     }
 
     @Test("A word calls for its picture; a word that only begins like it doesn't", arguments: [
-        ("Pul jimgina oqib ketadi", FilmLanguage.uzbek, "coins"), ("Mijozlar bilan suhbat va savollar", .uzbek, "chat"), ("Oʼsish sekin boshlanadi", .uzbek, "plant"),
+        ("Pul jimgina oqib ketadi", FilmLanguage.uzbek, "leak"), ("Pult stol ustida", .uzbek, nil), ("Pul koʻp emas", .uzbek, "coins"), ("Mijozlar bilan suhbat va savollar", .uzbek, "chat"), ("Oʼsish sekin boshlanadi", .uzbek, "plant"),
         ("Время идёт, а части не сходятся", .russian, nil), ("Это часто происходит", .russian, nil), ("Команда решает проблему", .russian, "crowd"),
         ("The window is open in winter", .english, nil), ("We win the prize", .english, "win"), ("Every step of the process is a step up", .english, "climb")
     ] as [(String, FilmLanguage, String?)])
