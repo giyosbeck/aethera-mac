@@ -36,7 +36,9 @@ extension EditOp {
         case .progressBar(let on): return on ? String(localized: "Progress bar on") : String(localized: "Progress bar off")
         case .scene(let source, let clip):
             let n = before.clips.firstIndex { $0.id == clip }.map { $0 + 1 } ?? 0
-            return String(localized: "Scene \(n) drawn again: “\(source.scene?.title.replacingOccurrences(of: "*", with: "") ?? "")”")
+            return String(localized: "Scene \(n) drawn again: “\(source.scene?.name ?? "")”")
+        case .insert(let source, _): return String(localized: "Drawn: “\(source.scene?.name ?? "")”")
+        case .removeInsert: return String(localized: "Drawing removed")
         }
     }
 

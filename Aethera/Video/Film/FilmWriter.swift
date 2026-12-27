@@ -84,10 +84,8 @@ struct FilmWriter: Sendable {
         var used: Set<String> = []
         let scenes = groups.enumerated().map { i, text -> FilmScene in
             var scene = FilmScene(kind: i == 0 ? .title : i == groups.count - 1 && i > 1 ? .end : .statement, title: FilmScene.short(text, words: 14), say: text)
-            if i > 0, let figure = text.range(of: #"\d[\d\s.,]*\d|\d"#, options: .regularExpression), text[figure].count < 9 {
-                scene.kind = .number
-                scene.number = String(text[figure])
-                scene.unit = text[figure.upperBound...].drop { $0 == " " }.first == "%" ? "%" : nil
+            if i > 0, let figure = figure(in: text) {
+                (scene.kind, scene.number, scene.unit) = (.number, figure.number, figure.unit)
             } else if let act = FilmAct.fitting(text, task.language), used.insert(act.name).inserted {
                 scene.act = act.name
             }
@@ -95,6 +93,12 @@ struct FilmWriter: Sendable {
         }
         return Film(title: FilmScene.short(sentences.first ?? task.topic, words: 6), style: task.style.id, language: task.language, shape: task.shape, voiced: task.voiced,
                     drawnByAI: task.drawnByAI, scenes: scenes)
+    }
+
+    /// The figure a sentence speaks of.
+    static func figure(in text: String) -> (number: String, unit: String?)? {
+        guard let figure = text.range(of: #"\d[\d\s.,]*\d|\d"#, options: .regularExpression), text[figure].count < 9 else { return nil }
+        return (String(text[figure]), text[figure.upperBound...].drop { $0 == " " }.first == "%" ? "%" : nil)
     }
 
     /// A sentence too long for one picture, in parts: after a comma if there is one near.

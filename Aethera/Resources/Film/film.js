@@ -217,7 +217,7 @@ function prepare() {
   Object.entries(vars).forEach(([k, v]) => set(k, v))
   const tall = F.h > F.w * 1.1
   Object.entries({ side: u * F.room.side + 'px', top: F.h * F.room.top + 'px', bottom: F.h * F.room.bottom + 'px' }).forEach(([k, v]) => set(k, v))
-  document.body.className = [tall ? 'tall' : 'wide', S.layout || 'center', S.plate || 'none', S.mark || '', ...(S.extra || [])].join(' ').trim()
+  document.body.className = [F.over ? 'over' : '', tall ? 'tall' : 'wide', S.layout || 'center', S.plate || 'none', S.mark || '', ...(S.extra || [])].join(' ').trim()
   canvas.width = W; canvas.height = H
   document.getElementById('back').append(canvas)
   back = (backdrops[S.backdrop] || backdrops.plain)() || (() => {})
@@ -227,8 +227,8 @@ function prepare() {
     const art = parts.filter(p => p.matches('.art, .act, .num')), rest = parts.filter(p => !art.includes(p))
     let box = stage
     if (S.plate && !['none', ''].includes(S.plate) && C.kind !== 'compare') { box = el('div', 'plate in'); box.style.setProperty('--at', '0s'); stage.append(box) }
-    if (art.length && !tall && rest.length) { const row = el('div', 'row'), side = el('div', 'words'); side.append(...rest); row.append(...art, side); box.append(row) } else box.append(...parts)
-    dark(() => fit(stage))
+    if (art.length && !tall && rest.length && !(F.over && F.w < F.h * 1.2)) { const row = el('div', 'row'), side = el('div', 'words'); side.append(...rest); row.append(...art, side); box.append(row) } else box.append(...parts)
+    dark(() => { if (F.over) grow(stage); fit(stage) })
     if (F.opens) stage.querySelectorAll('h1 .in, h1 .key, .plate, .num').forEach(e => e.style.setProperty('--at', '-2s'))
   } else {
     stage.querySelectorAll('[data-act]').forEach(e => act(e.dataset.act, parseFloat(e.style.getPropertyValue('--at')) || 0, e))
@@ -239,6 +239,17 @@ function prepare() {
 }
 /** Measured without the glow: its room around the letters isn't the letters' own. */
 function dark(measure) { const lit = document.body.classList.contains('glow'); document.body.classList.remove('glow'); try { return measure() } finally { document.body.classList.toggle('glow', lit) } }
+/** A drawing over footage is seen for a few seconds, small: little in it is drawn larger, as long as no line breaks for it. */
+function grow(stage) {
+  document.getAnimations().forEach(a => { a.pause(); a.currentTime = 1e6 })
+  const lines = () => [...stage.querySelectorAll('h1, h2, p, li span')].reduce((n, e) => n + Math.round(e.offsetHeight / parseFloat(getComputedStyle(e).lineHeight)), 0)
+  const high = () => { const all = [...stage.children].map(e => e.getBoundingClientRect()); return Math.max(...all.map(r => r.bottom)) - Math.min(...all.map(r => r.top)) }
+  const before = lines(), size = k => stage.style.setProperty('--u', u * k + 'px')
+  for (let k = 1.06; k < 1.5; k += 0.06) {
+    size(k)
+    if (high() > stage.clientHeight * 0.88 || stage.scrollWidth > stage.clientWidth + 2 || lines() > before) return size(k - 0.06)
+  }
+}
 let shrunk = 1
 /** A drawing larger than its room: every size in it is made of --u, so a smaller --u makes the whole of it smaller. */
 function shrink(stage) {

@@ -52,6 +52,14 @@ struct CaptionStyle: Equatable, Sendable, Identifiable {
         CaptionStyle(name: "quiet", weight: 0.45, size: 0.042, words: 7, tall: 0.24, wide: 0.08),
     ]
 
+    /// White letters with nothing around them, or on clear glass, can't be read on a light drawing: there they get a dark plate.
+    func on(light: Bool) -> CaptionStyle {
+        guard light, !ink, plate == .glass || plate == .none && outline == 0 else { return self }
+        var style = self
+        (style.plate, style.shadow) = (.dark, false)
+        return style
+    }
+
     static func named(_ name: String) -> CaptionStyle { all.first { $0.name == name } ?? all[0] }
 }
 

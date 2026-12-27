@@ -151,3 +151,7 @@ body.split h1 { text-shadow: -.028em 0 0 color-mix(in srgb, var(--accent) 80%, t
 @keyframes leave-side { to { opacity: 0; transform: translateX(calc(var(--u) * -10)) } }
 @keyframes leave-cut { from, 98% { opacity: 1 } to { opacity: 0 } }
 @keyframes leave-blur { to { opacity: 0; filter: blur(calc(var(--u) * 2)) } }
+/* Over footage: what moves behind the words steps back. */
+body.over #back canvas { opacity: .55 }
+/* Points come in quietly: with the look's own motion they would fly across the title. */
+body.over :where(.ours) :is(li, .two section) { --move: rise; --dur: .5s; --ease: cubic-bezier(.16,1,.3,1) }

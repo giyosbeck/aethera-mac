@@ -43,12 +43,14 @@ enum EditComposer {
         guard edit.seconds > 0 else { throw Failure.nothing }
         let composition = AVMutableComposition()
         let tracks = try picture(edit, media, in: composition)
+        let shown = edit.shownInserts.filter { media[$0.insert.source] != nil }
+        let drawings = try self.drawings(shown, media, in: composition)
         let voices = try voice(edit, media, in: composition)
         let mix = AVMutableAudioMix()
         mix.inputParameters = voices.map { faded($0, edit) }
         if let music, let wanted = edit.music { mix.inputParameters += try [self.music(music, wanted, edit, context, in: composition)] }
 
-        let plan = EditPlan(edit, context, turns: media.mapValues(\.turn))
+        let plan = EditPlan(edit, context, turns: media.mapValues(\.turn), inserts: shown)
         let video = AVMutableVideoComposition()
         video.customVideoCompositorClass = EditCompositor.self
         video.renderSize = size(edit.ratio.pixels, longSide)
@@ -56,7 +58,7 @@ enum EditComposer {
         video.colorPrimaries = AVVideoColorPrimaries_ITU_R_709_2
         video.colorTransferFunction = AVVideoTransferFunction_ITU_R_709_2
         video.colorYCbCrMatrix = AVVideoYCbCrMatrix_ITU_R_709_2
-        video.instructions = instructions(edit, tracks, plan)
+        video.instructions = instructions(edit, tracks, drawings, plan)
         return ComposedEdit(composition: composition, video: video, mix: mix, plan: plan)
     }
 
@@ -97,6 +99,23 @@ enum EditComposer {
             for id in group { tracks[id] = track.trackID }
         }
         return tracks
+    }
+
+    /// The drawings on a track of their own, over the footage's.
+    private static func drawings(_ shown: [ShownInsert], _ media: [Int: SourceMedia], in composition: AVMutableComposition) throws -> CMPersistentTrackID? {
+        guard !shown.isEmpty else { return nil }
+        guard let track = composition.addMutableTrack(withMediaType: .video, preferredTrackID: kCMPersistentTrackID_Invalid) else { throw Failure.nothing }
+        var at = CMTime.zero
+        let segments = shown.flatMap { one -> [AVCompositionTrackSegment] in
+            let m = media[one.insert.source]!, target = CMTimeRange(start: max(at, time(one.range.lowerBound)), end: time(one.range.upperBound))
+            let gap = target.start > at ? [AVCompositionTrackSegment(timeRange: CMTimeRange(start: at, end: target.start))] : []
+            at = target.end
+            return gap + [AVCompositionTrackSegment(url: m.url, trackID: m.videoTrack, sourceTimeRange: CMTimeRange(start: .zero, duration: target.duration),
+                                                    targetTimeRange: target)]
+        }
+        try track.validateSegments(segments)
+        track.segments = segments
+        return track.trackID
     }
 
     /// The voices, already at the speed of their pieces: AVFoundation's own speeding-up comes 0.2–0.3 ms late at every cut
@@ -194,14 +213,22 @@ enum EditComposer {
 
     // MARK: Instructions
 
-    /// One per stretch of the same source.
-    private static func instructions(_ edit: VideoEdit, _ tracks: [Int: CMPersistentTrackID], _ plan: EditPlan) -> [EditInstruction] {
+    /// One per stretch of the same source, with or without a drawing over it.
+    private static func instructions(_ edit: VideoEdit, _ tracks: [Int: CMPersistentTrackID], _ drawings: CMPersistentTrackID?, _ plan: EditPlan) -> [EditInstruction] {
         var runs: [(source: Int, from: Double, to: Double)] = []
         for p in edit.placed {
             let end = p.at + p.clip.length
             if let last = runs.last, last.source == p.clip.source { runs[runs.count - 1].to = end } else { runs.append((p.clip.source, p.at, end)) }
         }
-        return runs.map { EditInstruction(CMTimeRange(start: time($0.from), end: time($0.to)), track: tracks[$0.source]!, plan: plan) }
+        let edges = plan.inserts.flatMap { [time($0.range.lowerBound), time($0.range.upperBound)] }
+        return runs.flatMap { run -> [EditInstruction] in
+            let (from, to) = (time(run.from), time(run.to))
+            let cuts = [from] + Array(Set(edges.filter { $0 > from && $0 < to })).sorted() + [to]
+            return zip(cuts, cuts.dropFirst()).map { a, b in
+                let drawn = plan.inserts.contains { time($0.range.lowerBound) <= a && b <= time($0.range.upperBound) }
+                return EditInstruction(CMTimeRange(start: a, end: b), track: tracks[run.source]!, drawings: drawn ? drawings : nil, plan: plan)
+            }
+        }
     }
 }
 
@@ -212,13 +239,13 @@ final class EditInstruction: NSObject, AVVideoCompositionInstructionProtocol, @u
     let requiredSourceTrackIDs: [NSValue]?
     let passthroughTrackID = kCMPersistentTrackID_Invalid
     let track: CMPersistentTrackID
+    let drawings: CMPersistentTrackID?
     let plan: EditPlan
 
-    init(_ range: CMTimeRange, track: CMPersistentTrackID, plan: EditPlan) {
+    init(_ range: CMTimeRange, track: CMPersistentTrackID, drawings: CMPersistentTrackID? = nil, plan: EditPlan) {
         timeRange = range
-        self.track = track
-        self.plan = plan
-        requiredSourceTrackIDs = [NSNumber(value: track)]
+        (self.track, self.drawings, self.plan) = (track, drawings, plan)
+        requiredSourceTrackIDs = ([track] + (drawings.map { [$0] } ?? [])).map { NSNumber(value: $0) }
     }
 }
 
@@ -243,7 +270,8 @@ final class EditCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {
         // A source whose last frame ends early leaves its colour, not a stopped export.
         let raw = request.sourceFrame(byTrackID: i.track).map { CIImage(cvPixelBuffer: $0) }
             ?? CIImage(color: .black).cropped(to: CGRect(origin: .zero, size: size))
-        let picture = i.plan.picture(raw, at: request.compositionTime.seconds, frame: size)
+        let drawing = i.drawings.flatMap { request.sourceFrame(byTrackID: $0) }.map { CIImage(cvPixelBuffer: $0) }
+        let picture = i.plan.picture(raw, drawing: drawing, at: request.compositionTime.seconds, frame: size)
         Self.context.render(picture, to: out, bounds: CGRect(origin: .zero, size: size), colorSpace: Self.space)
         request.finish(withComposedVideoFrame: out)
     }

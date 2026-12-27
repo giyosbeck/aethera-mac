@@ -135,6 +135,7 @@ enum Tokens {
         static let shade = SwiftUI.Color.black.opacity(0.55)
         static let wave = SwiftUI.Color.white.opacity(0.75)
         static let clip = Brand.lapis.opacity(0.55)
+        static let drawing = Brand.lapis
     }
 
     enum Window {

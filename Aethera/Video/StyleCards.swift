@@ -2,7 +2,7 @@ import Foundation
 
 /// The cards, by group. Short talks are in the owner's own rules: no zooms, 1.1×, key words on glass first.
 extension StyleCard {
-    static let all: [StyleCard] = talk + captions + long + podcast + lesson + product + life + film + news
+    static let all: [StyleCard] = drawn + talk + captions + long + podcast + lesson + product + life + film + news
 
     private static let reel = 20.0...60.0
 

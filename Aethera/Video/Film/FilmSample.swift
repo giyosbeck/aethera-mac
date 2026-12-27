@@ -46,6 +46,15 @@ enum FilmSample {
         FilmPage(scene: scene(style, language), style: style, language: language, size: size, seconds: seconds, last: true)
     }
 
+    /// The same scene as a drawing over footage.
+    static func page(_ style: FilmStyle, _ language: FilmLanguage, _ place: VideoInsert.Place, in frame: CGSize) -> FilmPage {
+        let k = 340 / min(frame.width, frame.height), area = place.area(in: frame).size
+        var page = FilmPage(scene: scene(style, language), style: style, language: language, size: CGSize(width: (area.width * k).rounded(), height: (area.height * k).rounded()),
+                            seconds: seconds, captions: true, last: true, over: true)
+        if area != frame { page.own = .init(besideIn: frame, captions: true) }
+        return page
+    }
+
     static var language: FilmLanguage { Bundle.main.preferredLocalizations.first.flatMap { FilmLanguage(rawValue: String($0.prefix(2))) } ?? .english }
 }
 
@@ -61,35 +70,43 @@ final class FilmPictures {
     private var waiting: [CheckedContinuation<Void, Never>] = []
     private let folder = VideoPaths.cache.appendingPathComponent("film-cards-\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0")-\(FilmSample.language.rawValue)", isDirectory: true)
 
-    func still(_ style: FilmStyle) async -> CGImage? {
-        if let image = ready[style.id] { return image }
-        let file = folder.appendingPathComponent("\(style.id).heic")
-        if let kept = await Task.detached(operation: { Self.read(file) }).value { return keep(kept, style) }
+    func still(_ style: FilmStyle) async -> CGImage? { await picture(style.id, FilmSample.page(style, FilmSample.language)) }
+
+    /// As it lies over footage.
+    func still(_ style: FilmStyle, _ place: VideoInsert.Place, in ratio: VideoEdit.Ratio) async -> CGImage? {
+        let page = FilmSample.page(style, FilmSample.language, place, in: ratio.pixels)
+        return await picture("\(style.id)-\(Int(page.size.width))x\(Int(page.size.height))", page)
+    }
+
+    private func picture(_ name: String, _ page: FilmPage) async -> CGImage? {
+        if let image = ready[name] { return image }
+        let file = folder.appendingPathComponent("\(name).heic")
+        if let kept = await Task.detached(operation: { Self.read(file) }).value { return keep(kept, name) }
         await turn()
         defer { done() }
         // Scrolled away while it waited.
         if Task.isCancelled { return nil }
-        if let image = ready[style.id] { return image }
-        guard let image = await draw(style) else { return nil }
+        if let image = ready[name] { return image }
+        guard let image = await draw(name, page) else { return nil }
         let folder = folder
         Task.detached(priority: .utility) { Self.write(image, to: VideoPaths.made(folder).appendingPathComponent(file.lastPathComponent)) }
-        return keep(image, style)
+        return keep(image, name)
     }
 
-    private func keep(_ image: CGImage, _ style: FilmStyle) -> CGImage {
-        ready[style.id] = image
+    private func keep(_ image: CGImage, _ name: String) -> CGImage {
+        ready[name] = image
         return image
     }
 
-    private func draw(_ style: FilmStyle) async -> CGImage? {
-        let stage = FilmStage(size: FilmSample.size, patience: 6)
+    private func draw(_ name: String, _ page: FilmPage) async -> CGImage? {
+        let stage = FilmStage(size: page.size, patience: 6)
         defer { stage.close() }
         do {
-            try await stage.load(FilmSample.page(style, FilmSample.language))
+            try await stage.load(page)
             try await stage.seek(FilmSample.still)
             return try await stage.picture()
         } catch {
-            Log.app.error("style card \(style.id, privacy: .public) not drawn: \(String(describing: error), privacy: .public)")
+            Log.app.error("style card \(name, privacy: .public) not drawn: \(String(describing: error), privacy: .public)")
             return nil
         }
     }

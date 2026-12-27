@@ -1,0 +1,204 @@
+import AVFoundation
+import Foundation
+import Testing
+@testable import Aethera
+
+/// Pictures drawn over footage: they belong to the words they explain, whatever is cut, sped up or undone around them.
+struct VideoDrawingTests {
+    /// Twelve sentences of five words, two seconds each.
+    private static let context: EditContext = {
+        let text = ["Bugun", "savdo", "haqida", "gaplashamiz", "doʻstlar."]
+        let words = (0..<60).map { i in SpokenWord(text: text[i % 5], start: Double(i) * 0.4, end: Double(i) * 0.4 + 0.35) }
+        return EditContext(speech: [0: SpeechMap(words: words, language: "uz")])
+    }()
+    private static let edit = VideoEdit(sources: [.init(id: 0, url: URL(fileURLWithPath: "/tmp/a.mov"), seconds: 24, width: 1920, height: 1080)])
+
+    private static func drawing(_ id: Int, seconds: Double = 20) -> VideoEdit.Source {
+        .init(id: id, url: URL(fileURLWithPath: "/tmp/\(id).mov"), seconds: seconds, width: 1080, height: 1080, hasSound: false, scene: FilmScene(title: "*Rasm* \(id)"))
+    }
+
+    private static func with(_ stretches: [(Double, Double)], _ edit: VideoEdit = edit) -> VideoEdit {
+        stretches.enumerated().reduce(edit) { e, one in
+            e.applying(.insert(drawing(one.offset + 1), .init(source: one.offset + 1, over: 0, from: one.element.0, until: one.element.1, style: "atlas")))
+        }
+    }
+
+    // MARK: Its place
+
+    @Test("A drawing moves with its words, is gone sooner when they are said faster, and goes when they are cut")
+    func follows() throws {
+        let drawn = Self.with([(10, 14)])
+        #expect(drawn.shownInserts.map(\.range) == [10...14])
+        #expect(drawn.applying(.cutTime(from: 0, to: 4)).shownInserts.map(\.range) == [6...10])
+        #expect(drawn.applying(.speed(2, clip: nil)).shownInserts.map(\.range) == [5...7])
+        #expect(drawn.applying(.cutTime(from: 9, to: 15)).shownInserts.isEmpty)
+        #expect(drawn.applying(.cutTime(from: 10.5, to: 14)).shownInserts.isEmpty, "half a second of a picture is a flash")
+    }
+
+    @Test("It never stays longer than it was drawn for, nor into the next one; neighbours change without a gap")
+    func lengths() {
+        #expect(Self.edit.applying(.insert(Self.drawing(1, seconds: 3), .init(source: 1, over: 0, from: 10, until: 16, style: "atlas"))).shownInserts.map(\.range) == [10...13])
+        let two = Self.with([(4, 9), (8, 12)]).shownInserts
+        #expect(two.map(\.range) == [4...8, 8...12])
+        #expect(two.map(\.enters) == [true, false] && two.map(\.leaves) == [false, true])
+        #expect(two[0].presence(at: 4) == 0 && two[0].presence(at: 6) == 1 && two[0].presence(at: 7.99) == 1)
+    }
+
+    @Test("The opening line and the closing title have the screen to themselves")
+    func room() {
+        let titled = Self.edit.applying([.title(.init(text: "A", kind: .hook, anchor: .opening, seconds: 3)), .title(.init(text: "B", kind: .end, anchor: .ending, seconds: 3))])
+        let shown: [ShownInsert] = Self.with([(0, 6), (18, 24)], titled).shownInserts
+        #expect(shown.map(\.range.lowerBound) == [3, 18] && shown.last?.range.upperBound == 21)
+    }
+
+    @Test("Drawing the same words again replaces the picture; taking it off leaves the edit as it was")
+    func again() throws {
+        let once = Self.with([(10, 14)]), twice = Self.with([(10, 14), (10.5, 14)])
+        #expect(twice.inserts?.map(\.source) == [2])
+        let id = try #require(once.inserts?.first?.id)
+        #expect(once.applying(.removeInsert(id)).shownInserts.isEmpty)
+        #expect(once.applying(.removeInsert(UUID())) == once)
+        #expect(once.applying(.insert(Self.drawing(5), .init(source: 5, over: 9, from: 1, until: 4, style: "atlas"))) == once, "over footage that isn't there")
+    }
+
+    @Test("Beside the speaker it is a square: above them in a tall video, at the right in a wide one; a square video has no room for two")
+    func areas() {
+        #expect(VideoInsert.Place.beside.area(in: .init(width: 1080, height: 1920)) == .init(x: 0, y: 840, width: 1080, height: 1080))
+        #expect(VideoInsert.Place.beside.area(in: .init(width: 1920, height: 1080)) == .init(x: 840, y: 0, width: 1080, height: 1080))
+        #expect(VideoInsert.Place.beside.area(in: .init(width: 1080, height: 1080)).width == 1080)
+    }
+
+    @Test("White words without a plate get one on a light drawing, and only there")
+    func readable() {
+        #expect(FilmStyle.light.contains("aethera-day") && !FilmStyle.light.contains("aethera-night") && !FilmStyle.light.contains("aethera-blue"))
+        #expect(CaptionStyle.named("build").on(light: true).plate == .dark && CaptionStyle.named("build").on(light: false).plate == .none)
+        #expect(["bold", "paper", "news"].allSatisfy { CaptionStyle.named($0).on(light: true) == CaptionStyle.named($0) })
+    }
+
+    // MARK: Kept and played
+
+    @Test("A video made by version 85, which knew no drawings, still opens")
+    func old() throws {
+        let kept = #"{"accent":"lapis","captions":{"height":0.24,"key":[],"style":"glass","words":"key"},"clips":[{"end":1,"id":"7246CD11-67A6-4A7D-8C1D-68CA7161BFEA","source":0,"speed":1,"start":0,"volume":1},{"end":9,"id":"98369DAD-4889-4B44-9351-D0C8D8C38A36","source":0,"speed":1,"start":2,"volume":1}],"fit":"fill","focus":{},"look":"natural","progressBar":false,"ratio":"9:16","sources":[{"hasSound":true,"height":1920,"id":0,"scene":{"bars":[],"id":"1C43BD50-52FB-474B-A7EA-73DC9E1419DE","items":[],"kind":"statement","say":"b","show":"","title":"a"},"seconds":9,"url":"file:///tmp/a.mov","width":1080}],"titles":[{"anchor":{"source":{"_0":0,"_1":2}},"id":"EFE0D29D-AD02-4291-9252-8E219F75FFED","kind":"chapter","seconds":3,"text":"T"}]}"#
+        let edit = try JSONDecoder().decode(VideoEdit.self, from: Data(kept.utf8))
+        #expect(edit.shownInserts.isEmpty && edit.sources[0].scene?.title == "a" && edit.clips.count == 2)
+    }
+
+    @Test("An edit with drawings is the same after it was kept")
+    func kept() throws {
+        let edit = Self.with([(4, 8), (12, 15)])
+        #expect(try JSONDecoder().decode(VideoEdit.self, from: JSONEncoder().encode(edit)) == edit)
+    }
+
+    @Test("The drawing plays on its own track at its own moment, and the voice under it is whole")
+    func track() throws {
+        func media(_ id: Int, _ voices: [Int: SourceMedia.Voice]) -> SourceMedia {
+            SourceMedia(id: id, url: URL(fileURLWithPath: "/tmp/\(id).mov"), videoTrack: 1, turn: .identity, voices: voices)
+        }
+        let file = URL(fileURLWithPath: "/tmp/0.mov"), edit = Self.with([(10, 14)])
+        let ready = try EditComposer.compose(edit, EditContext(), media: [0: media(0, [SourceMedia.key(1): .init(url: file, track: 2, seconds: 24)]), 1: media(1, [:])])
+        let pictures = ready.composition.tracks(withMediaType: .video)
+        #expect(pictures.count == 2 && ready.composition.duration.seconds == 24)
+        let drawn = try #require(pictures.last).segments.filter { !$0.isEmpty }
+        #expect(drawn.count == 1 && drawn[0].timeMapping.target.start.seconds == 10 && drawn[0].timeMapping.target.duration.seconds == 4)
+        let heard = try #require(ready.composition.tracks(withMediaType: .audio).first).segments.filter { !$0.isEmpty }
+        #expect(heard.reduce(0) { $0 + $1.timeMapping.target.duration.seconds } == 24)
+    }
+
+    @Test("A drawing that can't be found any more is left out, and the video plays")
+    func lost() throws {
+        let file = URL(fileURLWithPath: "/tmp/0.mov")
+        let media = SourceMedia(id: 0, url: file, videoTrack: 1, turn: .identity, voices: [SourceMedia.key(1): .init(url: file, track: 2, seconds: 24)])
+        let ready = try EditComposer.compose(Self.with([(10, 14)]), EditContext(), media: [0: media])
+        #expect(ready.composition.duration.seconds == 24)
+    }
+
+    // MARK: When its parts come in
+
+    @Test("Each point comes in when it is said; one that isn't said waits between its neighbours, and none stands in the title's way")
+    func times() {
+        let words = ["bugun", "narxlar", "haqida", "va", "yetkazib", "berish", "haqida"].enumerated().map { SpokenWord(text: $1, start: Double($0) * 1.5, end: Double($0) * 1.5 + 1) }
+        #expect(VideoDrawing.times(["Narx", "Yetkazish"], words, seconds: 12) == [1.4, 6])
+        let three = VideoDrawing.times(["Narx", "Sifat", "Yetkazish"], words, seconds: 12)
+        #expect(three.count == 3 && three[1] > three[0] && three[1] < three[2])
+        let unsaid = VideoDrawing.times(["Alpha", "Beta", "Gamma", "Delta"], [], seconds: 6)
+        #expect(unsaid == unsaid.sorted() && unsaid[0] <= 1.4 && unsaid.last! < 5 && zip(unsaid, unsaid.dropFirst()).allSatisfy { $1 - $0 >= 0.349 })
+    }
+
+    @Test("Too few words for a picture take the next ones with them; words that were cut out get none")
+    func shortest() throws {
+        let one = VideoDrawing(scene: FilmScene(title: "a"), source: 0, from: 20, to: 21, style: "atlas")
+        let insert = try #require(one.insert(id: 1, in: Self.edit, Self.context)), room = try #require(Self.edit.room(for: insert))
+        #expect(room.upperBound - room.lowerBound >= VideoDrawing.least - 0.02 && insert.from <= 8 && insert.style == "atlas")
+        #expect(one.insert(id: 1, in: Self.edit.applying(.cutTime(from: 7, to: 10)), Self.context) == nil)
+        #expect(VideoDrawing(scene: FilmScene(title: "a"), source: 0, from: 50, to: 90).insert(id: 1, in: Self.edit, Self.context) == nil)
+    }
+
+    // MARK: Who asks for it
+
+    @Test("The AI's drawings: a broken one, one over words that are gone and an unknown look cost nothing else")
+    func answer() async throws {
+        let director = Director { _, _, _ in
+            #"{"draw":[{"from":2,"to":3,"place":"beside","kind":"list","title":"Uch *qadam*","items":["bir","ikki"]},{"from":"x"},{"from":40,"kind":"statement","title":"yoʻq"},{"from":5,"kind":"statement","title":"Pul","act":"leak"}],"drawLook":"adras","titles":[{"at":2,"kind":"chapter","text":"Ustma-ust"},{"at":9,"kind":"chapter","text":"Keyin"}]}"#
+        }
+        let plan = try await director.plan(brief: "", wanted: "", titles: [.chapter], draws: .init(often: 5, style: "atlas"), edit: Self.edit, context: Self.context)
+        #expect(plan.drawings.map(\.from) == [5, 20] && plan.drawings.map(\.to) == [14, 24])
+        #expect(plan.drawings.map(\.place) == [.beside, .whole] && plan.drawings.allSatisfy { $0.style == "adras" })
+        #expect(plan.drawings[0].scene.items == ["bir", "ikki"] && plan.drawings[1].scene.act == "leak")
+        #expect(plan.ops.count == 1, "a title over a drawing would be read by nobody")
+    }
+
+    @Test("A film is drawn already: no drawing goes over it")
+    func film() async throws {
+        var film = Self.edit
+        film.sources[0].scene = FilmScene(title: "a")
+        let director = Director { _, user, _ in
+            #expect(user.contains("send no \"draw\""))
+            return #"{"draw":[{"from":2,"kind":"statement","title":"a"}]}"#
+        }
+        #expect(try await director.plan(brief: "", wanted: "", titles: [], edit: film, context: Self.context).drawings.isEmpty)
+    }
+
+    @Test("Without an AI only sentences that name a picture or a figure are drawn, apart from each other, never the first")
+    func plain() {
+        let said = ["Savdo 40 foizga oshdi albatta.", "Bugun havo ochiq boʻldi.", "Mijozlar 30 foizga koʻpaydi keyin.", "Pul har kuni kassadan oqib ketadi.", "Endi 25 foiz chegirma beramiz sizga."]
+        let phrases = said.enumerated().map { i, text in
+            Phrase(id: i + 1, source: 0, from: i * 5, to: i * 5 + 4, text: text, start: Double(i) * 6, end: Double(i) * 6 + 3, closes: true)
+        }
+        let wanted = Recipe.Drawings(often: 5, place: .beside, style: "aethera-blue")
+        let drawn = VideoDrawing.plain(phrases, { _ in .uzbek }, most: 9, wanted)
+        #expect(!drawn.isEmpty && drawn.allSatisfy { $0.from >= 10 && $0.place == .beside && $0.style == "aethera-blue" })
+        #expect(drawn.contains { $0.scene.kind == .number && $0.scene.number == "30" })
+        #expect(VideoDrawing.plain(phrases, { _ in .uzbek }, most: 1, wanted).count == 1)
+    }
+
+    @Test("Every card of ours draws in a look that exists, a number of pictures that leaves the speaker on screen")
+    func cards() {
+        let drawing = StyleCard.all.filter { $0.recipe.draws != nil }
+        #expect(drawing.count == StyleCard.drawn.count && drawing.allSatisfy { $0.group == .own })
+        for card in drawing {
+            guard let draws = card.recipe.draws else { continue }
+            #expect(FilmStyle.named(draws.style) != nil, "\(card.id)")
+            #expect((1...8).contains(draws.often) && draws.count(60) <= 8 && draws.count(5) == 1 && draws.count(9_000) == 24, "\(card.id)")
+        }
+    }
+
+    @Test("The places of several drawings are settled together, before any is drawn: none is made longer than it is shown") @MainActor
+    func shots() throws {
+        let wanted = [(5, 14), (15, 19), (90, 95)].map { VideoDrawing(scene: FilmScene(title: "a"), source: 0, from: $0.0, to: $0.1, place: .beside, style: "atlas") }
+        var edit = Self.edit
+        edit.ratio = .tall
+        let shots = VideoQueue.shots(wanted, edit, Self.context, name: "x")
+        #expect(shots.map(\.insert.source) == [1, 2])
+        #expect(shots.allSatisfy { $0.shot.size == CGSize(width: 1080, height: 1080) && $0.shot.over && $0.shot.start > 0 })
+        #expect(shots[0].shot.speech.seconds < 4.6 && shots[1].shot.speech.seconds >= VideoInsert.shortest)
+    }
+
+    @Test("Titles that stood where a drawing comes go; the opening one and those elsewhere stay") @MainActor
+    func cleared() throws {
+        let titled = Self.edit.applying([.title(.init(text: "A", kind: .hook, anchor: .opening, seconds: 2)), .title(.init(text: "B", kind: .chapter, anchor: .source(0, 11), seconds: 2)),
+                                         .title(.init(text: "C", kind: .chapter, anchor: .source(0, 18), seconds: 2))])
+        let gone = VideoQueue.clearing(.init(source: 1, over: 0, from: 10, until: 14, style: "atlas"), titled)
+        #expect(gone == [.removeTitle(try #require(titled.titles.first { $0.text == "B" }).id)])
+    }
+}

@@ -50,7 +50,7 @@ final class FilmMaker {
     // MARK: Voice
 
     /// Scenes shorter than this are gone before they are understood.
-    static let shortest = 2.6
+    nonisolated static let shortest = 2.6
 
     func speak(_ text: String, _ film: Film) async throws -> FilmSpeech {
         let key = "\(film.language.rawValue) \(film.voiced)"
@@ -81,12 +81,16 @@ final class FilmMaker {
         /// What the person asked to change in the drawing.
         var wish = ""
         var asksAI = true
+        /// Drawn over footage.
+        var over = false
+        /// A drawing beside the speaker: its own size, and what of it is free.
+        var square: (size: CGSize, room: FilmPage.Room)?
 
-        var size: CGSize { film.shape.pixels }
+        var size: CGSize { square?.size ?? film.shape.pixels }
 
         func page(_ scene: FilmScene) -> FilmPage {
             FilmPage(scene: scene, style: style, language: film.language, size: size, seconds: speech.seconds, start: start, captions: captions,
-                     last: last, opens: start == 0, starts: speech.starts, chapters: chapters)
+                     last: last, opens: start == 0, starts: speech.starts, chapters: chapters, own: square?.room, over: over)
         }
 
         var canvas: FilmWriter.Canvas {
@@ -124,7 +128,7 @@ final class FilmMaker {
         if source.hasSound { media.voices[SourceMedia.key(1)] = try await SourceReader.voice(media, speed: 1, cache: VideoPaths.cache, stop: stop) }
         let (samples, words, language) = (shot.speech.samples, shot.speech.words, shot.film.language.rawValue)
         let map = await Task.detached { SpeechMap(words: words, levels: SpeechMap.levels(samples, rate: FilmSpeech.rate), language: language) }.value
-        SpeechReader.keep(map, for: source)
+        if source.hasSound { SpeechReader.keep(map, for: source) }
         return Take(source: source, media: media, speech: map, refused: refused)
     }
 

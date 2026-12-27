@@ -19,6 +19,7 @@ struct VideoTimeline: View {
                     ZStack(alignment: .topLeading) {
                         if let edit = project.edit {
                             titles(edit, scale)
+                            drawings(edit, scale)
                             pieces(edit, scale).offset(y: Tokens.Video.titles)
                             handles(edit, scale).offset(y: Tokens.Video.titles)
                         }
@@ -49,7 +50,7 @@ struct VideoTimeline: View {
 
     private var summary: String {
         guard let edit = project.edit else { return "" }
-        let whole = edit.sources.reduce(0) { $0 + $1.seconds }
+        let drawn = Set((edit.inserts ?? []).map(\.source)), whole = edit.sources.filter { !drawn.contains($0.id) }.reduce(0) { $0 + $1.seconds }
         return String(localized: "Pieces: \(edit.clips.count) · \(EditOp.time(edit.seconds)) out of \(EditOp.time(whole))")
     }
 
@@ -118,6 +119,19 @@ struct VideoTimeline: View {
                     .offset(x: range.lowerBound * scale)
                     .onTapGesture { project.seek(range.lowerBound + 0.6) }
             }
+        }
+    }
+
+    private func drawings(_ edit: VideoEdit, _ scale: Double) -> some View {
+        ForEach(edit.shownInserts, id: \.insert.id) { shown in
+            Label(edit.source(shown.insert.source)?.scene?.name ?? "", systemImage: "paintbrush.pointed.fill")
+                .font(Tokens.Text.caption.weight(.medium)).lineLimit(1).foregroundStyle(Tokens.Video.onPicture)
+                .padding(.horizontal, Tokens.Space.xs)
+                .frame(width: max(18, (shown.range.upperBound - shown.range.lowerBound) * scale - 1), height: Tokens.Video.titles - Tokens.Space.xs, alignment: .leading)
+                .background(Tokens.Video.drawing, in: RoundedRectangle(cornerRadius: Tokens.Space.xs))
+                .offset(x: shown.range.lowerBound * scale)
+                .onTapGesture { project.seek(min(shown.range.lowerBound + 1.5, shown.range.upperBound - 0.4)) }
+                .contextMenu { Button("Remove the drawing", role: .destructive) { project.apply([.removeInsert(shown.insert.id)]) }.disabled(project.stage.isWorking || project.asking) }
         }
     }
 

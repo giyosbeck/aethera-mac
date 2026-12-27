@@ -66,7 +66,12 @@ struct FilmScene: Codable, Equatable, Identifiable, Sendable {
     }
 
     /// What the voice reads.
-    var spoken: String { say.isEmpty ? title.replacingOccurrences(of: "*", with: "") : say }
+    var spoken: String { say.isEmpty ? name : say }
+    /// Its title without the marks, or what it shows.
+    var name: String {
+        let shown = title.isEmpty ? [left, right].compactMap { $0?.title }.joined(separator: " – ") : title
+        return (shown.isEmpty ? Self.short(say) : shown).replacingOccurrences(of: "*", with: "")
+    }
 
     var id = UUID()
     var kind = Kind.statement

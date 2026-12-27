@@ -58,7 +58,7 @@ extension VideoQueue {
     private func draw(_ shots: [FilmMaker.Shot], _ project: VideoProject) async throws -> [FilmMaker.Take] {
         let folder = VideoPaths.scenes(project.id), stop = project.stop, maker = maker
         let progress = DrawingProgress(shots.map(\.speech.seconds)) { project.stage = .drawing($0) }
-        var done: [Int: FilmMaker.Take] = [:], shown = 0, next = 0, refusals = 0, told = false
+        var done: [Int: FilmMaker.Take] = [:], shown = 0, refusals = 0, told = false
         func finished(_ i: Int, _ take: FilmMaker.Take) {
             done[i] = take
             progress.part(i, 1)
@@ -74,25 +74,11 @@ extension VideoQueue {
             project.replace(VideoEdit(scenes: ready.map(\.source), shape: shots[0].film.shape), EditContext(),
                             Dictionary(uniqueKeysWithValues: ready.map { ($0.source.id, $0.media) }))
         }
-        let workers = (0..<3).map { _ in
-            Task {
-                while next < shots.count {
-                    let i = next
-                    next += 1
-                    var shot = shots[i]
-                    // An AI without credit, or one that doesn't answer, is not asked forty times.
-                    shot.asksAI = refusals < 2
-                    do { finished(i, try await maker.take(shot, id: i, in: folder, stop: stop) { progress.part(i, $0) }) } catch {
-                        next = shots.count
-                        throw error
-                    }
-                }
-            }
-        }
-        do { for worker in workers { try await worker.value } } catch {
-            for worker in workers { worker.cancel() }
-            for worker in workers { _ = await worker.result }
-            throw error
+        try await Self.threeAtATime(shots.count) { i in
+            var shot = shots[i]
+            // An AI without credit, or one that doesn't answer, is not asked forty times.
+            shot.asksAI = refusals < 2
+            finished(i, try await maker.take(shot, id: i, in: folder, stop: stop) { progress.part(i, $0) })
         }
         return (0..<shots.count).compactMap { done[$0] }
     }
@@ -141,7 +127,7 @@ extension VideoQueue {
 
 /// How far all scenes together are, the long ones counting for more.
 @MainActor
-private final class DrawingProgress {
+final class DrawingProgress {
     private var parts: [Double]
     private let seconds: [Double]
     private let show: (Double) -> Void

@@ -4,11 +4,12 @@ import Foundation
 /// understanding (what to leave out, a title, chapters). Every card is something the renderer really does.
 struct StyleCard: Identifiable, Sendable {
     enum Group: String, CaseIterable, Identifiable, Sendable {
-        case talk, captions, long, podcast, lesson, product, life, film, news
+        case own, talk, captions, long, podcast, lesson, product, life, film, news
         var id: Self { self }
 
         var title: String {
             switch self {
+            case .own: String(localized: "With drawings")
             case .talk: String(localized: "Reels")
             case .captions: String(localized: "Captions")
             case .long: String(localized: "YouTube")
@@ -59,6 +60,18 @@ struct Recipe: Equatable, Sendable {
     var length: ClosedRange<Double>?
     /// Seconds taken from the middle of every file: many short shots → one video.
     var each: Double?
+    /// Pictures Aethera draws over the footage.
+    var draws: Drawings?
+
+    struct Drawings: Equatable, Sendable {
+        /// About so many a minute.
+        var often: Double
+        var place = VideoInsert.Place.whole
+        /// A `FilmStyle`'s id.
+        var style: String
+
+        func count(_ seconds: Double) -> Int { min(24, max(1, Int((seconds / 60 * often).rounded()))) }
+    }
 
     var needsAI: Bool { !titles.isEmpty || length != nil || words == .key }
 

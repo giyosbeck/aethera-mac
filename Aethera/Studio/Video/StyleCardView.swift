@@ -57,16 +57,25 @@ final class StylePictures {
     static let shared = StylePictures()
     private var stills: [String: CGImage] = [:]
     private var plans: [String: EditPlan] = [:]
+    private var drawings: [String: CGImage] = [:]
 
     func still(_ card: StyleCard) async -> CGImage? {
         if let ready = stills[card.id] { return ready }
-        let plan = plan(card)
-        let image = await Task.detached(priority: .userInitiated) { StyleSample.image(plan, .init(card), at: StyleSample.still(card)) }.value
-        stills[card.id] = image
+        let plan = plan(card), drawing = await drawing(card)
+        let image = await Task.detached(priority: .userInitiated) { StyleSample.image(plan, .init(card), drawing: drawing, at: StyleSample.still(card)) }.value
+        // Scrolled away before its drawing was made: next time.
+        if card.recipe.draws == nil || drawing != nil { stills[card.id] = image }
         return image
     }
 
-    func moving(_ card: StyleCard, at time: Double) -> CGImage? { StyleSample.image(plan(card), .init(card), at: time) }
+    func moving(_ card: StyleCard, at time: Double) -> CGImage? { StyleSample.image(plan(card), .init(card), drawing: drawings[card.id], at: time) }
+
+    private func drawing(_ card: StyleCard) async -> CGImage? {
+        guard let draws = card.recipe.draws, let style = FilmStyle.named(draws.style) else { return nil }
+        let image = await FilmPictures.shared.still(style, draws.place, in: card.recipe.ratio ?? .wide)
+        drawings[card.id] = image
+        return image
+    }
 
     private func plan(_ card: StyleCard) -> EditPlan {
         if let ready = plans[card.id] { return ready }

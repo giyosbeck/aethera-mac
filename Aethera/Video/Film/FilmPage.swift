@@ -23,6 +23,10 @@ struct FilmPage: Sendable {
     /// When each sentence of the scene begins.
     var starts: [Double] = []
     var chapters: [Chapter] = []
+    /// What is free when the scene isn't a whole frame.
+    var own: Room?
+    /// Shown over footage, between two looks at the speaker.
+    var over = false
 
     /// What buttons, captions and the parts' bar take from the frame; the rest is `#stage`.
     struct Room: Encodable, Equatable, Sendable {
@@ -38,6 +42,14 @@ struct FilmPage: Sendable {
             bottom = captions ? (tall ? 0.31 : 0.24) : (tall ? 0.19 : 0.09)
         }
 
+        /// A square that shares the frame with the speaker: in a tall one the phone's own buttons lie over its top, and the
+        /// captions stand where the two meet; in a wide one they run along the bottom.
+        init(besideIn frame: CGSize, captions: Bool) {
+            let tall = frame.height > frame.width
+            (side, top) = (tall ? 8 : 9, tall ? 0.2 : 0.09)
+            bottom = captions ? (tall ? 0.13 : 0.24) : 0.08
+        }
+
         /// `#stage` in hundredths of the short side.
         func stage(_ size: CGSize) -> CGSize {
             let u = min(size.width, size.height) / 100
@@ -45,7 +57,7 @@ struct FilmPage: Sendable {
         }
     }
 
-    var room: Room { Room(size, captions: captions, chapters: chapters.count > 1) }
+    var room: Room { own ?? Room(size, captions: captions, chapters: chapters.count > 1) }
 
     private struct Data: Encodable {
         struct Scene: Encodable {
@@ -53,14 +65,14 @@ struct FilmPage: Sendable {
             let left: FilmScene.Side?, right: FilmScene.Side?, bars: [FilmScene.Bar], icon: [FilmIcons.Line]?, act: String?
         }
 
-        let w: Double, h: Double, seconds: Double, start: Double, language: String, captions: Bool, last: Bool, opens: Bool, custom: Bool
+        let w: Double, h: Double, seconds: Double, start: Double, language: String, captions: Bool, last: Bool, opens: Bool, custom: Bool, over: Bool
         let at: [Double], style: FilmStyle, scene: Scene, chapters: [Chapter]?, room: Room
     }
 
     var html: String {
         let s = scene.drawn
         let data = Data(w: size.width, h: size.height, seconds: seconds, start: start, language: language.rawValue, captions: captions, last: last, opens: opens,
-                        custom: s.html != nil, at: starts, style: style,
+                        custom: s.html != nil, over: over, at: starts, style: style,
                         scene: .init(kind: s.kind.rawValue, title: s.title, text: s.text, items: s.items, number: s.number, unit: s.unit,
                                      left: s.left, right: s.right, bars: s.bars, icon: FilmIcons.shared.lines(s.icon), act: FilmAct.named(s.act)?.name),
                         chapters: chapters.count > 1 ? chapters : nil, room: room)

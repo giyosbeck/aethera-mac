@@ -118,6 +118,8 @@ struct VideoEdit: Codable, Equatable, Sendable {
     var focus: [Int: [FocusPoint]] = [:]
     var captions: Captions?
     var titles: [Title] = []
+    /// Drawings over the footage; nil in edits made before there were any.
+    var inserts: [VideoInsert]?
     /// A `VideoLook`'s name.
     var look = VideoLook.natural.name
     var music: Music?

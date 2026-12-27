@@ -44,7 +44,8 @@ enum FilmRenderer {
 private actor ClipWriter {
     private let writer: AVAssetWriter
     private let picture: AVAssetWriterInput
-    private let sound: AVAssetWriterInput
+    /// nil: a drawing over footage, which has its own voice.
+    private let sound: AVAssetWriterInput?
     private let frames: AVAssetWriterInputPixelBufferAdaptor
     private let size: CGSize
     private let fps: Int32
@@ -70,7 +71,7 @@ private actor ClipWriter {
             kCVPixelBufferWidthKey as String: size.width, kCVPixelBufferHeightKey as String: size.height,
             kCVPixelBufferIOSurfacePropertiesKey as String: [String: String](),
         ])
-        sound = AVAssetWriterInput(mediaType: .audio, outputSettings: [
+        sound = voice.isEmpty ? nil : AVAssetWriterInput(mediaType: .audio, outputSettings: [
             AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: FilmSpeech.rate, AVNumberOfChannelsKey: 1, AVEncoderBitRateKey: 192_000,
         ])
         var stream = AudioStreamBasicDescription(mSampleRate: FilmSpeech.rate, mFormatID: kAudioFormatLinearPCM,
@@ -81,7 +82,7 @@ private actor ClipWriter {
         guard let made else { throw FilmRenderer.Failure.failed("sound format") }
         format = made
         writer.add(picture)
-        writer.add(sound)
+        if let sound { writer.add(sound) }
         guard writer.startWriting() else { throw FilmRenderer.Failure.failed(writer.error?.localizedDescription ?? "not started") }
         writer.startSession(atSourceTime: .zero)
     }
@@ -126,7 +127,7 @@ private actor ClipWriter {
 
     /// The next half second of the voice; false: nothing left, or the writer wants no more now.
     private func say() throws -> Bool {
-        guard written < voice.count, sound.isReadyForMoreMediaData else { return false }
+        guard let sound, written < voice.count, sound.isReadyForMoreMediaData else { return false }
         let to = min(voice.count, written + Int(FilmSpeech.rate / 2))
         guard let sample = sample(written..<to), sound.append(sample) else { throw failure }
         written = to

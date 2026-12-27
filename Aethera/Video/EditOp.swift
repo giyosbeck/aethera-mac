@@ -37,6 +37,9 @@ enum EditOp: Equatable, Sendable {
     case progressBar(Bool)
     /// A scene drawn anew takes the place of a piece.
     case scene(VideoEdit.Source, clip: UUID)
+    /// A drawing comes over the footage, in place of the one that was there.
+    case insert(VideoEdit.Source, VideoInsert)
+    case removeInsert(UUID)
 
     struct WordRange: Codable, Equatable, Sendable {
         var source: Int
@@ -105,6 +108,8 @@ extension VideoEdit {
         case .music(let url, let volume): e.music = url.map { Music(url: $0, volume: min(max(volume, 0), 1)) }
         case .progressBar(let on): e.progressBar = on
         case .scene(let source, let clip): e = replacing(clip, with: source)
+        case .insert(let source, let insert): e = laying(insert, source)
+        case .removeInsert(let id): e.inserts = inserts?.filter { $0.id != id }
         }
         // An edit never becomes nothing: the last piece stays (undo is one press away, an empty player is a dead end).
         return e.clips.isEmpty ? self : e
@@ -127,6 +132,17 @@ extension VideoEdit {
             t.anchor = .source(new.id, min(time - old.start, new.seconds * 0.8))
             return t
         }
+        return e
+    }
+
+    private func laying(_ insert: VideoInsert, _ drawn: Source) -> VideoEdit {
+        guard source(drawn.id) == nil, insert.source == drawn.id, source(insert.over) != nil, insert.until > insert.from else { return self }
+        var e = self
+        e.sources.append(drawn)
+        e.inserts = (inserts ?? []).filter { old in
+            let common = min(old.until, insert.until) - max(old.from, insert.from)
+            return old.over != insert.over || common < min(old.until - old.from, insert.until - insert.from) / 2
+        } + [insert]
         return e
     }
 

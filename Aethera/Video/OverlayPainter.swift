@@ -32,17 +32,18 @@ final class OverlayPainter: @unchecked Sendable {
 
     // MARK: Captions
 
-    func caption(_ cue: CaptionCue, index: Int, at time: Double, _ plan: EditPlan, _ frame: CGSize) -> Layer? {
-        let style = CaptionStyle.named(plan.edit.captions?.style ?? "")
+    /// `height`: where a drawing leaves room for them.
+    func caption(_ cue: CaptionCue, index: Int, at time: Double, _ plan: EditPlan, _ frame: CGSize, over drawing: ShownInsert? = nil, height: Double? = nil) -> Layer? {
+        let style = CaptionStyle.named(plan.edit.captions?.style ?? "").on(light: drawing.map { FilmStyle.light.contains($0.insert.style) } ?? false)
         let short = min(frame.width, frame.height)
         let now = cue.words.lastIndex { $0.start <= time } ?? 0
         let state = style.motion == .none ? 0 : now
-        let p = painted("c\(index)/\(state)/\(Int(frame.width))x\(Int(frame.height))") {
+        let p = painted("c\(index)/\(state)/\(style.plate)/\(Int(frame.width))x\(Int(frame.height))") {
             Self.paint(cue, now: now, style, plan.edit.accent, short: short, width: frame.width * 0.84)
         }
         guard let p else { return nil }
         let tall = frame.height > frame.width
-        let height = plan.edit.captions?.height ?? (tall ? style.tall : style.wide)
+        let height = height ?? plan.edit.captions?.height ?? (tall ? style.tall : style.wide)
         let centre = CGPoint(x: frame.width / 2, y: max(p.size.height / 2, frame.height * height))
         let age = time - cue.start
         return Layer(painted: p, centre: centre, scale: style.pops ? Self.pop(age) : 1, alpha: min(1, max(0, age / 0.06 + 0.4)))

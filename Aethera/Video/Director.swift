@@ -12,6 +12,9 @@ struct Phrase: Equatable, Sendable {
     let end: Double
     /// The last word ends a sentence, or a breath follows.
     let closes: Bool
+
+    /// Its middle is still in the video.
+    func isIn(_ edit: VideoEdit) -> Bool { edit.timeline(of: (start + end) / 2, in: source) != nil }
 }
 
 enum Phrases {
@@ -79,10 +82,12 @@ struct DirectorAnswer: Decodable, Equatable, Sendable {
     var progress: Bool?
     var music: Double?
     var moments: [Moment]?
+    var draw: [Draw]?
+    var drawLook: String?
     var note: String?
 
     private enum Key: String, CodingKey {
-        case cut, keep, hook, titles, end, keywords, pause, speed, frame, fit, captions, words, look, accent, progress, music, moments, note
+        case cut, keep, hook, titles, end, keywords, pause, speed, frame, fit, captions, words, look, accent, progress, music, moments, draw, drawLook, note
     }
 
     /// Field by field: one malformed field doesn't cost the others.
@@ -91,7 +96,16 @@ struct DirectorAnswer: Decodable, Equatable, Sendable {
         func get<T: Decodable>(_ key: Key) -> T? { try? c.decodeIfPresent(T.self, forKey: key) }
         (cut, keep, hook, titles, end, keywords) = (get(.cut), get(.keep), get(.hook), get(.titles), get(.end), get(.keywords))
         (pause, speed, frame, fit, captions, words) = (get(.pause), get(.speed), get(.frame), get(.fit), get(.captions), get(.words))
+        // One by one: a drawing without its phrase doesn't cost the others.
+        draw = (get(.draw) as [Loose<Draw>]?)?.compactMap(\.value)
+        drawLook = get(.drawLook)
         (look, accent, progress, music, moments, note) = (get(.look), get(.accent), get(.progress), get(.music), get(.moments), get(.note))
+    }
+
+    /// An element of a list that may be malformed.
+    private struct Loose<Value: Decodable>: Decodable {
+        let value: Value?
+        init(from decoder: Decoder) throws { value = try? Value(from: decoder) }
     }
 
     static func read(_ text: String) -> DirectorAnswer? {
@@ -128,22 +142,26 @@ struct Director: Sendable {
     "captions": \(CaptionStyle.all.map { "\"\($0.name)\"" }.joined(separator: "|"))|"none". "words": "all"|"key".
     "look": \(VideoLook.all.map { "\"\($0.name)\"" }.joined(separator: "|")). "accent": \(VideoAccent.allCases.map { "\"\($0.rawValue)\"" }.joined(separator: "|")).
     "progress": true|false. "music": 0–1, how loud the music is.
+    \(drawingFields)
     "note": one short sentence for the user, in the language of their request (of the speech if they wrote nothing): what you did.
     Rules: titles are in the language of the speech, correctly spelled. Names, figures and promises only if they are said. There \
     are no zooms and no effects beyond these fields: if asked for something else, say so in "note".
     """
 
     /// What the card, the person's own words and the footage call for.
-    func plan(brief: String, wanted: String, titles: Set<VideoEdit.Title.Kind>, edit: VideoEdit, context: EditContext) async throws -> (ops: [EditOp], note: String?) {
+    func plan(brief: String, wanted: String, titles: Set<VideoEdit.Title.Kind>, draws: Recipe.Drawings? = nil, edit: VideoEdit,
+              context: EditContext) async throws -> (ops: [EditOp], drawings: [VideoDrawing], note: String?) {
         let phrases = Phrases.split(context, sources: edit.sources.map(\.id))
-        let kept = phrases.filter { p in edit.clips.contains { $0.source == p.source && (p.start + p.end) / 2 >= $0.start && (p.start + p.end) / 2 < $0.end } }
+        let kept = phrases.filter { $0.isIn(edit) }
         var user = "Style: \(brief)\n"
         user += "Titles to write: \(titles.isEmpty ? "none unless asked" : titles.map(\.rawValue).sorted().joined(separator: ", "))\n"
+        user += Self.request(draws, edit)
         if !wanted.isEmpty { user += "The user asks (this wins over the style): \(wanted)\n" }
         user += "Now: \(Self.state(edit)).\nTranscript (phrase number [time] words):\n" + Phrases.lines(kept)
         guard let answer = DirectorAnswer.read(try await ask(Self.system, user, 4_000)) else { throw Failure.unreadable }
         let uzbek = edit.sources.contains { context.speech[$0.id]?.language == "uz" }
-        return (Self.ops(answer, phrases: kept, edit: edit, context: context, uzbek: uzbek), answer.note)
+        return (Self.ops(answer, phrases: kept, edit: edit, context: context, uzbek: uzbek),
+                Self.drawings(answer, phrases: kept, edit: edit, context: context), answer.note)
     }
 
     static func state(_ e: VideoEdit) -> String {
@@ -185,7 +203,8 @@ struct Director: Sendable {
         }
         if !text(a.hook, 9).isEmpty { ops.append(.title(.init(text: text(a.hook, 9), kind: .hook, anchor: .opening, seconds: 2.6))) }
         for t in a.titles ?? [] {
-            guard let p = t.at.flatMap({ byID[$0] }), let kind = t.kind.flatMap(VideoEdit.Title.Kind.init), !text(t.text, 7).isEmpty else { continue }
+            // A drawing over the same words says it already.
+            guard let p = t.at.flatMap({ byID[$0] }), !(a.draw ?? []).contains(where: { p.id >= $0.from && p.id <= $0.to }), let kind = t.kind.flatMap(VideoEdit.Title.Kind.init), !text(t.text, 7).isEmpty else { continue }
             ops.append(.title(.init(text: text(t.text, 7), detail: text(t.detail, 8), kind: kind, anchor: .source(p.source, p.start),
                                     seconds: kind == .number ? 2.2 : 3.5)))
         }

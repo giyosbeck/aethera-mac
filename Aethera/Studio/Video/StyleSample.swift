@@ -26,30 +26,34 @@ enum StyleSample {
         } else if recipe.titles.contains(.name) {
             edit.titles.append(.init(text: String(localized: "Your name"), detail: String(localized: "What you do"), kind: .name,
                                      anchor: .source(0, second), seconds: 2.2))
-        } else if recipe.titles.contains(.chapter) {
+        } else if recipe.titles.contains(.chapter), recipe.draws == nil {
             edit.titles.append(.init(text: String(localized: "First chapter"), kind: .chapter, anchor: .source(0, second), seconds: 2.2))
+        }
+        if let draws = recipe.draws {
+            edit.sources.append(.init(id: 1, url: URL(fileURLWithPath: "/"), seconds: seconds, width: 1080, height: 1080, hasSound: false))
+            edit.inserts = [.init(source: 1, over: 0, from: 2.6, until: 5.6, place: draws.place, style: draws.style)]
         }
         return (edit, EditContext(speech: [0: SpeechMap(words: spoken)]))
     }
 
     /// The most telling moment of a style for its still picture.
     static func still(_ card: StyleCard) -> Double {
-        if card.recipe.captions != nil, card.recipe.words == .all { return 3.3 }
+        if card.recipe.draws != nil { return 4 }
         if card.recipe.captions != nil { return 3.3 }
         return card.recipe.titles.isEmpty ? 2 : 3.4
     }
 
     static func plan(_ card: StyleCard) -> EditPlan {
         let (edit, context) = edit(card)
-        return EditPlan(edit, context)
+        return EditPlan(edit, context, inserts: edit.shownInserts)
     }
 
-    static func image(_ plan: EditPlan, _ scene: Scene, at time: Double, tall height: CGFloat = 400) -> CGImage? {
+    static func image(_ plan: EditPlan, _ scene: Scene, drawing: CGImage? = nil, at time: Double, tall height: CGFloat = 400) -> CGImage? {
         let full = plan.edit.ratio.pixels
         let k = height / (full.height > full.width ? full.height : full.width)
         let frame = CGSize(width: (full.width * k / 2).rounded() * 2, height: (full.height * k / 2).rounded() * 2)
         guard let footage = scene.picture else { return nil }
-        return EditCompositor.context.createCGImage(plan.picture(CIImage(cgImage: footage), at: time, frame: frame),
+        return EditCompositor.context.createCGImage(plan.picture(CIImage(cgImage: footage), drawing: drawing.map { CIImage(cgImage: $0) }, at: time, frame: frame),
                                                     from: CGRect(origin: .zero, size: frame))
     }
 

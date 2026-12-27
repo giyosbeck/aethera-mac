@@ -68,6 +68,8 @@ final class VideoProject: Identifiable {
     @ObservationIgnored var stop = StopFlag()
     /// Every change is written down here (the queue's store; tests pass nothing).
     @ObservationIgnored var keep: (VideoProject) -> Void = { _ in }
+    /// Makes drawings and lays them in (the queue's maker).
+    @ObservationIgnored var illustrate: (VideoProject, [VideoDrawing]) async throws -> Void = { _, _ in }
 
     init(name: String, card: StyleCard?, wanted: String = "") {
         (id, self.name, self.card, self.wanted, made, stage) = (UUID(), name, card, wanted, .now, .waiting)
@@ -115,6 +117,8 @@ final class VideoProject: Identifiable {
         if let file { media[source] = file }
     }
 
+    func know(_ file: SourceMedia, _ source: Int) { media[source] = file }
+
     /// One step, whoever makes it. False: it changed nothing.
     @discardableResult
     func apply(_ ops: [EditOp], line: String? = nil, byAI: Bool = false) -> Bool {
@@ -151,18 +155,34 @@ final class VideoProject: Identifiable {
     // MARK: The AI, asked from the editor
 
     func ask(_ words: String, director: Director = .init()) {
+        work { [self] edit in
+            let plan = try await director.plan(brief: card?.brief ?? StyleCard.words.brief, wanted: words, titles: [], edit: edit, context: context)
+            let changed = await perform(plan.ops)
+            note = plan.note ?? (changed || !plan.drawings.isEmpty ? nil : String(localized: "Nothing changed. Say it another way."))
+            try await illustrate(self, plan.drawings)
+        }
+    }
+
+    /// A picture over one phrase. The AI says what it shows; without one it is the phrase itself, with the picture it names.
+    func draw(_ phrase: Phrase, director: Director = .init()) {
+        work { [self] edit in
+            let wish = "One drawing over phrase \(phrase.id), and nothing else: send only \"draw\"."
+            let plan = try? await director.plan(brief: card?.brief ?? StyleCard.words.brief, wanted: wish, titles: [], edit: edit, context: context)
+            let own = VideoDrawing.plain(phrase, Director.language(phrase.source, context))
+            try await illustrate(self, plan.flatMap { $0.drawings.isEmpty ? nil : $0.drawings } ?? [own].compactMap(\.self))
+        }
+    }
+
+    /// Something asked for beside the player: one thing at a time, and Stop ends it.
+    private func work(_ what: @escaping (VideoEdit) async throws -> Void) {
         guard !asking, let edit else { return }
         asking = true
         note = nil
         Task {
-            defer { asking = false }
-            do {
-                let plan = try await director.plan(brief: card?.brief ?? StyleCard.words.brief, wanted: words, titles: [], edit: edit, context: context)
-                let changed = await perform(plan.ops)
-                note = plan.note ?? (changed ? nil : String(localized: "Nothing changed. Say it another way."))
-            } catch {
-                note = Self.message(error)
-            }
+            do { try await what(edit) } catch { note = Self.message(error) }
+            if stage.isWorking { stage = .ready }
+            if stop.isSet { stop = StopFlag() }
+            asking = false
         }
     }
 
@@ -225,7 +245,8 @@ final class VideoProject: Identifiable {
         refresh = Task { [weak self] in
             guard let self, let edit = self.edit, edit != self.built else { return }
             guard let ready = try? await self.composed(edit, longSide: 1280), !Task.isCancelled else { return }
-            if let old = self.built, old.clips == edit.clips, old.ratio == edit.ratio, old.music == edit.music, let item = self.player.currentItem {
+            if let old = self.built, old.clips == edit.clips, old.ratio == edit.ratio, old.music == edit.music, old.shownInserts == edit.shownInserts,
+               let item = self.player.currentItem {
                 item.videoComposition = ready.video
             } else {
                 let item = AVPlayerItem(asset: ready.composition)
@@ -304,6 +325,9 @@ extension VideoEdit {
     func firstChange(since before: VideoEdit) -> Double? {
         if let new = titles.first(where: { !before.titles.contains($0) }), let range = range(of: new) {
             return range.lowerBound + min(0.8, (range.upperBound - range.lowerBound) / 2)
+        }
+        if let new = shownInserts.first(where: { shown in !before.shownInserts.contains { $0.insert == shown.insert } }) {
+            return min(new.range.lowerBound + 1.5, (new.range.lowerBound + new.range.upperBound) / 2)
         }
         guard clips != before.clips else { return nil }
         func same(_ a: Clip, _ b: Clip) -> Bool { a.source == b.source && a.start == b.start && a.end == b.end && a.speed == b.speed }

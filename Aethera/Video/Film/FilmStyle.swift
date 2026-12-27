@@ -68,6 +68,11 @@ struct FilmStyle: Codable, Equatable, Identifiable, Sendable {
     }()
 
     static func named(_ id: String) -> FilmStyle? { all.first { $0.id == id } }
+    /// The looks with a light ground: white words need a plate on them.
+    static let light = Set(all.filter { style in
+        let rgb = Int(style.bg.dropFirst().prefix(6), radix: 16) ?? 0
+        return 0.299 * Double(rgb >> 16 & 255) + 0.587 * Double(rgb >> 8 & 255) + 0.114 * Double(rgb & 255) > 140
+    }.map(\.id))
     /// When nobody picked one.
     static let usual = named("line-explainer") ?? all.first
 

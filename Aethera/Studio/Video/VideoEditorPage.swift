@@ -280,6 +280,13 @@ private struct VideoWords: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            if let at, project.film == nil {
+                let drawn = project.edit?.shownInserts.first { $0.range.contains(at) }
+                RowButton(symbol: drawn == nil ? "paintbrush.pointed" : "paintbrush.pointed.fill", label: drawn == nil ? "Draw a picture here" : "Remove the drawing") {
+                    if let drawn { project.apply([.removeInsert(drawn.insert.id)]) } else { project.draw(p) }
+                }
+                .disabled(project.asking || project.stage.isWorking)
+            }
             RowButton(symbol: at == nil ? "arrow.uturn.backward" : "scissors", label: at == nil ? "Put it back" : "Cut it out") {
                 project.apply([at == nil ? .restoreWords(source: p.source, from: p.from, to: p.to) : .cutWords(source: p.source, from: p.from, to: p.to)])
             }

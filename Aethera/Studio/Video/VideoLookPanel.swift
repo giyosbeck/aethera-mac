@@ -16,6 +16,10 @@ struct VideoLookPanel: View {
                     Divider()
                     titles(edit)
                     Divider()
+                    if !edit.shownInserts.isEmpty {
+                        drawings(edit)
+                        Divider()
+                    }
                     sound(edit)
                 }
                 .padding(Tokens.Space.m)
@@ -76,6 +80,20 @@ struct VideoLookPanel: View {
         }
         SettingPicker("New title", selection: $kind) { ForEach(VideoEdit.Title.Kind.allCases, id: \.self) { Text($0.title).tag($0) } }
         GlassField("Its words, then Return", text: $title).onSubmit { add(edit) }
+    }
+
+    @ViewBuilder private func drawings(_ edit: VideoEdit) -> some View {
+        Text("Drawings").font(Tokens.Text.body.weight(.medium)).foregroundStyle(Tokens.AppColor.textPrimary).accessibilityAddTraits(.isHeader)
+        ForEach(edit.shownInserts, id: \.insert.id) { shown in
+            HStack(spacing: Tokens.Space.xs) {
+                Button { project.seek(shown.range.lowerBound + 1.5) } label: {
+                    Text(edit.source(shown.insert.source)?.scene?.name ?? "").font(Tokens.Text.body).foregroundStyle(Tokens.AppColor.textPrimary)
+                        .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                RowButton(symbol: "xmark", label: "Remove the drawing") { project.apply([.removeInsert(shown.insert.id)]) }
+            }
+        }
     }
 
     private func add(_ edit: VideoEdit) {
