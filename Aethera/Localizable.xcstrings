@@ -133,6 +133,54 @@
     "+%lld": {
       "shouldTranslate": false
     },
+    "2K, chapters, and pictures for the hard parts.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2K, главы и рисунки к трудным местам."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2K, boblar va qiyin joylarga rasmlar."
+          }
+        }
+      }
+    },
+    "A conversation, its best thoughts drawn by hand.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разговор, лучшие мысли которого нарисованы от руки."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suhbat, eng yaxshi fikrlari qoʻlda chizilgan."
+          }
+        }
+      }
+    },
+    "A drawing couldn't be made: %@.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рисунок не получился: %@."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitta rasm chiqmadi: %@."
+          }
+        }
+      }
+    },
     "About": {
       "localizations": {
         "ru": {
@@ -738,6 +786,86 @@
         }
       }
     },
+    "Draw a picture here": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нарисовать здесь"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shu yerga rasm chizish"
+          }
+        }
+      }
+    },
+    "Drawing removed": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рисунок убран"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rasm olib tashlandi"
+          }
+        }
+      }
+    },
+    "Drawings": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рисунки"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rasmlar"
+          }
+        }
+      }
+    },
+    "Drawn Reel": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рисованный Reels"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chizilgan Reels"
+          }
+        }
+      }
+    },
+    "Drawn: “%@”": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нарисовано: «%@»"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chizildi: “%@”"
+          }
+        }
+      }
+    },
     "Drop files here — a video or audio file can become subtitles": {
       "localizations": {
         "ru": {
@@ -754,6 +882,38 @@
         }
       }
     },
+    "Every number you say is drawn and compared.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Каждая названная цифра нарисована и сравнена."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aytgan har bir raqamingiz chiziladi va solishtiriladi."
+          }
+        }
+      }
+    },
+    "Figures come alive": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цифры оживают"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raqamlar jonlanadi"
+          }
+        }
+      }
+    },
     "Flame": {
       "localizations": {
         "ru": {
@@ -766,6 +926,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Olov"
+          }
+        }
+      }
+    },
+    "Folded-paper ad": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Реклама-оригами"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Origami reklama"
           }
         }
       }
@@ -882,6 +1058,22 @@
         }
       }
     },
+    "Lesson at the board": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Урок у доски"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doska oldida dars"
+          }
+        }
+      }
+    },
     "Make subtitles (.srt)": {
       "localizations": {
         "ru": {
@@ -894,6 +1086,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Subtitr qilish (.srt)"
+          }
+        }
+      }
+    },
+    "Moving pictures come exactly where your words need them.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Живые рисунки появляются там, где их просят ваши слова."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jonli rasmlar aynan gapingiz kerak qilgan joyda chiqadi."
           }
         }
       }
@@ -1298,6 +1506,22 @@
         }
       }
     },
+    "Remove the drawing": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Убрать рисунок"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rasmni olib tashlash"
+          }
+        }
+      }
+    },
     "Saved next to the video": {
       "localizations": {
         "ru": {
@@ -1378,6 +1602,22 @@
         }
       }
     },
+    "Story in silk": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "История в шёлке"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atlasdagi hikoya"
+          }
+        }
+      }
+    },
     "Subtitles": {
       "localizations": {
         "ru": {
@@ -1426,6 +1666,38 @@
         }
       }
     },
+    "Tag": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ярлык"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yorliq"
+          }
+        }
+      }
+    },
+    "Tea-house talk": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Беседа в чайхане"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choyxona suhbati"
+          }
+        }
+      }
+    },
     "Text only": {
       "localizations": {
         "ru": {
@@ -1438,6 +1710,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faqat matn"
+          }
+        }
+      }
+    },
+    "The drawing “%@” is gone: remove it and draw it again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл рисунка «%@» пропал: уберите его и нарисуйте заново."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” rasmining fayli yoʻqolgan: uni olib tashlab, qaytadan chizdiring."
+          }
+        }
+      }
+    },
+    "The screen in two: your face and what you explain.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экран надвое: ваше лицо и то, что вы объясняете."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekran ikkiga boʻlinadi: yuzingiz va tushuntirayotgan narsangiz."
           }
         }
       }
@@ -1522,6 +1826,54 @@
         }
       }
     },
+    "Warm colour, atlas patterns around the turning points.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тёплый цвет, узоры атласа вокруг поворотных моментов."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iliq rang, burilish nuqtalarida atlas naqshlari."
+          }
+        }
+      }
+    },
+    "What you sell, unfolding on paper.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "То, что вы продаёте, раскрывается на бумаге."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sotayotgan narsangiz qogʻozda ochiladi."
+          }
+        }
+      }
+    },
+    "With drawings": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С рисунками"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rasmlar bilan"
+          }
+        }
+      }
+    },
     "With times": {
       "localizations": {
         "ru": {
@@ -1534,6 +1886,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vaqtlari bilan"
+          }
+        }
+      }
+    },
+    "You below, drawing above": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы внизу, рисунок сверху"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siz pastda, rasm tepada"
+          }
+        }
+      }
+    },
+    "You on the left, the blackboard on the right.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вы слева, доска справа."
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siz chapda, doska oʻngda."
           }
         }
       }
@@ -10561,6 +10945,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "YouTube videosi"
+          }
+        }
+      }
+    },
+    "YouTube with drawings": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube с рисунками"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rasmli YouTube"
           }
         }
       }

@@ -49,9 +49,29 @@ the AI's own thinking time.
   nothing outside the frame, letters large enough, no overlaps, no script errors), one repair with what was wrong, then the
   ready-made layout. The page can load nothing (`default-src 'none'`), and its scripts can't touch ours.
 - Without an AI the person's own text is said as it is, a sentence a scene; a topic alone needs an AI.
-- `styles.json`: 176 looks in 11 groups. A look is data (colours, letters, backdrop, motion, layout, words for the AI), made
-  by `scripts/film_styles.py`; `samples.json` holds the words on the cards. Cards are drawn on this Mac and kept.
+- `styles.json`: 201 looks in 12 groups. A look is data (colours, letters, backdrop, motion, layout, words for the AI);
+  `samples.json` holds the words on the cards. Cards are drawn on this Mac and kept. 176 looks are made by
+  `scripts/film_styles.py`; 25 are our own (`scripts/film_own.py`, run after it): atlas silk, girih, suzani, a bazaar, the
+  brand's own blue. Their backdrops are in `grounds.js`, their motions in `film.css` / `film.js`.
+- `acts.js`: 36 living pictures of our own (`FilmAct`), each acts one thought out: a jar leaks, a lock closes, a path forks.
+  The AI names one in `act`; without an AI the word that says what happens in the sentence picks it, not the nouns around it.
 - Several looks in one order share the script and the voice.
+
+## Drawings over the footage
+
+The speaker goes on talking while a picture says what they mean (`VideoInsert`): over the whole frame, or beside the speaker
+(the upper square of a tall frame, the right one of a wide frame). It is a scene of a film, made by the same `FilmStage`.
+
+- An insert holds seconds of the footage, not of the timeline: cuts and speed changes carry it along, and it goes when its
+  sentence is cut. It is a source of its own without sound, on a track of its own; the voice and the captions go on.
+- The AI names phrases and gives scenes (`Director`, `draw`), code finds the seconds, and each thing in a list or a
+  comparison comes in when its word is said. Three are drawn at once (`DrawingQueue`); one that fails costs only itself.
+- Without an AI only a sentence with a figure or an act is drawn, and its words aren't repeated: the captions say them.
+- Titles under a drawing are taken away with it; the hook and the end title keep the screen to themselves.
+- Captions over a light drawing turn dark or get a plate (`CaptionStyle.on(light:)`).
+- By hand: the brush at a sentence (Text), the crosses under Look, or words ("draw the part about prices"). To change place
+  or look, take it away and draw it again. A project from before, without inserts, opens as it was.
+- Eight cards use them (`DrawnCards`, first group on the page). `Recipe.Drawings.often` is drawings a minute.
 
 ## YouTube links
 

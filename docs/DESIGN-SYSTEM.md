@@ -72,7 +72,7 @@ colours, sizes or fonts. New token → add it here and in `Tokens.swift` first, 
 | 1 | `MusicButton` | `Studio/Video/VideoPage.swift` | Add music, or the chosen song as a chip |
 | 2 | `PictureCard` | `Studio/Video/PictureCard.swift` | A card with a picture, a name and a line; ringed when chosen |
 | 2 | `StyleCardView` / `FilmStyleCard` | `Studio/Video/` | A montage style / a look of a drawn film; both move under the pointer |
-| 3 | `FilmDesk` / `VideoEditorPage` / `VideoTimeline` / `VideoScenes` / `VideoLookPanel` | `Studio/Video/` | Create from a topic / the editor: player, timeline, scenes, look |
+| 3 | `FilmDesk` / `VideoEditorPage` / `VideoTimeline` / `VideoScenes` / `VideoLookPanel` | `Studio/Video/` | Create from a topic / the editor: player, timeline (drawings as `Tokens.Video.drawing` chips above the pieces), scenes, look |
 | 2 | `StatTile` | `Components/StatTile.swift` | Big number + label + quiet detail (Dictations statistics) |
 | 4 | `StudioPage` / `MainWindowView` | `Components/Glass/GlassCard.swift`, `Studio/MainWindowView.swift` | One page's column / the floating glass sidebar of `AppSection`s + the chosen page |
 | 2 | `NotchCardView` `.note` | `Notch/NotchCardView.swift` | A finished note: first lines, Copy transcript, Open |
