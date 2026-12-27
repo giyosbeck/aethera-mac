@@ -14,6 +14,17 @@ enum SelfTest {
         let before: String?
     }
 
+    /// The whole way of an update, from the feed to the new app in place of this one: for a copy of a release whose build
+    /// number was lowered and which was signed again. It quits like any update; the new app isn't opened.
+    private static func update() async {
+        guard let new = await Updater.check() else { return print(#"{"error":"nothing newer on the feed"}"#) }
+        print("{\"from\":\(json(Updater.current.build)),\"to\":\(json(new.build))}")
+        fflush(stdout)
+        do { try await Updater.install(new, reopens: false) } catch { return print("{\"error\":\(json("\(error)"))}") }
+        try? await Task.sleep(for: .seconds(20))
+        print(#"{"error":"it did not quit"}"#)
+    }
+
     static func runIfRequested() async -> Bool {
         let args = CommandLine.arguments
         if let i = args.firstIndex(of: "--selftest-router"), args.indices.contains(i + 1) {
@@ -30,6 +41,10 @@ enum SelfTest {
                 let p = await brain.polish(TextCleaner.clean(d))
                 print("{\"polish_ms\":\(ms(t0.duration(to: .now))),\"in\":\"\(d)\",\"out\":\"\(p ?? "(fallback: light)")\"}")
             }
+            return true
+        }
+        if args.contains("--selftest-update") {
+            await update()
             return true
         }
         if args.contains("--selftest-followups") {

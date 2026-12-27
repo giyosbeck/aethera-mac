@@ -25,6 +25,23 @@ struct UpdaterTests {
         #expect(u.url.scheme == "https" && u.notes == nil)
     }
 
+    @Test("Code never quits from inside a main-queue item: AppKit would wait there for clean-up that waits for that same queue, and an update would hang before the new app is in place")
+    func quits() throws {
+        let sources = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appending(path: "Aethera")
+        let files = FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" } ?? []
+        var calls = 0
+        for file in files {
+            let lines = try String(contentsOf: file, encoding: .utf8).components(separatedBy: "\n")
+            for (i, line) in lines.enumerated() where line.contains(".terminate(nil)") {
+                calls += 1
+                // A menu item's action comes from the event loop, not from the queue.
+                let safe = line.contains("Button(") || lines[max(0, i - 3)...i].contains { $0.contains("RunLoop.main.perform") }
+                #expect(safe, "\(file.lastPathComponent):\(i + 1) — use AppRelauncher.quit()")
+            }
+        }
+        #expect(calls >= 2)
+    }
+
     @Test("A self-signed copy (no team) never accepts an update — only Developer ID builds can match a team")
     func noTeamNoUpdate() {
         #expect(!Updater.signedBySameTeam(URL(fileURLWithPath: "/System/Applications/Calculator.app")))

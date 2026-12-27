@@ -71,8 +71,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The now-playing perl child outlives _exit otherwise (left running after the 2026-11-17 install).
         MediaAdapter.shared.stop()
         SystemMute.shared.releaseNow()  // never leave the Mac silent after a quit mid-dictation
-        // Quit never waits more than 5 s. Everything is already saved; the clean-up below is a courtesy.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { _exit(0) }
+        // Quit never waits more than 5 s, whatever holds the main queue. Everything is already saved; the clean-up below is
+        // a courtesy.
+        DispatchQueue.global().asyncAfter(deadline: .now() + 5) { _exit(0) }
         Task {
             // The programs that were working on a video see the stop within a fifth of a second.
             if making { try? await Task.sleep(for: .milliseconds(500)) }

@@ -61,8 +61,17 @@ enum Updater {
 
     /// Downloads, verifies and swaps in the new app, then relaunches. Throws before touching the installed app if
     /// any check fails.
-    static func install(_ update: Update) async throws {
+    static func install(_ update: Update, reopens: Bool = true) async throws {
+        let installed = Bundle.main.bundleURL
+        let staged = installed.deletingLastPathComponent().appendingPathComponent(".Aethera-update.app")
+        try await stage(update, at: staged)
+        await relaunch(replacing: installed, with: staged, reopens: reopens)
+    }
+
+    /// The new app, checked, beside the installed one. The image is gone before the app quits: it would stay mounted.
+    private static func stage(_ update: Update, at staged: URL) async throws {
         let (file, response) = try await URLSession.shared.download(from: update.url)
+        defer { try? FileManager.default.removeItem(at: file) }
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw Failure.badDownload }
         guard let data = try? Data(contentsOf: file, options: .mappedIfSafe),
               sha256(data) == update.sha256.lowercased() else { throw Failure.checksum }
@@ -76,11 +85,8 @@ enum Updater {
         guard signedBySameTeam(newApp), Bundle(url: newApp)?.bundleIdentifier == Bundle.main.bundleIdentifier
         else { throw Failure.signature }
         guard run("/usr/sbin/spctl", ["--assess", "--type", "execute", newApp.path]) == 0 else { throw Failure.gatekeeper }
-        let installed = Bundle.main.bundleURL
-        let staged = installed.deletingLastPathComponent().appendingPathComponent(".Aethera-update.app")
         try? FileManager.default.removeItem(at: staged)
         guard run("/usr/bin/ditto", [newApp.path, staged.path]) == 0 else { throw Failure.copy }
-        await relaunch(replacing: installed, with: staged)
     }
 
     static func sha256(_ data: Data) -> String {
@@ -110,19 +116,19 @@ enum Updater {
     /// A small shell waits for this process to quit, swaps the bundles (the old one goes to the Trash folder, not
     /// deleted) and opens the new app.
     @MainActor
-    private static func relaunch(replacing installed: URL, with staged: URL) {
+    private static func relaunch(replacing installed: URL, with staged: URL, reopens: Bool) {
         let pid = ProcessInfo.processInfo.processIdentifier
         let trash = FileManager.default.urls(for: .trashDirectory, in: .userDomainMask).first?
             .appendingPathComponent("Aethera-previous-\(Int(Date().timeIntervalSince1970)).app").path ?? "/tmp/Aethera-previous.app"
         let script = """
         while kill -0 \(pid) 2>/dev/null; do sleep 0.2; done
-        mv "$1" "$3" && mv "$2" "$1" && open "$1"
+        mv "$1" "$3" && mv "$2" "$1"\(reopens ? #" && open "$1""# : "")
         """
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/sh")
         p.arguments = ["-c", script, "sh", installed.path, staged.path, trash]
         try? p.run()
-        NSApp.terminate(nil)
+        AppRelauncher.quit()
     }
 
     @discardableResult

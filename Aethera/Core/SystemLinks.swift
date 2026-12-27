@@ -36,9 +36,12 @@ enum AppRelauncher {
 
     static func relaunch(to page: String = "home") {
         self.page = page
-        // Never from inside a main-queue item: the quit's own clean-up waits on that queue (see `quitOnTerm`).
-        RunLoop.main.perform { MainActor.assumeIsolated { NSApp.terminate(nil) } }
+        quit()
     }
+
+    /// How code quits Aethera. Never straight from a main-queue item, and a main-actor Task is one: the quit's own clean-up
+    /// waits on that queue while AppKit waits for the clean-up. An update hung there for good, before the new app was in place.
+    static func quit() { RunLoop.main.perform { MainActor.assumeIsolated { NSApp.terminate(nil) } } }
 
     static func stay() { page = nil }
 
