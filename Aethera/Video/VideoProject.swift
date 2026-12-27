@@ -168,7 +168,7 @@ final class VideoProject: Identifiable {
         work { [self] edit in
             let wish = "One drawing over phrase \(phrase.id), and nothing else: send only \"draw\"."
             let plan = try? await director.plan(brief: card?.brief ?? StyleCard.words.brief, wanted: wish, titles: [], edit: edit, context: context)
-            let own = VideoDrawing.plain(phrase, Director.language(phrase.source, context))
+            let own = VideoDrawing.plain(phrase, Director.language(phrase.source, context), captions: edit.captions != nil)
             try await illustrate(self, plan.flatMap { $0.drawings.isEmpty ? nil : $0.drawings } ?? [own].compactMap(\.self))
         }
     }

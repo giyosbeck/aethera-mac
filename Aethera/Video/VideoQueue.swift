@@ -242,10 +242,13 @@ final class VideoQueue {
         guard let edit = project.edit else { return }
         project.stage = .editing
         await project.perform(recipe.ops(for: edit, faces: !edit.focus.isEmpty) + (task.music.map { [.music($0, volume: 0.5)] } ?? []))
-        var drawings: [VideoDrawing] = []
+        var drawings: [VideoDrawing]?
         if recipe.asksAI || !task.wanted.isEmpty { drawings = try await think(project, task, hooked: start.count > 1) }
-        if drawings.isEmpty, let wanted = recipe.draws, let edit = project.edit { drawings = Self.plain(wanted, edit, project.context) }
-        try await draw(drawings, in: project)
+        // An AI that was told what to do and drew nothing had its reasons.
+        if drawings?.isEmpty != false, drawings == nil || task.wanted.isEmpty, let wanted = recipe.draws, let edit = project.edit {
+            drawings = Self.plain(wanted, edit, project.context)
+        }
+        try await draw(drawings ?? [], in: project)
         // Key words nobody picked would be no captions at all.
         if let c = project.edit?.captions, c.words == .key, c.key.isEmpty { project.apply([.captions(style: c.style, words: .all)], byAI: true) }
         if stop.isSet { throw CancellationError() }
@@ -255,17 +258,18 @@ final class VideoQueue {
     /// Without an AI the sentences that name a picture or a figure get it.
     private static func plain(_ wanted: Recipe.Drawings, _ edit: VideoEdit, _ context: EditContext) -> [VideoDrawing] {
         let phrases = Phrases.split(context, sources: edit.sources.map(\.id)).filter { $0.isIn(edit) }
-        return VideoDrawing.plain(phrases, { Director.language($0, context) }, most: wanted.count(edit.seconds), wanted)
+        return VideoDrawing.plain(phrases, { Director.language($0, context) }, most: wanted.count(edit.seconds), wanted, captions: edit.captions != nil)
     }
 
-    /// What the AI makes of it; its drawings come back, to be made when every cut is done.
-    private func think(_ project: VideoProject, _ task: VideoOrder.Task, hooked: Bool) async throws -> [VideoDrawing] {
-        guard let edit = project.edit else { return [] }
+    /// What the AI makes of it; its drawings come back, to be made when every cut is done. nil: it couldn't be asked.
+    private func think(_ project: VideoProject, _ task: VideoOrder.Task, hooked: Bool) async throws -> [VideoDrawing]? {
+        guard let edit = project.edit else { return nil }
         project.stage = .thinking
         do {
             let titles = task.card.recipe.titles.subtracting(hooked ? [.hook] : [])
             let plan = try await project.stop.until { [director, context = project.context] in
-                try await director.plan(brief: task.card.brief, wanted: task.wanted, titles: titles, draws: task.card.recipe.draws, edit: edit, context: context)
+                try await director.plan(brief: task.card.brief, wanted: task.wanted, titles: titles, draws: task.card.recipe.draws, length: task.card.recipe.length,
+                                        edit: edit, context: context)
             }
             project.stage = .editing
             await project.perform(plan.ops)
@@ -277,7 +281,7 @@ final class VideoQueue {
             }
         } catch let e where !(e is CancellationError) {
             project.note = VideoProject.message(e) + " " + String(localized: "The style's own rules were used without the AI.")
-            return []
+            return nil
         }
     }
 

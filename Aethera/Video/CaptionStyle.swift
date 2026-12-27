@@ -50,13 +50,17 @@ struct CaptionStyle: Equatable, Sendable, Identifiable {
                      tall: 0.26, wide: 0.12),
         CaptionStyle(name: "terminal", face: .mono, weight: 0.6, size: 0.046, words: 5, motion: .build, plate: .dark, shadow: false),
         CaptionStyle(name: "quiet", weight: 0.45, size: 0.042, words: 7, tall: 0.24, wide: 0.08),
+        CaptionStyle(name: "story", face: .serif, weight: 0.75, size: 0.074, words: 5, motion: .build, outline: 0.05),
+        CaptionStyle(name: "tag", face: .rounded, weight: 0.8, size: 0.07, words: 2, plate: .accent, shadow: false, pops: true, tall: 0.31),
     ]
 
-    /// White letters with nothing around them, or on clear glass, can't be read on a light drawing: there they get a dark plate.
-    func on(light: Bool) -> CaptionStyle {
-        guard light, !ink, plate == .glass || plate == .none && outline == 0 else { return self }
+    /// White letters with little around them, or on clear glass, can't be read on a light drawing: they turn dark where the
+    /// drawing fills the frame, and get a dark plate where half of the line stands on the footage.
+    func on(light: Bool, alone: Bool = true) -> CaptionStyle {
+        guard light, !ink, plate == .glass || plate == .none && outline < 0.06 else { return self }
         var style = self
-        (style.plate, style.shadow) = (.dark, false)
+        (style.shadow, style.outline) = (false, 0)
+        if plate == .none, alone { style.ink = true } else { style.plate = .dark }
         return style
     }
 

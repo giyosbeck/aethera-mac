@@ -108,6 +108,8 @@ extension CaptionStyle {
     var title: String {
         switch name {
         case "glass": String(localized: "Glass")
+        case "story": String(localized: "Story")
+        case "tag": String(localized: "Tag")
         case "classic": String(localized: "Classic")
         case "bold": String(localized: "Bold")
         case "marker": String(localized: "Marker")

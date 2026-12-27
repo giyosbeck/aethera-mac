@@ -18,8 +18,9 @@ struct VideoDrawing: Equatable, Sendable {
 
     // MARK: Without an AI
 
-    /// The sentence itself, with the picture or the figure it speaks of. `whole`: also when it has neither.
-    static func plain(_ phrase: Phrase, _ language: FilmLanguage, place: VideoInsert.Place = .whole, style: String? = nil, whole: Bool = true) -> VideoDrawing? {
+    /// The picture or the figure a sentence speaks of. `captions`: they say it already, so it isn't written twice.
+    /// `whole`: a sentence that has neither is drawn as its own words.
+    static func plain(_ phrase: Phrase, _ language: FilmLanguage, place: VideoInsert.Place = .whole, style: String? = nil, captions: Bool, whole: Bool = true) -> VideoDrawing? {
         var scene = FilmScene(title: FilmScene.short(phrase.text, words: 7), say: phrase.text)
         if let figure = FilmWriter.figure(in: phrase.text) {
             (scene.kind, scene.number, scene.unit) = (.number, figure.number, figure.unit)
@@ -27,15 +28,16 @@ struct VideoDrawing: Equatable, Sendable {
             scene.act = FilmAct.fitting(phrase.text, language)?.name
             guard whole || scene.act != nil else { return nil }
         }
+        if captions, scene.kind == .number || scene.act != nil { scene.title = "" }
         return VideoDrawing(scene: scene.tidy(language), source: phrase.source, from: phrase.from, to: phrase.to, place: place, style: style)
     }
 
     /// Up to `most` sentences that call for a picture, not too close to each other and never the first one.
-    static func plain(_ phrases: [Phrase], _ language: (Int) -> FilmLanguage, most: Int, _ wanted: Recipe.Drawings) -> [VideoDrawing] {
+    static func plain(_ phrases: [Phrase], _ language: (Int) -> FilmLanguage, most: Int, _ wanted: Recipe.Drawings, captions: Bool) -> [VideoDrawing] {
         var used: Set<String> = [], last: Phrase?
         return Array(phrases.dropFirst().compactMap { p -> VideoDrawing? in
             guard last.map({ $0.source != p.source || p.start - $0.end > 5 }) ?? true, p.to - p.from >= 2,
-                  let one = plain(p, language(p.source), place: wanted.place, style: wanted.style, whole: false),
+                  let one = plain(p, language(p.source), place: wanted.place, style: wanted.style, captions: captions, whole: false),
                   used.insert(one.scene.act ?? one.scene.number ?? "").inserted else { return nil }
             last = p
             return one

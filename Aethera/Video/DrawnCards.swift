@@ -21,7 +21,7 @@ extension StyleCard {
                   Recipe(ratio: .wide, pause: 0.5, titles: [.chapter, .end], draws: .init(often: 2.5, style: "aethera-day")),
                   "Long YouTube video. Cut false starts and repeats. Draw what is hard to picture: how a thing works, lists, comparisons, figures."),
         StyleCard("silk-story", .own, "Story in silk", "Warm colour, atlas patterns around the turning points.",
-                  Recipe(ratio: .tall, pause: 0.8, speed: 1, captions: "build", look: "warm", accent: .amber, titles: [.hook], length: 40...90,
+                  Recipe(ratio: .tall, pause: 0.8, speed: 1, captions: "story", look: "warm", accent: .amber, titles: [.hook], length: 40...90,
                          draws: .init(often: 3, style: "atlas")),
                   "A told story: set-up, turn, ending. Draw only its turning points; keep the pauses that build tension."),
         StyleCard("tea-talk", .own, "Tea-house talk", "A conversation, its best thoughts drawn by hand.",

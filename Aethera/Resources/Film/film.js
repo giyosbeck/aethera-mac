@@ -54,8 +54,8 @@ const picture = () => (C.act && act(C.act, 0.2)) || (C.icon && icon(C.icon, 0.05
 const beside = () => C.act && (F.w > F.h || (C.items || []).length < 4) && act(C.act, 0.2)
 const scenes = {
   title: () => put(picture(), C.kicker && line('div', C.kicker, 0.1, 'kicker'), title(C.title, 0.25), C.text && line('p', C.text, 0.9)),
-  statement: () => put(picture(), title(C.title, 0.15), C.text && line('p', C.text, 0.8)),
-  number: () => put(count(C.number, C.unit), title(C.title, 0.5), C.text && line('p', C.text, 1)),
+  statement: () => put(picture(), C.title && title(C.title, 0.15), C.text && line('p', C.text, 0.8)),
+  number: () => put(count(C.number, C.unit), C.title && title(C.title, 0.5), C.text && line('p', C.text, 1)),
   list: () => put(beside(), C.title && title(C.title, 0.1), list(C.items, false)),
   steps: () => put(beside(), C.title && title(C.title, 0.1), list(C.items, true)),
   compare: () => put(C.title && title(C.title, 0.1), sides()),
@@ -255,12 +255,12 @@ let shrunk = 1
 function shrink(stage) {
   document.getAnimations().forEach(a => { a.pause(); a.currentTime = 1e6 })
   if (typeof window.draw === 'function') try { window.draw(F.seconds) } catch { return }
-  // What stands too high isn't in scrollHeight. A <style> has no box, so it isn't asked.
-  const seen = [...stage.children].filter(e => e.getClientRects().length), over = () => stage.getBoundingClientRect().top - Math.min(...seen.map(e => e.getBoundingClientRect().top))
-  const room = () => stage.scrollHeight <= stage.clientHeight + 2 && stage.scrollWidth <= stage.clientWidth + 2 && over() <= 2
+  const room = () => stage.scrollHeight <= stage.clientHeight + 2 && stage.scrollWidth <= stage.clientWidth + 2 && over(stage) <= 2
   // No further: the smallest letters allowed (3.4) must stay readable (2.4, check).
   for (shrunk = 1; shrunk > 0.74 && !room();) stage.style.setProperty('--u', u * (shrunk -= 0.04) + 'px')
 }
+/** What stands too high isn't in scrollHeight. A <style> has no box, so it isn't asked. */
+function over(stage) { return stage.getBoundingClientRect().top - Math.min(...[...stage.children].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().top)) }
 /** Words too long for the frame get smaller, never cut. */
 function fit(stage) {
   // A figure never wraps, so it is brought to the width it has before anything else gets smaller for it.
@@ -268,7 +268,7 @@ function fit(stage) {
     const p = e.parentElement, s = getComputedStyle(p), free = (p.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) * (p.matches('.row') && F.w > F.h ? 0.6 : 1)
     if (e.scrollWidth > free) e.dataset.size = e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * free / e.scrollWidth + 'px'
   })
-  const h = [...stage.querySelectorAll('h1, li, .num, .two p, .two h2, .bars span, .bars u')], loose = u * 2.5, room = () => stage.scrollHeight <= stage.clientHeight + loose && h.every(e => e.scrollWidth <= e.clientWidth + 2) && stage.scrollWidth <= stage.clientWidth + loose
+  const h = [...stage.querySelectorAll('h1, li, .num, .two p, .two h2, .bars span, .bars u')], loose = u * 2.5, room = () => stage.scrollHeight <= stage.clientHeight + loose && over(stage) <= loose && h.every(e => e.scrollWidth <= e.clientWidth + 2) && stage.scrollWidth <= stage.clientWidth + loose
   document.getAnimations().forEach(a => { a.pause(); a.currentTime = 1e6 })
   for (let k = 1; k > 0.4 && !room(); k -= 0.06) h.concat([...stage.querySelectorAll('.art, .act, .bars:not(.lie)')]).forEach(e => { e.dataset.size ??= getComputedStyle(e)[e.matches('.art, .act, .bars') ? 'height' : 'fontSize']
     if (e.matches('.art, .act')) e.style.width = e.style.height = parseFloat(e.dataset.size) * k + 'px'; else if (e.matches('.bars')) e.style.height = parseFloat(e.dataset.size) * k + 'px'; else e.style.fontSize = parseFloat(e.dataset.size) * k + 'px' })
@@ -312,7 +312,8 @@ window.check = () => dark(() => {
     if (!r.width) continue
     const past = Object.entries({ left: box.left - r.left, right: r.right - box.right, top: box.top - r.top, bottom: r.bottom - box.bottom }).sort((a, b) => b[1] - a[1])[0], far = `${Math.ceil(past[1] / k / u)} u past the ${past[0]} edge of #stage`
     if (r.left < -2 || r.right > innerWidth + 2 || r.top < -2 || r.bottom > innerHeight + 2) out.push(`"${what}" leaves the picture: ${far}`)
-    else if (r.bottom > box.bottom + 4 * k || r.top < box.top - 4 * k) out.push(`"${what}" is ${far}, where buttons or captions cover it`)
+    // A letter's box has room of its own above and below it.
+    else if (r.bottom > box.bottom + 1.5 * u * k || r.top < box.top - 1.5 * u * k) out.push(`"${what}" is ${far}, where buttons or captions cover it`)
     // Letters inside an SVG are measured in its own units.
     const m = e.ownerSVGElement && e.getScreenCTM(), size = parseFloat(getComputedStyle(e).fontSize) * (m ? Math.hypot(m.a, m.b) : 1)
     if (size < u * 2.4) out.push(`"${what}" is too small to read (${Math.round(size)} px, least ${Math.round(u * 2.6)} px)`)

@@ -129,7 +129,7 @@ struct FilmScene: Codable, Equatable, Identifiable, Sendable {
         }
         var out = self
         if !whole { out.kind = .statement }
-        if out.title.isEmpty, out.kind == .statement { out.title = Self.short(say) }
+        if out.title.isEmpty, out.kind == .statement, out.act == nil { out.title = Self.short(say) }
         return out
     }
 

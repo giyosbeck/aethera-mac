@@ -68,10 +68,12 @@ struct VideoDrawingTests {
         #expect(VideoInsert.Place.beside.area(in: .init(width: 1080, height: 1080)).width == 1080)
     }
 
-    @Test("White words without a plate get one on a light drawing, and only there")
+    @Test("White words turn dark or get a plate on a light drawing, and only there")
     func readable() {
         #expect(FilmStyle.light.contains("aethera-day") && !FilmStyle.light.contains("aethera-night") && !FilmStyle.light.contains("aethera-blue"))
-        #expect(CaptionStyle.named("build").on(light: true).plate == .dark && CaptionStyle.named("build").on(light: false).plate == .none)
+        let build = CaptionStyle.named("build"), story = CaptionStyle.named("story")
+        #expect(build.on(light: true).ink && story.on(light: true).ink && build.on(light: true, alone: false).plate == .dark && build.on(light: false) == build)
+        #expect(CaptionStyle.named("glass").on(light: true).plate == .dark)
         #expect(["bold", "paper", "news"].allSatisfy { CaptionStyle.named($0).on(light: true) == CaptionStyle.named($0) })
     }
 
@@ -166,10 +168,12 @@ struct VideoDrawingTests {
             Phrase(id: i + 1, source: 0, from: i * 5, to: i * 5 + 4, text: text, start: Double(i) * 6, end: Double(i) * 6 + 3, closes: true)
         }
         let wanted = Recipe.Drawings(often: 5, place: .beside, style: "aethera-blue")
-        let drawn = VideoDrawing.plain(phrases, { _ in .uzbek }, most: 9, wanted)
+        let drawn = VideoDrawing.plain(phrases, { _ in .uzbek }, most: 9, wanted, captions: true)
         #expect(!drawn.isEmpty && drawn.allSatisfy { $0.from >= 10 && $0.place == .beside && $0.style == "aethera-blue" })
         #expect(drawn.contains { $0.scene.kind == .number && $0.scene.number == "30" })
-        #expect(VideoDrawing.plain(phrases, { _ in .uzbek }, most: 1, wanted).count == 1)
+        #expect(drawn.allSatisfy { $0.scene.title.isEmpty && !$0.scene.name.isEmpty }, "the captions say it already")
+        #expect(VideoDrawing.plain(phrases, { _ in .uzbek }, most: 9, wanted, captions: false).allSatisfy { !$0.scene.title.isEmpty })
+        #expect(VideoDrawing.plain(phrases, { _ in .uzbek }, most: 1, wanted, captions: true).count == 1)
     }
 
     @Test("Every card of ours draws in a look that exists, a number of pictures that leaves the speaker on screen")

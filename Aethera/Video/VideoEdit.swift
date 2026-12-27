@@ -147,6 +147,9 @@ enum VideoAccent: String, Codable, CaseIterable, Sendable, Identifiable {
         case .paper: (0.97, 0.95, 0.90)
         }
     }
+
+    /// Black letters are read on it better than white ones.
+    var isLight: Bool { self != .lapis }
 }
 
 // MARK: - Time

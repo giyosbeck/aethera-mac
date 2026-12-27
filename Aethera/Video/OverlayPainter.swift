@@ -34,11 +34,12 @@ final class OverlayPainter: @unchecked Sendable {
 
     /// `height`: where a drawing leaves room for them.
     func caption(_ cue: CaptionCue, index: Int, at time: Double, _ plan: EditPlan, _ frame: CGSize, over drawing: ShownInsert? = nil, height: Double? = nil) -> Layer? {
-        let style = CaptionStyle.named(plan.edit.captions?.style ?? "").on(light: drawing.map { FilmStyle.light.contains($0.insert.style) } ?? false)
+        let style = CaptionStyle.named(plan.edit.captions?.style ?? "").on(
+            light: drawing.map { FilmStyle.light.contains($0.insert.style) } ?? false, alone: drawing?.insert.place.area(in: frame).size == frame)
         let short = min(frame.width, frame.height)
         let now = cue.words.lastIndex { $0.start <= time } ?? 0
         let state = style.motion == .none ? 0 : now
-        let p = painted("c\(index)/\(state)/\(style.plate)/\(Int(frame.width))x\(Int(frame.height))") {
+        let p = painted("c\(index)/\(state)/\(style.plate)\(style.ink)/\(Int(frame.width))x\(Int(frame.height))") {
             Self.paint(cue, now: now, style, plan.edit.accent, short: short, width: frame.width * 0.84)
         }
         guard let p else { return nil }
@@ -62,7 +63,7 @@ final class OverlayPainter: @unchecked Sendable {
     private static func paint(_ cue: CaptionCue, now: Int, _ style: CaptionStyle, _ accent: VideoAccent, short: Double,
                               width: Double) -> PaintedText? {
         let size = short * style.size
-        let letters = style.ink ? TextPainter.ink : TextPainter.white
+        let letters = style.ink || style.plate == .accent && accent.isLight ? TextPainter.ink : TextPainter.white
         let runs = cue.words.enumerated().map { i, w in
             TextPainter.Run(text: style.capitals ? w.text.uppercased() : w.text,
                             color: style.motion == .follow && i == now ? cg(accent) : letters,
@@ -75,6 +76,7 @@ final class OverlayPainter: @unchecked Sendable {
         look.padding = style.plate == .none ? .zero : CGSize(width: size * 0.62, height: size * 0.3)
         look.radius = size * 0.6
         dress(&look, style.plate, accent)
+        if style.plate == .accent, style.face != .rounded { look.radius *= 0.3 }
         return TextPainter.paint(runs, look, width: width - 2 * look.padding.width)
     }
 
@@ -90,7 +92,6 @@ final class OverlayPainter: @unchecked Sendable {
         case .light: look.plate = CGColor(srgbRed: 0.98, green: 0.97, blue: 0.94, alpha: 0.96)
         case .accent: look.plate = cg(accent, 0.96)
         }
-        if case .accent = plate { look.radius *= 0.3 }
     }
 
     // MARK: Titles
