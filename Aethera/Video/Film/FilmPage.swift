@@ -24,14 +24,37 @@ struct FilmPage: Sendable {
     var starts: [Double] = []
     var chapters: [Chapter] = []
 
+    /// What buttons, captions and the parts' bar take from the frame; the rest is `#stage`.
+    struct Room: Encodable, Equatable, Sendable {
+        /// Left and right, in hundredths of the short side.
+        let side: Double
+        /// Parts of the height.
+        let top: Double, bottom: Double
+
+        init(_ size: CGSize, captions: Bool, chapters: Bool) {
+            let tall = size.height > size.width * 1.1
+            side = tall ? 8 : 12
+            top = tall ? (chapters ? 0.175 : 0.135) : 0.09
+            bottom = captions ? (tall ? 0.31 : 0.24) : (tall ? 0.19 : 0.09)
+        }
+
+        /// `#stage` in hundredths of the short side.
+        func stage(_ size: CGSize) -> CGSize {
+            let u = min(size.width, size.height) / 100
+            return CGSize(width: size.width / u - side * 2, height: size.height * (1 - top - bottom) / u)
+        }
+    }
+
+    var room: Room { Room(size, captions: captions, chapters: chapters.count > 1) }
+
     private struct Data: Encodable {
         struct Scene: Encodable {
             let kind: String, title: String, text: String?, items: [String], number: String?, unit: String?
-            let left: FilmScene.Side?, right: FilmScene.Side?, bars: [FilmScene.Bar], icon: [FilmIcons.Line]?
+            let left: FilmScene.Side?, right: FilmScene.Side?, bars: [FilmScene.Bar], icon: [FilmIcons.Line]?, act: String?
         }
 
         let w: Double, h: Double, seconds: Double, start: Double, language: String, captions: Bool, last: Bool, opens: Bool, custom: Bool
-        let at: [Double], style: FilmStyle, scene: Scene, chapters: [Chapter]?
+        let at: [Double], style: FilmStyle, scene: Scene, chapters: [Chapter]?, room: Room
     }
 
     var html: String {
@@ -39,8 +62,8 @@ struct FilmPage: Sendable {
         let data = Data(w: size.width, h: size.height, seconds: seconds, start: start, language: language.rawValue, captions: captions, last: last, opens: opens,
                         custom: s.html != nil, at: starts, style: style,
                         scene: .init(kind: s.kind.rawValue, title: s.title, text: s.text, items: s.items, number: s.number, unit: s.unit,
-                                     left: s.left, right: s.right, bars: s.bars, icon: FilmIcons.shared.lines(s.icon)),
-                        chapters: chapters.count > 1 ? chapters : nil)
+                                     left: s.left, right: s.right, bars: s.bars, icon: FilmIcons.shared.lines(s.icon), act: FilmAct.named(s.act)?.name),
+                        chapters: chapters.count > 1 ? chapters : nil, room: room)
         // Without a single "<" nothing in the data can close the script.
         let json = (try? JSONEncoder().encode(data)).map { String(decoding: $0, as: UTF8.self) }?.replacingOccurrences(of: "<", with: "\\u003c") ?? "{}"
         return """
@@ -52,17 +75,20 @@ struct FilmPage: Sendable {
         """
     }
 
-    /// A scene drawn by the AI: `<icon name="…">` becomes the icon's lines, and its scripts can't disturb ours.
+    /// A scene drawn by the AI: `<icon name="…">` becomes the icon's lines, `<act name="…">` a place for the living picture,
+    /// and its scripts can't disturb ours.
     static func own(_ html: String) -> String {
         var out = html.replacingOccurrences(of: "<script[^>]*>", with: "<script>(() => {\n", options: [.regularExpression, .caseInsensitive])
             .replacingOccurrences(of: "</script\\s*>", with: "\n})()</script>", options: [.regularExpression, .caseInsensitive])
-        out = out.replacingOccurrences(of: "</icon\\s*>", with: "", options: [.regularExpression, .caseInsensitive])
-        while let tag = out.range(of: "<icon[^>]*>", options: [.regularExpression, .caseInsensitive]) {
+        out = out.replacingOccurrences(of: "</(icon|act)\\s*>", with: "", options: [.regularExpression, .caseInsensitive])
+        while let tag = out.range(of: "<(icon|act)\\b[^>]*>", options: [.regularExpression, .caseInsensitive]) {
             let text = String(out[tag])
             func mark(_ name: String) -> String? {
                 text.range(of: "\(name)=\"[^\"]*\"", options: .regularExpression).map { String(text[$0].dropFirst(name.count + 2).dropLast()) }
             }
-            out.replaceSubrange(tag, with: svg(mark("name"), style: mark("style") ?? "", more: mark("class") ?? ""))
+            let (name, style, more) = (mark("name"), mark("style") ?? "", mark("class") ?? "")
+            let act = text.lowercased().hasPrefix("<act") ? FilmAct.named(name) : nil
+            out.replaceSubrange(tag, with: act.map { "<div class=\"act \(more)\" data-act=\"\($0.name)\" style=\"\(style)\"></div>" } ?? svg(name, style: style, more: more))
         }
         return out
     }
@@ -75,7 +101,8 @@ struct FilmPage: Sendable {
     }
 
     private static let css = resource("film", "css")
-    private static let js = resource("film", "js")
+    /// film.js first: the others draw with what it defines.
+    private static let js = ["film", "acts", "grounds"].map { resource($0, "js") }.joined(separator: "\n")
 
     private static func resource(_ name: String, _ ext: String) -> String {
         Bundle.main.url(forResource: name, withExtension: ext).flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""

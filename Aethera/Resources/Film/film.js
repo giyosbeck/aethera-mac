@@ -14,23 +14,28 @@ const many = (n, make) => Array.from({ length: n }, (_, i) => make(i))
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e }
 const safe = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
+/** −1…1, always the same for the same n. */
+const noise = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return +((x - Math.floor(x)) * 2 - 1).toFixed(3) }
+
 // — the words —
 /** Splits a line into pieces that come in one after another; *stars* mark the key words. */
 function words(text, at, step, letters) {
   let i = 0, key = false
+  // Where a piece comes from, for the motions in which every piece has a way of its own.
+  const own = n => ['assemble', 'weave', 'drop', 'gather'].includes(S.motion) ? `;--x:${noise(n)};--y:${noise(n + 50)};--s:${n % 2 ? -1 : 1}` : ''
   return String(text ?? '').split(/(\*[^*]+\*)/).filter(Boolean).map(part => {
     key = part.length > 2 && part.startsWith('*') && part.endsWith('*')
     // "250 000 000" is one word.
     const inner = (key ? part.slice(1, -1) : part).split(/((?<!\d)\s+|\s+(?!\d{3}(?!\d)))/).map(w => {
       if (!w || /^\s+$/.test(w)) return w ? ' ' : ''
-      const piece = (x, n) => `<span class="w in" style="--at:${(at + n * step).toFixed(3)}s">${safe(x)}</span>`
+      const piece = (x, n) => `<span class="w in" style="--at:${(at + n * step).toFixed(3)}s${own(n)}">${safe(x)}</span>`
       if (!letters) return piece(w, i++)
       return `<span style="white-space:nowrap">${[...w].map(ch => piece(ch, i++)).join('')}</span>`
     }).join('')
     return key ? `<em class="key" style="--at:${(at + i * step).toFixed(3)}s">${inner}</em>` : inner
   }).join('')
 }
-const letters = ['type', 'flip', 'glitch'].includes(S.motion)
+const letters = ['type', 'flip', 'glitch', 'flap', 'gather', 'ripple'].includes(S.motion)
 const step = S.motion === 'type' ? 0.045 : letters ? 0.03 : 0.07
 const title = (text, at = 0.12) => el('h1', '', words(S.caps ? String(text ?? '').toLocaleUpperCase(F.language) : S.lower ? String(text ?? '').toLocaleLowerCase(F.language) : text, at, step, letters))
 const line = (tag, text, at, cls = '') => { const e = el(tag, 'in ' + cls, safe(text)); e.style.setProperty('--at', at + 's'); return e }
@@ -44,16 +49,19 @@ function icon(nodes, at, cls = 'art draw') {
 const times = n => many(n, i => (F.at && F.at.length > 1 && F.at.length >= n) ? F.at[F.at.length - n + i] + 0.05 : 0.7 + i * Math.min(0.9, (F.seconds * 0.6) / Math.max(1, n)))
 
 const put = (...all) => all.filter(Boolean)
+/** What acts the thought out: one of our living pictures, otherwise a line icon. */
+const picture = () => (C.act && act(C.act, 0.2)) || (C.icon && icon(C.icon, 0.05))
+const beside = () => C.act && (F.w > F.h || (C.items || []).length < 4) && act(C.act, 0.2)
 const scenes = {
-  title: () => put(C.icon && icon(C.icon, 0.05), C.kicker && line('div', C.kicker, 0.1, 'kicker'), title(C.title, 0.25), C.text && line('p', C.text, 0.9)),
-  statement: () => put(C.icon && icon(C.icon, 0.05), title(C.title, 0.15), C.text && line('p', C.text, 0.8)),
+  title: () => put(picture(), C.kicker && line('div', C.kicker, 0.1, 'kicker'), title(C.title, 0.25), C.text && line('p', C.text, 0.9)),
+  statement: () => put(picture(), title(C.title, 0.15), C.text && line('p', C.text, 0.8)),
   number: () => put(count(C.number, C.unit), title(C.title, 0.5), C.text && line('p', C.text, 1)),
-  list: () => put(C.title && title(C.title, 0.1), list(C.items, false)),
-  steps: () => put(C.title && title(C.title, 0.1), list(C.items, true)),
+  list: () => put(beside(), C.title && title(C.title, 0.1), list(C.items, false)),
+  steps: () => put(beside(), C.title && title(C.title, 0.1), list(C.items, true)),
   compare: () => put(C.title && title(C.title, 0.1), sides()),
   quote: () => put(quote(), C.text && line('p', '— ' + C.text, 1.2)),
   chart: () => put(C.title && title(C.title, 0.1), bars()),
-  end: () => put(C.icon && icon(C.icon, 0.05), title(C.title, 0.15), rule(0.6), C.text && line('p', C.text, 0.8)),
+  end: () => put(picture(), title(C.title, 0.15), rule(0.6), C.text && line('p', C.text, 0.8)),
 }
 const quote = () => { const e = el('div', 'quote'); e.append(title(C.title, 0.3)); return e }
 const rule = at => { const e = el('div', 'rule wide-in'); e.style.setProperty('--at', at + 's'); return e }
@@ -121,6 +129,8 @@ const backdrops = {
       pen.globalAlpha = pale ? 0.2 : 0.42; pen.fillStyle = g; pen.fillRect(0, 0, W, H)
     })
   },
+  // Graph paper: small squares, every fifth line stronger.
+  gridfine() { return () => { backdropLines(u * 3.2, 0.1); backdropLines(u * 16, 0.2) } },
   grid() { return T => { mix(S.ink, 0.1); pen.lineWidth = u * 0.12; const s = u * 8, o = (T * u * 1.2) % s
     pen.beginPath(); for (let x = -s + o; x < W + s; x += s) { pen.moveTo(x, 0); pen.lineTo(x, H) } for (let y = -s + o; y < H + s; y += s) { pen.moveTo(0, y); pen.lineTo(W, y) } pen.stroke() } },
   dots() { return T => { mix(S.ink, 1); const s = u * 5; for (let y = s / 2; y < H; y += s) for (let x = s / 2; x < W; x += s) {
@@ -198,39 +208,47 @@ function backdropLines(s, a) { mix(S.ink, a); pen.lineWidth = u * 0.1; pen.begin
 function shade(a) { const g = pen.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.4, W / 2, H / 2, Math.max(W, H) * 0.75); g.addColorStop(0, 'transparent'); g.addColorStop(1, '#000'); pen.globalAlpha = a; pen.fillStyle = g; pen.fillRect(0, 0, W, H) }
 
 // — putting it together —
-const counters = []
+const counters = [], lively = []
 function prepare() {
   const root = document.documentElement.style, set = (k, v) => root.setProperty('--' + k, v), stage = document.getElementById('stage')
   const vars = { u: u + 'px', bg: S.bg, ink: S.ink, accent: S.accent, accent2: S.accent2, sheet: S.sheet || S.bg, soft: `color-mix(in srgb, ${S.ink} 74%, ${S.bg})`, display: S.display, text: S.text, weight: S.weight || 700, big: S.big || 12,
-    lead: S.lead || 1.06, track: S.track || '-.02em', case: S.caps ? 'uppercase' : 'none', slant: S.slant ? 'italic' : 'normal', round: (S.round ?? 1.6) * u + 'px', move: S.motion || 'rise', dur: ({ type: 0.01, stamp: 0.38, glitch: 0.3, step: 0.3, blur: 0.8, lift: 0.7, pop: 0.45 }[S.motion] || 0.6) + 's',
-    ease: { pop: 'ease-out', stamp: 'ease-out', glitch: 'steps(4)', step: 'steps(3)', type: 'linear' }[S.motion] || 'cubic-bezier(.16,1,.3,1)', leave: S.leave || 'leave', out: Math.max(0, F.seconds - 0.3) + 's', stroke: S.stroke || 1.3 }
+    lead: S.lead || 1.06, track: S.track || '-.02em', case: S.caps ? 'uppercase' : 'none', slant: S.slant ? 'italic' : 'normal', round: (S.round ?? 1.6) * u + 'px', move: S.motion || 'rise', dur: ({ type: 0.01, stamp: 0.38, glitch: 0.3, step: 0.3, blur: 0.8, lift: 0.7, pop: 0.45, assemble: 0.95, drop: 0.7, unfold: 0.75, iris: 0.7, shutter: 0.55, neon: 0.75, gather: 0.9, hang: 1.4, ripple: 0.7, flap: 0.5, block: 0.8 }[S.motion] || 0.6) + 's',
+    ease: { pop: 'ease-out', stamp: 'ease-out', glitch: 'steps(4)', step: 'steps(3)', type: 'linear', drop: 'linear', neon: 'linear', hang: 'ease-in-out', ripple: 'ease-out', flap: 'ease-in', block: 'cubic-bezier(.7,0,.2,1)' }[S.motion] || 'cubic-bezier(.16,1,.3,1)', leave: S.leave || 'leave', out: Math.max(0, F.seconds - 0.3) + 's', stroke: S.stroke || 1.3, under: S.plate && S.plate !== 'none' && S.plate !== 'glass' ? S.sheet : S.bg }
   Object.entries(vars).forEach(([k, v]) => set(k, v))
   const tall = F.h > F.w * 1.1
-  Object.entries({ side: u * (tall ? 8 : 12) + 'px', top: F.h * (tall ? (F.chapters ? 0.175 : 0.135) : 0.09) + 'px', bottom: F.h * (F.captions ? (tall ? 0.31 : 0.24) : (tall ? 0.19 : 0.09)) + 'px' }).forEach(([k, v]) => set(k, v))
+  Object.entries({ side: u * F.room.side + 'px', top: F.h * F.room.top + 'px', bottom: F.h * F.room.bottom + 'px' }).forEach(([k, v]) => set(k, v))
   document.body.className = [tall ? 'tall' : 'wide', S.layout || 'center', S.plate || 'none', S.mark || '', ...(S.extra || [])].join(' ').trim()
   canvas.width = W; canvas.height = H
   document.getElementById('back').append(canvas)
   back = (backdrops[S.backdrop] || backdrops.plain)() || (() => {})
   if (!F.custom) {
+    stage.classList.add('ours')
     const parts = (scenes[C.kind] || scenes.statement)()
-    const art = parts.filter(p => p.classList.contains('art') || p.classList.contains('num')), rest = parts.filter(p => !art.includes(p))
+    const art = parts.filter(p => p.matches('.art, .act, .num')), rest = parts.filter(p => !art.includes(p))
     let box = stage
     if (S.plate && !['none', ''].includes(S.plate) && C.kind !== 'compare') { box = el('div', 'plate in'); box.style.setProperty('--at', '0s'); stage.append(box) }
     if (art.length && !tall && rest.length) { const row = el('div', 'row'), side = el('div', 'words'); side.append(...rest); row.append(...art, side); box.append(row) } else box.append(...parts)
     dark(() => fit(stage))
     if (F.opens) stage.querySelectorAll('h1 .in, h1 .key, .plate, .num').forEach(e => e.style.setProperty('--at', '-2s'))
-  } else dark(() => shrink(stage))
+  } else {
+    stage.querySelectorAll('[data-act]').forEach(e => act(e.dataset.act, parseFloat(e.style.getPropertyValue('--at')) || 0, e))
+    dark(() => shrink(stage))
+  }
   if (F.chapters) chapterBar(tall)
   if (!F.last) stage.classList.add('leaves')
 }
 /** Measured without the glow: its room around the letters isn't the letters' own. */
 function dark(measure) { const lit = document.body.classList.contains('glow'); document.body.classList.remove('glow'); try { return measure() } finally { document.body.classList.toggle('glow', lit) } }
+let shrunk = 1
 /** A drawing larger than its room: every size in it is made of --u, so a smaller --u makes the whole of it smaller. */
 function shrink(stage) {
   document.getAnimations().forEach(a => { a.pause(); a.currentTime = 1e6 })
   if (typeof window.draw === 'function') try { window.draw(F.seconds) } catch { return }
-  const room = () => stage.scrollHeight <= stage.clientHeight + 2 && stage.scrollWidth <= stage.clientWidth + 2 && stage.firstElementChild?.getBoundingClientRect().top >= stage.getBoundingClientRect().top - 2
-  for (let k = 0.96; k > 0.55 && !room(); k -= 0.04) stage.style.setProperty('--u', u * k + 'px')
+  // What stands too high isn't in scrollHeight. A <style> has no box, so it isn't asked.
+  const seen = [...stage.children].filter(e => e.getClientRects().length), over = () => stage.getBoundingClientRect().top - Math.min(...seen.map(e => e.getBoundingClientRect().top))
+  const room = () => stage.scrollHeight <= stage.clientHeight + 2 && stage.scrollWidth <= stage.clientWidth + 2 && over() <= 2
+  // No further: the smallest letters allowed (3.4) must stay readable (2.4, check).
+  for (shrunk = 1; shrunk > 0.74 && !room();) stage.style.setProperty('--u', u * (shrunk -= 0.04) + 'px')
 }
 /** Words too long for the frame get smaller, never cut. */
 function fit(stage) {
@@ -241,8 +259,8 @@ function fit(stage) {
   })
   const h = [...stage.querySelectorAll('h1, li, .num, .two p, .two h2, .bars span, .bars u')], loose = u * 2.5, room = () => stage.scrollHeight <= stage.clientHeight + loose && h.every(e => e.scrollWidth <= e.clientWidth + 2) && stage.scrollWidth <= stage.clientWidth + loose
   document.getAnimations().forEach(a => { a.pause(); a.currentTime = 1e6 })
-  for (let k = 1; k > 0.4 && !room(); k -= 0.06) h.concat([...stage.querySelectorAll('.art, .bars:not(.lie)')]).forEach(e => { e.dataset.size ??= getComputedStyle(e)[e.matches('.art, .bars') ? 'height' : 'fontSize']
-    if (e.matches('.art')) e.style.width = e.style.height = parseFloat(e.dataset.size) * k + 'px'; else if (e.matches('.bars')) e.style.height = parseFloat(e.dataset.size) * k + 'px'; else e.style.fontSize = parseFloat(e.dataset.size) * k + 'px' })
+  for (let k = 1; k > 0.4 && !room(); k -= 0.06) h.concat([...stage.querySelectorAll('.art, .act, .bars:not(.lie)')]).forEach(e => { e.dataset.size ??= getComputedStyle(e)[e.matches('.art, .act, .bars') ? 'height' : 'fontSize']
+    if (e.matches('.art, .act')) e.style.width = e.style.height = parseFloat(e.dataset.size) * k + 'px'; else if (e.matches('.bars')) e.style.height = parseFloat(e.dataset.size) * k + 'px'; else e.style.fontSize = parseFloat(e.dataset.size) * k + 'px' })
 }
 /** Where the film is: one bar a chapter, filling up; the name of the one that is on. */
 function chapterBar(tall) {
@@ -255,12 +273,12 @@ function chapterBar(tall) {
   })
   document.getElementById('front').append(box)
 }
-const moving = [], known = new Set(), still = ['plain', 'paper', 'ruled', 'bricks', 'stitch', 'cork', 'frame']
+const moving = [], known = new Set(), still = ['plain', 'gridfine', 'paper', 'ruled', 'bricks', 'stitch', 'cork', 'frame']
 let back = () => {}
 /** Shows the moment t. Says how much moves then: 0 nothing, 1 only slow things behind the words, 2 the words. */
 window.seek = t => {
   document.getAnimations().forEach(a => known.add(a))
-  let busy = typeof window.draw === 'function' || (counters.length > 0 && t < 1.4)
+  let busy = typeof window.draw === 'function' || lively.length > 0 || (counters.length > 0 && t < 1.4)
   known.forEach(a => {
     if (a.playState !== 'paused') a.pause()
     a.currentTime = t * 1000
@@ -281,8 +299,9 @@ window.check = () => dark(() => {
   for (const e of texts) {
     const r = e.getBoundingClientRect(), what = e.textContent.trim().slice(0, 40)
     if (!r.width) continue
-    if (r.left < -2 || r.right > innerWidth + 2 || r.top < -2 || r.bottom > innerHeight + 2) out.push(`"${what}" leaves the picture`)
-    else if (r.bottom > box.bottom + 4 * k || r.top < box.top - 4 * k) out.push(`"${what}" is outside #stage, where buttons or captions cover it`)
+    const past = Object.entries({ left: box.left - r.left, right: r.right - box.right, top: box.top - r.top, bottom: r.bottom - box.bottom }).sort((a, b) => b[1] - a[1])[0], far = `${Math.ceil(past[1] / k / u)} u past the ${past[0]} edge of #stage`
+    if (r.left < -2 || r.right > innerWidth + 2 || r.top < -2 || r.bottom > innerHeight + 2) out.push(`"${what}" leaves the picture: ${far}`)
+    else if (r.bottom > box.bottom + 4 * k || r.top < box.top - 4 * k) out.push(`"${what}" is ${far}, where buttons or captions cover it`)
     // Letters inside an SVG are measured in its own units.
     const m = e.ownerSVGElement && e.getScreenCTM(), size = parseFloat(getComputedStyle(e).fontSize) * (m ? Math.hypot(m.a, m.b) : 1)
     if (size < u * 2.4) out.push(`"${what}" is too small to read (${Math.round(size)} px, least ${Math.round(u * 2.6)} px)`)
@@ -292,6 +311,7 @@ window.check = () => dark(() => {
     const a = texts[i].getBoundingClientRect(), b = texts[j].getBoundingClientRect(), w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)
     if (w > 0 && h > 0 && w * h > 0.35 * Math.min(a.width * a.height, b.width * b.height)) out.push(`"${texts[i].textContent.trim().slice(0, 30)}" and "${texts[j].textContent.trim().slice(0, 30)}" lie on each other`)
   }
+  if (shrunk < 0.8) out.push(`the whole is too large for #stage and was made ${Math.round(100 - shrunk * 100)} % smaller: use fewer or smaller things`)
   if (!stage.innerText.trim() && !stage.querySelector('svg, canvas, img')) out.push('nothing is drawn')
   return [...new Set(out)].slice(0, 8)
 })

@@ -62,13 +62,15 @@ struct FilmTests {
         return try #require(order.tasks.first)
     }
 
-    @Test("176 looks, each with its own id, a name in all three languages, letters that can be read on its paper")
+    @Test("201 looks, each with its own id, a name in all three languages, letters that can be read on its paper")
     func styles() {
-        #expect(FilmStyle.all.count == 176 && Set(FilmStyle.all.map(\.id)).count == 176)
+        #expect(FilmStyle.all.count == 201 && Set(FilmStyle.all.map(\.id)).count == 201)
         #expect(FilmStyle.usual?.id == "line-explainer" && FilmStyle.named("star-explainer") != nil)
         for style in FilmStyle.all {
             #expect(["en", "uz", "ru"].allSatisfy { !(style.title[$0] ?? "").isEmpty }, "\(style.id)")
             #expect(Self.contrast(style.ink, style.bg) >= 4.5, "\(style.id)")
+            // Ours colour whole words with the accent; the brand's blue and red would fail on most grounds.
+            if style.group == .own { #expect(Self.contrast(style.accent, style.bg) >= 4.5, "\(style.id)") }
         }
     }
 

@@ -1,14 +1,17 @@
 import Foundation
 
 /// How a created video looks: colours, letters, what moves behind the words and how the words come in. The list is
-/// `Resources/Film/styles.json` (scripts/film_styles.py); the same fields go to the drawing page as they are.
+/// `Resources/Film/styles.json` (scripts/film_styles.py, film_own.py); the same fields go to the drawing page as they are.
 struct FilmStyle: Codable, Equatable, Identifiable, Sendable {
     enum Group: String, Codable, CaseIterable, Identifiable, Sendable {
+        /// Drawn here, not collected (scripts/film_own.py).
+        case own
         case tech, clean, data, bold, story, paper, playful, retro, nature, luxury, abstract
         var id: Self { self }
 
         var title: String {
             switch self {
+            case .own: "Aethera"
             case .tech: String(localized: "Technology")
             case .clean: String(localized: "Clean")
             case .data: String(localized: "Numbers")

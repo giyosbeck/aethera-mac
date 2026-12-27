@@ -84,7 +84,7 @@ final class FilmStage: NSObject, WKNavigationDelegate {
         (web, window) = (nil, nil)
     }
 
-    private func run(_ script: String, _ values: [String: Any] = [:]) async throws -> Any? {
+    func run(_ script: String, _ values: [String: Any] = [:]) async throws -> Any? {
         guard let web else { throw Failure.stuck }
         let box: Box = try await waiting { once in
             web.callAsyncJavaScript(script, arguments: values, in: nil, in: .page) { result in

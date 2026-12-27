@@ -81,6 +81,8 @@ struct FilmScene: Codable, Equatable, Identifiable, Sendable {
     var bars: [Bar] = []
     /// A Lucide icon's name, or an ordinary English word for the thing.
     var icon: String?
+    /// One of our living pictures (`FilmAct`), instead of the icon.
+    var act: String?
     /// The name of a part of a longer film; the scenes after it belong to it.
     var chapter: String?
     /// What the voice says.
@@ -95,7 +97,7 @@ struct FilmScene: Codable, Equatable, Identifiable, Sendable {
     }
 
     private enum Key: String, CodingKey {
-        case id, kind, title, text, items, number, unit, left, right, bars, icon, chapter, say, show, html
+        case id, kind, title, text, items, number, unit, left, right, bars, icon, act, chapter, say, show, html
     }
 
     /// Field by field: the AI writes scenes, and one malformed field doesn't cost the others.
@@ -108,7 +110,7 @@ struct FilmScene: Codable, Equatable, Identifiable, Sendable {
         (title, text, items) = (words(.title) ?? "", words(.text), get(.items) ?? [])
         (number, unit) = (words(.number), words(.unit))
         (left, right, bars) = (get(.left), get(.right), get(.bars) ?? [])
-        (icon, chapter, say, show, html) = (get(.icon), get(.chapter), get(.say) ?? "", get(.show) ?? "", get(.html))
+        (icon, act, chapter, say, show, html) = (get(.icon), get(.act), get(.chapter), get(.say) ?? "", get(.show) ?? "", get(.html))
     }
 
     /// A kind whose own fields are missing would be an empty picture: it is shown as a plain statement.

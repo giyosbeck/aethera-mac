@@ -10,51 +10,66 @@ body { color: var(--ink); font-family: var(--text); -webkit-font-smoothing: anti
 body.left #stage { align-items: flex-start; text-align: left }
 body.low #stage { justify-content: flex-end; align-items: flex-start; text-align: left }
 body.top #stage { justify-content: flex-start; align-items: flex-start; text-align: left }
-#stage > *, .plate > * { max-width: 100% }
+#stage > *, :where(.ours) .plate > * { max-width: 100% }
 
 h1 { font-family: var(--display); font-weight: var(--weight); font-size: calc(var(--u) * var(--big)); line-height: var(--lead); letter-spacing: var(--track);
   text-transform: var(--case); font-style: var(--slant); text-wrap: balance; overflow-wrap: break-word }
 p { font-size: calc(var(--u) * 5.4); line-height: 1.35; text-wrap: pretty; color: var(--soft); max-width: 26em }
 b, em.key { color: var(--accent); font-style: inherit; font-weight: inherit }
-.kicker { font-size: calc(var(--u) * 3.3); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); font-weight: 600 }
-.num { font-family: var(--display); font-weight: var(--weight); font-size: calc(var(--u) * 36); line-height: .95; letter-spacing: -.03em; color: var(--accent);
+:where(.ours) .kicker { font-size: calc(var(--u) * 3.3); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); font-weight: 600 }
+:where(.ours) .num { font-family: var(--display); font-weight: var(--weight); font-size: calc(var(--u) * 36); line-height: .95; letter-spacing: -.03em; color: var(--accent);
   font-variant-numeric: tabular-nums; white-space: nowrap }
 .art { width: calc(var(--u) * 38); height: calc(var(--u) * 38); color: var(--accent); flex: none }
 .art svg { width: 100%; height: 100%; overflow: visible }
 .art path, .art line, .art circle, .art rect, .art polyline, .art polygon, .art ellipse { fill: none; stroke: currentColor; stroke-width: var(--stroke, 1.3); stroke-linecap: round;
   stroke-linejoin: round }
-.row { display: flex; align-items: center; gap: calc(var(--u) * 6); width: 100% }
-body.wide .row { gap: calc(var(--u) * 10) }
-body.tall .row { flex-direction: column }
-body.left .row, body.low .row, body.top .row { align-items: flex-start }
-body.wide .row { align-items: center }
-.row > .words { flex: 1; display: flex; flex-direction: column; gap: calc(var(--u) * 3.4); min-width: 0 }
-ul { list-style: none; display: flex; flex-direction: column; gap: calc(var(--u) * 3.6); width: 100%; text-align: left }
-li { display: flex; align-items: center; gap: calc(var(--u) * 3); font-size: calc(var(--u) * 6.4); line-height: 1.16; font-weight: 600; color: var(--ink) }
-li i { flex: none; width: calc(var(--u) * 9.4); height: calc(var(--u) * 9.4); display: grid; place-items: center; font: 700 calc(var(--u) * 4.6)/1 var(--display); font-style: normal;
+/* A living picture of our own (acts.js), drawn on 100 × 100. */
+.act { width: calc(var(--u) * 62); height: calc(var(--u) * 62); flex: none; position: relative }
+body.wide .act { width: calc(var(--u) * 56); height: calc(var(--u) * 56) }
+.act > svg { width: 100%; height: 100%; overflow: hidden; display: block }
+.act svg * { vector-effect: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; stroke: none; fill: none }
+.act svg .l { stroke: var(--ink) }
+.act svg .h { stroke: var(--accent); stroke-width: 2.2 }
+.act svg .s { stroke: var(--soft); stroke-width: 1.3 }
+.act svg .b { stroke: var(--ink); fill: var(--under) }
+.act svg .f { fill: var(--accent) }
+.act svg .f.edge { stroke: var(--under); stroke-width: 1 }
+.act svg .q { fill: var(--accent2) }
+.act svg .i { fill: var(--ink) }
+.act svg .under { stroke: var(--under) }
+.act svg .under.fillbg { fill: var(--under); stroke: none }
+:where(.ours) .row { display: flex; align-items: center; gap: calc(var(--u) * 6); width: 100% }
+body.wide :where(.ours) .row { gap: calc(var(--u) * 10) }
+body.tall :where(.ours) .row { flex-direction: column }
+body.left :where(.ours) .row, body.low :where(.ours) .row, body.top :where(.ours) .row { align-items: flex-start }
+body.wide :where(.ours) .row { align-items: center }
+:where(.ours) .row > .words { flex: 1; display: flex; flex-direction: column; gap: calc(var(--u) * 3.4); min-width: 0 }
+:where(.ours) ul { list-style: none; display: flex; flex-direction: column; gap: calc(var(--u) * 3.6); width: 100%; text-align: left }
+:where(.ours) li { display: flex; align-items: center; gap: calc(var(--u) * 3); font-size: calc(var(--u) * 6.4); line-height: 1.16; font-weight: 600; color: var(--ink) }
+:where(.ours) li i { flex: none; width: calc(var(--u) * 9.4); height: calc(var(--u) * 9.4); display: grid; place-items: center; font: 700 calc(var(--u) * 4.6)/1 var(--display); font-style: normal;
   color: var(--bg); background: var(--accent); border-radius: var(--round) }
-li i svg { width: 58%; height: 58% }
-li i svg * { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 3); width: 100%; text-align: left }
-.two section { min-width: 0; padding: calc(var(--u) * 4); display: flex; flex-direction: column; gap: calc(var(--u) * 2.2) }
-.two h2 { font: var(--weight) calc(var(--u) * 6.2)/1.1 var(--display); text-transform: var(--case) }
-.two p { font-size: calc(var(--u) * 4.7); color: var(--ink) }
-.two section:last-child h2 { color: var(--accent) }
-.bars { display: flex; align-items: flex-end; gap: calc(var(--u) * 3); width: 100%; height: calc(var(--u) * 66) }
-body.wide .bars { height: calc(var(--u) * 48) }
-.bars div { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: calc(var(--u) * 1.2); text-align: center;
+:where(.ours) li i svg { width: 58%; height: 58% }
+:where(.ours) li i svg * { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round }
+:where(.ours) .two { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 3); width: 100%; text-align: left }
+:where(.ours) .two section { min-width: 0; padding: calc(var(--u) * 4); display: flex; flex-direction: column; gap: calc(var(--u) * 2.2) }
+:where(.ours) .two h2 { font: var(--weight) calc(var(--u) * 6.2)/1.1 var(--display); text-transform: var(--case) }
+:where(.ours) .two p { font-size: calc(var(--u) * 4.7); color: var(--ink) }
+:where(.ours) .two section:last-child h2 { color: var(--accent) }
+:where(.ours) .bars { display: flex; align-items: flex-end; gap: calc(var(--u) * 3); width: 100%; height: calc(var(--u) * 66) }
+body.wide :where(.ours) .bars { height: calc(var(--u) * 48) }
+:where(.ours) .bars div { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: calc(var(--u) * 1.2); text-align: center;
   font-size: calc(var(--u) * 4); color: var(--soft) }
-.bars s { display: block; text-decoration: none; background: color-mix(in srgb, var(--ink) 26%, var(--bg)); border-radius: var(--round) var(--round) 0 0; transform-origin: bottom }
-.bars div.top s { background: var(--accent) }
-.bars u { text-decoration: none; font: var(--weight) calc(var(--u) * 6)/1 var(--display); color: var(--ink) }
-.bars.lie, body.wide .bars.lie { flex-direction: column; align-items: stretch; height: auto; gap: calc(var(--u) * 3) }
-.bars.lie div { flex: none; height: auto; display: grid; grid-template-columns: 1fr auto; align-items: baseline; text-align: left; font-size: calc(var(--u) * 5); gap: calc(var(--u) * 1) calc(var(--u) * 3) }
-.bars.lie s { grid-column: 1 / -1; transform-origin: left; height: calc(var(--u) * 3.4); border-radius: var(--round) }
-body.wide .bars.lie div { grid-template-columns: 24% 1fr 20%; align-items: center }
-body.wide .bars.lie s { grid-area: 1 / 2; height: calc(var(--u) * 4.4) }
-body.wide .bars.lie u { grid-area: 1 / 3 }
-.quote::before { content: "“"; display: block; font: 400 calc(var(--u) * 26)/.62 Georgia, serif; height: calc(var(--u) * 11); color: var(--accent) }
-.rule { width: calc(var(--u) * 16); height: calc(var(--u) * .8); background: var(--accent); border-radius: 9em; flex: none }
+:where(.ours) .bars s { display: block; text-decoration: none; background: color-mix(in srgb, var(--ink) 26%, var(--bg)); border-radius: var(--round) var(--round) 0 0; transform-origin: bottom }
+:where(.ours) .bars div.top s { background: var(--accent) }
+:where(.ours) .bars u { text-decoration: none; font: var(--weight) calc(var(--u) * 6)/1 var(--display); color: var(--ink) }
+:where(.ours) .bars.lie, body.wide :where(.ours) .bars.lie { flex-direction: column; align-items: stretch; height: auto; gap: calc(var(--u) * 3) }
+:where(.ours) .bars.lie div { flex: none; height: auto; display: grid; grid-template-columns: 1fr auto; align-items: baseline; text-align: left; font-size: calc(var(--u) * 5); gap: calc(var(--u) * 1) calc(var(--u) * 3) }
+:where(.ours) .bars.lie s { grid-column: 1 / -1; transform-origin: left; height: calc(var(--u) * 3.4); border-radius: var(--round) }
+body.wide :where(.ours) .bars.lie div { grid-template-columns: 24% 1fr 20%; align-items: center }
+body.wide :where(.ours) .bars.lie s { grid-area: 1 / 2; height: calc(var(--u) * 4.4) }
+body.wide :where(.ours) .bars.lie u { grid-area: 1 / 3 }
+:where(.ours) .quote::before { content: "“"; display: block; font: 400 calc(var(--u) * 26)/.62 Georgia, serif; height: calc(var(--u) * 11); color: var(--accent) }
+:where(.ours) .rule { width: calc(var(--u) * 16); height: calc(var(--u) * .8); background: var(--accent); border-radius: 9em; flex: none }
 
 /* Chapters: where the film is. */
 .chapters { position: absolute; left: var(--side); right: var(--side); display: flex; gap: calc(var(--u) * 1.2) }
@@ -64,33 +79,33 @@ body.wide .bars.lie u { grid-area: 1 / 3 }
 .chapters b { display: block; height: 100%; width: 0; background: var(--accent) }
 
 /* Plates: what the words stand on. */
-.plate { padding: calc(var(--u) * 6); border-radius: calc(var(--round) * 2); display: flex; flex-direction: column; gap: inherit; align-items: inherit; width: 100% }
-body.glass .plate, body.glass .two section { background: color-mix(in srgb, var(--ink) 10%, transparent); backdrop-filter: blur(calc(var(--u) * 3)) saturate(1.5);
+:where(.ours) .plate { padding: calc(var(--u) * 6); border-radius: calc(var(--round) * 2); display: flex; flex-direction: column; gap: inherit; align-items: inherit; width: 100% }
+body.glass :where(.ours) .plate, body.glass :where(.ours) .two section { background: color-mix(in srgb, var(--ink) 10%, transparent); backdrop-filter: blur(calc(var(--u) * 3)) saturate(1.5);
   border: calc(var(--u) * .14) solid color-mix(in srgb, var(--ink) 26%, transparent); box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 7) rgb(0 0 0 / .22), inset 0 1px 0 rgb(255 255 255 / .35) }
-body.solid .plate, body.solid .two section { background: var(--sheet); box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 5) rgb(0 0 0 / .16) }
-body.line .plate, body.line .two section { border: calc(var(--u) * .5) solid var(--ink) }
-body.paper .plate, body.paper .two section { background: var(--sheet); border-radius: 0; rotate: -1.4deg; box-shadow: calc(var(--u) * .6) calc(var(--u) * 1) 0 rgb(0 0 0 / .14) }
-body.hard .plate, body.hard .two section { background: var(--sheet); border: calc(var(--u) * .7) solid var(--ink); box-shadow: calc(var(--u) * 1.6) calc(var(--u) * 1.6) 0 var(--ink); border-radius: var(--round) }
-body.window .plate { background: var(--sheet); border-radius: calc(var(--u) * 2); padding-top: calc(var(--u) * 10); position: relative; box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 8) rgb(0 0 0 / .35);
+body.solid :where(.ours) .plate, body.solid :where(.ours) .two section { background: var(--sheet); box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 5) rgb(0 0 0 / .16) }
+body.line :where(.ours) .plate, body.line :where(.ours) .two section { border: calc(var(--u) * .5) solid var(--ink) }
+body.paper :where(.ours) .plate, body.paper :where(.ours) .two section { background: var(--sheet); border-radius: 0; rotate: -1.4deg; box-shadow: calc(var(--u) * .6) calc(var(--u) * 1) 0 rgb(0 0 0 / .14) }
+body.hard :where(.ours) .plate, body.hard :where(.ours) .two section { background: var(--sheet); border: calc(var(--u) * .7) solid var(--ink); box-shadow: calc(var(--u) * 1.6) calc(var(--u) * 1.6) 0 var(--ink); border-radius: var(--round) }
+body.window :where(.ours) .plate { background: var(--sheet); border-radius: calc(var(--u) * 2); padding-top: calc(var(--u) * 10); position: relative; box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 8) rgb(0 0 0 / .35);
   border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent) }
-body.window .plate::before { content: ""; position: absolute; left: calc(var(--u) * 3.4); top: calc(var(--u) * 3.2); width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); border-radius: 50%;
+body.window :where(.ours) .plate::before { content: ""; position: absolute; left: calc(var(--u) * 3.4); top: calc(var(--u) * 3.2); width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); border-radius: 50%;
   background: #ff5f57; box-shadow: calc(var(--u) * 3.6) 0 #febc2e, calc(var(--u) * 7.2) 0 #28c840 }
-body.none .two section { border-top: calc(var(--u) * .6) solid var(--ink); padding-left: 0; padding-right: 0 }
-body.none .two section:last-child { border-color: var(--accent) }
+body.none :where(.ours) .two section { border-top: calc(var(--u) * .6) solid var(--ink); padding-left: 0; padding-right: 0 }
+body.none :where(.ours) .two section:last-child { border-color: var(--accent) }
 
 /* Accents on the key words of a title. */
 body.marker em.key { color: inherit; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 78% / 100% 38%; animation: mark .5s calc(var(--at, .5s) + .25s) cubic-bezier(.2,.8,.2,1) both }
 body.box em.key { color: var(--bg); background: var(--accent); padding: 0 .16em; box-decoration-break: clone; -webkit-box-decoration-break: clone }
 body.under em.key { color: inherit; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 96% / 100% .09em; animation: mark .5s calc(var(--at, .5s) + .25s) both }
-body.glow em.key, body.glow .num { text-shadow: 0 0 .5em color-mix(in srgb, var(--accent) 75%, transparent) }
+body.glow em.key, body.glow :where(.ours) .num { text-shadow: 0 0 .5em color-mix(in srgb, var(--accent) 75%, transparent) }
 /* Every word is a layer of its own, cut at its edge: the edge is moved out past the light. */
-body.glow em.key .w, body.glow #stage .num { padding: .6em; margin: -.6em; max-width: none }
-body.glow .art { filter: drop-shadow(0 0 calc(var(--u) * 2.4) color-mix(in srgb, var(--accent) 70%, transparent)) }
+body.glow em.key .w, body.glow #stage:where(.ours) .num { padding: .6em; margin: -.6em; max-width: none }
+body.glow .art, body.glow .act { filter: drop-shadow(0 0 calc(var(--u) * 2.4) color-mix(in srgb, var(--accent) 70%, transparent)) }
 body.outline h1 { color: transparent; -webkit-text-stroke: calc(var(--u) * .34) var(--ink) }
 body.outline h1 em.key { color: var(--accent); -webkit-text-stroke-color: var(--accent) }
-body.gradient h1 .w, body.gradient .num { background: linear-gradient(180deg, var(--ink) 15%, var(--accent) 95%); -webkit-background-clip: text; background-clip: text; color: transparent; padding: .04em 0 }
+body.gradient h1 .w, body.gradient :where(.ours) .num { background: linear-gradient(180deg, var(--ink) 15%, var(--accent) 95%); -webkit-background-clip: text; background-clip: text; color: transparent; padding: .04em 0 }
 body.gradient h1 em.key .w { background-image: linear-gradient(180deg, var(--accent2), var(--accent)) }
-body.shadow h1, body.shadow .num { text-shadow: .045em .045em 0 var(--accent2), .09em .09em 0 color-mix(in srgb, var(--accent2) 45%, transparent) }
+body.shadow h1, body.shadow :where(.ours) .num { text-shadow: .045em .045em 0 var(--accent2), .09em .09em 0 color-mix(in srgb, var(--accent2) 45%, transparent) }
 body.split h1 { text-shadow: -.028em 0 0 color-mix(in srgb, var(--accent) 80%, transparent), .028em 0 0 color-mix(in srgb, var(--accent2) 80%, transparent) }
 
 /* Entrances. An element with .in appears at --at, the way the style moves. */
@@ -113,6 +128,21 @@ body.split h1 { text-shadow: -.028em 0 0 color-mix(in srgb, var(--accent) 80%, t
 @keyframes type { from { opacity: 0 } 1% { opacity: 1 } }
 @keyframes step { 0% { opacity: 0; transform: translate(.1em, .06em) } 33% { opacity: 1; transform: translate(-.04em, .03em) } 66% { transform: translate(.03em, -.02em) } }
 @keyframes glitch { 0% { opacity: 0; transform: translateX(-.3em) skewX(24deg) } 25% { opacity: 1; transform: translateX(.16em) skewX(-14deg) } 50% { transform: translateX(-.07em) } }
+/* Our own ways in; --x, --y and --s are a piece's own (film.js, words). */
+@keyframes assemble { 0% { opacity: 0; transform: translate(calc(var(--x, .3) * 5em), calc(var(--y, .4) * 4em)) rotate(calc(var(--x, .3) * 130deg)) } 35% { opacity: 1 } }
+@keyframes drop { 0% { opacity: 0; transform: translateY(-3em) rotate(calc(var(--x, .1) * 16deg)); animation-timing-function: cubic-bezier(.5,0,.9,.6) } 14% { opacity: 1 }
+  60% { transform: none; animation-timing-function: ease-out } 78% { transform: translateY(-.15em); animation-timing-function: ease-in } 100% { transform: none } }
+@keyframes unfold { from { opacity: 0; transform: perspective(7em) rotateX(88deg); transform-origin: 50% 0 } 25% { opacity: 1 } to { transform-origin: 50% 0 } }
+@keyframes iris { from { clip-path: circle(0 at 50% 55%) } to { clip-path: circle(150% at 50% 55%) } }
+@keyframes weave { from { opacity: 0; transform: translateY(calc(var(--s, 1) * 1.05em)) } }
+@keyframes shutter { from { clip-path: inset(52% -20% 48% -20%) } to { clip-path: inset(-20%) } }
+@keyframes neon { 0%, 9% { opacity: 0 } 10%, 18% { opacity: 1 } 19%, 30% { opacity: .12 } 31%, 40% { opacity: .85 } 41%, 52% { opacity: .2 } 53% { opacity: 1 } }
+@keyframes gather { from { opacity: 0; transform: translateX(calc(var(--x, .4) * 2.6em)); filter: blur(.14em) } }
+@keyframes hang { 0% { opacity: 0; transform: rotate(-24deg); transform-origin: 50% -1.3em } 14% { opacity: 1 } 34% { transform: rotate(13deg) } 56% { transform: rotate(-7deg) } 78% { transform: rotate(3deg) } 100% { transform: none; transform-origin: 50% -1.3em } }
+@keyframes ripple { 0% { opacity: 0; transform: translateY(.7em) } 45% { opacity: 1; transform: translateY(-.2em) } 75% { transform: translateY(.06em) } }
+@keyframes flap { 0% { opacity: 0; transform: perspective(4em) rotateX(-90deg) } 5% { opacity: 1 } 30% { transform: perspective(4em) rotateX(0) } 31% { transform: perspective(4em) rotateX(-90deg) } 60% { transform: perspective(4em) rotateX(0) } 61% { transform: perspective(4em) rotateX(-90deg) } 100% { transform: perspective(4em) rotateX(0) } }
+@keyframes block { 0% { color: transparent; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 60% / 0 84% } 48% { color: transparent; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 60% / 100% 84% }
+  49% { color: transparent; background: linear-gradient(var(--accent), var(--accent)) no-repeat 100% 60% / 100% 84% } 100% { background: linear-gradient(var(--accent), var(--accent)) no-repeat 100% 60% / 0 84% } }
 @keyframes mark { from { background-size: 0 38% } }
 @keyframes draw { to { stroke-dashoffset: 0 } }
 @keyframes grow { from { transform: scaleY(0) } }

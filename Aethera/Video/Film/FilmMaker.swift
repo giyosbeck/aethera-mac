@@ -90,7 +90,7 @@ final class FilmMaker {
         }
 
         var canvas: FilmWriter.Canvas {
-            .init(scene: scene, style: style, language: film.language, size: size, speech: speech, before: before, wish: wish)
+            .init(scene: scene, style: style, language: film.language, size: size, speech: speech, room: page(scene).room, before: before, wish: wish)
         }
     }
 

@@ -14,13 +14,13 @@ enum FilmSample {
 
         let kind: FilmScene.Kind
         let title: [String: String]
-        var icon: String?, number: String?, unit: String?
+        var icon: String?, act: String?, number: String?, unit: String?
         var items: [String: [String]]?, left: [String: [String]]?, right: [String: [String]]?
         var bars: [Bar]?
 
         func scene(_ language: String) -> FilmScene {
             var scene = FilmScene(kind: kind, title: title[language] ?? "")
-            (scene.icon, scene.number, scene.unit, scene.items) = (icon, number, unit, items?[language] ?? [])
+            (scene.icon, scene.act, scene.number, scene.unit, scene.items) = (icon, act, number, unit, items?[language] ?? [])
             func side(_ words: [String]?) -> FilmScene.Side? { words.map { .init(title: $0.first ?? "", items: Array($0.dropFirst())) } }
             (scene.left, scene.right) = (side(left?[language]), side(right?[language]))
             scene.bars = (bars ?? []).map { .init(label: $0.label, value: $0.value) }
