@@ -36,7 +36,8 @@ enum AppRelauncher {
 
     static func relaunch(to page: String = "home") {
         self.page = page
-        NSApp.terminate(nil)
+        // Never from inside a main-queue item: the quit's own clean-up waits on that queue (see `quitOnTerm`).
+        RunLoop.main.perform { MainActor.assumeIsolated { NSApp.terminate(nil) } }
     }
 
     static func stay() { page = nil }
